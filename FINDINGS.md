@@ -1,6 +1,6 @@
-# Retroid Pocket 4 Pro — custom Android / RE project
+# Retroid Pocket 4 Pro - custom Android / RE project
 
-Current state of knowledge. Chronological actions live in [LOG.md](LOG.md).
+Findings ledger. Current state: STATUS.md. Actions: LOG.md.
 
 ## Conventions
 Every finding carries an ID, a tag, and a source.
@@ -26,7 +26,7 @@ on MT6891-Mainline.
 | D3 | OBS | Kernel 4.19.191, built 2025-09-01 | `uname -a` |
 | D4 | OBS | A/B, slot `a`; partitions include `init_boot_a/b`, `vbmeta*`, `super` | `ls /dev/block/by-name` |
 | D5 | OBS | first_api_level 33 | `getprop` |
-| D6 | INF | Treble-compliant → GSI-capable. Confirm: `getprop ro.treble.enabled`, VNDK version | follows from D5 |
+| D6 | INF | Treble-compliant -> GSI-capable. Confirm: `getprop ro.treble.enabled`, VNDK version | follows from D5 |
 | D7 | OBS | 13 vendor modules only (wifi/bt/gps/fm/fpsgo/met); rest built in | `ls /vendor/lib/modules` |
 | D8 | OBS | **Bootloader unlocked** 2026-12-02: `oem lks = 0`, verifiedbootstate `orange`, flash.locked 0 | fastboot + getprop |
 | D9 | OBS | Unlock confirm = Volume Up within ~3 s; Volume Down cancels but fastboot still prints OKAY | 3 attempts, see LOG |
@@ -39,8 +39,8 @@ on MT6891-Mainline.
 | C2 | OBS | `/dev/uinput` is `crw-rw-rw- system net_bt_admin`, set in vendor init | `ls -l`, `/vendor/etc/init/hw/init.mt8797.rc:544` |
 | C3 | INF | Gamepad + mouse are created by userspace through uinput. Confirm: find the process holding `/dev/uinput` (needs root) or the code path in RsMapping | C1, C2 |
 | C4 | OBS | `librsinput.so` (in RsMapping.apk) contains one of: "Xbox Wireless Controller", "/dev/uinput", "/dev/ttyS", "hidraw", "Virtual Mouse". Which ones not yet checked | `grep -rla` over unzipped APKs |
-| C5 | UNK | Where button data comes from: serial (`/dev/ttyS0` is root-only), i2c, hidraw, a vendor node? | — |
-| C6 | ~~INF~~ | ~~`getgameserver` is the controller daemon~~ — **ruled out**: links libpcap, has NET_ADMIN/NET_RAW → network capture service | `llvm-readelf -d`, `/vendor/etc/init/getgameserver.rc` |
+| C5 | UNK | Where button data comes from: serial (`/dev/ttyS0` is root-only), i2c, hidraw, a vendor node? | - |
+| C6 | ~~INF~~ | ~~`getgameserver` is the controller daemon~~ - **ruled out**: links libpcap, has NET_ADMIN/NET_RAW -> network capture service | `llvm-readelf -d`, `/vendor/etc/init/getgameserver.rc` |
 | C7 | OBS | `/dev/ttyGS0-3` exist (USB gadget serial, `system radio`) | `ls -l /dev` |
 
 ## Retroid software
@@ -50,7 +50,7 @@ on MT6891-Mainline.
 | S1 | OBS | Packages: rp3settings (`/system/app/RP3Settings`, libnative.so), **com.rp.mapping (`/system/app/RsMapping`, librsinput.so)**, gameassistant, factorytest (libmmkv.so), rp3launcher (libucrop.so), setupwizard (`/system/priv-app`) | `pm list packages -f`, `unzip -l` |
 | S2 | OBS | All Retroid apps run as uid `system` | `ps -A` |
 | S3 | INF | Therefore platform-signed (`sharedUserId=android.uid.system`). Confirm: manifest + `apksigner verify --print-certs` | S2 |
-| S4 | DER | All are in /system → a GSI removes them; controls need porting or replacing | S1 + how GSIs work |
+| S4 | DER | All are in /system -> a GSI removes them; controls need porting or replacing | S1 + how GSIs work |
 
 ## Stock firmware image (does NOT match the device)
 
@@ -59,8 +59,8 @@ on MT6891-Mainline.
 | F1 | OBS | `~/Downloads/RP4Pro_2024-06-28`: full MTK factory image + scatter | `ls` |
 | F2 | EXT | From the Drive link in github.com/TheGammaSqueeze/GammaOSNext/issues/32, "officially from Retroid" (read 2026-12-02) | issue #32 |
 | F3 | OBS | Kernel 4.19.191 built 2024-06-28, `userdebug`, boot header v2 os_version 12.0.0, no `init_boot.img` | boot.img header, kernel strings |
-| F4 | DER | Older layout than the device's 167 firmware (D2, D4) → not a restore image for it | F3 vs D2/D4 |
-| F5 | UNK | Whether MTK anti-rollback blocks flashing its preloader/lk. Until known: don't. | — |
+| F4 | DER | Older layout than the device's 167 firmware (D2, D4) -> not a restore image for it | F3 vs D2/D4 |
+| F5 | UNK | Whether MTK anti-rollback blocks flashing its preloader/lk. Until known: don't. | - |
 | F6 | OBS | Bootloader `lk` supports `flashing unlock/lock/get_unlock_ability`, `oem lks`, `oem usb2jtag`, mrdump | `strings lk.img` |
 
 ## External research
@@ -73,10 +73,10 @@ on MT6891-Mainline.
 | E4 | EXT | Panfrost G77 not in mainline kernel or Mesa | torvalds master, Mesa main, 2026-12-02 |
 
 ## Open questions
-- C5 — controller data source.
-- S3 — signing / privileges of the Retroid apps.
-- D6 — Treble/VNDK details for GSI choice.
-- F5 — anti-rollback.
+- C5 - controller data source.
+- S3 - signing / privileges of the Retroid apps.
+- D6 - Treble/VNDK details for GSI choice.
+- F5 - anti-rollback.
 
 ## Tools
 - Homebrew: android-platform-tools (adb/fastboot), dtc, jadx 1.5.7, libusb,
@@ -84,8 +84,3 @@ on MT6891-Mainline.
 - mtkclient: session scratchpad venv; needed a local patch (libfuse import). Unused so far.
 - REA (github.com/morluto/rea): evaluated, not installed.
 
-## Next steps
-1. Decompile RsMapping (dex via jadx, librsinput.so via Ghidra) → answer C3, C5.
-2. Check D6, S3 on the device.
-3. mtkclient read-only backup (no restore image exists for 167; F4).
-4. Flash an Android 15 GSI; port or replace controls.
