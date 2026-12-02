@@ -23,6 +23,9 @@
   - memory -> `git -C ~/.claude/projects/-Volumes-external2-rp4pro/memory push`,
     origin = https://github.com/skiretic/rp4pro-memory.git (PRIVATE).
     Stage memory files by name; never `add -A` there.
+  - Kernel tree /Volumes/rp4build/mt6891-linux: origin = MT6891-Mainline/linux (PUBLIC,
+    not ours). NEVER push it. Our work is on local branch `rp4pro`; copies of our files go
+    in this repo under kernel/. A private kernel repo needs the owner to name it first.
   - Before any push: check remote URL + `gh repo view --json visibility`.
     PUBLIC = STOP. A pair not listed here = STOP and ask.
 - Memory sync hooks: owner runs
