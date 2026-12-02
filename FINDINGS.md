@@ -52,7 +52,7 @@ on MT6891-Mainline.
 | C11 | OBS | Frame: A5 D3 5A 3D, seq, cmd, len u16LE, payload, XOR(seq..payload); RX rejects len>299 | research/controller-re.md |
 | C12 | OBS | cmd 0x02 input: u16BE buttons (bit15..0 B,A,Y,X,Right,Left,Down,Up,Back,Home,R3,L3,Start,Select,R1,L1) + 6x s16LE axes (L2,R2,LX,LY,RX,RY) | research/controller-re.md |
 | C13 | OBS | Host->MCU cmd 0x01: 06 version (live V01.05.001.01), 05 01 <u32BE 5><u32BE 4> report config, 07 01/02 screen on/off, E9 fw upgrade. No rumble/LED | research/controller-re.md |
-| C14 | INF | Report = 14-byte payload / 23-byte frame every 4 ms. Confirm: pause com.rp.mapping, read /dev/rscom | research/controller-re.md |
+| C14 | OBS | Live capture 10 s: 1227 frames, all cmd 0x02 len 14 (23 B), 0 checksum errors, ~123 Hz (~8 ms, not 4). All 16 buttons decoded; axes LX/LY/RX/RY ~ -1280..+1300, L2/R2 ~ 220..1820 | research/captures/rscom-10s.bin |
 | H1 | OBS | Panel nt36672a + rt4801 bias, video mode 750x1334@60, DSI0; bias ocp2131 i2c6 0x3e; backlight disp_pwm0 | device-snapshot/SUMMARY.md |
 | H2 | OBS | Touch Hynitron CST3xx (hyn_ts) i2c0 0x1a, IRQ GPIO21, reset GPIO20 | device-snapshot/SUMMARY.md |
 | H3 | OBS | Fan: vendor mid_custom, enable GPIO18, PWM on GPIO148 (legacy MTK PWM INF) | device-snapshot/SUMMARY.md |
