@@ -26,3 +26,8 @@ Newest last. Record anything that changes device state.
   from rage128-memory); pushed. CLAUDE.md: push targets + hook install line.
 - Ran install-claude-hooks.sh for /Volumes/external2/rp4pro: 4 hooks + push permission,
   all checks passed (.claude/settings.local.json, gitignored). Active next session.
+- mtkclient (read-only) dumps -> dumps/fw167/. BROM reports "Device is unprotected".
+  DRAM setup needs --preloader (used 2024 image preloader_ufs.img; read only, not flashed).
+  Sessions reset after ~130-180 MB read regardless of buttons held (timer/watchdog INF).
+  Saved OK: misc, para, expdb, gpt, gpt_backup, nvram, nvdata, nvcfg, proinfo,
+  protect1, protect2. Partial: seccfg (2031616 of 8 MB, discard). Failed: frp, lk_a.
