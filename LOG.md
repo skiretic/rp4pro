@@ -52,3 +52,6 @@ Newest last. Record anything that changes device state.
   build-essential bc bison flex libssl-dev libelf-dev libncurses-dev cpio kmod git
   device-tree-compiler python3 lz4 zstd mkbootimg android-sdk-libsparse-utils ccache.
   Kernel builds go on the VM's own disk (case-sensitive), not external2.
+- Added APFS volume `rp4build` (Case-sensitive APFS) to external2's container (disk7s2,
+  shares free space). Mounted /Volumes/rp4build, visible in the OrbStack VM at the same
+  path. Kernel trees/builds live there. Remove: diskutil apfs deleteVolume disk7s2.
