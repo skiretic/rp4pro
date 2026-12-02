@@ -48,6 +48,11 @@ on MT6891-Mainline.
 | C5 | OBS | Button data source: com.rp.mapping reads /dev/rscom = ttyS1 = UART1 (apuart1 @0x11003000, irq 91, RX GPIO94/TX GPIO95), renamed at boot by /system/bin/pservice | device-snapshot/SUMMARY.md |
 | C8 | INF | External MCU on UART1 sends input frames; baud/protocol UNK (controller RE agent) | C5, librsinput termios calls |
 | C9 | INF | Panel node mcu-gpios = <&pio 22> controls MCU power/reset | device-snapshot/live.dts:1258 |
+| C10 | OBS | MCU link: /dev/rscom 115200 8N1 raw, no flow ctl (librsinput uart_init, c_cflag 0x8b0, VMIN 7, VTIME 20) | research/controller-re.md |
+| C11 | OBS | Frame: A5 D3 5A 3D, seq, cmd, len u16LE, payload, XOR(seq..payload); RX rejects len>299 | research/controller-re.md |
+| C12 | OBS | cmd 0x02 input: u16BE buttons (bit15..0 B,A,Y,X,Right,Left,Down,Up,Back,Home,R3,L3,Start,Select,R1,L1) + 6x s16LE axes (L2,R2,LX,LY,RX,RY) | research/controller-re.md |
+| C13 | OBS | Host->MCU cmd 0x01: 06 version (live V01.05.001.01), 05 01 <u32BE 5><u32BE 4> report config, 07 01/02 screen on/off, E9 fw upgrade. No rumble/LED | research/controller-re.md |
+| C14 | INF | Report = 14-byte payload / 23-byte frame every 4 ms. Confirm: pause com.rp.mapping, read /dev/rscom | research/controller-re.md |
 | H1 | OBS | Panel nt36672a + rt4801 bias, video mode 750x1334@60, DSI0; bias ocp2131 i2c6 0x3e; backlight disp_pwm0 | device-snapshot/SUMMARY.md |
 | H2 | OBS | Touch Hynitron CST3xx (hyn_ts) i2c0 0x1a, IRQ GPIO21, reset GPIO20 | device-snapshot/SUMMARY.md |
 | H3 | OBS | Fan: vendor mid_custom, enable GPIO18, PWM on GPIO148 (legacy MTK PWM INF) | device-snapshot/SUMMARY.md |

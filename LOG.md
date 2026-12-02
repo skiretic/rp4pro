@@ -56,3 +56,4 @@ Newest last. Record anything that changes device state.
   shares free space). Mounted /Volumes/rp4build, visible in the OrbStack VM at the same
   path. Kernel trees/builds live there. Remove: diskutil apfs deleteVolume disk7s2.
 - Device snapshot (read-only, agent) -> device-snapshot/: live merged DT, dmesg, buses, uinput holder. Controller = MCU on UART1 (/dev/rscom). Panel nt36672a, touch CST3xx, fan mid_custom.
+- Controller RE (agent): protocol recovered -> research/controller-re.md (115200 8N1, A5D35A3D frames).
