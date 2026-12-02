@@ -17,4 +17,6 @@ Updated: 2026-12-02
 2. Review, then `fastboot boot` it (RAM only, no flash). Reboot = back to stock.
 
 ## Next
+- Read battery health on stock: /sys/class/power_supply/battery/* (charge_full vs
+  charge_full_design, cycle_count). Mainline: no MT6359 gauge driver yet.
 3. Panel DRM driver from research/panel-nt36672a.md; touch; MT6360 charging; Wi-Fi.
