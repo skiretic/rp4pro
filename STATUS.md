@@ -17,6 +17,8 @@ Updated: 2026-12-02
 2. Review, then `fastboot boot` it (RAM only, no flash). Reboot = back to stock.
 
 ## Next
+- Rotation: panel is portrait 750x1334 in a landscape device. Console: fbcon=rotate:1|3.
+  DRM panel: rotation = <90|270> in DT. Touch needs matching transform. Which direction: UNK.
 - Read battery health on stock: /sys/class/power_supply/battery/* (charge_full vs
   charge_full_design, cycle_count). Mainline: no MT6359 gauge driver yet.
 3. Panel DRM driver from research/panel-nt36672a.md; touch; MT6360 charging; Wi-Fi.
