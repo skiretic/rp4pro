@@ -21,3 +21,6 @@ Newest last. Record anything that changes device state.
 - Wrote Claude memory entries (project pointer, ledger preference, line-up-front).
 - Adopted Rage 128 bookkeeping layout: NOTES.md -> FINDINGS.md, new STATUS.md,
   CLAUDE.md rewritten (lane split, 6-line chat ceiling, ASCII only).
+- Created PRIVATE repos skiretic/rp4pro and skiretic/rp4pro-memory.
+- Memory moved to ~/.claude/projects/-Volumes-external2-rp4pro/memory (git, hooks/ copied
+  from rage128-memory); pushed. CLAUDE.md: push targets + hook install line.

@@ -17,8 +17,17 @@
 - Device serial: JY202403040104241.
 
 ## Git
-- This repo has NO remote. Do not add one or push without the owner naming the
-  target in that message (global rule).
+- What goes where, and nothing else:
+  - this repo -> `git -C /Volumes/external2/rp4pro push origin main`,
+    origin = https://github.com/skiretic/rp4pro.git (PRIVATE).
+  - memory -> `git -C ~/.claude/projects/-Volumes-external2-rp4pro/memory push`,
+    origin = https://github.com/skiretic/rp4pro-memory.git (PRIVATE).
+    Stage memory files by name; never `add -A` there.
+  - Before any push: check remote URL + `gh repo view --json visibility`.
+    PUBLIC = STOP. A pair not listed here = STOP and ask.
+- Memory sync hooks: owner runs
+  `~/.claude/projects/-Volumes-external2-rp4pro/memory/hooks/install-claude-hooks.sh /Volumes/external2/rp4pro`
+  (Claude can't edit settings.local.json). Say "wrap up" to save + push memory.
 - Images, APKs, .so, dumps stay out of git (.gitignore).
 
 ## Talking to the user

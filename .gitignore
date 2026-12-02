@@ -6,3 +6,4 @@ decompiled/
 *.so
 .DS_Store
 dumps/
+.claude/
