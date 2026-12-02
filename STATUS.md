@@ -11,6 +11,9 @@ Updated: 2026-12-02
   --preloader; sessions short -> small partitions per session; rm .state first).
 - Research running: research/mainline-gap.md (MT6891-Mainline vs RP4 Pro board).
 
+- Constraint: no soldering / no opening the case (owner). Debug via on-screen fb console,
+  pstore/ramoops (read back from stock), USB gadget serial once USB works.
+
 ## Now
 1. Read panel/touch/controller hardware from dtbo_a + gap report.
 
