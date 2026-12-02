@@ -47,3 +47,8 @@ Newest last. Record anything that changes device state.
   NOTE: boot_a there is the Magisk-patched one; original = dumps/fw167/boot_a.bin.
   Cross-check vs mtkclient: nvram/proinfo/vbmeta_a/para identical; nvdata/nvcfg/protect1/2/
   misc/expdb differ (runtime-written; expected).
+- Installed OrbStack (Homebrew cask, free personal tier). Linux machine `debian`
+  (Debian 13 trixie, arm64, 11 cores, 7 GB, 47 GB disk). Installed kernel build deps:
+  build-essential bc bison flex libssl-dev libelf-dev libncurses-dev cpio kmod git
+  device-tree-compiler python3 lz4 zstd mkbootimg android-sdk-libsparse-utils ccache.
+  Kernel builds go on the VM's own disk (case-sensitive), not external2.
