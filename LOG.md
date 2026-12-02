@@ -40,3 +40,10 @@ Newest last. Record anything that changes device state.
 - Installed Magisk v31.1 (official GitHub, apk sha256 89cefac0a318afa3...). Patched boot_a ->
   dumps/fw167/magisk_patched-31100_7CY1b.img (kernel unchanged, ramdisk 15306441->15478427).
   fastboot flash boot_a <patched> (slot a), rebooted. Restore: fastboot flash boot_a dumps/fw167/boot_a.bin
+- Rooted via Magisk (Superuser: Shell granted; use /debug_ramdisk/su, /vendor/bin/su is the
+  vendor's and denies).
+- adb root dump -> dumps/fw167-adb/: 61 entries (all sdc partitions except userdata, plus
+  UFS boot LUs sda/sdb = real preloader), 7.4 GB, sha256 device==local for all (fail=0).
+  NOTE: boot_a there is the Magisk-patched one; original = dumps/fw167/boot_a.bin.
+  Cross-check vs mtkclient: nvram/proinfo/vbmeta_a/para identical; nvdata/nvcfg/protect1/2/
+  misc/expdb differ (runtime-written; expected).

@@ -2,17 +2,18 @@
 
 Updated: 2026-12-02
 
-- Device: stock Android 13, firmware V1.0.0.167, bootloader UNLOCKED, data wiped.
-- Backup (dumps/fw167, mtkclient read-only):
-  saved: nvram, nvdata, nvcfg, proinfo, protect1/2, misc, para, expdb, gpt(+backup),
-         boot_a (verified = running), vbmeta_a, init_boot_a (empty).
-  missing: super, lk_a/b, vbmeta_system/vendor, seccfg, frp, dtbo, preloader, *_b, others.
-- mtkclient sessions die after a short timer (D12/D13) -> big partitions need another way.
+- Device: stock Android 13 (fw V1.0.0.167), bootloader UNLOCKED, ROOTED (Magisk v31.1,
+  patched boot_a). Root shell: `adb shell /debug_ramdisk/su -c ...`.
+- Backup COMPLETE except userdata:
+  - dumps/fw167-adb/: 61 partitions incl. super, lk, preloader (sda/sdb), sha256-verified.
+  - dumps/fw167/: mtkclient copies; boot_a.bin there is the ORIGINAL (unpatched).
+- Restore paths: fastboot (boot/vbmeta/etc.), mtkclient via BROM ("unprotected", needs
+  --preloader; sessions short -> small partitions per session; rm .state first).
+- Research running: research/mainline-gap.md (MT6891-Mainline vs RP4 Pro board).
 
 ## Now
-1. Root: Magisk-patch boot_a, `fastboot flash boot_a` (device WRITE: needs owner go).
-2. With root: dd every remaining partition over adb -> dumps/fw167.
+1. Read panel/touch/controller hardware from dtbo_a + gap report.
 
 ## Next
-3. RE controller path: RsMapping dex (jadx) + librsinput.so (Ghidra). C3/C5.
-4. Check D6 (Treble/VNDK), S3 (signing). Then Android 15 GSI.
+2. RE controller path: RsMapping dex (jadx) + librsinput.so (Ghidra). C3/C5.
+3. Decide track: mainline Linux (preferred) vs Android GSI.
