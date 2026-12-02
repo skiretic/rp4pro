@@ -31,3 +31,9 @@ Newest last. Record anything that changes device state.
   Sessions reset after ~130-180 MB read regardless of buttons held (timer/watchdog INF).
   Saved OK: misc, para, expdb, gpt, gpt_backup, nvram, nvdata, nvcfg, proinfo,
   protect1, protect2. Partial: seccfg (2031616 of 8 MB, discard). Failed: frp, lk_a.
+- Removed stale mtkclient .state (it made a run attach to a dead session). Lesson:
+  rm dumps/fw167/.state before every mtk run.
+- mtkclient sessions 2026-12-02: saved init_boot_a (all zeros), vbmeta_a (AVB0),
+  boot_a (64 MB, kernel "#1 SMP PREEMPT Mon Sep 1 14:31:59 HKT 2025" = running kernel,
+  sha256 dbe6b63cf4c06382...). Failed/discarded: vbmeta_system_a, vbmeta_vendor_a,
+  seccfg, frp, lk_a.

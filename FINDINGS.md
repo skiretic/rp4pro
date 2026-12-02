@@ -30,6 +30,11 @@ on MT6891-Mainline.
 | D7 | OBS | 13 vendor modules only (wifi/bt/gps/fm/fpsgo/met); rest built in | `ls /vendor/lib/modules` |
 | D8 | OBS | **Bootloader unlocked** 2026-12-02: `oem lks = 0`, verifiedbootstate `orange`, flash.locked 0 | fastboot + getprop |
 | D9 | OBS | Unlock confirm = Volume Up within ~3 s; Volume Down cancels but fastboot still prints OKAY | 3 attempts, see LOG |
+| D10 | OBS | `init_boot_a` is all zeros (8 MB) -> unused; ramdisk lives in `boot_a` (Magisk must patch boot) | mtkclient dump, `tr -d '\000' \| wc -c` = 0 |
+| D11 | OBS | BROM: "Device is unprotected" (no SLA/DAA); UFS SK hynix HN8T05DEHKX073, LU0 0x1dcb000000 | mtkclient log |
+| D12 | OBS | mtkclient sessions reset after a short time (~20-180 MB read), buttons held or not | 4 sessions, logs in dumps/fw167 |
+| D14 | OBS | Dumped `boot_a` = running firmware: kernel 4.19.191 built Mon Sep 1 14:31:59 HKT 2025 (matches `uname`), header v2 | dumps/fw167/boot_a.bin |
+| D13 | INF | Reset is a timer from power-on (watchdog/PMIC), not USB. Confirm: time it | D12 |
 
 ## Input / controls
 
