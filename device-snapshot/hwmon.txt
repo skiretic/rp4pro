@@ -1,0 +1,2 @@
+ls: /sys/class/hwmon/*: No such file or directory
+* name= 

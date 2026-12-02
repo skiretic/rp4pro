@@ -1,0 +1,8 @@
+wlan_drv_gen4m 2703360 0 - Live 0x0000000000000000 (O)
+wmt_chrdev_wifi 36864 1 wlan_drv_gen4m, Live 0x0000000000000000 (O)
+gps_drv 516096 2 - Live 0x0000000000000000 (O)
+fmradio_drv_connac2x 192512 0 - Live 0x0000000000000000 (O)
+bt_drv_6893 237568 0 - Live 0x0000000000000000 (O)
+conninfra 294912 7 wlan_drv_gen4m,wmt_chrdev_wifi,gps_drv,fmradio_drv_connac2x,bt_drv_6893, Live 0x0000000000000000 (O)
+connfem 40960 2 wlan_drv_gen4m,bt_drv_6893, Live 0x0000000000000000 (O)
+fpsgo 1150976 0 - Live 0x0000000000000000 (PO)

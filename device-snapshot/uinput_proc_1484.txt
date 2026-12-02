@@ -1,0 +1,516 @@
+### PID 1484 cmdline: com.rp.mapping                                                                                     
+Name:	com.rp.mapping
+Umask:	0077
+State:	S (sleeping)
+Tgid:	1484
+Ngid:	0
+Pid:	1484
+PPid:	573
+TracerPid:	0
+Uid:	1000	1000	1000	1000
+Gid:	1000	1000	1000	1000
+FDSize:	128
+Groups:	1000 1005 1007 1015 1015 1023 1023 1065 1077 1079 2001 3001 3002 3003 3007 9997 
+--- exe: /system/bin/app_process64
+--- fds
+total 0
+lrwx------ 1 root root 64 2026-12-02 18:25 0 -> /dev/rscom
+lrwx------ 1 root root 64 2026-12-02 18:25 1 -> /dev/null
+lr-x------ 1 root root 64 2026-12-02 18:25 10 -> /apex/com.android.art/javalib/bouncycastle.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 11 -> /apex/com.android.art/javalib/apache-xml.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 12 -> /system/framework/framework.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 13 -> /system/framework/framework-graphics.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 14 -> /system/framework/ext.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 15 -> /system/framework/voip-common.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 16 -> /system/framework/ims-common.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 17 -> /system/framework/mediatek-telephony-base.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 18 -> /system/framework/mediatek-telephony-common.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 19 -> /system/framework/mediatek-carrier-config-manager.jar
+lrwx------ 1 root root 64 2026-12-02 18:25 2 -> /dev/null
+lr-x------ 1 root root 64 2026-12-02 18:25 20 -> /system/framework/mediatek-common.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 21 -> /system/framework/mediatek-framework.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 22 -> /system/framework/mediatek-ims-common.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 23 -> /system/framework/mediatek-ims-base.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 24 -> /system/framework/mediatek-telecom-common.jar
+lrwx------ 1 root root 64 2026-12-02 18:25 25 -> /dev/null
+lrwx------ 1 root root 64 2026-12-02 18:25 26 -> /dev/null
+lr-x------ 1 root root 64 2026-12-02 18:25 27 -> /apex/com.android.i18n/javalib/core-icu4j.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 28 -> /apex/com.android.adservices/javalib/framework-adservices.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 29 -> /apex/com.android.adservices/javalib/framework-sdksandbox.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 3 -> pipe:[31383]
+lr-x------ 1 root root 64 2026-12-02 18:25 30 -> /apex/com.android.appsearch/javalib/framework-appsearch.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 31 -> /apex/com.android.btservices/javalib/framework-bluetooth.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 32 -> /apex/com.android.conscrypt/javalib/conscrypt.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 33 -> /apex/com.android.ipsec/javalib/android.net.ipsec.ike.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 34 -> /apex/com.android.media/javalib/updatable-media.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 35 -> /apex/com.android.mediaprovider/javalib/framework-mediaprovider.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 36 -> /apex/com.android.ondevicepersonalization/javalib/framework-ondevicepersonalization.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 37 -> /apex/com.android.os.statsd/javalib/framework-statsd.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 38 -> /apex/com.android.permission/javalib/framework-permission.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 39 -> /apex/com.android.permission/javalib/framework-permission-s.jar
+l-wx------ 1 root root 64 2026-12-02 18:25 4 -> /sys/kernel/tracing/trace_marker
+lr-x------ 1 root root 64 2026-12-02 18:25 40 -> /apex/com.android.scheduling/javalib/framework-scheduling.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 41 -> /apex/com.android.sdkext/javalib/framework-sdkextensions.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 42 -> /apex/com.android.tethering/javalib/framework-connectivity.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 43 -> /apex/com.android.tethering/javalib/framework-connectivity-t.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 44 -> /apex/com.android.tethering/javalib/framework-tethering.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 45 -> /apex/com.android.uwb/javalib/framework-uwb.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 46 -> /apex/com.android.wifi/javalib/framework-wifi.jar
+lrwx------ 1 root root 64 2026-12-02 18:25 47 -> /dev/null
+lr-x------ 1 root root 64 2026-12-02 18:25 48 -> /dev/urandom
+lr-x------ 1 root root 64 2026-12-02 18:25 49 -> /system/framework/framework-res.apk
+lr-x------ 1 root root 64 2026-12-02 18:25 50 -> /product/overlay/framework-res__auto_generated_rro_product.apk
+lr-x------ 1 root root 64 2026-12-02 18:25 51 -> /vendor/overlay/FrameworkResOverlay/FrameworkResOverlay.apk
+lr-x------ 1 root root 64 2026-12-02 18:25 52 -> /vendor/overlay/FrameworkResOverlayExt/FrameworkResOverlayExt.apk
+lr-x------ 1 root root 64 2026-12-02 18:25 53 -> /system/app/mediatek-res/mediatek-res.apk
+lrwx------ 1 root root 64 2026-12-02 18:25 54 -> /dev/null
+lrwx------ 1 root root 64 2026-12-02 18:25 55 -> /dev/null
+lrwx------ 1 root root 64 2026-12-02 18:25 56 -> /dev/null
+lrwx------ 1 root root 64 2026-12-02 18:25 57 -> /dev/null
+lrwx------ 1 root root 64 2026-12-02 18:25 58 -> socket:[31384]
+lrwx------ 1 root root 64 2026-12-02 18:25 59 -> /dev/binderfs/binder
+l-wx------ 1 root root 64 2026-12-02 18:25 6 -> pipe:[31383]
+lrwx------ 1 root root 64 2026-12-02 18:25 60 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 61 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 62 -> socket:[31405]
+lrwx------ 1 root root 64 2026-12-02 18:25 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lr-x------ 1 root root 64 2026-12-02 18:25 64 -> /system/app/RsMapping/RsMapping.apk
+lr-x------ 1 root root 64 2026-12-02 18:25 65 -> /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+lr-x------ 1 root root 64 2026-12-02 18:25 66 -> /system/app/RsMapping/RsMapping.apk
+lrwx------ 1 root root 64 2026-12-02 18:25 67 -> socket:[34641]
+lrwx------ 1 root root 64 2026-12-02 18:25 68 -> anon_inode:[eventpoll]
+lr-x------ 1 root root 64 2026-12-02 18:25 69 -> /dev/input
+lr-x------ 1 root root 64 2026-12-02 18:25 7 -> /apex/com.android.art/javalib/core-oj.jar
+lr-x------ 1 root root 64 2026-12-02 18:25 70 -> pipe:[34642]
+l-wx------ 1 root root 64 2026-12-02 18:25 71 -> pipe:[34642]
+lrwx------ 1 root root 64 2026-12-02 18:25 72 -> /dev/rscom
+l-wx------ 1 root root 64 2026-12-02 18:25 73 -> /dev/uinput
+lrwx------ 1 root root 64 2026-12-02 18:25 74 -> /dev/input/event0
+lrwx------ 1 root root 64 2026-12-02 18:25 75 -> /dev/input/event2
+lrwx------ 1 root root 64 2026-12-02 18:25 76 -> /dev/input/event1
+lr-x------ 1 root root 64 2026-12-02 18:25 77 -> anon_inode:inotify
+l-wx------ 1 root root 64 2026-12-02 18:25 78 -> /dev/uinput
+lrwx------ 1 root root 64 2026-12-02 18:25 79 -> anon_inode:[eventpoll]
+lr-x------ 1 root root 64 2026-12-02 18:25 8 -> /apex/com.android.art/javalib/core-libart.jar
+lrwx------ 1 root root 64 2026-12-02 18:25 80 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 81 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 82 -> /dev/input/event4
+lr-x------ 1 root root 64 2026-12-02 18:25 9 -> /apex/com.android.art/javalib/okhttp.jar
+--- tasks
+1484 com.rp.mapping
+1504 Signal Catcher
+1508 perfetto_hprof_
+1511 Jit thread pool
+1512 HeapTaskDaemon
+1513 ReferenceQueueD
+1514 FinalizerDaemon
+1515 FinalizerWatchd
+1520 binder:1484_1
+1522 binder:1484_2
+1543 binder:1484_3
+1595 Profile Saver
+1607 Thread-3
+1608 Thread-2
+1648 com.rp.mapping
+1649 com.rp.mapping
+1652 queued-work-loo
+--- so maps
+/apex/com.android.adbd/lib64/libadbconnection_client.so
+/apex/com.android.adservices/javalib/framework-adservices.jar
+/apex/com.android.adservices/javalib/framework-sdksandbox.jar
+/apex/com.android.appsearch/javalib/framework-appsearch.jar
+/apex/com.android.art/javalib/apache-xml.jar
+/apex/com.android.art/javalib/bouncycastle.jar
+/apex/com.android.art/javalib/core-libart.jar
+/apex/com.android.art/javalib/core-oj.jar
+/apex/com.android.art/javalib/okhttp.jar
+/apex/com.android.art/lib64/libadbconnection.so
+/apex/com.android.art/lib64/libandroidio.so
+/apex/com.android.art/lib64/libart-compiler.so
+/apex/com.android.art/lib64/libart.so
+/apex/com.android.art/lib64/libartbase.so
+/apex/com.android.art/lib64/libartpalette.so
+/apex/com.android.art/lib64/libdexfile.so
+/apex/com.android.art/lib64/libexpat.so
+/apex/com.android.art/lib64/libjavacore.so
+/apex/com.android.art/lib64/libnativebridge.so
+/apex/com.android.art/lib64/libnativehelper.so
+/apex/com.android.art/lib64/libnativeloader.so
+/apex/com.android.art/lib64/libopenjdk.so
+/apex/com.android.art/lib64/libopenjdkjvm.so
+/apex/com.android.art/lib64/libperfetto_hprof.so
+/apex/com.android.art/lib64/libprofile.so
+/apex/com.android.art/lib64/libsigchain.so
+/apex/com.android.btservices/javalib/framework-bluetooth.jar
+/apex/com.android.conscrypt/javalib/conscrypt.jar
+/apex/com.android.conscrypt/lib64/libjavacrypto.so
+/apex/com.android.i18n/javalib/core-icu4j.jar
+/apex/com.android.i18n/lib64/libandroidicu.so
+/apex/com.android.i18n/lib64/libicu.so
+/apex/com.android.i18n/lib64/libicu_jni.so
+/apex/com.android.i18n/lib64/libicui18n.so
+/apex/com.android.i18n/lib64/libicuuc.so
+/apex/com.android.ipsec/javalib/android.net.ipsec.ike.jar
+/apex/com.android.media/javalib/updatable-media.jar
+/apex/com.android.mediaprovider/javalib/framework-mediaprovider.jar
+/apex/com.android.ondevicepersonalization/javalib/framework-ondevicepersonalization.jar
+/apex/com.android.os.statsd/javalib/framework-statsd.jar
+/apex/com.android.os.statsd/lib64/libstats_jni.so
+/apex/com.android.os.statsd/lib64/libstatssocket.so
+/apex/com.android.permission/javalib/framework-permission-s.jar
+/apex/com.android.permission/javalib/framework-permission.jar
+/apex/com.android.runtime/lib64/bionic/libc.so
+/apex/com.android.runtime/lib64/bionic/libdl.so
+/apex/com.android.runtime/lib64/bionic/libdl_android.so
+/apex/com.android.runtime/lib64/bionic/libm.so
+/apex/com.android.scheduling/javalib/framework-scheduling.jar
+/apex/com.android.sdkext/javalib/framework-sdkextensions.jar
+/apex/com.android.tethering/javalib/framework-connectivity-t.jar
+/apex/com.android.tethering/javalib/framework-connectivity.jar
+/apex/com.android.tethering/javalib/framework-tethering.jar
+/apex/com.android.tethering/lib64/libframework-connectivity-jni.so
+/apex/com.android.tethering/lib64/libframework-connectivity-tiramisu-jni.so
+/apex/com.android.uwb/javalib/framework-uwb.jar
+/apex/com.android.vndk.v31/lib64/android.hardware.common-V2-ndk_platform.so
+/apex/com.android.vndk.v31/lib64/android.hardware.graphics.common-V2-ndk_platform.so
+/apex/com.android.vndk.v31/lib64/android.hardware.graphics.common@1.0.so
+/apex/com.android.vndk.v31/lib64/android.hardware.graphics.common@1.1.so
+/apex/com.android.vndk.v31/lib64/android.hardware.graphics.common@1.2.so
+/apex/com.android.vndk.v31/lib64/android.hardware.graphics.mapper@2.0.so
+/apex/com.android.vndk.v31/lib64/android.hardware.graphics.mapper@2.1.so
+/apex/com.android.vndk.v31/lib64/android.hardware.graphics.mapper@3.0.so
+/apex/com.android.vndk.v31/lib64/android.hardware.graphics.mapper@4.0.so
+/apex/com.android.vndk.v31/lib64/android.hidl.memory.token@1.0.so
+/apex/com.android.vndk.v31/lib64/android.hidl.memory@1.0.so
+/apex/com.android.vndk.v31/lib64/libbacktrace.so
+/apex/com.android.vndk.v31/lib64/libbase.so
+/apex/com.android.vndk.v31/lib64/libc++.so
+/apex/com.android.vndk.v31/lib64/libcutils.so
+/apex/com.android.vndk.v31/lib64/libdmabufheap.so
+/apex/com.android.vndk.v31/lib64/libgralloctypes.so
+/apex/com.android.vndk.v31/lib64/libhardware.so
+/apex/com.android.vndk.v31/lib64/libhidlbase.so
+/apex/com.android.vndk.v31/lib64/libhidlmemory.so
+/apex/com.android.vndk.v31/lib64/libion.so
+/apex/com.android.vndk.v31/lib64/liblzma.so
+/apex/com.android.vndk.v31/lib64/libprocessgroup.so
+/apex/com.android.vndk.v31/lib64/libunwindstack.so
+/apex/com.android.vndk.v31/lib64/libutils.so
+/apex/com.android.vndk.v31/lib64/libutilscallstack.so
+/apex/com.android.vndk.v31/lib64/libz.so
+/apex/com.android.wifi/javalib/framework-wifi.jar
+/data/dalvik-cache/arm64/system@app@RsMapping@RsMapping.apk@classes.dex
+/data/dalvik-cache/arm64/system@app@RsMapping@RsMapping.apk@classes.vdex
+/data/resource-cache/product@overlay@NavigationBarModeGestural@NavigationBarModeGesturalOverlay.apk@idmap
+/data/resource-cache/product@overlay@framework-res__auto_generated_rro_product.apk@idmap
+/data/resource-cache/vendor@overlay@FrameworkResOverlay@FrameworkResOverlay.apk@idmap
+/data/resource-cache/vendor@overlay@FrameworkResOverlayExt@FrameworkResOverlayExt.apk@idmap
+/product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+/product/overlay/framework-res__auto_generated_rro_product.apk
+/system/app/RsMapping/RsMapping.apk
+/system/app/mediatek-res/mediatek-res.apk
+/system/framework/android.hidl.base-V1.0-java.jar
+/system/framework/android.hidl.manager-V1.0-java.jar
+/system/framework/android.test.base.jar
+/system/framework/arm64/boot-apache-xml.oat
+/system/framework/arm64/boot-apache-xml.vdex
+/system/framework/arm64/boot-bouncycastle.oat
+/system/framework/arm64/boot-bouncycastle.vdex
+/system/framework/arm64/boot-core-libart.oat
+/system/framework/arm64/boot-core-libart.vdex
+/system/framework/arm64/boot-okhttp.oat
+/system/framework/arm64/boot-okhttp.vdex
+/system/framework/arm64/boot.oat
+/system/framework/arm64/boot.vdex
+/system/framework/ext.jar
+/system/framework/framework-graphics.jar
+/system/framework/framework-res.apk
+/system/framework/framework.jar
+/system/framework/ims-common.jar
+/system/framework/mediatek-carrier-config-manager.jar
+/system/framework/mediatek-common.jar
+/system/framework/mediatek-cta.jar
+/system/framework/mediatek-framework.jar
+/system/framework/mediatek-ims-base.jar
+/system/framework/mediatek-ims-common.jar
+/system/framework/mediatek-telecom-common.jar
+/system/framework/mediatek-telephony-base.jar
+/system/framework/mediatek-telephony-common.jar
+/system/framework/oat/arm64/android.hidl.base-V1.0-java.vdex
+/system/framework/oat/arm64/android.hidl.manager-V1.0-java.vdex
+/system/framework/oat/arm64/android.test.base.vdex
+/system/framework/oat/arm64/mediatek-cta.vdex
+/system/framework/voip-common.jar
+/system/lib64/aaudio-aidl-cpp.so
+/system/lib64/android.hardware.camera.common@1.0.so
+/system/lib64/android.hardware.camera.device@3.2.so
+/system/lib64/android.hardware.cas.native@1.0.so
+/system/lib64/android.hardware.cas@1.0.so
+/system/lib64/android.hardware.common-V2-ndk.so
+/system/lib64/android.hardware.configstore-utils.so
+/system/lib64/android.hardware.configstore@1.0.so
+/system/lib64/android.hardware.configstore@1.1.so
+/system/lib64/android.hardware.drm-V1-ndk.so
+/system/lib64/android.hardware.drm@1.0.so
+/system/lib64/android.hardware.drm@1.1.so
+/system/lib64/android.hardware.drm@1.2.so
+/system/lib64/android.hardware.drm@1.3.so
+/system/lib64/android.hardware.drm@1.4.so
+/system/lib64/android.hardware.graphics.allocator-V1-ndk.so
+/system/lib64/android.hardware.graphics.allocator@2.0.so
+/system/lib64/android.hardware.graphics.allocator@3.0.so
+/system/lib64/android.hardware.graphics.allocator@4.0.so
+/system/lib64/android.hardware.graphics.bufferqueue@1.0.so
+/system/lib64/android.hardware.graphics.bufferqueue@2.0.so
+/system/lib64/android.hardware.graphics.common-V3-ndk.so
+/system/lib64/android.hardware.graphics.common@1.0.so
+/system/lib64/android.hardware.graphics.common@1.1.so
+/system/lib64/android.hardware.graphics.common@1.2.so
+/system/lib64/android.hardware.graphics.composer3-V1-ndk.so
+/system/lib64/android.hardware.graphics.mapper@2.0.so
+/system/lib64/android.hardware.graphics.mapper@2.1.so
+/system/lib64/android.hardware.graphics.mapper@3.0.so
+/system/lib64/android.hardware.graphics.mapper@4.0.so
+/system/lib64/android.hardware.media.bufferpool@2.0.so
+/system/lib64/android.hardware.media.c2@1.0.so
+/system/lib64/android.hardware.media.c2@1.1.so
+/system/lib64/android.hardware.media.c2@1.2.so
+/system/lib64/android.hardware.media.omx@1.0.so
+/system/lib64/android.hardware.media@1.0.so
+/system/lib64/android.hardware.memtrack-V1-ndk.so
+/system/lib64/android.hardware.memtrack@1.0.so
+/system/lib64/android.hardware.power-V3-cpp.so
+/system/lib64/android.hardware.power@1.0.so
+/system/lib64/android.hardware.power@1.1.so
+/system/lib64/android.hardware.renderscript@1.0.so
+/system/lib64/android.hidl.allocator@1.0.so
+/system/lib64/android.hidl.memory.token@1.0.so
+/system/lib64/android.hidl.memory@1.0.so
+/system/lib64/android.hidl.safe_union@1.0.so
+/system/lib64/android.hidl.token@1.0-utils.so
+/system/lib64/android.hidl.token@1.0.so
+/system/lib64/android.media.audio.common.types-V1-cpp.so
+/system/lib64/android.system.suspend-V1-ndk.so
+/system/lib64/audioclient-types-aidl-cpp.so
+/system/lib64/audioflinger-aidl-cpp.so
+/system/lib64/audiopolicy-aidl-cpp.so
+/system/lib64/audiopolicy-types-aidl-cpp.so
+/system/lib64/av-types-aidl-cpp.so
+/system/lib64/capture_state_listener-aidl-cpp.so
+/system/lib64/effect-aidl-cpp.so
+/system/lib64/framework-permission-aidl-cpp.so
+/system/lib64/heapprofd_client_api.so
+/system/lib64/libEGL.so
+/system/lib64/libETC1.so
+/system/lib64/libGLESv1_CM.so
+/system/lib64/libGLESv2.so
+/system/lib64/libGLESv3.so
+/system/lib64/libJpegOal.so
+/system/lib64/libOpenMAXAL.so
+/system/lib64/libOpenSLES.so
+/system/lib64/libRS.so
+/system/lib64/libRScpp.so
+/system/lib64/libSurfaceFlingerProp.so
+/system/lib64/libaaudio.so
+/system/lib64/libaaudio_internal.so
+/system/lib64/libactivitymanager_aidl.so
+/system/lib64/libamidi.so
+/system/lib64/libandroid.so
+/system/lib64/libandroid_net.so
+/system/lib64/libandroid_runtime.so
+/system/lib64/libandroid_runtime_lazy.so
+/system/lib64/libandroidfw.so
+/system/lib64/libappfuse.so
+/system/lib64/libartpalette-system.so
+/system/lib64/libasyncio.so
+/system/lib64/libaudioclient.so
+/system/lib64/libaudioclient_aidl_conversion.so
+/system/lib64/libaudioeffect_jni.so
+/system/lib64/libaudiofoundation.so
+/system/lib64/libaudiomanager.so
+/system/lib64/libaudiopolicy.so
+/system/lib64/libaudioutilmtk.so
+/system/lib64/libaudioutils.so
+/system/lib64/libbacktrace.so
+/system/lib64/libbase.so
+/system/lib64/libbattery.so
+/system/lib64/libbinder.so
+/system/lib64/libbinder_ndk.so
+/system/lib64/libbpf_bcc.so
+/system/lib64/libbpf_minimal.so
+/system/lib64/libbufferhub.so
+/system/lib64/libbufferhubqueue.so
+/system/lib64/libc++.so
+/system/lib64/libcamera2ndk.so
+/system/lib64/libcamera_client.so
+/system/lib64/libcamera_metadata.so
+/system/lib64/libcgrouprc.so
+/system/lib64/libcodec2.so
+/system/lib64/libcodec2_client.so
+/system/lib64/libcodec2_hidl_client@1.0.so
+/system/lib64/libcodec2_hidl_client@1.1.so
+/system/lib64/libcodec2_hidl_client@1.2.so
+/system/lib64/libcodec2_vndk.so
+/system/lib64/libcompiler_rt.so
+/system/lib64/libcrypto.so
+/system/lib64/libcutils.so
+/system/lib64/libdataloader.so
+/system/lib64/libdatasource.so
+/system/lib64/libdebuggerd_client.so
+/system/lib64/libdmabufheap.so
+/system/lib64/libdng_sdk.so
+/system/lib64/libexpat.so
+/system/lib64/libfmq.so
+/system/lib64/libft2.so
+/system/lib64/libged_kpi.so
+/system/lib64/libged_sys.so
+/system/lib64/libgpud_sys.so
+/system/lib64/libgralloc_extra_sys.so
+/system/lib64/libgralloctypes.so
+/system/lib64/libgraphicsenv.so
+/system/lib64/libgui.so
+/system/lib64/libhardware.so
+/system/lib64/libhardware_legacy.so
+/system/lib64/libharfbuzz_ng.so
+/system/lib64/libheif.so
+/system/lib64/libhidl-gen-utils.so
+/system/lib64/libhidlallocatorutils.so
+/system/lib64/libhidlbase.so
+/system/lib64/libhidlmemory.so
+/system/lib64/libhwui.so
+/system/lib64/libimg_utils.so
+/system/lib64/libincfs.so
+/system/lib64/libinput.so
+/system/lib64/libion.so
+/system/lib64/libjnigraphics.so
+/system/lib64/libjpeg-alpha-oal.so
+/system/lib64/libjpeg-alpha.so
+/system/lib64/libjpeg.so
+/system/lib64/liblog.so
+/system/lib64/liblz4.so
+/system/lib64/liblzma.so
+/system/lib64/libmedia.so
+/system/lib64/libmedia_codeclist.so
+/system/lib64/libmedia_helper.so
+/system/lib64/libmedia_jni.so
+/system/lib64/libmedia_jni_utils.so
+/system/lib64/libmedia_omx.so
+/system/lib64/libmedia_omx_client.so
+/system/lib64/libmediadrm.so
+/system/lib64/libmediadrmmetrics_consumer.so
+/system/lib64/libmediadrmmetrics_full.so
+/system/lib64/libmediadrmmetrics_lite.so
+/system/lib64/libmediametrics.so
+/system/lib64/libmediandk.so
+/system/lib64/libmediandk_utils.so
+/system/lib64/libmediautils.so
+/system/lib64/libmeminfo.so
+/system/lib64/libmemtrack.so
+/system/lib64/libmemunreachable.so
+/system/lib64/libminikin.so
+/system/lib64/libmtp.so
+/system/lib64/libnativebridge_lazy.so
+/system/lib64/libnativedisplay.so
+/system/lib64/libnativeloader_lazy.so
+/system/lib64/libnativewindow.so
+/system/lib64/libnblog.so
+/system/lib64/libnetd_client.so
+/system/lib64/libnetdutils.so
+/system/lib64/libpackagelistparser.so
+/system/lib64/libpcre2.so
+/system/lib64/libpdfium.so
+/system/lib64/libpdx_default_transport.so
+/system/lib64/libpermission.so
+/system/lib64/libpiex.so
+/system/lib64/libpng.so
+/system/lib64/libpowermanager.so
+/system/lib64/libprocessgroup.so
+/system/lib64/libprocinfo.so
+/system/lib64/libprotobuf-cpp-full.so
+/system/lib64/libprotobuf-cpp-lite.so
+/system/lib64/librs_jni.so
+/system/lib64/librtp_jni.so
+/system/lib64/libselinux.so
+/system/lib64/libsensor.so
+/system/lib64/libsf_cpupolicy.so
+/system/lib64/libsfplugin_ccodec.so
+/system/lib64/libsfplugin_ccodec_utils.so
+/system/lib64/libshmemcompat.so
+/system/lib64/libshmemutil.so
+/system/lib64/libsonivox.so
+/system/lib64/libsoundpool.so
+/system/lib64/libspeexresampler.so
+/system/lib64/libsqlite.so
+/system/lib64/libssl.so
+/system/lib64/libstagefright.so
+/system/lib64/libstagefright_amrnb_common.so
+/system/lib64/libstagefright_bufferpool@2.0.1.so
+/system/lib64/libstagefright_bufferqueue_helper.so
+/system/lib64/libstagefright_codecbase.so
+/system/lib64/libstagefright_foundation.so
+/system/lib64/libstagefright_framecapture_utils.so
+/system/lib64/libstagefright_http_support.so
+/system/lib64/libstagefright_omx.so
+/system/lib64/libstagefright_omx_utils.so
+/system/lib64/libstagefright_surface_utils.so
+/system/lib64/libstagefright_xmlparser.so
+/system/lib64/libstdc++.so
+/system/lib64/libsync.so
+/system/lib64/libtimeinstate.so
+/system/lib64/libtinyxml2.so
+/system/lib64/libtombstoned_client.so
+/system/lib64/libui.so
+/system/lib64/libunwindstack.so
+/system/lib64/libusbhost.so
+/system/lib64/libutils.so
+/system/lib64/libutilscallstack.so
+/system/lib64/libvintf.so
+/system/lib64/libvndksupport.so
+/system/lib64/libvulkan.so
+/system/lib64/libwebviewchromium_loader.so
+/system/lib64/libwebviewchromium_plat_support.so
+/system/lib64/libwilhelm.so
+/system/lib64/libxml2.so
+/system/lib64/libz.so
+/system/lib64/libziparchive.so
+/system/lib64/mediametricsservice-aidl-cpp.so
+/system/lib64/packagemanager_aidl-cpp.so
+/system/lib64/server_configurable_flags.so
+/system/lib64/shared-file-region-aidl-cpp.so
+/system/lib64/spatializer-aidl-cpp.so
+/system/lib64/vendor.mediatek.hardware.mms@1.0.so
+/system/lib64/vendor.mediatek.hardware.mms@1.1.so
+/system/lib64/vendor.mediatek.hardware.mms@1.2.so
+/system/lib64/vendor.mediatek.hardware.mms@1.3.so
+/vendor/lib64/egl/libGLES_meow.so
+/vendor/lib64/egl/libMEOW_data.so
+/vendor/lib64/egl/libMEOW_qt.so
+/vendor/lib64/egl/mt6893/libGLES_mali.so
+/vendor/lib64/hw/mt6893/android.hardware.graphics.mapper@4.0-impl-mediatek.so
+/vendor/lib64/libaal_mtk.so
+/vendor/lib64/libdrm.so
+/vendor/lib64/libged.so
+/vendor/lib64/libgpu_aux.so
+/vendor/lib64/libgpud.so
+/vendor/lib64/libgralloc_extra.so
+/vendor/lib64/libgralloc_metadata.so
+/vendor/lib64/libgralloctypes_mtk.so
+/vendor/lib64/libion_mtk.so
+/vendor/lib64/libion_ulit.so
+/vendor/lib64/libladder.so
+/vendor/lib64/libpq_cust_base.so
+/vendor/lib64/mt6893/arm.graphics-V1-ndk_platform.so
+/vendor/lib64/mt6893/libaiselector.so
+/vendor/lib64/mt6893/libdpframework.so
+/vendor/lib64/mt6893/libpq_prot.so
+/vendor/lib64/vendor.mediatek.hardware.mmagent@1.0.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.0.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.1.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.2.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.3.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.4.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.5.so
+/vendor/lib64/vendor.mediatek.hardware.pq@2.0.so
+/vendor/overlay/FrameworkResOverlay/FrameworkResOverlay.apk
+/vendor/overlay/FrameworkResOverlayExt/FrameworkResOverlayExt.apk
+--- unix sockets

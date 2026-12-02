@@ -1,0 +1,2 @@
+1484 com.rp.mapping                                                                                      :: 73 -> /dev/uinput
+1484 com.rp.mapping                                                                                      :: 78 -> /dev/uinput

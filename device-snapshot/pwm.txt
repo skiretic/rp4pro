@@ -1,0 +1,1 @@
+pwmchip0 npwm=1 dev=/sys/devices/platform/1100e000.disp_pwm0

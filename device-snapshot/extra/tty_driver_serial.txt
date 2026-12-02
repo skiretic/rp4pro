@@ -1,0 +1,3 @@
+serinfo:1.0 driver revision:
+0: uart:ST16650V2 mmio:0x11002000 irq:90 tx:0 rx:0 RTS|DTR|DSR|CD|RI
+1: uart:ST16650V2 mmio:0x11003000 irq:91 tx:131 rx:331874 RTS|DTR|DSR|CD|RI

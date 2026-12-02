@@ -1,0 +1,1 @@
+spi0.0 modalias=spi:NVT-ts-spi driver= path=/sys/devices/platform/1100a000.spi0/spi_master/spi0/spi0.0

@@ -1,0 +1,31 @@
+1021.56 7013.81
+1: uart:ST16650V2 mmio:0x11003000 irq:91 tx:131 rx:331874 RTS|DTR|DSR|CD|RI
+1026.59 7051.24
+1: uart:ST16650V2 mmio:0x11003000 irq:91 tx:131 rx:331874 RTS|DTR|DSR|CD|RI
+1287 com.android.systemui                                                                                :: pool-2-thread-1
+1452 com.android.networkstack.process                                                                    :: pool-2-thread-1
+1477 com.retroidpocket.rp3settings                                                                       :: pool-2-thread-1
+1477 com.retroidpocket.rp3settings                                                                       :: pool-2-thread-2
+1477 com.retroidpocket.rp3settings                                                                       :: pool-2-thread-3
+1477 com.retroidpocket.rp3settings                                                                       :: pool-2-thread-4
+1477 com.retroidpocket.rp3settings                                                                       :: pool-2-thread-5
+1477 com.retroidpocket.rp3settings                                                                       :: pool-2-thread-6
+1477 com.retroidpocket.rp3settings                                                                       :: pool-2-thread-7
+1564 com.android.launcher3                                                                               :: pool-2-thread-1
+1564 com.android.launcher3                                                                               :: pool-2-thread-2
+1564 com.android.launcher3                                                                               :: pool-2-thread-3
+1564 com.android.launcher3                                                                               :: pool-2-thread-4
+1564 com.android.launcher3                                                                               :: pool-2-thread-5
+1564 com.android.launcher3                                                                               :: pool-2-thread-6
+1564 com.android.launcher3                                                                               :: pool-2-thread-7
+1564 com.android.launcher3                                                                               :: pool-2-thread-8
+1795 com.baidu.ota                                                                                       :: pool-2-thread-1
+1957 com.baidu.ota:ota                                                                                   :: pool-2-thread-1
+2467 com.android.permissioncontroller                                                                    :: pool-2-thread-1
+2467 com.android.permissioncontroller                                                                    :: pool-2-thread-2
+2467 com.android.permissioncontroller                                                                    :: pool-2-thread-3
+2467 com.android.permissioncontroller                                                                    :: pool-2-thread-4
+2467 com.android.permissioncontroller                                                                    :: pool-2-thread-5
+2467 com.android.permissioncontroller                                                                    :: pool-2-thread-6
+2467 com.android.permissioncontroller                                                                    :: pool-2-thread-7
+2467 com.android.permissioncontroller                                                                    :: pool-2-thread-8

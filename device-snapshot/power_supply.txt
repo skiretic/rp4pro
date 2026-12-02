@@ -1,0 +1,4 @@
+ac type=Mains dev=/sys/devices/platform/mt_charger
+battery type=Battery dev=/sys/devices/platform/battery
+charger type=Unknown dev=/sys/devices/platform/mt_charger
+usb type=USB dev=/sys/devices/platform/mt_charger

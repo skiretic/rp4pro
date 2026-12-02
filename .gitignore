@@ -7,3 +7,7 @@ decompiled/
 .DS_Store
 dumps/
 .claude/
+device-snapshot/dt/
+*.tar
+device-snapshot/extra/apk/
+*.dex

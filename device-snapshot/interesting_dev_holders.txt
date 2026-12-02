@@ -1,0 +1,12 @@
+1 /system/bin/init second_stage  :: 20 -> /dev/input/event3
+1 /system/bin/init second_stage  :: 21 -> /dev/input/event0
+1 /system/bin/init second_stage  :: 22 -> /dev/input/event1
+1029 system_server                                                                                       :: 210 -> /dev/input/event0
+1029 system_server                                                                                       :: 211 -> /dev/input/event2
+1029 system_server                                                                                       :: 212 -> /dev/input/event1
+1029 system_server                                                                                       :: 402 -> /dev/input/event3
+1029 system_server                                                                                       :: 420 -> /dev/input/event4
+1484 com.rp.mapping                                                                                      :: 74 -> /dev/input/event0
+1484 com.rp.mapping                                                                                      :: 75 -> /dev/input/event2
+1484 com.rp.mapping                                                                                      :: 76 -> /dev/input/event1
+1484 com.rp.mapping                                                                                      :: 82 -> /dev/input/event4

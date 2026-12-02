@@ -55,3 +55,4 @@ Newest last. Record anything that changes device state.
 - Added APFS volume `rp4build` (Case-sensitive APFS) to external2's container (disk7s2,
   shares free space). Mounted /Volumes/rp4build, visible in the OrbStack VM at the same
   path. Kernel trees/builds live there. Remove: diskutil apfs deleteVolume disk7s2.
+- Device snapshot (read-only, agent) -> device-snapshot/: live merged DT, dmesg, buses, uinput holder. Controller = MCU on UART1 (/dev/rscom). Panel nt36672a, touch CST3xx, fan mid_custom.

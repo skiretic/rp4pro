@@ -1,0 +1,61 @@
+package:/system/app/RsMapping/RsMapping.apk
+Activity Resolver Table:
+  Non-Data Actions:
+      com.android.settings.action.EXTRA_SETTINGS:
+        e071fb9 com.rp.mapping/com.ro.mapping.activity.MCUActivity filter 2ef635f
+          Action: "com.android.settings.action.EXTRA_SETTINGS"
+      android.intent.action.MAIN:
+        e071fb9 com.rp.mapping/com.ro.mapping.activity.MCUActivity filter 6c90ffe
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.DEFAULT"
+      external.intent.action.selected.active:
+        e071fb9 com.rp.mapping/com.ro.mapping.activity.MCUActivity filter aae71ac
+          Action: "external.intent.action.selected.active"
+
+Service Resolver Table:
+  Non-Data Actions:
+      com.ro.mapping.action.MAPPING_SERVICE:
+        9f0fe75 com.rp.mapping/com.ro.mapping.service.ApiService filter ca22e0a
+          Action: "com.ro.mapping.action.MAPPING_SERVICE"
+
+Domain verification status:
+
+Key Set Manager:
+  [com.rp.mapping]
+      Signing KeySets: 2
+
+Packages:
+  Package [com.rp.mapping] (4220564):
+    userId=1000
+    sharedUser=SharedUserSetting{342097f android.uid.system/1000}
+    pkg=Package{93ced4c com.rp.mapping}
+    codePath=/system/app/RsMapping
+    resourcePath=/system/app/RsMapping
+    legacyNativeLibraryDir=/system/app/RsMapping/lib
+    extractNativeLibs=false
+    primaryCpuAbi=arm64-v8a
+    secondaryCpuAbi=null
+    cpuAbiOverride=null
+    versionCode=1 minSdk=28 targetSdk=30
+    minExtensionVersions=[]
+    versionName=3.0(20250830_110847)
+    usesNonSdkApi=false
+    splits=[base]
+    apkSigningVersion=3
+    flags=[ SYSTEM HAS_CODE PERSISTENT ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE DEFAULT_TO_DEVICE_PROTECTED_STORAGE DIRECT_BOOT_AWARE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    dataDir=/data/user_de/0/com.rp.mapping
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    timeStamp=2008-12-31 19:00:00
+    lastUpdateTime=2008-12-31 19:00:00
+    packageSource=0
+    signatures=PackageSignatures{4066195 version:3, signatures:[1bd34438], past signatures:[]}
+    installPermissionsFixed=false
+    pkgFlags=[ SYSTEM HAS_CODE PERSISTENT ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    requested permissions:
+      android.permission.POST_NOTIFICATIONS
+    install permissions:
+      android.permission.ACCESS_CACHE_FILESYSTEM: granted=true
+      android.permission.WRITE_SETTINGS: granted=true
+      android.permission.CONFIGURE_WIFI_DISPLAY: granted=true

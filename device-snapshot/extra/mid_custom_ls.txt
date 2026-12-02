@@ -1,0 +1,37 @@
+/sys/devices/platform/odm:
+total 0
+drwxr-xr-x  16 root root    0 2026-12-02 18:26 .
+drwxr-xr-x 629 root root    0 2026-12-02 18:11 ..
+-rw-r--r--   1 root root 4096 2026-12-02 18:26 driver_override
+-r--r--r--   1 root root 4096 2026-12-02 18:26 modalias
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:led@0
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:led@1
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:led@2
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:led@3
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:led@4
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:led@5
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:led@6
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:mid_custom
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:odin_fpga
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:odin_fpga_irq
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:usb_c_pinctrl
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:usb_dp_pinctrl
+drwxr-xr-x   3 root root    0 2026-12-02 18:26 odm:vibrator@0
+lrwxrwxrwx   1 root root    0 2026-12-02 18:26 of_node -> ../../../firmware/devicetree/base/odm
+drwxr-xr-x   2 root root    0 2026-12-02 18:26 power
+lrwxrwxrwx   1 root root    0 2026-12-02 18:26 subsystem -> ../../../bus/platform
+-rw-r--r--   1 root root 4096 2026-12-02 18:26 uevent
+
+/sys/devices/platform/odm/odm:mid_custom:
+total 0
+drwxr-xr-x  3 root root    0 2026-12-02 18:26 .
+drwxr-xr-x 16 root root    0 2026-12-02 18:26 ..
+lrwxrwxrwx  1 root root    0 2026-12-02 18:26 driver -> ../../../../bus/platform/drivers/mid_custom
+-rw-r--r--  1 root root 4096 2026-12-02 18:26 driver_override
+-rw-rw-rw-  1 root root 4096 2026-12-02 18:11 fan
+-rw-rw-rw-  1 root root 4096 2026-12-02 18:20 fan_pwm
+-r--r--r--  1 root root 4096 2026-12-02 18:26 modalias
+lrwxrwxrwx  1 root root    0 2026-12-02 18:26 of_node -> ../../../../firmware/devicetree/base/odm/mid_custom
+drwxr-xr-x  2 root root    0 2026-12-02 18:26 power
+lrwxrwxrwx  1 root root    0 2026-12-02 18:26 subsystem -> ../../../../bus/platform
+-rw-r--r--  1 root root 4096 2026-12-02 18:26 uevent

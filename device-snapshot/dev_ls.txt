@@ -1,0 +1,182 @@
+total 16
+crw-rw----  1 system    camera       505,   0 2026-12-02 18:11 MAIN2AF
+crw-rw----  1 system    camera       500,   0 2026-12-02 18:11 MAIN3AF
+crw-rw----  1 system    camera       502,   0 2026-12-02 18:11 MAINAF
+crw-rw----  1 media     media        252,   0 2026-12-02 18:11 MTK_SMI
+crw-------  1 root      root         498,   0 2026-12-02 18:11 MT_pmic_adc_cali
+crw-rw----  1 system    system        10,  51 2026-12-02 18:11 RT_Monitor
+drwx--x--x  2 root      root            11680 2026-12-02 18:11 __properties__
+crw-------  1 root      root         243,   0 2026-12-02 18:11 accdet
+crw-------  1 root      root          10,  53 2026-12-02 18:11 aed0
+crw-------  1 root      root          10,  52 2026-12-02 18:11 aed1
+crw-rw----  1 root      system        10,  46 2026-12-02 18:11 alarm
+crw-rw----  1 system    camera        10,  55 2026-12-02 18:11 apusys
+crw-------  1 root      root         242,   0 2026-12-02 18:11 apusys_reviser
+crw-rw-rw-  1 root      root          10,  47 2026-12-02 18:11 ashmem
+crw-rw-rw-  1 root      root          10,  47 2026-12-02 18:11 ashmem32026971-c781-4655-84df-ae480b828e0d
+crw-------  1 root      root          10,  57 2026-12-02 18:11 atf_log
+crw-------  1 root      root          10,  56 2026-12-02 18:11 atf_raw_buf
+crw-r-----  1 media     media         10,  61 2026-12-02 18:11 audio_ipi
+lrwxrwxrwx  1 root      root               20 2026-12-02 18:11 binder -> /dev/binderfs/binder
+drwxr-xr-x  3 root      root                0 2026-12-02 18:11 binderfs
+drwxrwxr-x  3 system    system            100 2026-12-02 18:11 blkio
+drwxr-xr-x  6 root      root             2360 2026-12-02 18:11 block
+drwxr-xr-x  3 root      root               60 2026-12-02 18:11 boringssl
+crw-rw----  1 system    camera       239,   0 2026-12-02 18:11 camera-dip
+crw-rw----  1 system    camera       235,   0 2026-12-02 18:11 camera-dpe
+crw-rw----  1 system    camera       511,   0 2026-12-02 18:11 camera-fdvt
+crw-rw----  1 system    camera       238,   0 2026-12-02 18:11 camera-isp
+crw-rw----  1 system    camera       234,   0 2026-12-02 18:11 camera-mfb
+crw-rw----  1 system    camera       237,   0 2026-12-02 18:11 camera-rsc
+crw-rw----  1 system    camera       236,   0 2026-12-02 18:11 camera-wpe
+crw-rw----  1 system    camera       503,   0 2026-12-02 18:11 camera_eeprom0
+crw-rw----  1 system    camera       504,   0 2026-12-02 18:11 camera_eeprom1
+crw-rw----  1 system    camera       506,   0 2026-12-02 18:11 camera_eeprom2
+crw-rw----  1 system    camera       501,   0 2026-12-02 18:11 camera_eeprom4
+crw-rw----  1 system    camera       508,   0 2026-12-02 18:11 ccu
+drwx--x--x  2 system    system             60 2026-12-02 18:11 cgroup_info
+crw-------  1 root      root         493,   0 2026-12-02 18:11 charger_ftm
+crw-------  1 root      root         156,   0 2026-12-02 18:11 conn_dbg_dev
+crw-rw----  1 system    system       155,   0 2026-12-02 18:11 conn_pwr_dev
+crw-rw----  1 system    system       491,   0 2026-12-02 18:11 connfem
+crw-rw----  1 system    system       164,   0 2026-12-02 18:11 conninfra_dev
+crw-------  1 root      root           5,   1 2026-12-02 18:11 console
+crw-rw----  1 system    system        10,  44 2026-12-02 18:11 cpu_dma_latency
+crw-------  1 root      root          10,   0 2026-12-02 18:11 cpu_loading
+-r--r--r--  1 root      root               10 2026-12-02 18:11 cpu_variant:arm
+-r--r--r--  1 root      root               10 2026-12-02 18:11 cpu_variant:arm64
+dr-xr-xr-x 11 system    system              0 2026-12-02 18:11 cpuctl
+dr-xr-xr-x  8 system    system              0 2026-12-02 18:11 cpuset
+crw-------  1 root      root          10, 236 2026-12-02 18:11 device-mapper
+cr--r-----  1 root      system       196,   0 2026-12-02 18:11 devmap
+drwxr-xr-x  2 root      root               40 2026-12-02 18:11 dm-user
+drwxr-xr-x  2 root      root               60 2026-12-02 18:11 dri
+crw-------  1 root      root          10,  50 2026-12-02 18:11 eara-io
+crw-------  1 root      root         240,   0 2026-12-02 18:11 edma
+-rw-r--r--  1 logd      logd               24 2026-12-02 18:11 event-log-tags
+lrwxrwxrwx  1 root      root               13 2026-12-02 18:11 fd -> /proc/self/fd
+crw-rw----  1 system    camera       509,   0 2026-12-02 18:11 flashlight
+crw-rw----  1 media     media        487,   0 2026-12-02 18:11 fm
+drwxrwx---  2 root      system             40 2026-12-02 18:12 fscklogs
+crw-rw-rw-  1 root      root           1,   7 2026-12-02 18:11 full
+crw-------  1 root      root          10, 229 2026-12-02 18:11 fuse
+crw-rw----  1 bluetooth bluetooth    488,   0 2026-12-02 18:11 fw_log_bt
+crw-------  1 root      root         489,   0 2026-12-02 18:11 fw_log_btmcu
+crw-------  1 root      root         482,   0 2026-12-02 18:11 fw_log_ics
+crw-rw----  1 wifi      wifi         483,   0 2026-12-02 18:11 fw_log_wifi
+crw-------  1 root      root         490,   0 2026-12-02 18:11 fw_log_wifimcu
+lrwxrwxrwx  1 root      root               73 2026-12-02 18:11 gauge -> /sys/devices/platform/10026000.pwrap/10026000.pwrap:mt6359p/mt6359p-gauge
+crw-------  1 root      root         254,   0 2026-12-02 18:11 gpiochip0
+crw-rw----  1 gps       gps          485,   0 2026-12-02 18:11 gps_emi
+crw-rw----  1 gps       gps          486,   0 2026-12-02 18:11 gpsdl0
+crw-rw----  1 gps       gps          486,   1 2026-12-02 18:11 gpsdl1
+drwxr-xr-x  2 root      root               60 2026-12-02 18:11 graphics
+crw-rw----  1 system    system        10,  59 2026-12-02 18:11 gz_kree
+crw-rw----  1 system    system       251,   0 2026-12-02 18:11 hf_manager
+crw-------  1 root      root          10, 183 2026-12-02 18:11 hw_random
+lrwxrwxrwx  1 root      root               22 2026-12-02 18:11 hwbinder -> /dev/binderfs/hwbinder
+crw-------  1 root      root         246,   0 2026-12-02 18:11 iio:device0
+crw-------  1 root      root         246,   1 2026-12-02 18:11 iio:device1
+crw-------  1 root      root         246,   2 2026-12-02 18:11 iio:device2
+drwxr-xr-x  2 root      root              140 2026-12-02 18:11 input
+crw-rw-rw-  1 system    graphics      10,  63 2026-12-02 18:11 ion
+crw-------  1 root      root           1,  11 2026-12-02 18:11 kmsg
+crw--w--w-  1 root      root           1,  11 2026-12-02 18:11 kmsg_debug
+crw-------  1 root      root          10, 237 2026-12-02 18:11 loop-control
+crw-rw-rw-  1 root      root          10,  40 2026-12-02 18:11 mali0
+cr--r-----  1 root      system        10,  62 2026-12-02 18:11 mcupm
+crw-r-----  1 system    system        10,  58 2026-12-02 18:11 mdp_sync
+dr-xr-xr-x  4 root      root                0 2026-12-02 18:11 memcg
+crw-------  1 root      root          10,  41 2026-12-02 18:11 memory_bandwidth
+-rw-------  1 root      root                1 2026-12-02 18:11 mid_uart
+crw-------  1 root      root          10,  60 2026-12-02 18:11 mmp
+crw-r-----  1 system    system       249,   0 2026-12-02 18:11 mtk_mdp
+drwxr-xr-x  2 root      root               60 2026-12-02 18:11 net
+crw-------  1 root      root          10,  43 2026-12-02 18:11 network_latency
+crw-------  1 root      root          10,  42 2026-12-02 18:11 network_throughput
+crw-rw-rw-  1 root      root           1,   3 2026-12-02 18:11 null
+crw-------  1 root      root         244,   0 2026-12-02 18:11 pmic_ftm
+c-w--w--w-  1 root      log          253,   0 2026-12-02 18:11 pmsg0
+crw-rw----  1 radio     vpn          108,   0 2026-12-02 18:11 ppp
+crw-rw-rw-  1 root      radio          5,   2 2026-12-02 18:11 ptmx
+drwxr-xr-x  2 root      root                0 2026-12-02 18:11 pts
+crw-------  1 root      root           2,   0 2026-12-02 18:11 ptyp0
+crw-------  1 root      root           2,   1 2026-12-02 18:11 ptyp1
+crw-------  1 root      root           2,   2 2026-12-02 18:11 ptyp2
+crw-------  1 root      root           2,   3 2026-12-02 18:11 ptyp3
+crw-------  1 root      root           2,   4 2026-12-02 18:11 ptyp4
+crw-------  1 root      root           2,   5 2026-12-02 18:11 ptyp5
+crw-------  1 root      root           2,   6 2026-12-02 18:11 ptyp6
+crw-------  1 root      root           2,   7 2026-12-02 18:11 ptyp7
+crw-------  1 root      root           2,   8 2026-12-02 18:11 ptyp8
+crw-------  1 root      root           2,   9 2026-12-02 18:11 ptyp9
+crw-------  1 root      root           2,  10 2026-12-02 18:11 ptypa
+crw-------  1 root      root           2,  11 2026-12-02 18:11 ptypb
+crw-------  1 root      root           2,  12 2026-12-02 18:11 ptypc
+crw-------  1 root      root           2,  13 2026-12-02 18:11 ptypd
+crw-------  1 root      root           2,  14 2026-12-02 18:11 ptype
+crw-------  1 root      root           2,  15 2026-12-02 18:11 ptypf
+drwxrwx---  2 radio     radio              40 2026-12-02 18:11 radio
+crw-rw-rw-  1 root      root           1,   8 2026-12-02 18:11 random
+crw-------  1 root      root          10,  38 2026-12-02 18:11 retrostation_hdmi
+crw-------  1 root      root         494,   0 2026-12-02 18:11 rpmb0
+crwxrwxrwx  1 root      root           4,  65 2026-12-02 18:21 rscom
+srwxrwxrwx  1 root      root                0 2026-12-02 18:11 rsinput
+crw-rw-rw-  1 root      root          10,  48 2026-12-02 18:11 rstouch
+crw-r-----  1 system    system       248,   0 2026-12-02 18:11 rtc0
+cr--r-----  1 root      system        10,  45 2026-12-02 18:11 scp
+crw-rw----  1 root      system       182,   0 2026-12-02 18:11 sec
+crw-rw----  1 system    camera       510,   0 2026-12-02 18:11 seninf
+drwxr-xr-x  2 root      root              960 2026-12-02 18:11 snd
+drwxr-xr-x  3 root      root              540 2026-12-02 18:11 socket
+cr--r-----  1 root      system        10,  54 2026-12-02 18:11 sspm
+lrwxrwxrwx  1 root      root               15 2026-12-02 18:11 stderr -> /proc/self/fd/2
+lrwxrwxrwx  1 root      root               15 2026-12-02 18:11 stdin -> /proc/self/fd/0
+lrwxrwxrwx  1 root      root               15 2026-12-02 18:11 stdout -> /proc/self/fd/1
+crw-rw----  1 bluetooth bluetooth    192,   0 2026-12-02 18:11 stpbt
+dr-xr-xr-x 10 system    system              0 2026-12-02 18:11 stune
+drwxr-xr-x  4 system    system             80 2026-12-02 18:11 sys
+crw-rw----  1 root      system        10,  37 2026-12-02 18:11 touch
+crw-------  1 root      root          10,  49 2026-12-02 18:11 tpd_em_log
+crw-rw----  1 system    system       250,   0 2026-12-02 18:11 trusty-ipc-dev0
+crw-rw-rw-  1 root      root           5,   0 2026-12-02 18:11 tty
+crw-rw----  1 system    radio        507,   0 2026-12-02 18:11 ttyGS0
+crw-rw----  1 system    radio        507,   1 2026-12-02 18:11 ttyGS1
+crw-rw----  1 system    radio        507,   2 2026-12-02 18:11 ttyGS2
+crw-rw----  1 system    radio        507,   3 2026-12-02 18:11 ttyGS3
+crw-------  1 root      root           4,  64 2026-12-02 18:11 ttyS0
+crw-------  1 root      root           3,   0 2026-12-02 18:11 ttyp0
+crw-------  1 root      root           3,   1 2026-12-02 18:11 ttyp1
+crw-------  1 root      root           3,   2 2026-12-02 18:11 ttyp2
+crw-------  1 root      root           3,   3 2026-12-02 18:11 ttyp3
+crw-------  1 root      root           3,   4 2026-12-02 18:11 ttyp4
+crw-------  1 root      root           3,   5 2026-12-02 18:11 ttyp5
+crw-------  1 root      root           3,   6 2026-12-02 18:11 ttyp6
+crw-------  1 root      root           3,   7 2026-12-02 18:11 ttyp7
+crw-------  1 root      root           3,   8 2026-12-02 18:11 ttyp8
+crw-------  1 root      root           3,   9 2026-12-02 18:11 ttyp9
+crw-------  1 root      root           3,  10 2026-12-02 18:11 ttypa
+crw-------  1 root      root           3,  11 2026-12-02 18:11 ttypb
+crw-------  1 root      root           3,  12 2026-12-02 18:11 ttypc
+crw-------  1 root      root           3,  13 2026-12-02 18:11 ttypd
+crw-------  1 root      root           3,  14 2026-12-02 18:11 ttype
+crw-------  1 root      root           3,  15 2026-12-02 18:11 ttypf
+crw-rw----  1 system    vpn           10, 200 2026-12-02 18:11 tun
+crw-rw----  1 uhid      uhid          10, 239 2026-12-02 18:11 uhid
+crw-rw-rw-  1 system    net_bt_admin  10, 223 2026-12-02 18:11 uinput
+crw-rw-rw-  1 root      root           1,   9 2026-12-02 18:11 urandom
+drwxrwxr-x  5 shell     shell             100 2026-12-02 18:11 usb-ffs
+crw-rw----  1 root      usb           10,  36 2026-12-02 18:11 usb_accessory
+crw-rw----  1 media     system       499,   0 2026-12-02 18:11 vcu
+crw-rw----  1 media     system        81,   0 2026-12-02 18:11 video0
+crw-rw----  1 media     system        81,   1 2026-12-02 18:11 video1
+crw-rw----  1 camera    system        81,   2 2026-12-02 18:11 video2
+crw-rw----  1 camera    system        81,   3 2026-12-02 18:11 video3
+crw-rw----  1 camera    system        81,   4 2026-12-02 18:11 video4
+lrwxrwxrwx  1 root      root               23 2026-12-02 18:11 vndbinder -> /dev/binderfs/vndbinder
+crw-r-----  1 media     media         10,  39 2026-12-02 18:11 vow
+crw-------  1 root      root          10, 130 2026-12-02 18:11 watchdog
+crw-------  1 root      root         245,   0 2026-12-02 18:11 watchdog0
+crw-------  1 root      root          10,  35 2026-12-02 18:11 wlan
+crw-rw----  1 wifi      wifi         484,   0 2026-12-02 18:11 wmtWifi
+crw-rw-rw-  1 root      root           1,   5 2026-12-02 18:11 zero

@@ -1,0 +1,5 @@
+/system/app/RsMapping:
+total 2984
+drwxr-xr-x  2 root root    4096 2008-12-31 19:00 .
+drwxr-xr-x 27 root root    4096 2008-12-31 19:00 ..
+-rw-r--r--  1 root root 3044810 2008-12-31 19:00 RsMapping.apk

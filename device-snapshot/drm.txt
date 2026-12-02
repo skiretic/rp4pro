@@ -1,0 +1,4 @@
+/sys/class/drm/card0  
+/sys/class/drm/card0-DSI-1 connected 750x1334 
+/sys/class/drm/card0-Writeback-1 connected 4096x2160 4096x2160 2560x1600 
+/sys/class/drm/version  

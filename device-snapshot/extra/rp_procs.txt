@@ -1,0 +1,1090 @@
+1477 com.retroidpocket.rp3settings                                                                      
+total 0
+lr-x------ 1 root root 64 2026-12-02 18:25 100 -> /dev/ion
+lr-x------ 1 root root 64 2026-12-02 18:25 101 -> /proc/ged
+lrwx------ 1 root root 64 2026-12-02 18:25 102 -> /dev/binderfs/hwbinder
+l-wx------ 1 root root 64 2026-12-02 18:25 103 -> /sys/kernel/tracing/trace_marker
+lr-x------ 1 root root 64 2026-12-02 18:25 104 -> /proc/ged
+lrwx------ 1 root root 64 2026-12-02 18:25 108 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 111 -> anon_inode:[eventpoll]
+lr-x------ 1 root root 64 2026-12-02 18:25 3 -> pipe:[1001]
+l-wx------ 1 root root 64 2026-12-02 18:25 4 -> /sys/kernel/tracing/trace_marker
+lr-x------ 1 root root 64 2026-12-02 18:25 48 -> /dev/urandom
+lrwx------ 1 root root 64 2026-12-02 18:25 5 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 58 -> socket:[1002]
+lrwx------ 1 root root 64 2026-12-02 18:25 59 -> /dev/binderfs/binder
+l-wx------ 1 root root 64 2026-12-02 18:25 6 -> pipe:[1001]
+lrwx------ 1 root root 64 2026-12-02 18:25 60 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 61 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 62 -> socket:[34571]
+lrwx------ 1 root root 64 2026-12-02 18:25 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lrwx------ 1 root root 64 2026-12-02 18:25 67 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 68 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 69 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lrwx------ 1 root root 64 2026-12-02 18:25 70 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 71 -> socket:[34646]
+lrwx------ 1 root root 64 2026-12-02 18:25 72 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lrwx------ 1 root root 64 2026-12-02 18:25 74 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 75 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 76 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 77 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 78 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 79 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 80 -> socket:[34724]
+lrwx------ 1 root root 64 2026-12-02 18:25 81 -> socket:[34725]
+lr-x------ 1 root root 64 2026-12-02 18:25 82 -> /proc/perfmgr/perf_ioctl
+lrwx------ 1 root root 64 2026-12-02 18:25 83 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lrwx------ 1 root root 64 2026-12-02 18:25 84 -> socket:[34726]
+lrwx------ 1 root root 64 2026-12-02 18:25 85 -> socket:[34727]
+lr-x------ 1 root root 64 2026-12-02 18:25 88 -> /proc/ged
+lrwx------ 1 root root 64 2026-12-02 18:25 89 -> /dev/mali0
+lrwx------ 1 root root 64 2026-12-02 18:25 90 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 91 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 92 -> anon_inode:[eventfd]
+lr-x------ 1 root root 64 2026-12-02 18:25 93 -> /proc/ged
+lr-x------ 1 root root 64 2026-12-02 18:25 94 -> /proc/ged
+lrwx------ 1 root root 64 2026-12-02 18:25 95 -> /dev/binderfs/hwbinder
+lr-x------ 1 root root 64 2026-12-02 18:25 96 -> /proc/ged
+lr-x------ 1 root root 64 2026-12-02 18:25 97 -> anon_inode:malitl_1477_0xb400007a19afdb50
+lr-x------ 1 root root 64 2026-12-02 18:25 98 -> anon_inode:malitl_1477_0xb400007a79aebd28
+/system/lib64/aaudio-aidl-cpp.so
+/system/lib64/audioclient-types-aidl-cpp.so
+/system/lib64/audioflinger-aidl-cpp.so
+/system/lib64/audiopolicy-aidl-cpp.so
+/system/lib64/audiopolicy-types-aidl-cpp.so
+/system/lib64/av-types-aidl-cpp.so
+/system/lib64/capture_state_listener-aidl-cpp.so
+/system/lib64/effect-aidl-cpp.so
+/system/lib64/framework-permission-aidl-cpp.so
+/system/lib64/heapprofd_client_api.so
+/system/lib64/libETC1.so
+/system/lib64/libJpegOal.so
+/system/lib64/libOpenMAXAL.so
+/system/lib64/libOpenSLES.so
+/system/lib64/libRS.so
+/system/lib64/libRScpp.so
+/system/lib64/libSurfaceFlingerProp.so
+/system/lib64/libaaudio.so
+/system/lib64/libaaudio_internal.so
+/system/lib64/libactivitymanager_aidl.so
+/system/lib64/libamidi.so
+/system/lib64/libappfuse.so
+/system/lib64/libartpalette-system.so
+/system/lib64/libasyncio.so
+/system/lib64/libbacktrace.so
+/system/lib64/libbase.so
+/system/lib64/libbattery.so
+/system/lib64/libbinder.so
+/system/lib64/libbinder_ndk.so
+/system/lib64/libbpf_bcc.so
+/system/lib64/libbpf_minimal.so
+/system/lib64/libbufferhub.so
+/system/lib64/libbufferhubqueue.so
+/system/lib64/libc++.so
+/system/lib64/libcgrouprc.so
+/system/lib64/libcompiler_rt.so
+/system/lib64/libcrypto.so
+/system/lib64/libcutils.so
+/system/lib64/libdataloader.so
+/system/lib64/libdatasource.so
+/system/lib64/libdebuggerd_client.so
+/system/lib64/libdisp_dejitter.so
+/system/lib64/libdmabufheap.so
+/system/lib64/libdng_sdk.so
+/system/lib64/libexpat.so
+/system/lib64/libfmq.so
+/system/lib64/libft2.so
+/system/lib64/libged_kpi.so
+/system/lib64/libged_sys.so
+/system/lib64/libgpud_sys.so
+/system/lib64/libgralloc_extra_sys.so
+/system/lib64/libgralloctypes.so
+/system/lib64/libgraphicsenv.so
+/system/lib64/libhardware.so
+/system/lib64/libhardware_legacy.so
+/system/lib64/libharfbuzz_ng.so
+/system/lib64/libheif.so
+/system/lib64/libhidl-gen-utils.so
+/system/lib64/libhidlallocatorutils.so
+/system/lib64/libhidlbase.so
+/system/lib64/libhidlmemory.so
+/system/lib64/libimg_utils.so
+/system/lib64/libincfs.so
+/system/lib64/libinput.so
+/system/lib64/libion.so
+/system/lib64/libjnigraphics.so
+/system/lib64/libjpeg-alpha-oal.so
+/system/lib64/libjpeg-alpha.so
+/system/lib64/libjpeg.so
+/system/lib64/liblog.so
+/system/lib64/liblz4.so
+/system/lib64/liblzma.so
+/system/lib64/libmeminfo.so
+/system/lib64/libmemtrack.so
+/system/lib64/libmemunreachable.so
+/system/lib64/libminikin.so
+/system/lib64/libmtp.so
+/system/lib64/libnativebridge_lazy.so
+/system/lib64/libnativedisplay.so
+/system/lib64/libnativeloader_lazy.so
+/system/lib64/libnativewindow.so
+/system/lib64/libnblog.so
+/system/lib64/libnetd_client.so
+/system/lib64/libnetdutils.so
+/system/lib64/libpackagelistparser.so
+/system/lib64/libpcre2.so
+/system/lib64/libpdfium.so
+/system/lib64/libpdx_default_transport.so
+/system/lib64/libperfctl.so
+/system/lib64/libpermission.so
+/system/lib64/libpiex.so
+/system/lib64/libpng.so
+/system/lib64/libpowermanager.so
+/system/lib64/libprocessgroup.so
+/system/lib64/libprocinfo.so
+/system/lib64/libprotobuf-cpp-full.so
+/system/lib64/libprotobuf-cpp-lite.so
+/system/lib64/librs_jni.so
+/system/lib64/librtp_jni.so
+/system/lib64/libselinux.so
+/system/lib64/libsensor.so
+/system/lib64/libsf_cpupolicy.so
+/system/lib64/libsfplugin_ccodec.so
+/system/lib64/libsfplugin_ccodec_utils.so
+/system/lib64/libshmemcompat.so
+/system/lib64/libshmemutil.so
+/system/lib64/libsonivox.so
+/system/lib64/libsoundpool.so
+/system/lib64/libspeexresampler.so
+/system/lib64/libsqlite.so
+/system/lib64/libssl.so
+/system/lib64/libstagefright.so
+/system/lib64/libstagefright_amrnb_common.so
+/system/lib64/libstagefright_bufferpool@2.0.1.so
+/system/lib64/libstagefright_bufferqueue_helper.so
+/system/lib64/libstagefright_codecbase.so
+/system/lib64/libstagefright_foundation.so
+/system/lib64/libstagefright_framecapture_utils.so
+/system/lib64/libstagefright_http_support.so
+/system/lib64/libstagefright_omx.so
+/system/lib64/libstagefright_omx_utils.so
+/system/lib64/libstagefright_surface_utils.so
+/system/lib64/libstagefright_xmlparser.so
+/system/lib64/libstdc++.so
+/system/lib64/libsync.so
+/system/lib64/libtimeinstate.so
+/system/lib64/libtinyxml2.so
+/system/lib64/libtombstoned_client.so
+/system/lib64/libui.so
+/system/lib64/libunwindstack.so
+/system/lib64/libusbhost.so
+/system/lib64/libutils.so
+/system/lib64/libutilscallstack.so
+/system/lib64/libvintf.so
+/system/lib64/libvndksupport.so
+/system/lib64/libvulkan.so
+/system/lib64/libwebviewchromium_loader.so
+/system/lib64/libwebviewchromium_plat_support.so
+/system/lib64/libwilhelm.so
+/system/lib64/libxml2.so
+/system/lib64/libz.so
+/system/lib64/libziparchive.so
+/system/lib64/mediametricsservice-aidl-cpp.so
+/system/lib64/packagemanager_aidl-cpp.so
+/system/lib64/server_configurable_flags.so
+/system/lib64/shared-file-region-aidl-cpp.so
+/system/lib64/spatializer-aidl-cpp.so
+/system/lib64/vendor.mediatek.hardware.mms@1.0.so
+/system/lib64/vendor.mediatek.hardware.mms@1.1.so
+/system/lib64/vendor.mediatek.hardware.mms@1.2.so
+/system/lib64/vendor.mediatek.hardware.mms@1.3.so
+/vendor/lib64/egl/libGLES_meow.so
+/vendor/lib64/egl/libMEOW_data.so
+/vendor/lib64/egl/libMEOW_qt.so
+/vendor/lib64/egl/mt6893/libGLES_mali.so
+/vendor/lib64/hw/mt6893/android.hardware.graphics.mapper@4.0-impl-mediatek.so
+/vendor/lib64/libaal_mtk.so
+/vendor/lib64/libdrm.so
+/vendor/lib64/libged.so
+/vendor/lib64/libgpu_aux.so
+/vendor/lib64/libgpud.so
+/vendor/lib64/libgralloc_extra.so
+/vendor/lib64/libgralloc_metadata.so
+/vendor/lib64/libgralloctypes_mtk.so
+/vendor/lib64/libion_mtk.so
+/vendor/lib64/libion_ulit.so
+/vendor/lib64/libladder.so
+/vendor/lib64/libpq_cust_base.so
+/vendor/lib64/mt6893/arm.graphics-V1-ndk_platform.so
+/vendor/lib64/mt6893/libaiselector.so
+/vendor/lib64/mt6893/libdpframework.so
+/vendor/lib64/mt6893/libpq_prot.so
+/vendor/lib64/vendor.mediatek.hardware.mmagent@1.0.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.0.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.1.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.2.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.3.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.4.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.5.so
+/vendor/lib64/vendor.mediatek.hardware.pq@2.0.so
+1484 com.rp.mapping                                                                                     
+total 0
+lrwx------ 1 root root 64 2026-12-02 18:25 0 -> /dev/rscom
+lr-x------ 1 root root 64 2026-12-02 18:25 3 -> pipe:[31383]
+l-wx------ 1 root root 64 2026-12-02 18:25 4 -> /sys/kernel/tracing/trace_marker
+lr-x------ 1 root root 64 2026-12-02 18:25 48 -> /dev/urandom
+lrwx------ 1 root root 64 2026-12-02 18:25 58 -> socket:[31384]
+lrwx------ 1 root root 64 2026-12-02 18:25 59 -> /dev/binderfs/binder
+l-wx------ 1 root root 64 2026-12-02 18:25 6 -> pipe:[31383]
+lrwx------ 1 root root 64 2026-12-02 18:25 60 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 61 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 62 -> socket:[31405]
+lrwx------ 1 root root 64 2026-12-02 18:25 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lrwx------ 1 root root 64 2026-12-02 18:25 67 -> socket:[34641]
+lrwx------ 1 root root 64 2026-12-02 18:25 68 -> anon_inode:[eventpoll]
+lr-x------ 1 root root 64 2026-12-02 18:25 69 -> /dev/input
+lr-x------ 1 root root 64 2026-12-02 18:25 70 -> pipe:[34642]
+l-wx------ 1 root root 64 2026-12-02 18:25 71 -> pipe:[34642]
+lrwx------ 1 root root 64 2026-12-02 18:25 72 -> /dev/rscom
+l-wx------ 1 root root 64 2026-12-02 18:25 73 -> /dev/uinput
+lrwx------ 1 root root 64 2026-12-02 18:25 74 -> /dev/input/event0
+lrwx------ 1 root root 64 2026-12-02 18:25 75 -> /dev/input/event2
+lrwx------ 1 root root 64 2026-12-02 18:25 76 -> /dev/input/event1
+lr-x------ 1 root root 64 2026-12-02 18:25 77 -> anon_inode:inotify
+l-wx------ 1 root root 64 2026-12-02 18:25 78 -> /dev/uinput
+lrwx------ 1 root root 64 2026-12-02 18:25 79 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 80 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 81 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 82 -> /dev/input/event4
+/system/lib64/aaudio-aidl-cpp.so
+/system/lib64/audioclient-types-aidl-cpp.so
+/system/lib64/audioflinger-aidl-cpp.so
+/system/lib64/audiopolicy-aidl-cpp.so
+/system/lib64/audiopolicy-types-aidl-cpp.so
+/system/lib64/av-types-aidl-cpp.so
+/system/lib64/capture_state_listener-aidl-cpp.so
+/system/lib64/effect-aidl-cpp.so
+/system/lib64/framework-permission-aidl-cpp.so
+/system/lib64/heapprofd_client_api.so
+/system/lib64/libETC1.so
+/system/lib64/libJpegOal.so
+/system/lib64/libOpenMAXAL.so
+/system/lib64/libOpenSLES.so
+/system/lib64/libRS.so
+/system/lib64/libRScpp.so
+/system/lib64/libSurfaceFlingerProp.so
+/system/lib64/libaaudio.so
+/system/lib64/libaaudio_internal.so
+/system/lib64/libactivitymanager_aidl.so
+/system/lib64/libamidi.so
+/system/lib64/libappfuse.so
+/system/lib64/libartpalette-system.so
+/system/lib64/libasyncio.so
+/system/lib64/libbacktrace.so
+/system/lib64/libbase.so
+/system/lib64/libbattery.so
+/system/lib64/libbinder.so
+/system/lib64/libbinder_ndk.so
+/system/lib64/libbpf_bcc.so
+/system/lib64/libbpf_minimal.so
+/system/lib64/libbufferhub.so
+/system/lib64/libbufferhubqueue.so
+/system/lib64/libc++.so
+/system/lib64/libcgrouprc.so
+/system/lib64/libcompiler_rt.so
+/system/lib64/libcrypto.so
+/system/lib64/libcutils.so
+/system/lib64/libdataloader.so
+/system/lib64/libdatasource.so
+/system/lib64/libdebuggerd_client.so
+/system/lib64/libdmabufheap.so
+/system/lib64/libdng_sdk.so
+/system/lib64/libexpat.so
+/system/lib64/libfmq.so
+/system/lib64/libft2.so
+/system/lib64/libged_kpi.so
+/system/lib64/libged_sys.so
+/system/lib64/libgpud_sys.so
+/system/lib64/libgralloc_extra_sys.so
+/system/lib64/libgralloctypes.so
+/system/lib64/libgraphicsenv.so
+/system/lib64/libhardware.so
+/system/lib64/libhardware_legacy.so
+/system/lib64/libharfbuzz_ng.so
+/system/lib64/libheif.so
+/system/lib64/libhidl-gen-utils.so
+/system/lib64/libhidlallocatorutils.so
+/system/lib64/libhidlbase.so
+/system/lib64/libhidlmemory.so
+/system/lib64/libimg_utils.so
+/system/lib64/libincfs.so
+/system/lib64/libinput.so
+/system/lib64/libion.so
+/system/lib64/libjnigraphics.so
+/system/lib64/libjpeg-alpha-oal.so
+/system/lib64/libjpeg-alpha.so
+/system/lib64/libjpeg.so
+/system/lib64/liblog.so
+/system/lib64/liblz4.so
+/system/lib64/liblzma.so
+/system/lib64/libmeminfo.so
+/system/lib64/libmemtrack.so
+/system/lib64/libmemunreachable.so
+/system/lib64/libminikin.so
+/system/lib64/libmtp.so
+/system/lib64/libnativebridge_lazy.so
+/system/lib64/libnativedisplay.so
+/system/lib64/libnativeloader_lazy.so
+/system/lib64/libnativewindow.so
+/system/lib64/libnblog.so
+/system/lib64/libnetd_client.so
+/system/lib64/libnetdutils.so
+/system/lib64/libpackagelistparser.so
+/system/lib64/libpcre2.so
+/system/lib64/libpdfium.so
+/system/lib64/libpdx_default_transport.so
+/system/lib64/libpermission.so
+/system/lib64/libpiex.so
+/system/lib64/libpng.so
+/system/lib64/libpowermanager.so
+/system/lib64/libprocessgroup.so
+/system/lib64/libprocinfo.so
+/system/lib64/libprotobuf-cpp-full.so
+/system/lib64/libprotobuf-cpp-lite.so
+/system/lib64/librs_jni.so
+/system/lib64/librtp_jni.so
+/system/lib64/libselinux.so
+/system/lib64/libsensor.so
+/system/lib64/libsf_cpupolicy.so
+/system/lib64/libsfplugin_ccodec.so
+/system/lib64/libsfplugin_ccodec_utils.so
+/system/lib64/libshmemcompat.so
+/system/lib64/libshmemutil.so
+/system/lib64/libsonivox.so
+/system/lib64/libsoundpool.so
+/system/lib64/libspeexresampler.so
+/system/lib64/libsqlite.so
+/system/lib64/libssl.so
+/system/lib64/libstagefright.so
+/system/lib64/libstagefright_amrnb_common.so
+/system/lib64/libstagefright_bufferpool@2.0.1.so
+/system/lib64/libstagefright_bufferqueue_helper.so
+/system/lib64/libstagefright_codecbase.so
+/system/lib64/libstagefright_foundation.so
+/system/lib64/libstagefright_framecapture_utils.so
+/system/lib64/libstagefright_http_support.so
+/system/lib64/libstagefright_omx.so
+/system/lib64/libstagefright_omx_utils.so
+/system/lib64/libstagefright_surface_utils.so
+/system/lib64/libstagefright_xmlparser.so
+/system/lib64/libstdc++.so
+/system/lib64/libsync.so
+/system/lib64/libtimeinstate.so
+/system/lib64/libtinyxml2.so
+/system/lib64/libtombstoned_client.so
+/system/lib64/libui.so
+/system/lib64/libunwindstack.so
+/system/lib64/libusbhost.so
+/system/lib64/libutils.so
+/system/lib64/libutilscallstack.so
+/system/lib64/libvintf.so
+/system/lib64/libvndksupport.so
+/system/lib64/libvulkan.so
+/system/lib64/libwebviewchromium_loader.so
+/system/lib64/libwebviewchromium_plat_support.so
+/system/lib64/libwilhelm.so
+/system/lib64/libxml2.so
+/system/lib64/libz.so
+/system/lib64/libziparchive.so
+/system/lib64/mediametricsservice-aidl-cpp.so
+/system/lib64/packagemanager_aidl-cpp.so
+/system/lib64/server_configurable_flags.so
+/system/lib64/shared-file-region-aidl-cpp.so
+/system/lib64/spatializer-aidl-cpp.so
+/system/lib64/vendor.mediatek.hardware.mms@1.0.so
+/system/lib64/vendor.mediatek.hardware.mms@1.1.so
+/system/lib64/vendor.mediatek.hardware.mms@1.2.so
+/system/lib64/vendor.mediatek.hardware.mms@1.3.so
+/vendor/lib64/egl/libGLES_meow.so
+/vendor/lib64/egl/libMEOW_data.so
+/vendor/lib64/egl/libMEOW_qt.so
+/vendor/lib64/egl/mt6893/libGLES_mali.so
+/vendor/lib64/hw/mt6893/android.hardware.graphics.mapper@4.0-impl-mediatek.so
+/vendor/lib64/libaal_mtk.so
+/vendor/lib64/libdrm.so
+/vendor/lib64/libged.so
+/vendor/lib64/libgpu_aux.so
+/vendor/lib64/libgpud.so
+/vendor/lib64/libgralloc_extra.so
+/vendor/lib64/libgralloc_metadata.so
+/vendor/lib64/libgralloctypes_mtk.so
+/vendor/lib64/libion_mtk.so
+/vendor/lib64/libion_ulit.so
+/vendor/lib64/libladder.so
+/vendor/lib64/libpq_cust_base.so
+/vendor/lib64/mt6893/arm.graphics-V1-ndk_platform.so
+/vendor/lib64/mt6893/libaiselector.so
+/vendor/lib64/mt6893/libdpframework.so
+/vendor/lib64/mt6893/libpq_prot.so
+/vendor/lib64/vendor.mediatek.hardware.mmagent@1.0.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.0.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.1.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.2.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.3.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.4.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.5.so
+/vendor/lib64/vendor.mediatek.hardware.pq@2.0.so
+1497 com.retroidpocket.gameassistant                                                                    
+total 0
+lr-x------ 1 root root 64 2026-12-02 18:25 100 -> anon_inode:sync_file
+lr-x------ 1 root root 64 2026-12-02 18:25 101 -> /dev/ion
+lr-x------ 1 root root 64 2026-12-02 18:25 102 -> /proc/ged
+lrwx------ 1 root root 64 2026-12-02 18:25 103 -> /dev/binderfs/hwbinder
+l-wx------ 1 root root 64 2026-12-02 18:25 104 -> /sys/kernel/tracing/trace_marker
+lrwx------ 1 root root 64 2026-12-02 18:25 105 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 106 -> socket:[44820]
+lr-x------ 1 root root 64 2026-12-02 18:25 107 -> anon_inode:sync_file
+lr-x------ 1 root root 64 2026-12-02 18:25 108 -> anon_inode:gralloc_extra
+lrwx------ 1 root root 64 2026-12-02 18:25 109 -> /dmabuf:Gralloc
+lrwx------ 1 root root 64 2026-12-02 18:25 110 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lr-x------ 1 root root 64 2026-12-02 18:25 111 -> anon_inode:gralloc_extra
+lrwx------ 1 root root 64 2026-12-02 18:25 112 -> /dmabuf:Gralloc
+lr-x------ 1 root root 64 2026-12-02 18:25 113 -> /dev/ion
+lrwx------ 1 root root 64 2026-12-02 18:25 114 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lr-x------ 1 root root 64 2026-12-02 18:25 115 -> anon_inode:gralloc_extra
+lrwx------ 1 root root 64 2026-12-02 18:25 116 -> /dmabuf:Gralloc
+lr-x------ 1 root root 64 2026-12-02 18:25 117 -> /proc/ged
+lrwx------ 1 root root 64 2026-12-02 18:25 118 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lr-x------ 1 root root 64 2026-12-02 18:25 3 -> pipe:[31385]
+l-wx------ 1 root root 64 2026-12-02 18:25 4 -> /sys/kernel/tracing/trace_marker
+lr-x------ 1 root root 64 2026-12-02 18:25 48 -> /dev/urandom
+lr-x------ 1 root root 64 2026-12-02 18:25 5 -> anon_inode:malitl_1497_0xb400007a79b34a90
+lrwx------ 1 root root 64 2026-12-02 18:25 58 -> socket:[31386]
+lrwx------ 1 root root 64 2026-12-02 18:25 59 -> /dev/binderfs/binder
+l-wx------ 1 root root 64 2026-12-02 18:25 6 -> pipe:[31385]
+lrwx------ 1 root root 64 2026-12-02 18:25 60 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 61 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 62 -> socket:[35040]
+lrwx------ 1 root root 64 2026-12-02 18:25 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lrwx------ 1 root root 64 2026-12-02 18:25 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lrwx------ 1 root root 64 2026-12-02 18:25 67 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 68 -> /data/user_de/0/com.retroidpocket.gameassistant/databases/configs.db
+lrwx------ 1 root root 64 2026-12-02 18:25 69 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 70 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 71 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 72 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 73 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lrwx------ 1 root root 64 2026-12-02 18:25 75 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 76 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 77 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 78 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 79 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 80 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 81 -> socket:[34710]
+lrwx------ 1 root root 64 2026-12-02 18:25 82 -> socket:[34711]
+lr-x------ 1 root root 64 2026-12-02 18:25 83 -> /proc/perfmgr/perf_ioctl
+lr-x------ 1 root root 64 2026-12-02 18:25 84 -> /dev/ion
+lrwx------ 1 root root 64 2026-12-02 18:25 85 -> socket:[34712]
+lrwx------ 1 root root 64 2026-12-02 18:25 86 -> socket:[34713]
+lrwx------ 1 root root 64 2026-12-02 18:25 87 -> socket:[37858]
+lrwx------ 1 root root 64 2026-12-02 18:25 88 -> socket:[48656]
+lr-x------ 1 root root 64 2026-12-02 18:25 89 -> /proc/ged
+lrwx------ 1 root root 64 2026-12-02 18:25 90 -> /dev/mali0
+lrwx------ 1 root root 64 2026-12-02 18:25 91 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 92 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 93 -> anon_inode:[eventfd]
+lr-x------ 1 root root 64 2026-12-02 18:25 94 -> /proc/ged
+lr-x------ 1 root root 64 2026-12-02 18:25 95 -> /proc/ged
+lrwx------ 1 root root 64 2026-12-02 18:25 96 -> /dev/binderfs/hwbinder
+lr-x------ 1 root root 64 2026-12-02 18:25 97 -> anon_inode:malitl_1497_0xb400007a19b1d110
+lr-x------ 1 root root 64 2026-12-02 18:25 98 -> anon_inode:malitl_1497_0xb400007a79b0e9a8
+lr-x------ 1 root root 64 2026-12-02 18:25 99 -> /proc/ged
+/system/lib64/aaudio-aidl-cpp.so
+/system/lib64/audioclient-types-aidl-cpp.so
+/system/lib64/audioflinger-aidl-cpp.so
+/system/lib64/audiopolicy-aidl-cpp.so
+/system/lib64/audiopolicy-types-aidl-cpp.so
+/system/lib64/av-types-aidl-cpp.so
+/system/lib64/capture_state_listener-aidl-cpp.so
+/system/lib64/effect-aidl-cpp.so
+/system/lib64/framework-permission-aidl-cpp.so
+/system/lib64/heapprofd_client_api.so
+/system/lib64/libETC1.so
+/system/lib64/libJpegOal.so
+/system/lib64/libOpenMAXAL.so
+/system/lib64/libOpenSLES.so
+/system/lib64/libRS.so
+/system/lib64/libRScpp.so
+/system/lib64/libSurfaceFlingerProp.so
+/system/lib64/libaaudio.so
+/system/lib64/libaaudio_internal.so
+/system/lib64/libactivitymanager_aidl.so
+/system/lib64/libamidi.so
+/system/lib64/libappfuse.so
+/system/lib64/libartpalette-system.so
+/system/lib64/libasyncio.so
+/system/lib64/libbacktrace.so
+/system/lib64/libbase.so
+/system/lib64/libbattery.so
+/system/lib64/libbinder.so
+/system/lib64/libbinder_ndk.so
+/system/lib64/libbpf_bcc.so
+/system/lib64/libbpf_minimal.so
+/system/lib64/libbufferhub.so
+/system/lib64/libbufferhubqueue.so
+/system/lib64/libc++.so
+/system/lib64/libcgrouprc.so
+/system/lib64/libcompiler_rt.so
+/system/lib64/libcrypto.so
+/system/lib64/libcutils.so
+/system/lib64/libdataloader.so
+/system/lib64/libdatasource.so
+/system/lib64/libdebuggerd_client.so
+/system/lib64/libdisp_dejitter.so
+/system/lib64/libdmabufheap.so
+/system/lib64/libdng_sdk.so
+/system/lib64/libexpat.so
+/system/lib64/libfmq.so
+/system/lib64/libft2.so
+/system/lib64/libged_kpi.so
+/system/lib64/libged_sys.so
+/system/lib64/libgpud_sys.so
+/system/lib64/libgralloc_extra_sys.so
+/system/lib64/libgralloctypes.so
+/system/lib64/libgraphicsenv.so
+/system/lib64/libhardware.so
+/system/lib64/libhardware_legacy.so
+/system/lib64/libharfbuzz_ng.so
+/system/lib64/libheif.so
+/system/lib64/libhidl-gen-utils.so
+/system/lib64/libhidlallocatorutils.so
+/system/lib64/libhidlbase.so
+/system/lib64/libhidlmemory.so
+/system/lib64/libimg_utils.so
+/system/lib64/libincfs.so
+/system/lib64/libinput.so
+/system/lib64/libion.so
+/system/lib64/libjnigraphics.so
+/system/lib64/libjpeg-alpha-oal.so
+/system/lib64/libjpeg-alpha.so
+/system/lib64/libjpeg.so
+/system/lib64/liblog.so
+/system/lib64/liblz4.so
+/system/lib64/liblzma.so
+/system/lib64/libmeminfo.so
+/system/lib64/libmemtrack.so
+/system/lib64/libmemunreachable.so
+/system/lib64/libminikin.so
+/system/lib64/libmtp.so
+/system/lib64/libnativebridge_lazy.so
+/system/lib64/libnativedisplay.so
+/system/lib64/libnativeloader_lazy.so
+/system/lib64/libnativewindow.so
+/system/lib64/libnblog.so
+/system/lib64/libnetd_client.so
+/system/lib64/libnetdutils.so
+/system/lib64/libpackagelistparser.so
+/system/lib64/libpcre2.so
+/system/lib64/libpdfium.so
+/system/lib64/libpdx_default_transport.so
+/system/lib64/libperfctl.so
+/system/lib64/libpermission.so
+/system/lib64/libpiex.so
+/system/lib64/libpng.so
+/system/lib64/libpowermanager.so
+/system/lib64/libprocessgroup.so
+/system/lib64/libprocinfo.so
+/system/lib64/libprotobuf-cpp-full.so
+/system/lib64/libprotobuf-cpp-lite.so
+/system/lib64/librs_jni.so
+/system/lib64/librtp_jni.so
+/system/lib64/libselinux.so
+/system/lib64/libsensor.so
+/system/lib64/libsf_cpupolicy.so
+/system/lib64/libsfplugin_ccodec.so
+/system/lib64/libsfplugin_ccodec_utils.so
+/system/lib64/libshmemcompat.so
+/system/lib64/libshmemutil.so
+/system/lib64/libsonivox.so
+/system/lib64/libsoundpool.so
+/system/lib64/libspeexresampler.so
+/system/lib64/libsqlite.so
+/system/lib64/libssl.so
+/system/lib64/libstagefright.so
+/system/lib64/libstagefright_amrnb_common.so
+/system/lib64/libstagefright_bufferpool@2.0.1.so
+/system/lib64/libstagefright_bufferqueue_helper.so
+/system/lib64/libstagefright_codecbase.so
+/system/lib64/libstagefright_foundation.so
+/system/lib64/libstagefright_framecapture_utils.so
+/system/lib64/libstagefright_http_support.so
+/system/lib64/libstagefright_omx.so
+/system/lib64/libstagefright_omx_utils.so
+/system/lib64/libstagefright_surface_utils.so
+/system/lib64/libstagefright_xmlparser.so
+/system/lib64/libstdc++.so
+/system/lib64/libsync.so
+/system/lib64/libtimeinstate.so
+/system/lib64/libtinyxml2.so
+/system/lib64/libtombstoned_client.so
+/system/lib64/libui.so
+/system/lib64/libunwindstack.so
+/system/lib64/libusbhost.so
+/system/lib64/libutils.so
+/system/lib64/libutilscallstack.so
+/system/lib64/libvintf.so
+/system/lib64/libvndksupport.so
+/system/lib64/libvulkan.so
+/system/lib64/libwebviewchromium_loader.so
+/system/lib64/libwebviewchromium_plat_support.so
+/system/lib64/libwilhelm.so
+/system/lib64/libxml2.so
+/system/lib64/libz.so
+/system/lib64/libziparchive.so
+/system/lib64/mediametricsservice-aidl-cpp.so
+/system/lib64/packagemanager_aidl-cpp.so
+/system/lib64/server_configurable_flags.so
+/system/lib64/shared-file-region-aidl-cpp.so
+/system/lib64/spatializer-aidl-cpp.so
+/system/lib64/vendor.mediatek.hardware.mms@1.0.so
+/system/lib64/vendor.mediatek.hardware.mms@1.1.so
+/system/lib64/vendor.mediatek.hardware.mms@1.2.so
+/system/lib64/vendor.mediatek.hardware.mms@1.3.so
+/vendor/lib64/egl/libGLES_meow.so
+/vendor/lib64/egl/libMEOW_data.so
+/vendor/lib64/egl/libMEOW_qt.so
+/vendor/lib64/egl/mt6893/libGLES_mali.so
+/vendor/lib64/hw/mt6893/android.hardware.graphics.mapper@4.0-impl-mediatek.so
+/vendor/lib64/libaal_mtk.so
+/vendor/lib64/libdrm.so
+/vendor/lib64/libged.so
+/vendor/lib64/libgpu_aux.so
+/vendor/lib64/libgpud.so
+/vendor/lib64/libgralloc_extra.so
+/vendor/lib64/libgralloc_metadata.so
+/vendor/lib64/libgralloctypes_mtk.so
+/vendor/lib64/libion_mtk.so
+/vendor/lib64/libion_ulit.so
+/vendor/lib64/libladder.so
+/vendor/lib64/libpq_cust_base.so
+/vendor/lib64/mt6893/arm.graphics-V1-ndk_platform.so
+/vendor/lib64/mt6893/libaiselector.so
+/vendor/lib64/mt6893/libdpframework.so
+/vendor/lib64/mt6893/libpq_prot.so
+/vendor/lib64/vendor.mediatek.hardware.mmagent@1.0.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.0.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.1.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.2.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.3.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.4.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.5.so
+/vendor/lib64/vendor.mediatek.hardware.pq@2.0.so
+1785 com.rp.factorytest                                                                                 
+total 0
+lr-x------ 1 root root 64 2026-12-02 18:25 3 -> pipe:[37809]
+l-wx------ 1 root root 64 2026-12-02 18:25 4 -> /sys/kernel/tracing/trace_marker
+lr-x------ 1 root root 64 2026-12-02 18:25 48 -> /dev/urandom
+lrwx------ 1 root root 64 2026-12-02 18:25 58 -> socket:[37810]
+lrwx------ 1 root root 64 2026-12-02 18:25 59 -> /dev/binderfs/binder
+l-wx------ 1 root root 64 2026-12-02 18:25 6 -> pipe:[37809]
+lrwx------ 1 root root 64 2026-12-02 18:25 60 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 61 -> anon_inode:[eventpoll]
+lrwx------ 1 root root 64 2026-12-02 18:25 62 -> socket:[34768]
+lrwx------ 1 root root 64 2026-12-02 18:25 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+lrwx------ 1 root root 64 2026-12-02 18:25 67 -> anon_inode:[eventfd]
+lrwx------ 1 root root 64 2026-12-02 18:25 68 -> anon_inode:[eventpoll]
+/system/lib64/aaudio-aidl-cpp.so
+/system/lib64/audioclient-types-aidl-cpp.so
+/system/lib64/audioflinger-aidl-cpp.so
+/system/lib64/audiopolicy-aidl-cpp.so
+/system/lib64/audiopolicy-types-aidl-cpp.so
+/system/lib64/av-types-aidl-cpp.so
+/system/lib64/capture_state_listener-aidl-cpp.so
+/system/lib64/effect-aidl-cpp.so
+/system/lib64/framework-permission-aidl-cpp.so
+/system/lib64/heapprofd_client_api.so
+/system/lib64/libETC1.so
+/system/lib64/libJpegOal.so
+/system/lib64/libOpenMAXAL.so
+/system/lib64/libOpenSLES.so
+/system/lib64/libRS.so
+/system/lib64/libRScpp.so
+/system/lib64/libSurfaceFlingerProp.so
+/system/lib64/libaaudio.so
+/system/lib64/libaaudio_internal.so
+/system/lib64/libactivitymanager_aidl.so
+/system/lib64/libamidi.so
+/system/lib64/libappfuse.so
+/system/lib64/libartpalette-system.so
+/system/lib64/libasyncio.so
+/system/lib64/libbacktrace.so
+/system/lib64/libbase.so
+/system/lib64/libbattery.so
+/system/lib64/libbinder.so
+/system/lib64/libbinder_ndk.so
+/system/lib64/libbpf_bcc.so
+/system/lib64/libbpf_minimal.so
+/system/lib64/libbufferhub.so
+/system/lib64/libbufferhubqueue.so
+/system/lib64/libc++.so
+/system/lib64/libcgrouprc.so
+/system/lib64/libcompiler_rt.so
+/system/lib64/libcrypto.so
+/system/lib64/libcutils.so
+/system/lib64/libdataloader.so
+/system/lib64/libdatasource.so
+/system/lib64/libdebuggerd_client.so
+/system/lib64/libdmabufheap.so
+/system/lib64/libdng_sdk.so
+/system/lib64/libexpat.so
+/system/lib64/libfmq.so
+/system/lib64/libft2.so
+/system/lib64/libged_kpi.so
+/system/lib64/libged_sys.so
+/system/lib64/libgpud_sys.so
+/system/lib64/libgralloc_extra_sys.so
+/system/lib64/libgralloctypes.so
+/system/lib64/libgraphicsenv.so
+/system/lib64/libhardware.so
+/system/lib64/libhardware_legacy.so
+/system/lib64/libharfbuzz_ng.so
+/system/lib64/libheif.so
+/system/lib64/libhidl-gen-utils.so
+/system/lib64/libhidlallocatorutils.so
+/system/lib64/libhidlbase.so
+/system/lib64/libhidlmemory.so
+/system/lib64/libimg_utils.so
+/system/lib64/libincfs.so
+/system/lib64/libinput.so
+/system/lib64/libion.so
+/system/lib64/libjnigraphics.so
+/system/lib64/libjpeg-alpha-oal.so
+/system/lib64/libjpeg-alpha.so
+/system/lib64/libjpeg.so
+/system/lib64/liblog.so
+/system/lib64/liblz4.so
+/system/lib64/liblzma.so
+/system/lib64/libmeminfo.so
+/system/lib64/libmemtrack.so
+/system/lib64/libmemunreachable.so
+/system/lib64/libminikin.so
+/system/lib64/libmtp.so
+/system/lib64/libnativebridge_lazy.so
+/system/lib64/libnativedisplay.so
+/system/lib64/libnativeloader_lazy.so
+/system/lib64/libnativewindow.so
+/system/lib64/libnblog.so
+/system/lib64/libnetd_client.so
+/system/lib64/libnetdutils.so
+/system/lib64/libpackagelistparser.so
+/system/lib64/libpcre2.so
+/system/lib64/libpdfium.so
+/system/lib64/libpdx_default_transport.so
+/system/lib64/libpermission.so
+/system/lib64/libpiex.so
+/system/lib64/libpng.so
+/system/lib64/libpowermanager.so
+/system/lib64/libprocessgroup.so
+/system/lib64/libprocinfo.so
+/system/lib64/libprotobuf-cpp-full.so
+/system/lib64/libprotobuf-cpp-lite.so
+/system/lib64/librs_jni.so
+/system/lib64/librtp_jni.so
+/system/lib64/libselinux.so
+/system/lib64/libsensor.so
+/system/lib64/libsf_cpupolicy.so
+/system/lib64/libsfplugin_ccodec.so
+/system/lib64/libsfplugin_ccodec_utils.so
+/system/lib64/libshmemcompat.so
+/system/lib64/libshmemutil.so
+/system/lib64/libsonivox.so
+/system/lib64/libsoundpool.so
+/system/lib64/libspeexresampler.so
+/system/lib64/libsqlite.so
+/system/lib64/libssl.so
+/system/lib64/libstagefright.so
+/system/lib64/libstagefright_amrnb_common.so
+/system/lib64/libstagefright_bufferpool@2.0.1.so
+/system/lib64/libstagefright_bufferqueue_helper.so
+/system/lib64/libstagefright_codecbase.so
+/system/lib64/libstagefright_foundation.so
+/system/lib64/libstagefright_framecapture_utils.so
+/system/lib64/libstagefright_http_support.so
+/system/lib64/libstagefright_omx.so
+/system/lib64/libstagefright_omx_utils.so
+/system/lib64/libstagefright_surface_utils.so
+/system/lib64/libstagefright_xmlparser.so
+/system/lib64/libstdc++.so
+/system/lib64/libsync.so
+/system/lib64/libtimeinstate.so
+/system/lib64/libtinyxml2.so
+/system/lib64/libtombstoned_client.so
+/system/lib64/libui.so
+/system/lib64/libunwindstack.so
+/system/lib64/libusbhost.so
+/system/lib64/libutils.so
+/system/lib64/libutilscallstack.so
+/system/lib64/libvintf.so
+/system/lib64/libvndksupport.so
+/system/lib64/libvulkan.so
+/system/lib64/libwebviewchromium_loader.so
+/system/lib64/libwebviewchromium_plat_support.so
+/system/lib64/libwilhelm.so
+/system/lib64/libxml2.so
+/system/lib64/libz.so
+/system/lib64/libziparchive.so
+/system/lib64/mediametricsservice-aidl-cpp.so
+/system/lib64/packagemanager_aidl-cpp.so
+/system/lib64/server_configurable_flags.so
+/system/lib64/shared-file-region-aidl-cpp.so
+/system/lib64/spatializer-aidl-cpp.so
+/system/lib64/vendor.mediatek.hardware.mms@1.0.so
+/system/lib64/vendor.mediatek.hardware.mms@1.1.so
+/system/lib64/vendor.mediatek.hardware.mms@1.2.so
+/system/lib64/vendor.mediatek.hardware.mms@1.3.so
+/vendor/lib64/egl/libGLES_meow.so
+/vendor/lib64/egl/libMEOW_data.so
+/vendor/lib64/egl/libMEOW_qt.so
+/vendor/lib64/egl/mt6893/libGLES_mali.so
+/vendor/lib64/hw/mt6893/android.hardware.graphics.mapper@4.0-impl-mediatek.so
+/vendor/lib64/libaal_mtk.so
+/vendor/lib64/libdrm.so
+/vendor/lib64/libged.so
+/vendor/lib64/libgpu_aux.so
+/vendor/lib64/libgpud.so
+/vendor/lib64/libgralloc_extra.so
+/vendor/lib64/libgralloc_metadata.so
+/vendor/lib64/libgralloctypes_mtk.so
+/vendor/lib64/libion_mtk.so
+/vendor/lib64/libion_ulit.so
+/vendor/lib64/libladder.so
+/vendor/lib64/libpq_cust_base.so
+/vendor/lib64/mt6893/arm.graphics-V1-ndk_platform.so
+/vendor/lib64/mt6893/libaiselector.so
+/vendor/lib64/mt6893/libdpframework.so
+/vendor/lib64/mt6893/libpq_prot.so
+/vendor/lib64/vendor.mediatek.hardware.mmagent@1.0.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.0.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.1.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.2.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.3.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.4.so
+/vendor/lib64/vendor.mediatek.hardware.mms@1.5.so
+/vendor/lib64/vendor.mediatek.hardware.pq@2.0.so
+/data/local/tmp/snap2.sh[11]: can't open /proc/21345/cmdline: No such file or directory
+813 /system/bin/pservice 
+total 0
+lrwx------ 1 root root 64 2026-12-02 18:26 3 -> socket:[28571]
+lrwx------ 1 root root 64 2026-12-02 18:26 4 -> /dev/binderfs/binder
+lrwx------ 1 root root 64 2026-12-02 18:26 5 -> socket:[29360]
+lrwx------ 1 root root 64 2026-12-02 18:26 6 -> socket:[29362]
+lr-x------ 1 root root 64 2026-12-02 18:26 7 -> anon_inode:inotify
+/system/lib/android.hardware.camera.common@1.0.so
+/system/lib/android.hardware.camera.device@3.2.so
+/system/lib/android.hardware.cas.native@1.0.so
+/system/lib/android.hardware.cas@1.0.so
+/system/lib/android.hardware.common-V2-ndk.so
+/system/lib/android.hardware.configstore-utils.so
+/system/lib/android.hardware.configstore@1.0.so
+/system/lib/android.hardware.configstore@1.1.so
+/system/lib/android.hardware.drm-V1-ndk.so
+/system/lib/android.hardware.drm@1.0.so
+/system/lib/android.hardware.drm@1.1.so
+/system/lib/android.hardware.drm@1.2.so
+/system/lib/android.hardware.drm@1.3.so
+/system/lib/android.hardware.drm@1.4.so
+/system/lib/android.hardware.graphics.allocator-V1-ndk.so
+/system/lib/android.hardware.graphics.allocator@2.0.so
+/system/lib/android.hardware.graphics.allocator@3.0.so
+/system/lib/android.hardware.graphics.allocator@4.0.so
+/system/lib/android.hardware.graphics.bufferqueue@1.0.so
+/system/lib/android.hardware.graphics.bufferqueue@2.0.so
+/system/lib/android.hardware.graphics.common-V3-ndk.so
+/system/lib/android.hardware.graphics.common@1.0.so
+/system/lib/android.hardware.graphics.common@1.1.so
+/system/lib/android.hardware.graphics.common@1.2.so
+/system/lib/android.hardware.graphics.composer3-V1-ndk.so
+/system/lib/android.hardware.graphics.mapper@2.0.so
+/system/lib/android.hardware.graphics.mapper@2.1.so
+/system/lib/android.hardware.graphics.mapper@3.0.so
+/system/lib/android.hardware.graphics.mapper@4.0.so
+/system/lib/android.hardware.media.bufferpool@2.0.so
+/system/lib/android.hardware.media.c2@1.0.so
+/system/lib/android.hardware.media.c2@1.1.so
+/system/lib/android.hardware.media.c2@1.2.so
+/system/lib/android.hardware.media.omx@1.0.so
+/system/lib/android.hardware.media@1.0.so
+/system/lib/android.hardware.memtrack-V1-ndk.so
+/system/lib/android.hardware.memtrack@1.0.so
+/system/lib/android.hardware.power-V3-cpp.so
+/system/lib/android.hardware.power@1.0.so
+/system/lib/android.hardware.power@1.1.so
+/system/lib/android.hidl.allocator@1.0.so
+/system/lib/android.hidl.memory.token@1.0.so
+/system/lib/android.hidl.memory@1.0.so
+/system/lib/android.hidl.safe_union@1.0.so
+/system/lib/android.hidl.token@1.0-utils.so
+/system/lib/android.hidl.token@1.0.so
+/system/lib/android.media.audio.common.types-V1-cpp.so
+/system/lib/android.system.suspend-V1-ndk.so
+/system/lib/audioclient-types-aidl-cpp.so
+/system/lib/audioflinger-aidl-cpp.so
+/system/lib/audiopolicy-aidl-cpp.so
+/system/lib/audiopolicy-types-aidl-cpp.so
+/system/lib/av-types-aidl-cpp.so
+/system/lib/capture_state_listener-aidl-cpp.so
+/system/lib/effect-aidl-cpp.so
+/system/lib/framework-permission-aidl-cpp.so
+/system/lib/libEGL.so
+/system/lib/libETC1.so
+/system/lib/libGLESv1_CM.so
+/system/lib/libGLESv2.so
+/system/lib/libGLESv3.so
+/system/lib/libJpegOal.so
+/system/lib/libRScpp.so
+/system/lib/libSurfaceFlingerProp.so
+/system/lib/libactivitymanager_aidl.so
+/system/lib/libandroid.so
+/system/lib/libandroid_net.so
+/system/lib/libandroid_runtime.so
+/system/lib/libandroid_runtime_lazy.so
+/system/lib/libandroidfw.so
+/system/lib/libappfuse.so
+/system/lib/libaudioclient.so
+/system/lib/libaudioclient_aidl_conversion.so
+/system/lib/libaudiofoundation.so
+/system/lib/libaudiomanager.so
+/system/lib/libaudiopolicy.so
+/system/lib/libaudioutilmtk.so
+/system/lib/libaudioutils.so
+/system/lib/libbacktrace.so
+/system/lib/libbase.so
+/system/lib/libbattery.so
+/system/lib/libbinder.so
+/system/lib/libbinder_ndk.so
+/system/lib/libbpf_bcc.so
+/system/lib/libbpf_minimal.so
+/system/lib/libbufferhub.so
+/system/lib/libbufferhubqueue.so
+/system/lib/libc++.so
+/system/lib/libcamera_client.so
+/system/lib/libcamera_metadata.so
+/system/lib/libcgrouprc.so
+/system/lib/libcodec2.so
+/system/lib/libcodec2_client.so
+/system/lib/libcodec2_hidl_client@1.0.so
+/system/lib/libcodec2_hidl_client@1.1.so
+/system/lib/libcodec2_hidl_client@1.2.so
+/system/lib/libcodec2_vndk.so
+/system/lib/libcrypto.so
+/system/lib/libcutils.so
+/system/lib/libdataloader.so
+/system/lib/libdatasource.so
+/system/lib/libdebuggerd_client.so
+/system/lib/libdmabufheap.so
+/system/lib/libdng_sdk.so
+/system/lib/libexpat.so
+/system/lib/libfmq.so
+/system/lib/libft2.so
+/system/lib/libged_kpi.so
+/system/lib/libged_sys.so
+/system/lib/libgpud_sys.so
+/system/lib/libgralloc_extra_sys.so
+/system/lib/libgralloctypes.so
+/system/lib/libgraphicsenv.so
+/system/lib/libgui.so
+/system/lib/libhardware.so
+/system/lib/libhardware_legacy.so
+/system/lib/libharfbuzz_ng.so
+/system/lib/libheif.so
+/system/lib/libhidl-gen-utils.so
+/system/lib/libhidlallocatorutils.so
+/system/lib/libhidlbase.so
+/system/lib/libhidlmemory.so
+/system/lib/libhwui.so
+/system/lib/libimg_utils.so
+/system/lib/libincfs.so
+/system/lib/libinput.so
+/system/lib/libion.so
+/system/lib/libjpeg-alpha-oal.so
+/system/lib/libjpeg-alpha.so
+/system/lib/libjpeg.so
+/system/lib/liblog.so
+/system/lib/liblzma.so
+/system/lib/libmedia.so
+/system/lib/libmedia_codeclist.so
+/system/lib/libmedia_helper.so
+/system/lib/libmedia_jni_utils.so
+/system/lib/libmedia_omx.so
+/system/lib/libmedia_omx_client.so
+/system/lib/libmediadrm.so
+/system/lib/libmediadrmmetrics_lite.so
+/system/lib/libmediametrics.so
+/system/lib/libmediandk.so
+/system/lib/libmediandk_utils.so
+/system/lib/libmediautils.so
+/system/lib/libmeminfo.so
+/system/lib/libmemtrack.so
+/system/lib/libmemunreachable.so
+/system/lib/libminikin.so
+/system/lib/libnativebridge_lazy.so
+/system/lib/libnativedisplay.so
+/system/lib/libnativeloader_lazy.so
+/system/lib/libnativewindow.so
+/system/lib/libnblog.so
+/system/lib/libnetd_client.so
+/system/lib/libnetdutils.so
+/system/lib/libpackagelistparser.so
+/system/lib/libpcre2.so
+/system/lib/libpdfium.so
+/system/lib/libpdx_default_transport.so
+/system/lib/libpermission.so
+/system/lib/libpiex.so
+/system/lib/libpng.so
+/system/lib/libpowermanager.so
+/system/lib/libprocessgroup.so
+/system/lib/libprocinfo.so
+/system/lib/libprotobuf-cpp-lite.so
+/system/lib/libselinux.so
+/system/lib/libsensor.so
+/system/lib/libsf_cpupolicy.so
+/system/lib/libsfplugin_ccodec.so
+/system/lib/libsfplugin_ccodec_utils.so
+/system/lib/libshmemcompat.so
+/system/lib/libshmemutil.so
+/system/lib/libspeexresampler.so
+/system/lib/libsqlite.so
+/system/lib/libstagefright.so
+/system/lib/libstagefright_bufferpool@2.0.1.so
+/system/lib/libstagefright_bufferqueue_helper.so
+/system/lib/libstagefright_codecbase.so
+/system/lib/libstagefright_foundation.so
+/system/lib/libstagefright_framecapture_utils.so
+/system/lib/libstagefright_omx.so
+/system/lib/libstagefright_omx_utils.so
+/system/lib/libstagefright_surface_utils.so
+/system/lib/libstagefright_xmlparser.so
+/system/lib/libstdc++.so
+/system/lib/libsync.so
+/system/lib/libtimeinstate.so
+/system/lib/libtinyxml2.so
+/system/lib/libui.so
+/system/lib/libunwindstack.so
+/system/lib/libusbhost.so
+/system/lib/libutils.so
+/system/lib/libutilscallstack.so
+/system/lib/libvintf.so
+/system/lib/libvndksupport.so
+/system/lib/libvulkan.so
+/system/lib/libxml2.so
+/system/lib/libz.so
+/system/lib/libziparchive.so
+/system/lib/mediametricsservice-aidl-cpp.so
+/system/lib/packagemanager_aidl-cpp.so
+/system/lib/server_configurable_flags.so
+/system/lib/shared-file-region-aidl-cpp.so
+/system/lib/spatializer-aidl-cpp.so
+/system/lib/vendor.mediatek.hardware.mms@1.0.so
+/system/lib/vendor.mediatek.hardware.mms@1.1.so
+/system/lib/vendor.mediatek.hardware.mms@1.2.so
+/system/lib/vendor.mediatek.hardware.mms@1.3.so

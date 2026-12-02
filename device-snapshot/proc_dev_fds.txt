@@ -1,0 +1,1144 @@
+1 /system/bin/init second_stage  :: 0 -> /dev/null
+1 /system/bin/init second_stage  :: 1 -> /dev/null
+1 /system/bin/init second_stage  :: 14 -> /dev/device-mapper
+1 /system/bin/init second_stage  :: 2 -> /dev/null
+1 /system/bin/init second_stage  :: 20 -> /dev/input/event3
+1 /system/bin/init second_stage  :: 21 -> /dev/input/event0
+1 /system/bin/init second_stage  :: 22 -> /dev/input/event1
+1 /system/bin/init second_stage  :: 24 -> /dev/kmsg
+1 /system/bin/init second_stage  :: 3 -> /dev/kmsg
+1029 system_server                                                                                       :: 0 -> /dev/null
+1029 system_server                                                                                       :: 1 -> /dev/null
+1029 system_server                                                                                       :: 107 -> /dev/cpuset/system-background/tasks
+1029 system_server                                                                                       :: 143 -> /dev/cpuset/top-app/tasks
+1029 system_server                                                                                       :: 147 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 148 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 157 -> /dev/stune/foreground/cgroup.procs
+1029 system_server                                                                                       :: 165 -> /dev/cpuset/foreground/cgroup.procs
+1029 system_server                                                                                       :: 170 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 2 -> /dev/null
+1029 system_server                                                                                       :: 210 -> /dev/input/event0
+1029 system_server                                                                                       :: 211 -> /dev/input/event2
+1029 system_server                                                                                       :: 212 -> /dev/input/event1
+1029 system_server                                                                                       :: 225 -> /dev/stune/background/cgroup.procs
+1029 system_server                                                                                       :: 226 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 234 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 25 -> /dev/null
+1029 system_server                                                                                       :: 26 -> /dev/null
+1029 system_server                                                                                       :: 316 -> /dev/usb-ffs/mtp/ep0
+1029 system_server                                                                                       :: 317 -> /dev/usb-ffs/ptp/ep0
+1029 system_server                                                                                       :: 375 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 376 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 377 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 378 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 380 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 381 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 385 -> /dev/cpuset/background/cgroup.procs
+1029 system_server                                                                                       :: 386 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 398 -> /dev/ion
+1029 system_server                                                                                       :: 399 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 401 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 402 -> /dev/input/event3
+1029 system_server                                                                                       :: 403 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 406 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 408 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 413 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 414 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 416 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 420 -> /dev/input/event4
+1029 system_server                                                                                       :: 427 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 428 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 429 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 430 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 434 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 440 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 441 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 442 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 445 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 450 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 451 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 452 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 47 -> /dev/null
+1029 system_server                                                                                       :: 471 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 473 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 476 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 479 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 48 -> /dev/urandom
+1029 system_server                                                                                       :: 480 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 493 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 494 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 497 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 525 -> /dev/stune/rt/tasks
+1029 system_server                                                                                       :: 527 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 530 -> /dev/cpuset/restricted/cgroup.procs
+1029 system_server                                                                                       :: 531 -> /dev/mali0
+1029 system_server                                                                                       :: 538 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 54 -> /dev/null
+1029 system_server                                                                                       :: 545 -> /dev/binderfs/hwbinder
+1029 system_server                                                                                       :: 55 -> /dev/null
+1029 system_server                                                                                       :: 56 -> /dev/null
+1029 system_server                                                                                       :: 57 -> /dev/null
+1029 system_server                                                                                       :: 58 -> /dev/binderfs/binder
+1029 system_server                                                                                       :: 581 -> /dev/ion
+1029 system_server                                                                                       :: 586 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 597 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1029 system_server                                                                                       :: 66 -> /dev/stune/top-app/tasks
+1029 system_server                                                                                       :: 78 -> /dev/binderfs/hwbinder
+11065 sh /data/local/tmp/snap.sh  :: 2 -> /dev/null
+1208 /vendor/bin/hw/android.hardware.wifi@1.0-service-lazy  :: 0 -> /dev/null
+1208 /vendor/bin/hw/android.hardware.wifi@1.0-service-lazy  :: 1 -> /dev/null
+1208 /vendor/bin/hw/android.hardware.wifi@1.0-service-lazy  :: 2 -> /dev/null
+1208 /vendor/bin/hw/android.hardware.wifi@1.0-service-lazy  :: 4 -> /dev/binderfs/hwbinder
+1287 com.android.systemui                                                                                :: 0 -> /dev/null
+1287 com.android.systemui                                                                                :: 1 -> /dev/null
+1287 com.android.systemui                                                                                :: 128 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 129 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 130 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 132 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 133 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 136 -> /dev/binderfs/hwbinder
+1287 com.android.systemui                                                                                :: 140 -> /dev/ion
+1287 com.android.systemui                                                                                :: 141 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 145 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 146 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 147 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 151 -> /dev/mali0
+1287 com.android.systemui                                                                                :: 154 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 156 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 157 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 164 -> /dev/ion
+1287 com.android.systemui                                                                                :: 166 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 167 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 168 -> /dev/binderfs/hwbinder
+1287 com.android.systemui                                                                                :: 169 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 171 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 181 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 2 -> /dev/null
+1287 com.android.systemui                                                                                :: 205 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 221 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 224 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 227 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 230 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 240 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 246 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 247 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 25 -> /dev/null
+1287 com.android.systemui                                                                                :: 26 -> /dev/null
+1287 com.android.systemui                                                                                :: 279 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 281 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 47 -> /dev/null
+1287 com.android.systemui                                                                                :: 48 -> /dev/urandom
+1287 com.android.systemui                                                                                :: 54 -> /dev/null
+1287 com.android.systemui                                                                                :: 55 -> /dev/null
+1287 com.android.systemui                                                                                :: 56 -> /dev/null
+1287 com.android.systemui                                                                                :: 57 -> /dev/null
+1287 com.android.systemui                                                                                :: 59 -> /dev/binderfs/binder
+1287 com.android.systemui                                                                                :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 68 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 70 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1287 com.android.systemui                                                                                :: 76 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1307 /vendor/bin/hw/wpa_supplicant -O/data/vendor/wifi/wpa/sockets -dd -g@android:wpa_wlan0  :: 0 -> /dev/null
+1307 /vendor/bin/hw/wpa_supplicant -O/data/vendor/wifi/wpa/sockets -dd -g@android:wpa_wlan0  :: 1 -> /dev/null
+1307 /vendor/bin/hw/wpa_supplicant -O/data/vendor/wifi/wpa/sockets -dd -g@android:wpa_wlan0  :: 2 -> /dev/null
+1307 /vendor/bin/hw/wpa_supplicant -O/data/vendor/wifi/wpa/sockets -dd -g@android:wpa_wlan0  :: 4 -> /dev/binderfs/hwbinder
+1452 com.android.networkstack.process                                                                    :: 0 -> /dev/null
+1452 com.android.networkstack.process                                                                    :: 1 -> /dev/null
+1452 com.android.networkstack.process                                                                    :: 2 -> /dev/null
+1452 com.android.networkstack.process                                                                    :: 25 -> /dev/null
+1452 com.android.networkstack.process                                                                    :: 26 -> /dev/null
+1452 com.android.networkstack.process                                                                    :: 47 -> /dev/null
+1452 com.android.networkstack.process                                                                    :: 48 -> /dev/urandom
+1452 com.android.networkstack.process                                                                    :: 54 -> /dev/null
+1452 com.android.networkstack.process                                                                    :: 55 -> /dev/null
+1452 com.android.networkstack.process                                                                    :: 56 -> /dev/null
+1452 com.android.networkstack.process                                                                    :: 57 -> /dev/null
+1452 com.android.networkstack.process                                                                    :: 59 -> /dev/binderfs/binder
+1452 com.android.networkstack.process                                                                    :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1452 com.android.networkstack.process                                                                    :: 67 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1452 com.android.networkstack.process                                                                    :: 75 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1466 com.android.se                                                                                      :: 0 -> /dev/null
+1466 com.android.se                                                                                      :: 1 -> /dev/null
+1466 com.android.se                                                                                      :: 2 -> /dev/null
+1466 com.android.se                                                                                      :: 25 -> /dev/null
+1466 com.android.se                                                                                      :: 26 -> /dev/null
+1466 com.android.se                                                                                      :: 47 -> /dev/null
+1466 com.android.se                                                                                      :: 48 -> /dev/urandom
+1466 com.android.se                                                                                      :: 54 -> /dev/null
+1466 com.android.se                                                                                      :: 55 -> /dev/null
+1466 com.android.se                                                                                      :: 56 -> /dev/null
+1466 com.android.se                                                                                      :: 57 -> /dev/null
+1466 com.android.se                                                                                      :: 59 -> /dev/binderfs/binder
+1466 com.android.se                                                                                      :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1466 com.android.se                                                                                      :: 66 -> /dev/binderfs/hwbinder
+1477 com.retroidpocket.rp3settings                                                                       :: 0 -> /dev/null
+1477 com.retroidpocket.rp3settings                                                                       :: 1 -> /dev/null
+1477 com.retroidpocket.rp3settings                                                                       :: 100 -> /dev/ion
+1477 com.retroidpocket.rp3settings                                                                       :: 102 -> /dev/binderfs/hwbinder
+1477 com.retroidpocket.rp3settings                                                                       :: 2 -> /dev/null
+1477 com.retroidpocket.rp3settings                                                                       :: 25 -> /dev/null
+1477 com.retroidpocket.rp3settings                                                                       :: 26 -> /dev/null
+1477 com.retroidpocket.rp3settings                                                                       :: 47 -> /dev/null
+1477 com.retroidpocket.rp3settings                                                                       :: 48 -> /dev/urandom
+1477 com.retroidpocket.rp3settings                                                                       :: 54 -> /dev/null
+1477 com.retroidpocket.rp3settings                                                                       :: 55 -> /dev/null
+1477 com.retroidpocket.rp3settings                                                                       :: 56 -> /dev/null
+1477 com.retroidpocket.rp3settings                                                                       :: 57 -> /dev/null
+1477 com.retroidpocket.rp3settings                                                                       :: 59 -> /dev/binderfs/binder
+1477 com.retroidpocket.rp3settings                                                                       :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1477 com.retroidpocket.rp3settings                                                                       :: 69 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1477 com.retroidpocket.rp3settings                                                                       :: 72 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1477 com.retroidpocket.rp3settings                                                                       :: 83 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1477 com.retroidpocket.rp3settings                                                                       :: 89 -> /dev/mali0
+1477 com.retroidpocket.rp3settings                                                                       :: 95 -> /dev/binderfs/hwbinder
+1484 com.rp.mapping                                                                                      :: 0 -> /dev/rscom
+1484 com.rp.mapping                                                                                      :: 1 -> /dev/null
+1484 com.rp.mapping                                                                                      :: 2 -> /dev/null
+1484 com.rp.mapping                                                                                      :: 25 -> /dev/null
+1484 com.rp.mapping                                                                                      :: 26 -> /dev/null
+1484 com.rp.mapping                                                                                      :: 47 -> /dev/null
+1484 com.rp.mapping                                                                                      :: 48 -> /dev/urandom
+1484 com.rp.mapping                                                                                      :: 54 -> /dev/null
+1484 com.rp.mapping                                                                                      :: 55 -> /dev/null
+1484 com.rp.mapping                                                                                      :: 56 -> /dev/null
+1484 com.rp.mapping                                                                                      :: 57 -> /dev/null
+1484 com.rp.mapping                                                                                      :: 59 -> /dev/binderfs/binder
+1484 com.rp.mapping                                                                                      :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1484 com.rp.mapping                                                                                      :: 69 -> /dev/input
+1484 com.rp.mapping                                                                                      :: 72 -> /dev/rscom
+1484 com.rp.mapping                                                                                      :: 73 -> /dev/uinput
+1484 com.rp.mapping                                                                                      :: 74 -> /dev/input/event0
+1484 com.rp.mapping                                                                                      :: 75 -> /dev/input/event2
+1484 com.rp.mapping                                                                                      :: 76 -> /dev/input/event1
+1484 com.rp.mapping                                                                                      :: 78 -> /dev/uinput
+1484 com.rp.mapping                                                                                      :: 82 -> /dev/input/event4
+1497 com.retroidpocket.gameassistant                                                                     :: 0 -> /dev/null
+1497 com.retroidpocket.gameassistant                                                                     :: 1 -> /dev/null
+1497 com.retroidpocket.gameassistant                                                                     :: 101 -> /dev/ion
+1497 com.retroidpocket.gameassistant                                                                     :: 103 -> /dev/binderfs/hwbinder
+1497 com.retroidpocket.gameassistant                                                                     :: 110 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1497 com.retroidpocket.gameassistant                                                                     :: 113 -> /dev/ion
+1497 com.retroidpocket.gameassistant                                                                     :: 114 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1497 com.retroidpocket.gameassistant                                                                     :: 118 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1497 com.retroidpocket.gameassistant                                                                     :: 2 -> /dev/null
+1497 com.retroidpocket.gameassistant                                                                     :: 25 -> /dev/null
+1497 com.retroidpocket.gameassistant                                                                     :: 26 -> /dev/null
+1497 com.retroidpocket.gameassistant                                                                     :: 47 -> /dev/null
+1497 com.retroidpocket.gameassistant                                                                     :: 48 -> /dev/urandom
+1497 com.retroidpocket.gameassistant                                                                     :: 54 -> /dev/null
+1497 com.retroidpocket.gameassistant                                                                     :: 55 -> /dev/null
+1497 com.retroidpocket.gameassistant                                                                     :: 56 -> /dev/null
+1497 com.retroidpocket.gameassistant                                                                     :: 57 -> /dev/null
+1497 com.retroidpocket.gameassistant                                                                     :: 59 -> /dev/binderfs/binder
+1497 com.retroidpocket.gameassistant                                                                     :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1497 com.retroidpocket.gameassistant                                                                     :: 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1497 com.retroidpocket.gameassistant                                                                     :: 73 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1497 com.retroidpocket.gameassistant                                                                     :: 84 -> /dev/ion
+1497 com.retroidpocket.gameassistant                                                                     :: 90 -> /dev/mali0
+1497 com.retroidpocket.gameassistant                                                                     :: 96 -> /dev/binderfs/hwbinder
+1529 webview_zygote                                                                                                :: 0 -> /dev/null
+1529 webview_zygote                                                                                                :: 1 -> /dev/null
+1529 webview_zygote                                                                                                :: 2 -> /dev/null
+1529 webview_zygote                                                                                                :: 25 -> /dev/null
+1529 webview_zygote                                                                                                :: 26 -> /dev/null
+1529 webview_zygote                                                                                                :: 50 -> /dev/null
+1529 webview_zygote                                                                                                :: 51 -> /dev/urandom
+1529 webview_zygote                                                                                                :: 57 -> /dev/null
+1529 webview_zygote                                                                                                :: 58 -> /dev/null
+1529 webview_zygote                                                                                                :: 60 -> /dev/urandom
+1529 webview_zygote                                                                                                :: 7 -> /dev/null
+1529 webview_zygote                                                                                                :: 8 -> /dev/null
+1545 android.ext.services                                                                                :: 0 -> /dev/null
+1545 android.ext.services                                                                                :: 1 -> /dev/null
+1545 android.ext.services                                                                                :: 2 -> /dev/null
+1545 android.ext.services                                                                                :: 25 -> /dev/null
+1545 android.ext.services                                                                                :: 26 -> /dev/null
+1545 android.ext.services                                                                                :: 47 -> /dev/null
+1545 android.ext.services                                                                                :: 48 -> /dev/urandom
+1545 android.ext.services                                                                                :: 54 -> /dev/null
+1545 android.ext.services                                                                                :: 55 -> /dev/null
+1545 android.ext.services                                                                                :: 56 -> /dev/null
+1545 android.ext.services                                                                                :: 57 -> /dev/null
+1545 android.ext.services                                                                                :: 59 -> /dev/binderfs/binder
+1545 android.ext.services                                                                                :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1545 android.ext.services                                                                                :: 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 0 -> /dev/null
+1564 com.android.launcher3                                                                               :: 1 -> /dev/null
+1564 com.android.launcher3                                                                               :: 103 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 105 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 109 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 112 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 115 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 120 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 132 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 133 -> /dev/ion
+1564 com.android.launcher3                                                                               :: 140 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 143 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 146 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 149 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 152 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 155 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 158 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 161 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 164 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 167 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 170 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 171 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 2 -> /dev/null
+1564 com.android.launcher3                                                                               :: 217 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 223 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 224 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 25 -> /dev/null
+1564 com.android.launcher3                                                                               :: 26 -> /dev/null
+1564 com.android.launcher3                                                                               :: 47 -> /dev/null
+1564 com.android.launcher3                                                                               :: 48 -> /dev/urandom
+1564 com.android.launcher3                                                                               :: 54 -> /dev/null
+1564 com.android.launcher3                                                                               :: 55 -> /dev/null
+1564 com.android.launcher3                                                                               :: 56 -> /dev/null
+1564 com.android.launcher3                                                                               :: 57 -> /dev/null
+1564 com.android.launcher3                                                                               :: 59 -> /dev/binderfs/binder
+1564 com.android.launcher3                                                                               :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 79 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1564 com.android.launcher3                                                                               :: 85 -> /dev/mali0
+1564 com.android.launcher3                                                                               :: 93 -> /dev/binderfs/hwbinder
+1564 com.android.launcher3                                                                               :: 98 -> /dev/binderfs/hwbinder
+1723 com.google.android.apps.wellbeing                                                                   :: 0 -> /dev/null
+1723 com.google.android.apps.wellbeing                                                                   :: 1 -> /dev/null
+1723 com.google.android.apps.wellbeing                                                                   :: 2 -> /dev/null
+1723 com.google.android.apps.wellbeing                                                                   :: 25 -> /dev/null
+1723 com.google.android.apps.wellbeing                                                                   :: 26 -> /dev/null
+1723 com.google.android.apps.wellbeing                                                                   :: 47 -> /dev/null
+1723 com.google.android.apps.wellbeing                                                                   :: 48 -> /dev/urandom
+1723 com.google.android.apps.wellbeing                                                                   :: 54 -> /dev/null
+1723 com.google.android.apps.wellbeing                                                                   :: 55 -> /dev/null
+1723 com.google.android.apps.wellbeing                                                                   :: 56 -> /dev/null
+1723 com.google.android.apps.wellbeing                                                                   :: 57 -> /dev/null
+1723 com.google.android.apps.wellbeing                                                                   :: 59 -> /dev/binderfs/binder
+1723 com.google.android.apps.wellbeing                                                                   :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1723 com.google.android.apps.wellbeing                                                                   :: 68 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1723 com.google.android.apps.wellbeing                                                                   :: 72 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1755 /system/bin/batterywarning  :: 0 -> /dev/null
+1755 /system/bin/batterywarning  :: 1 -> /dev/null
+1755 /system/bin/batterywarning  :: 2 -> /dev/null
+1755 /system/bin/batterywarning  :: 4 -> /dev/binderfs/binder
+1766 com.android.providers.media.module                                                                  :: 0 -> /dev/null
+1766 com.android.providers.media.module                                                                  :: 1 -> /dev/null
+1766 com.android.providers.media.module                                                                  :: 107 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1766 com.android.providers.media.module                                                                  :: 2 -> /dev/null
+1766 com.android.providers.media.module                                                                  :: 25 -> /dev/null
+1766 com.android.providers.media.module                                                                  :: 26 -> /dev/null
+1766 com.android.providers.media.module                                                                  :: 47 -> /dev/null
+1766 com.android.providers.media.module                                                                  :: 48 -> /dev/urandom
+1766 com.android.providers.media.module                                                                  :: 54 -> /dev/null
+1766 com.android.providers.media.module                                                                  :: 55 -> /dev/null
+1766 com.android.providers.media.module                                                                  :: 56 -> /dev/null
+1766 com.android.providers.media.module                                                                  :: 57 -> /dev/null
+1766 com.android.providers.media.module                                                                  :: 59 -> /dev/binderfs/binder
+1766 com.android.providers.media.module                                                                  :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1766 com.android.providers.media.module                                                                  :: 71 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1766 com.android.providers.media.module                                                                  :: 78 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1766 com.android.providers.media.module                                                                  :: 80 -> /dev/binderfs/hwbinder
+1766 com.android.providers.media.module                                                                  :: 92 -> /dev/fuse
+1766 com.android.providers.media.module                                                                  :: 94 -> /dev/fuse
+1781 /vendor/bin/frs  :: 0 -> /dev/null
+1781 /vendor/bin/frs  :: 1 -> /dev/null
+1781 /vendor/bin/frs  :: 2 -> /dev/null
+1785 com.rp.factorytest                                                                                  :: 0 -> /dev/null
+1785 com.rp.factorytest                                                                                  :: 1 -> /dev/null
+1785 com.rp.factorytest                                                                                  :: 2 -> /dev/null
+1785 com.rp.factorytest                                                                                  :: 25 -> /dev/null
+1785 com.rp.factorytest                                                                                  :: 26 -> /dev/null
+1785 com.rp.factorytest                                                                                  :: 47 -> /dev/null
+1785 com.rp.factorytest                                                                                  :: 48 -> /dev/urandom
+1785 com.rp.factorytest                                                                                  :: 54 -> /dev/null
+1785 com.rp.factorytest                                                                                  :: 55 -> /dev/null
+1785 com.rp.factorytest                                                                                  :: 56 -> /dev/null
+1785 com.rp.factorytest                                                                                  :: 57 -> /dev/null
+1785 com.rp.factorytest                                                                                  :: 59 -> /dev/binderfs/binder
+1785 com.rp.factorytest                                                                                  :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1786 com.mediatek.voicecommand                                                                           :: 0 -> /dev/null
+1786 com.mediatek.voicecommand                                                                           :: 1 -> /dev/null
+1786 com.mediatek.voicecommand                                                                           :: 2 -> /dev/null
+1786 com.mediatek.voicecommand                                                                           :: 25 -> /dev/null
+1786 com.mediatek.voicecommand                                                                           :: 26 -> /dev/null
+1786 com.mediatek.voicecommand                                                                           :: 47 -> /dev/null
+1786 com.mediatek.voicecommand                                                                           :: 48 -> /dev/urandom
+1786 com.mediatek.voicecommand                                                                           :: 54 -> /dev/null
+1786 com.mediatek.voicecommand                                                                           :: 55 -> /dev/null
+1786 com.mediatek.voicecommand                                                                           :: 56 -> /dev/null
+1786 com.mediatek.voicecommand                                                                           :: 57 -> /dev/null
+1786 com.mediatek.voicecommand                                                                           :: 59 -> /dev/binderfs/binder
+1786 com.mediatek.voicecommand                                                                           :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1795 com.baidu.ota                                                                                       :: 0 -> /dev/null
+1795 com.baidu.ota                                                                                       :: 1 -> /dev/null
+1795 com.baidu.ota                                                                                       :: 2 -> /dev/null
+1795 com.baidu.ota                                                                                       :: 25 -> /dev/null
+1795 com.baidu.ota                                                                                       :: 26 -> /dev/null
+1795 com.baidu.ota                                                                                       :: 47 -> /dev/null
+1795 com.baidu.ota                                                                                       :: 48 -> /dev/urandom
+1795 com.baidu.ota                                                                                       :: 54 -> /dev/null
+1795 com.baidu.ota                                                                                       :: 55 -> /dev/null
+1795 com.baidu.ota                                                                                       :: 56 -> /dev/null
+1795 com.baidu.ota                                                                                       :: 57 -> /dev/null
+1795 com.baidu.ota                                                                                       :: 59 -> /dev/binderfs/binder
+1795 com.baidu.ota                                                                                       :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1835 com.mediatek.batterywarning                                                                         :: 0 -> /dev/null
+1835 com.mediatek.batterywarning                                                                         :: 1 -> /dev/null
+1835 com.mediatek.batterywarning                                                                         :: 2 -> /dev/null
+1835 com.mediatek.batterywarning                                                                         :: 25 -> /dev/null
+1835 com.mediatek.batterywarning                                                                         :: 26 -> /dev/null
+1835 com.mediatek.batterywarning                                                                         :: 47 -> /dev/null
+1835 com.mediatek.batterywarning                                                                         :: 48 -> /dev/urandom
+1835 com.mediatek.batterywarning                                                                         :: 54 -> /dev/null
+1835 com.mediatek.batterywarning                                                                         :: 55 -> /dev/null
+1835 com.mediatek.batterywarning                                                                         :: 56 -> /dev/null
+1835 com.mediatek.batterywarning                                                                         :: 57 -> /dev/null
+1835 com.mediatek.batterywarning                                                                         :: 59 -> /dev/binderfs/binder
+1835 com.mediatek.batterywarning                                                                         :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1835 com.mediatek.batterywarning                                                                         :: 68 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1892 com.google.android.gms.persistent                                                                   :: 0 -> /dev/null
+1892 com.google.android.gms.persistent                                                                   :: 1 -> /dev/null
+1892 com.google.android.gms.persistent                                                                   :: 101 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1892 com.google.android.gms.persistent                                                                   :: 103 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1892 com.google.android.gms.persistent                                                                   :: 139 -> /dev/urandom
+1892 com.google.android.gms.persistent                                                                   :: 2 -> /dev/null
+1892 com.google.android.gms.persistent                                                                   :: 25 -> /dev/null
+1892 com.google.android.gms.persistent                                                                   :: 26 -> /dev/null
+1892 com.google.android.gms.persistent                                                                   :: 47 -> /dev/null
+1892 com.google.android.gms.persistent                                                                   :: 48 -> /dev/urandom
+1892 com.google.android.gms.persistent                                                                   :: 54 -> /dev/null
+1892 com.google.android.gms.persistent                                                                   :: 55 -> /dev/null
+1892 com.google.android.gms.persistent                                                                   :: 56 -> /dev/null
+1892 com.google.android.gms.persistent                                                                   :: 57 -> /dev/null
+1892 com.google.android.gms.persistent                                                                   :: 59 -> /dev/binderfs/binder
+1892 com.google.android.gms.persistent                                                                   :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1892 com.google.android.gms.persistent                                                                   :: 76 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1933 com.android.deskclock                                                                               :: 0 -> /dev/null
+1933 com.android.deskclock                                                                               :: 1 -> /dev/null
+1933 com.android.deskclock                                                                               :: 2 -> /dev/null
+1933 com.android.deskclock                                                                               :: 25 -> /dev/null
+1933 com.android.deskclock                                                                               :: 26 -> /dev/null
+1933 com.android.deskclock                                                                               :: 47 -> /dev/null
+1933 com.android.deskclock                                                                               :: 48 -> /dev/urandom
+1933 com.android.deskclock                                                                               :: 54 -> /dev/null
+1933 com.android.deskclock                                                                               :: 55 -> /dev/null
+1933 com.android.deskclock                                                                               :: 56 -> /dev/null
+1933 com.android.deskclock                                                                               :: 57 -> /dev/null
+1933 com.android.deskclock                                                                               :: 59 -> /dev/binderfs/binder
+1933 com.android.deskclock                                                                               :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1933 com.android.deskclock                                                                               :: 68 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1933 com.android.deskclock                                                                               :: 72 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+1957 com.baidu.ota:ota                                                                                   :: 0 -> /dev/null
+1957 com.baidu.ota:ota                                                                                   :: 1 -> /dev/null
+1957 com.baidu.ota:ota                                                                                   :: 2 -> /dev/null
+1957 com.baidu.ota:ota                                                                                   :: 25 -> /dev/null
+1957 com.baidu.ota:ota                                                                                   :: 26 -> /dev/null
+1957 com.baidu.ota:ota                                                                                   :: 47 -> /dev/null
+1957 com.baidu.ota:ota                                                                                   :: 48 -> /dev/urandom
+1957 com.baidu.ota:ota                                                                                   :: 54 -> /dev/null
+1957 com.baidu.ota:ota                                                                                   :: 55 -> /dev/null
+1957 com.baidu.ota:ota                                                                                   :: 56 -> /dev/null
+1957 com.baidu.ota:ota                                                                                   :: 57 -> /dev/null
+1957 com.baidu.ota:ota                                                                                   :: 59 -> /dev/binderfs/binder
+1957 com.baidu.ota:ota                                                                                   :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2026 com.android.printspooler                                                                            :: 0 -> /dev/null
+2026 com.android.printspooler                                                                            :: 1 -> /dev/null
+2026 com.android.printspooler                                                                            :: 2 -> /dev/null
+2026 com.android.printspooler                                                                            :: 25 -> /dev/null
+2026 com.android.printspooler                                                                            :: 26 -> /dev/null
+2026 com.android.printspooler                                                                            :: 47 -> /dev/null
+2026 com.android.printspooler                                                                            :: 48 -> /dev/urandom
+2026 com.android.printspooler                                                                            :: 54 -> /dev/null
+2026 com.android.printspooler                                                                            :: 55 -> /dev/null
+2026 com.android.printspooler                                                                            :: 56 -> /dev/null
+2026 com.android.printspooler                                                                            :: 57 -> /dev/null
+2026 com.android.printspooler                                                                            :: 59 -> /dev/binderfs/binder
+2026 com.android.printspooler                                                                            :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2062 com.google.process.gservices                                                                        :: 0 -> /dev/null
+2062 com.google.process.gservices                                                                        :: 1 -> /dev/null
+2062 com.google.process.gservices                                                                        :: 2 -> /dev/null
+2062 com.google.process.gservices                                                                        :: 25 -> /dev/null
+2062 com.google.process.gservices                                                                        :: 26 -> /dev/null
+2062 com.google.process.gservices                                                                        :: 47 -> /dev/null
+2062 com.google.process.gservices                                                                        :: 48 -> /dev/urandom
+2062 com.google.process.gservices                                                                        :: 54 -> /dev/null
+2062 com.google.process.gservices                                                                        :: 55 -> /dev/null
+2062 com.google.process.gservices                                                                        :: 56 -> /dev/null
+2062 com.google.process.gservices                                                                        :: 57 -> /dev/null
+2062 com.google.process.gservices                                                                        :: 59 -> /dev/binderfs/binder
+2062 com.google.process.gservices                                                                        :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2062 com.google.process.gservices                                                                        :: 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2113 com.google.process.gapps                                                                            :: 0 -> /dev/null
+2113 com.google.process.gapps                                                                            :: 1 -> /dev/null
+2113 com.google.process.gapps                                                                            :: 2 -> /dev/null
+2113 com.google.process.gapps                                                                            :: 25 -> /dev/null
+2113 com.google.process.gapps                                                                            :: 26 -> /dev/null
+2113 com.google.process.gapps                                                                            :: 47 -> /dev/null
+2113 com.google.process.gapps                                                                            :: 48 -> /dev/urandom
+2113 com.google.process.gapps                                                                            :: 54 -> /dev/null
+2113 com.google.process.gapps                                                                            :: 55 -> /dev/null
+2113 com.google.process.gapps                                                                            :: 56 -> /dev/null
+2113 com.google.process.gapps                                                                            :: 57 -> /dev/null
+2113 com.google.process.gapps                                                                            :: 59 -> /dev/binderfs/binder
+2113 com.google.process.gapps                                                                            :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2113 com.google.process.gapps                                                                            :: 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2213 android.process.media                                                                               :: 0 -> /dev/null
+2213 android.process.media                                                                               :: 1 -> /dev/null
+2213 android.process.media                                                                               :: 2 -> /dev/null
+2213 android.process.media                                                                               :: 25 -> /dev/null
+2213 android.process.media                                                                               :: 26 -> /dev/null
+2213 android.process.media                                                                               :: 47 -> /dev/null
+2213 android.process.media                                                                               :: 48 -> /dev/urandom
+2213 android.process.media                                                                               :: 54 -> /dev/null
+2213 android.process.media                                                                               :: 55 -> /dev/null
+2213 android.process.media                                                                               :: 56 -> /dev/null
+2213 android.process.media                                                                               :: 57 -> /dev/null
+2213 android.process.media                                                                               :: 59 -> /dev/binderfs/binder
+2213 android.process.media                                                                               :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2213 android.process.media                                                                               :: 67 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2467 com.android.permissioncontroller                                                                    :: 0 -> /dev/null
+2467 com.android.permissioncontroller                                                                    :: 1 -> /dev/null
+2467 com.android.permissioncontroller                                                                    :: 2 -> /dev/null
+2467 com.android.permissioncontroller                                                                    :: 25 -> /dev/null
+2467 com.android.permissioncontroller                                                                    :: 26 -> /dev/null
+2467 com.android.permissioncontroller                                                                    :: 47 -> /dev/null
+2467 com.android.permissioncontroller                                                                    :: 48 -> /dev/urandom
+2467 com.android.permissioncontroller                                                                    :: 54 -> /dev/null
+2467 com.android.permissioncontroller                                                                    :: 55 -> /dev/null
+2467 com.android.permissioncontroller                                                                    :: 56 -> /dev/null
+2467 com.android.permissioncontroller                                                                    :: 57 -> /dev/null
+2467 com.android.permissioncontroller                                                                    :: 59 -> /dev/binderfs/binder
+2467 com.android.permissioncontroller                                                                    :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2467 com.android.permissioncontroller                                                                    :: 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2467 com.android.permissioncontroller                                                                    :: 68 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2487 com.android.providers.calendar                                                                      :: 0 -> /dev/null
+2487 com.android.providers.calendar                                                                      :: 1 -> /dev/null
+2487 com.android.providers.calendar                                                                      :: 2 -> /dev/null
+2487 com.android.providers.calendar                                                                      :: 25 -> /dev/null
+2487 com.android.providers.calendar                                                                      :: 26 -> /dev/null
+2487 com.android.providers.calendar                                                                      :: 47 -> /dev/null
+2487 com.android.providers.calendar                                                                      :: 48 -> /dev/urandom
+2487 com.android.providers.calendar                                                                      :: 54 -> /dev/null
+2487 com.android.providers.calendar                                                                      :: 55 -> /dev/null
+2487 com.android.providers.calendar                                                                      :: 56 -> /dev/null
+2487 com.android.providers.calendar                                                                      :: 57 -> /dev/null
+2487 com.android.providers.calendar                                                                      :: 59 -> /dev/binderfs/binder
+2487 com.android.providers.calendar                                                                      :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2487 com.android.providers.calendar                                                                      :: 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2552 com.android.statementservice                                                                        :: 0 -> /dev/null
+2552 com.android.statementservice                                                                        :: 1 -> /dev/null
+2552 com.android.statementservice                                                                        :: 2 -> /dev/null
+2552 com.android.statementservice                                                                        :: 25 -> /dev/null
+2552 com.android.statementservice                                                                        :: 26 -> /dev/null
+2552 com.android.statementservice                                                                        :: 47 -> /dev/null
+2552 com.android.statementservice                                                                        :: 48 -> /dev/urandom
+2552 com.android.statementservice                                                                        :: 54 -> /dev/null
+2552 com.android.statementservice                                                                        :: 55 -> /dev/null
+2552 com.android.statementservice                                                                        :: 56 -> /dev/null
+2552 com.android.statementservice                                                                        :: 57 -> /dev/null
+2552 com.android.statementservice                                                                        :: 59 -> /dev/binderfs/binder
+2552 com.android.statementservice                                                                        :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2552 com.android.statementservice                                                                        :: 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2573 com.android.vending                                                                                 :: 0 -> /dev/null
+2573 com.android.vending                                                                                 :: 1 -> /dev/null
+2573 com.android.vending                                                                                 :: 2 -> /dev/null
+2573 com.android.vending                                                                                 :: 25 -> /dev/null
+2573 com.android.vending                                                                                 :: 26 -> /dev/null
+2573 com.android.vending                                                                                 :: 47 -> /dev/null
+2573 com.android.vending                                                                                 :: 48 -> /dev/urandom
+2573 com.android.vending                                                                                 :: 54 -> /dev/null
+2573 com.android.vending                                                                                 :: 55 -> /dev/null
+2573 com.android.vending                                                                                 :: 56 -> /dev/null
+2573 com.android.vending                                                                                 :: 57 -> /dev/null
+2573 com.android.vending                                                                                 :: 59 -> /dev/binderfs/binder
+2573 com.android.vending                                                                                 :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2573 com.android.vending                                                                                 :: 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2573 com.android.vending                                                                                 :: 84 -> /dev/urandom
+2573 com.android.vending                                                                                 :: 85 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2688 com.google.android.inputmethod.latin                                                                :: 0 -> /dev/null
+2688 com.google.android.inputmethod.latin                                                                :: 1 -> /dev/null
+2688 com.google.android.inputmethod.latin                                                                :: 2 -> /dev/null
+2688 com.google.android.inputmethod.latin                                                                :: 25 -> /dev/null
+2688 com.google.android.inputmethod.latin                                                                :: 26 -> /dev/null
+2688 com.google.android.inputmethod.latin                                                                :: 47 -> /dev/null
+2688 com.google.android.inputmethod.latin                                                                :: 48 -> /dev/urandom
+2688 com.google.android.inputmethod.latin                                                                :: 54 -> /dev/null
+2688 com.google.android.inputmethod.latin                                                                :: 55 -> /dev/null
+2688 com.google.android.inputmethod.latin                                                                :: 56 -> /dev/null
+2688 com.google.android.inputmethod.latin                                                                :: 57 -> /dev/null
+2688 com.google.android.inputmethod.latin                                                                :: 59 -> /dev/binderfs/binder
+2688 com.google.android.inputmethod.latin                                                                :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2688 com.google.android.inputmethod.latin                                                                :: 69 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2688 com.google.android.inputmethod.latin                                                                :: 71 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2688 com.google.android.inputmethod.latin                                                                :: 77 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2688 com.google.android.inputmethod.latin                                                                :: 89 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2777 android.process.acore                                                                               :: 0 -> /dev/null
+2777 android.process.acore                                                                               :: 1 -> /dev/null
+2777 android.process.acore                                                                               :: 2 -> /dev/null
+2777 android.process.acore                                                                               :: 25 -> /dev/null
+2777 android.process.acore                                                                               :: 26 -> /dev/null
+2777 android.process.acore                                                                               :: 47 -> /dev/null
+2777 android.process.acore                                                                               :: 48 -> /dev/urandom
+2777 android.process.acore                                                                               :: 54 -> /dev/null
+2777 android.process.acore                                                                               :: 55 -> /dev/null
+2777 android.process.acore                                                                               :: 56 -> /dev/null
+2777 android.process.acore                                                                               :: 57 -> /dev/null
+2777 android.process.acore                                                                               :: 59 -> /dev/binderfs/binder
+2777 android.process.acore                                                                               :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2777 android.process.acore                                                                               :: 67 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2814 com.android.vending:background                                                                      :: 0 -> /dev/null
+2814 com.android.vending:background                                                                      :: 1 -> /dev/null
+2814 com.android.vending:background                                                                      :: 2 -> /dev/null
+2814 com.android.vending:background                                                                      :: 25 -> /dev/null
+2814 com.android.vending:background                                                                      :: 26 -> /dev/null
+2814 com.android.vending:background                                                                      :: 47 -> /dev/null
+2814 com.android.vending:background                                                                      :: 48 -> /dev/urandom
+2814 com.android.vending:background                                                                      :: 54 -> /dev/null
+2814 com.android.vending:background                                                                      :: 55 -> /dev/null
+2814 com.android.vending:background                                                                      :: 56 -> /dev/null
+2814 com.android.vending:background                                                                      :: 57 -> /dev/null
+2814 com.android.vending:background                                                                      :: 59 -> /dev/binderfs/binder
+2814 com.android.vending:background                                                                      :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+2814 com.android.vending:background                                                                      :: 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+3026 com.google.android.configupdater                                                                    :: 0 -> /dev/null
+3026 com.google.android.configupdater                                                                    :: 1 -> /dev/null
+3026 com.google.android.configupdater                                                                    :: 2 -> /dev/null
+3026 com.google.android.configupdater                                                                    :: 25 -> /dev/null
+3026 com.google.android.configupdater                                                                    :: 26 -> /dev/null
+3026 com.google.android.configupdater                                                                    :: 47 -> /dev/null
+3026 com.google.android.configupdater                                                                    :: 48 -> /dev/urandom
+3026 com.google.android.configupdater                                                                    :: 54 -> /dev/null
+3026 com.google.android.configupdater                                                                    :: 55 -> /dev/null
+3026 com.google.android.configupdater                                                                    :: 56 -> /dev/null
+3026 com.google.android.configupdater                                                                    :: 57 -> /dev/null
+3026 com.google.android.configupdater                                                                    :: 59 -> /dev/binderfs/binder
+3026 com.google.android.configupdater                                                                    :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+3076 com.google.android.partnersetup                                                                     :: 0 -> /dev/null
+3076 com.google.android.partnersetup                                                                     :: 1 -> /dev/null
+3076 com.google.android.partnersetup                                                                     :: 2 -> /dev/null
+3076 com.google.android.partnersetup                                                                     :: 25 -> /dev/null
+3076 com.google.android.partnersetup                                                                     :: 26 -> /dev/null
+3076 com.google.android.partnersetup                                                                     :: 47 -> /dev/null
+3076 com.google.android.partnersetup                                                                     :: 48 -> /dev/urandom
+3076 com.google.android.partnersetup                                                                     :: 54 -> /dev/null
+3076 com.google.android.partnersetup                                                                     :: 55 -> /dev/null
+3076 com.google.android.partnersetup                                                                     :: 56 -> /dev/null
+3076 com.google.android.partnersetup                                                                     :: 57 -> /dev/null
+3076 com.google.android.partnersetup                                                                     :: 59 -> /dev/binderfs/binder
+3076 com.google.android.partnersetup                                                                     :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+3076 com.google.android.partnersetup                                                                     :: 68 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+3447 com.topjohnwu.magisk                                                                                :: 0 -> /dev/null
+3447 com.topjohnwu.magisk                                                                                :: 1 -> /dev/null
+3447 com.topjohnwu.magisk                                                                                :: 105 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+3447 com.topjohnwu.magisk                                                                                :: 111 -> /dev/binderfs/hwbinder
+3447 com.topjohnwu.magisk                                                                                :: 115 -> /dev/ion
+3447 com.topjohnwu.magisk                                                                                :: 2 -> /dev/null
+3447 com.topjohnwu.magisk                                                                                :: 25 -> /dev/null
+3447 com.topjohnwu.magisk                                                                                :: 26 -> /dev/null
+3447 com.topjohnwu.magisk                                                                                :: 47 -> /dev/null
+3447 com.topjohnwu.magisk                                                                                :: 48 -> /dev/urandom
+3447 com.topjohnwu.magisk                                                                                :: 54 -> /dev/null
+3447 com.topjohnwu.magisk                                                                                :: 55 -> /dev/null
+3447 com.topjohnwu.magisk                                                                                :: 56 -> /dev/null
+3447 com.topjohnwu.magisk                                                                                :: 57 -> /dev/null
+3447 com.topjohnwu.magisk                                                                                :: 59 -> /dev/binderfs/binder
+3447 com.topjohnwu.magisk                                                                                :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+3447 com.topjohnwu.magisk                                                                                :: 71 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+3447 com.topjohnwu.magisk                                                                                :: 91 -> /dev/mali0
+3447 com.topjohnwu.magisk                                                                                :: 95 -> /dev/binderfs/hwbinder
+3479 com.topjohnwu.magisk:root:0                                                                                              :: 0 -> /dev/null
+3479 com.topjohnwu.magisk:root:0                                                                                              :: 1 -> /dev/null
+3479 com.topjohnwu.magisk:root:0                                                                                              :: 2 -> /dev/null
+3479 com.topjohnwu.magisk:root:0                                                                                              :: 45 -> /dev/binderfs/binder
+3694 com.google.android.gms                                                                              :: 0 -> /dev/null
+3694 com.google.android.gms                                                                              :: 1 -> /dev/null
+3694 com.google.android.gms                                                                              :: 2 -> /dev/null
+3694 com.google.android.gms                                                                              :: 25 -> /dev/null
+3694 com.google.android.gms                                                                              :: 26 -> /dev/null
+3694 com.google.android.gms                                                                              :: 47 -> /dev/null
+3694 com.google.android.gms                                                                              :: 48 -> /dev/urandom
+3694 com.google.android.gms                                                                              :: 54 -> /dev/null
+3694 com.google.android.gms                                                                              :: 55 -> /dev/null
+3694 com.google.android.gms                                                                              :: 56 -> /dev/null
+3694 com.google.android.gms                                                                              :: 57 -> /dev/null
+3694 com.google.android.gms                                                                              :: 59 -> /dev/binderfs/binder
+3694 com.google.android.gms                                                                              :: 63 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+3694 com.google.android.gms                                                                              :: 78 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+3694 com.google.android.gms                                                                              :: 80 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+433 /system/bin/init subcontext u:r:vendor_init:s0 17  :: 0 -> /dev/null
+433 /system/bin/init subcontext u:r:vendor_init:s0 17  :: 1 -> /dev/null
+433 /system/bin/init subcontext u:r:vendor_init:s0 17  :: 2 -> /dev/null
+435 /system/bin/ueventd  :: 0 -> /dev/null
+435 /system/bin/ueventd  :: 1 -> /dev/null
+435 /system/bin/ueventd  :: 2 -> /dev/null
+435 /system/bin/ueventd  :: 3 -> /dev/kmsg
+463 /system/bin/logd  :: 0 -> /dev/null
+463 /system/bin/logd  :: 1 -> /dev/null
+463 /system/bin/logd  :: 2 -> /dev/null
+463 /system/bin/logd  :: 28 -> /dev/kmsg
+463 /system/bin/logd  :: 3 -> /dev/stune/foreground/tasks
+464 /system/bin/lmkd  :: 0 -> /dev/null
+464 /system/bin/lmkd  :: 1 -> /dev/null
+464 /system/bin/lmkd  :: 2 -> /dev/null
+464 /system/bin/lmkd  :: 8 -> /dev/stune/foreground/tasks
+464 /system/bin/lmkd  :: 9 -> /dev/cpuset/foreground/tasks
+465 /system/bin/servicemanager  :: 0 -> /dev/null
+465 /system/bin/servicemanager  :: 1 -> /dev/null
+465 /system/bin/servicemanager  :: 2 -> /dev/null
+465 /system/bin/servicemanager  :: 3 -> /dev/binderfs/binder
+465 /system/bin/servicemanager  :: 5 -> /dev/pmsg0
+466 /system/bin/hwservicemanager  :: 0 -> /dev/null
+466 /system/bin/hwservicemanager  :: 1 -> /dev/null
+466 /system/bin/hwservicemanager  :: 2 -> /dev/null
+466 /system/bin/hwservicemanager  :: 3 -> /dev/binderfs/hwbinder
+467 /vendor/bin/vndservicemanager /dev/vndbinder  :: 0 -> /dev/null
+467 /vendor/bin/vndservicemanager /dev/vndbinder  :: 1 -> /dev/null
+467 /vendor/bin/vndservicemanager /dev/vndbinder  :: 2 -> /dev/null
+467 /vendor/bin/vndservicemanager /dev/vndbinder  :: 3 -> /dev/binderfs/vndbinder
+467 /vendor/bin/vndservicemanager /dev/vndbinder  :: 5 -> /dev/pmsg0
+474 /system/bin/vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s :: 0 -> /dev/null
+474 /system/bin/vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s :: 1 -> /dev/null
+474 /system/bin/vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s :: 13 -> /dev/kmsg
+474 /system/bin/vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s :: 2 -> /dev/null
+474 /system/bin/vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s :: 4 -> /dev/kmsg
+474 /system/bin/vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s :: 5 -> /dev/device-mapper
+474 /system/bin/vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s :: 6 -> /dev/urandom
+474 /system/bin/vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s :: 7 -> /dev/binderfs/hwbinder
+474 /system/bin/vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s :: 8 -> /dev/binderfs/binder
+475 /vendor/bin/hw/android.hardware.boot@1.2-service  :: 0 -> /dev/null
+475 /vendor/bin/hw/android.hardware.boot@1.2-service  :: 1 -> /dev/null
+475 /vendor/bin/hw/android.hardware.boot@1.2-service  :: 2 -> /dev/null
+475 /vendor/bin/hw/android.hardware.boot@1.2-service  :: 3 -> /dev/binderfs/hwbinder
+503 /vendor/bin/aee_aedv  :: 1 -> /dev/null
+503 /vendor/bin/aee_aedv  :: 2 -> /dev/null
+503 /vendor/bin/aee_aedv  :: 6 -> /dev/aed0
+503 /vendor/bin/aee_aedv  :: 7 -> /dev/aed1
+503 /vendor/bin/aee_aedv  :: 9 -> /dev/aed0
+504 /vendor/bin/aee_aedv64  :: 0 -> /dev/null
+504 /vendor/bin/aee_aedv64  :: 1 -> /dev/null
+504 /vendor/bin/aee_aedv64  :: 2 -> /dev/null
+504 /vendor/bin/aee_aedv64  :: 6 -> /dev/aed1
+504 /vendor/bin/aee_aedv64  :: 7 -> /dev/aed0
+505 /system/bin/hw/android.system.suspend@1.0-service  :: 0 -> /dev/null
+505 /system/bin/hw/android.system.suspend@1.0-service  :: 1 -> /dev/null
+505 /system/bin/hw/android.system.suspend@1.0-service  :: 10 -> /dev/binderfs/binder
+505 /system/bin/hw/android.system.suspend@1.0-service  :: 2 -> /dev/null
+505 /system/bin/hw/android.system.suspend@1.0-service  :: 9 -> /dev/binderfs/hwbinder
+506 /system/bin/keystore2 /data/misc/keystore  :: 0 -> /dev/null
+506 /system/bin/keystore2 /data/misc/keystore  :: 1 -> /dev/null
+506 /system/bin/keystore2 /data/misc/keystore  :: 2 -> /dev/null
+506 /system/bin/keystore2 /data/misc/keystore  :: 4 -> /dev/binderfs/binder
+506 /system/bin/keystore2 /data/misc/keystore  :: 5 -> /dev/binderfs/hwbinder
+507 /vendor/bin/hw/android.hardware.keymaster@4.0-service  :: 0 -> /dev/null
+507 /vendor/bin/hw/android.hardware.keymaster@4.0-service  :: 1 -> /dev/null
+507 /vendor/bin/hw/android.hardware.keymaster@4.0-service  :: 2 -> /dev/null
+507 /vendor/bin/hw/android.hardware.keymaster@4.0-service  :: 3 -> /dev/binderfs/hwbinder
+536 /system/bin/tombstoned  :: 0 -> /dev/null
+536 /system/bin/tombstoned  :: 1 -> /dev/null
+536 /system/bin/tombstoned  :: 2 -> /dev/null
+556 magiskd                               :: 0 -> /dev/zero
+556 magiskd                               :: 1 -> /dev/null
+556 magiskd                               :: 2 -> /dev/null
+571 /apex/com.android.os.statsd/bin/statsd  :: 0 -> /dev/null
+571 /apex/com.android.os.statsd/bin/statsd  :: 1 -> /dev/null
+571 /apex/com.android.os.statsd/bin/statsd  :: 2 -> /dev/null
+571 /apex/com.android.os.statsd/bin/statsd  :: 5 -> /dev/binderfs/binder
+572 /system/bin/netd  :: 0 -> /dev/null
+572 /system/bin/netd  :: 1 -> /dev/null
+572 /system/bin/netd  :: 2 -> /dev/null
+572 /system/bin/netd  :: 37 -> /dev/binderfs/binder
+572 /system/bin/netd  :: 42 -> /dev/binderfs/hwbinder
+573 zygote64                                                                                            :: 0 -> /dev/null
+573 zygote64                                                                                            :: 1 -> /dev/null
+573 zygote64                                                                                            :: 2 -> /dev/null
+573 zygote64                                                                                            :: 47 -> /dev/null
+573 zygote64                                                                                            :: 48 -> /dev/urandom
+573 zygote64                                                                                            :: 54 -> /dev/null
+573 zygote64                                                                                            :: 55 -> /dev/null
+574 zygote                                                                                                        :: 0 -> /dev/null
+574 zygote                                                                                                        :: 1 -> /dev/null
+574 zygote                                                                                                        :: 2 -> /dev/null
+574 zygote                                                                                                        :: 50 -> /dev/null
+574 zygote                                                                                                        :: 51 -> /dev/urandom
+574 zygote                                                                                                        :: 57 -> /dev/null
+574 zygote                                                                                                        :: 58 -> /dev/null
+578 /system/bin/hw/android.hidl.allocator@1.0-service  :: 0 -> /dev/null
+578 /system/bin/hw/android.hidl.allocator@1.0-service  :: 1 -> /dev/null
+578 /system/bin/hw/android.hidl.allocator@1.0-service  :: 2 -> /dev/null
+578 /system/bin/hw/android.hidl.allocator@1.0-service  :: 3 -> /dev/binderfs/hwbinder
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 0 -> /dev/null
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 1 -> /dev/null
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 10 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 11 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 12 -> /dev/snd/controlC0
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 14 -> /dev/vow
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 17 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 18 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 19 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 2 -> /dev/null
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 20 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 21 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 22 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 4 -> /dev/binderfs/vndbinder
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 5 -> /dev/binderfs/hwbinder
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 7 -> /dev/vow
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 8 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+579 /vendor/bin/hw/android.hardware.audio.service.mediatek  :: 9 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+580 /vendor/bin/hw/android.hardware.bluetooth@1.1-service-mediatek  :: 0 -> /dev/null
+580 /vendor/bin/hw/android.hardware.bluetooth@1.1-service-mediatek  :: 1 -> /dev/null
+580 /vendor/bin/hw/android.hardware.bluetooth@1.1-service-mediatek  :: 2 -> /dev/null
+580 /vendor/bin/hw/android.hardware.bluetooth@1.1-service-mediatek  :: 3 -> /dev/binderfs/hwbinder
+581 /vendor/bin/hw/android.hardware.drm@1.4-service.clearkey  :: 0 -> /dev/null
+581 /vendor/bin/hw/android.hardware.drm@1.4-service.clearkey  :: 1 -> /dev/null
+581 /vendor/bin/hw/android.hardware.drm@1.4-service.clearkey  :: 2 -> /dev/null
+581 /vendor/bin/hw/android.hardware.drm@1.4-service.clearkey  :: 3 -> /dev/binderfs/hwbinder
+582 /vendor/bin/hw/android.hardware.drm@1.4-service.widevine  :: 0 -> /dev/null
+582 /vendor/bin/hw/android.hardware.drm@1.4-service.widevine  :: 1 -> /dev/null
+582 /vendor/bin/hw/android.hardware.drm@1.4-service.widevine  :: 2 -> /dev/null
+582 /vendor/bin/hw/android.hardware.drm@1.4-service.widevine  :: 3 -> /dev/binderfs/hwbinder
+583 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service  :: 0 -> /dev/null
+583 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service  :: 1 -> /dev/null
+583 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service  :: 2 -> /dev/null
+583 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service  :: 3 -> /dev/binderfs/hwbinder
+587 /vendor/bin/hw/android.hardware.gnss-service.mediatek  :: 0 -> /dev/null
+587 /vendor/bin/hw/android.hardware.gnss-service.mediatek  :: 1 -> /dev/null
+587 /vendor/bin/hw/android.hardware.gnss-service.mediatek  :: 2 -> /dev/null
+587 /vendor/bin/hw/android.hardware.gnss-service.mediatek  :: 4 -> /dev/binderfs/binder
+587 /vendor/bin/hw/android.hardware.gnss-service.mediatek  :: 5 -> /dev/binderfs/hwbinder
+588 /vendor/bin/hw/android.hardware.graphics.allocator@4.0-service-mediatek  :: 0 -> /dev/null
+588 /vendor/bin/hw/android.hardware.graphics.allocator@4.0-service-mediatek  :: 1 -> /dev/null
+588 /vendor/bin/hw/android.hardware.graphics.allocator@4.0-service-mediatek  :: 2 -> /dev/null
+588 /vendor/bin/hw/android.hardware.graphics.allocator@4.0-service-mediatek  :: 3 -> /dev/binderfs/hwbinder
+588 /vendor/bin/hw/android.hardware.graphics.allocator@4.0-service-mediatek  :: 6 -> /dev/ion
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 0 -> /dev/null
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 1 -> /dev/null
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 100 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 102 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 105 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 108 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 11 -> /dev/stune/foreground/tasks
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 12 -> /dev/dri/card0
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 14 -> /dev/mdp_sync
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 15 -> /dev/mtk_mdp
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 16 -> /dev/mdp_sync
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 18 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 2 -> /dev/null
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 23 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 3 -> /dev/binderfs/vndbinder
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 30 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 33 -> /dev/ion
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 35 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 37 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 40 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 44 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 49 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 5 -> /dev/binderfs/hwbinder
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 53 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 57 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 59 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 72 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 76 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 80 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 81 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 85 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 88 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 9 -> /dev/dri/card0
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 91 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+589 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service  :: 99 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+590 /vendor/bin/hw/android.hardware.health@2.1-service  :: 0 -> /dev/null
+590 /vendor/bin/hw/android.hardware.health@2.1-service  :: 1 -> /dev/null
+590 /vendor/bin/hw/android.hardware.health@2.1-service  :: 2 -> /dev/null
+590 /vendor/bin/hw/android.hardware.health@2.1-service  :: 25 -> /dev/kmsg
+590 /vendor/bin/hw/android.hardware.health@2.1-service  :: 3 -> /dev/binderfs/hwbinder
+591 /vendor/bin/hw/android.hardware.media.c2@1.2-mediatek  :: 0 -> /dev/null
+591 /vendor/bin/hw/android.hardware.media.c2@1.2-mediatek  :: 1 -> /dev/null
+591 /vendor/bin/hw/android.hardware.media.c2@1.2-mediatek  :: 2 -> /dev/null
+591 /vendor/bin/hw/android.hardware.media.c2@1.2-mediatek  :: 4 -> /dev/binderfs/vndbinder
+591 /vendor/bin/hw/android.hardware.media.c2@1.2-mediatek  :: 5 -> /dev/binderfs/hwbinder
+593 /vendor/bin/hw/android.hardware.memtrack@1.0-service  :: 0 -> /dev/null
+593 /vendor/bin/hw/android.hardware.memtrack@1.0-service  :: 1 -> /dev/null
+593 /vendor/bin/hw/android.hardware.memtrack@1.0-service  :: 2 -> /dev/null
+593 /vendor/bin/hw/android.hardware.memtrack@1.0-service  :: 3 -> /dev/binderfs/hwbinder
+596 /vendor/bin/hw/android.hardware.sensors@2.0-service.multihal-mediatek  :: 0 -> /dev/null
+596 /vendor/bin/hw/android.hardware.sensors@2.0-service.multihal-mediatek  :: 1 -> /dev/null
+596 /vendor/bin/hw/android.hardware.sensors@2.0-service.multihal-mediatek  :: 14 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+596 /vendor/bin/hw/android.hardware.sensors@2.0-service.multihal-mediatek  :: 15 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+596 /vendor/bin/hw/android.hardware.sensors@2.0-service.multihal-mediatek  :: 2 -> /dev/null
+596 /vendor/bin/hw/android.hardware.sensors@2.0-service.multihal-mediatek  :: 3 -> /dev/binderfs/hwbinder
+596 /vendor/bin/hw/android.hardware.sensors@2.0-service.multihal-mediatek  :: 6 -> /dev/hf_manager
+596 /vendor/bin/hw/android.hardware.sensors@2.0-service.multihal-mediatek  :: 7 -> /dev/hf_manager
+597 /vendor/bin/hw/android.hardware.thermal@2.0-service.mtk  :: 0 -> /dev/null
+597 /vendor/bin/hw/android.hardware.thermal@2.0-service.mtk  :: 1 -> /dev/null
+597 /vendor/bin/hw/android.hardware.thermal@2.0-service.mtk  :: 2 -> /dev/null
+597 /vendor/bin/hw/android.hardware.thermal@2.0-service.mtk  :: 3 -> /dev/binderfs/hwbinder
+599 /vendor/bin/hw/android.hardware.usb@1.2-service-mediatekv2  :: 0 -> /dev/null
+599 /vendor/bin/hw/android.hardware.usb@1.2-service-mediatekv2  :: 1 -> /dev/null
+599 /vendor/bin/hw/android.hardware.usb@1.2-service-mediatekv2  :: 2 -> /dev/null
+599 /vendor/bin/hw/android.hardware.usb@1.2-service-mediatekv2  :: 4 -> /dev/binderfs/hwbinder
+604 /vendor/bin/lbs_hidl_service  :: 0 -> /dev/null
+604 /vendor/bin/lbs_hidl_service  :: 1 -> /dev/null
+604 /vendor/bin/lbs_hidl_service  :: 2 -> /dev/null
+604 /vendor/bin/lbs_hidl_service  :: 6 -> /dev/binderfs/hwbinder
+605 /vendor/bin/hw/android.hardware.lights-service.mediatek  :: 0 -> /dev/null
+605 /vendor/bin/hw/android.hardware.lights-service.mediatek  :: 1 -> /dev/null
+605 /vendor/bin/hw/android.hardware.lights-service.mediatek  :: 2 -> /dev/null
+605 /vendor/bin/hw/android.hardware.lights-service.mediatek  :: 3 -> /dev/binderfs/binder
+606 /vendor/bin/hw/vendor.mediatek.hardware.mtkpower@1.0-service  :: 0 -> /dev/null
+606 /vendor/bin/hw/vendor.mediatek.hardware.mtkpower@1.0-service  :: 1 -> /dev/null
+606 /vendor/bin/hw/vendor.mediatek.hardware.mtkpower@1.0-service  :: 2 -> /dev/null
+606 /vendor/bin/hw/vendor.mediatek.hardware.mtkpower@1.0-service  :: 4 -> /dev/binderfs/hwbinder
+606 /vendor/bin/hw/vendor.mediatek.hardware.mtkpower@1.0-service  :: 5 -> /dev/binderfs/binder
+614 /vendor/bin/hw/vendor.mediatek.hardware.nvram@1.1-service  :: 0 -> /dev/null
+614 /vendor/bin/hw/vendor.mediatek.hardware.nvram@1.1-service  :: 1 -> /dev/null
+614 /vendor/bin/hw/vendor.mediatek.hardware.nvram@1.1-service  :: 2 -> /dev/null
+614 /vendor/bin/hw/vendor.mediatek.hardware.nvram@1.1-service  :: 4 -> /dev/binderfs/hwbinder
+615 /vendor/bin/hw/android.hardware.vibrator-service.mediatek  :: 0 -> /dev/null
+615 /vendor/bin/hw/android.hardware.vibrator-service.mediatek  :: 1 -> /dev/null
+615 /vendor/bin/hw/android.hardware.vibrator-service.mediatek  :: 2 -> /dev/null
+615 /vendor/bin/hw/android.hardware.vibrator-service.mediatek  :: 3 -> /dev/binderfs/binder
+621 /system/bin/audioserver  :: 0 -> /dev/null
+621 /system/bin/audioserver  :: 1 -> /dev/null
+621 /system/bin/audioserver  :: 10 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+621 /system/bin/audioserver  :: 11 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+621 /system/bin/audioserver  :: 12 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+621 /system/bin/audioserver  :: 13 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+621 /system/bin/audioserver  :: 14 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+621 /system/bin/audioserver  :: 15 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+621 /system/bin/audioserver  :: 16 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+621 /system/bin/audioserver  :: 17 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+621 /system/bin/audioserver  :: 18 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+621 /system/bin/audioserver  :: 2 -> /dev/null
+621 /system/bin/audioserver  :: 4 -> /dev/binderfs/hwbinder
+621 /system/bin/audioserver  :: 5 -> /dev/binderfs/binder
+621 /system/bin/audioserver  :: 9 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+624 /system/bin/credstore /data/misc/credstore  :: 0 -> /dev/null
+624 /system/bin/credstore /data/misc/credstore  :: 1 -> /dev/null
+624 /system/bin/credstore /data/misc/credstore  :: 2 -> /dev/null
+624 /system/bin/credstore /data/misc/credstore  :: 3 -> /dev/binderfs/binder
+626 /system/bin/gpuservice  :: 0 -> /dev/null
+626 /system/bin/gpuservice  :: 1 -> /dev/null
+626 /system/bin/gpuservice  :: 2 -> /dev/null
+626 /system/bin/gpuservice  :: 3 -> /dev/binderfs/binder
+637 /system/bin/surfaceflinger  :: 0 -> /dev/null
+637 /system/bin/surfaceflinger  :: 1 -> /dev/null
+637 /system/bin/surfaceflinger  :: 102 -> /dev/ion
+637 /system/bin/surfaceflinger  :: 125 -> /dev/ion
+637 /system/bin/surfaceflinger  :: 132 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 151 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 159 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 175 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 187 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 2 -> /dev/null
+637 /system/bin/surfaceflinger  :: 204 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 211 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 216 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 25 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 28 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 3 -> /dev/binderfs/hwbinder
+637 /system/bin/surfaceflinger  :: 31 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 327 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 338 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 368 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 39 -> /dev/ion
+637 /system/bin/surfaceflinger  :: 41 -> /dev/binderfs/hwbinder
+637 /system/bin/surfaceflinger  :: 48 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 49 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 495 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 5 -> /dev/binderfs/binder
+637 /system/bin/surfaceflinger  :: 508 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+637 /system/bin/surfaceflinger  :: 52 -> /dev/ion
+637 /system/bin/surfaceflinger  :: 7 -> /dev/stune/foreground/tasks
+637 /system/bin/surfaceflinger  :: 8 -> /dev/cpuset/system-background/tasks
+637 /system/bin/surfaceflinger  :: 9 -> /dev/mali0
+645 /vendor/bin/fuelgauged  :: 0 -> /dev/null
+645 /vendor/bin/fuelgauged  :: 1 -> /dev/null
+645 /vendor/bin/fuelgauged  :: 2 -> /dev/null
+697 /vendor/bin/fpsgo  :: 0 -> /dev/null
+697 /vendor/bin/fpsgo  :: 1 -> /dev/null
+697 /vendor/bin/fpsgo  :: 2 -> /dev/null
+698 /vendor/bin/gbe  :: 0 -> /dev/null
+698 /vendor/bin/gbe  :: 1 -> /dev/null
+698 /vendor/bin/gbe  :: 2 -> /dev/null
+754 /apex/com.android.adbd/bin/adbd --root_seclabel=u:r:su:s0  :: 0 -> /dev/null
+754 /apex/com.android.adbd/bin/adbd --root_seclabel=u:r:su:s0  :: 1 -> /dev/null
+754 /apex/com.android.adbd/bin/adbd --root_seclabel=u:r:su:s0  :: 11 -> /dev/usb-ffs/adb/ep0
+754 /apex/com.android.adbd/bin/adbd --root_seclabel=u:r:su:s0  :: 14 -> /dev/usb-ffs/adb/ep1
+754 /apex/com.android.adbd/bin/adbd --root_seclabel=u:r:su:s0  :: 15 -> /dev/usb-ffs/adb/ep2
+754 /apex/com.android.adbd/bin/adbd --root_seclabel=u:r:su:s0  :: 2 -> /dev/null
+762 /system/bin/drmserver  :: 0 -> /dev/null
+762 /system/bin/drmserver  :: 1 -> /dev/null
+762 /system/bin/drmserver  :: 2 -> /dev/null
+762 /system/bin/drmserver  :: 3 -> /dev/binderfs/binder
+764 /system/bin/traced_probes  :: 0 -> /dev/null
+764 /system/bin/traced_probes  :: 1 -> /dev/null
+764 /system/bin/traced_probes  :: 2 -> /dev/null
+764 /system/bin/traced_probes  :: 25 -> /dev/kmsg
+775 /system/bin/traced  :: 0 -> /dev/null
+775 /system/bin/traced  :: 1 -> /dev/null
+775 /system/bin/traced  :: 2 -> /dev/null
+776 /vendor/bin/hw/android.hardware.neuralnetworks@1.3-service-mtk-neuron  :: 0 -> /dev/null
+776 /vendor/bin/hw/android.hardware.neuralnetworks@1.3-service-mtk-neuron  :: 1 -> /dev/null
+776 /vendor/bin/hw/android.hardware.neuralnetworks@1.3-service-mtk-neuron  :: 2 -> /dev/null
+776 /vendor/bin/hw/android.hardware.neuralnetworks@1.3-service-mtk-neuron  :: 4 -> /dev/binderfs/hwbinder
+783 /vendor/bin/mnld  :: 0 -> /dev/null
+783 /vendor/bin/mnld  :: 1 -> /dev/null
+783 /vendor/bin/mnld  :: 2 -> /dev/null
+783 /vendor/bin/mnld  :: 28 -> /dev/gps_emi
+784 /system/bin/lbs_dbg  :: 0 -> /dev/null
+784 /system/bin/lbs_dbg  :: 1 -> /dev/null
+784 /system/bin/lbs_dbg  :: 10 -> /dev/binderfs/hwbinder
+784 /system/bin/lbs_dbg  :: 2 -> /dev/null
+787 /system/bin/cameraserver  :: 0 -> /dev/null
+787 /system/bin/cameraserver  :: 1 -> /dev/null
+787 /system/bin/cameraserver  :: 2 -> /dev/null
+787 /system/bin/cameraserver  :: 3 -> /dev/binderfs/hwbinder
+787 /system/bin/cameraserver  :: 4 -> /dev/binderfs/binder
+791 /system/bin/incidentd  :: 0 -> /dev/null
+791 /system/bin/incidentd  :: 1 -> /dev/null
+791 /system/bin/incidentd  :: 2 -> /dev/null
+791 /system/bin/incidentd  :: 5 -> /dev/binderfs/binder
+799 /system/bin/thermald  :: 0 -> /dev/null
+799 /system/bin/thermald  :: 1 -> /dev/null
+799 /system/bin/thermald  :: 2 -> /dev/null
+801 /system/bin/installd  :: 0 -> /dev/null
+801 /system/bin/installd  :: 1 -> /dev/null
+801 /system/bin/installd  :: 2 -> /dev/null
+801 /system/bin/installd  :: 4 -> /dev/binderfs/binder
+801 /system/bin/installd  :: 5 -> /dev/urandom
+802 media.extractor aextractor  :: 0 -> /dev/null
+802 media.extractor aextractor  :: 1 -> /dev/null
+802 media.extractor aextractor  :: 2 -> /dev/null
+802 media.extractor aextractor  :: 4 -> /dev/binderfs/binder
+803 media.metrics diametrics  :: 0 -> /dev/null
+803 media.metrics diametrics  :: 1 -> /dev/null
+803 media.metrics diametrics  :: 2 -> /dev/null
+803 media.metrics diametrics  :: 4 -> /dev/binderfs/binder
+804 /system/bin/mediaserver  :: 0 -> /dev/null
+804 /system/bin/mediaserver  :: 1 -> /dev/null
+804 /system/bin/mediaserver  :: 16 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+804 /system/bin/mediaserver  :: 2 -> /dev/null
+804 /system/bin/mediaserver  :: 3 -> /dev/binderfs/binder
+804 /system/bin/mediaserver  :: 45 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+804 /system/bin/mediaserver  :: 46 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+804 /system/bin/mediaserver  :: 5 -> /dev/binderfs/hwbinder
+804 /system/bin/mediaserver  :: 7 -> /dev/ion
+804 /system/bin/mediaserver  :: 9 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+813 /system/bin/pservice  :: 0 -> /dev/null
+813 /system/bin/pservice  :: 1 -> /dev/null
+813 /system/bin/pservice  :: 2 -> /dev/null
+813 /system/bin/pservice  :: 4 -> /dev/binderfs/binder
+815 /system/bin/storaged  :: 0 -> /dev/null
+815 /system/bin/storaged  :: 1 -> /dev/null
+815 /system/bin/storaged  :: 2 -> /dev/null
+815 /system/bin/storaged  :: 3 -> /dev/binderfs/binder
+815 /system/bin/storaged  :: 5 -> /dev/binderfs/hwbinder
+816 /system/bin/wificond  :: 0 -> /dev/null
+816 /system/bin/wificond  :: 1 -> /dev/null
+816 /system/bin/wificond  :: 2 -> /dev/null
+816 /system/bin/wificond  :: 6 -> /dev/binderfs/binder
+816 /system/bin/wificond  :: 9 -> /dev/binderfs/hwbinder
+818 media.codec hw/android.hardware.media.omx@1.0-service  :: 0 -> /dev/null
+818 media.codec hw/android.hardware.media.omx@1.0-service  :: 1 -> /dev/null
+818 media.codec hw/android.hardware.media.omx@1.0-service  :: 2 -> /dev/null
+818 media.codec hw/android.hardware.media.omx@1.0-service  :: 4 -> /dev/binderfs/vndbinder
+818 media.codec hw/android.hardware.media.omx@1.0-service  :: 5 -> /dev/binderfs/hwbinder
+821 /vendor/bin/hw/camerahalserver  :: 0 -> /dev/null
+821 /vendor/bin/hw/camerahalserver  :: 1 -> /dev/null
+821 /vendor/bin/hw/camerahalserver  :: 2 -> /dev/null
+821 /vendor/bin/hw/camerahalserver  :: 4 -> /dev/binderfs/vndbinder
+821 /vendor/bin/hw/camerahalserver  :: 5 -> /dev/binderfs/hwbinder
+821 /vendor/bin/hw/camerahalserver  :: 7 -> /dev/ion
+826 /vendor/bin/getgameserver  :: 0 -> /dev/null
+826 /vendor/bin/getgameserver  :: 1 -> /dev/null
+826 /vendor/bin/getgameserver  :: 2 -> /dev/null
+828 /vendor/bin/thermal  :: 0 -> /dev/null
+828 /vendor/bin/thermal  :: 1 -> /dev/null
+828 /vendor/bin/thermal  :: 2 -> /dev/null
+831 /vendor/bin/thermalloadalgod  :: 0 -> /dev/null
+831 /vendor/bin/thermalloadalgod  :: 1 -> /dev/null
+831 /vendor/bin/thermalloadalgod  :: 2 -> /dev/null
+832 /vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service  :: 0 -> /dev/null
+832 /vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service  :: 1 -> /dev/null
+832 /vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service  :: 10 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+832 /vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service  :: 11 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+832 /vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service  :: 2 -> /dev/null
+832 /vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service  :: 3 -> /dev/binderfs/hwbinder
+832 /vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service  :: 6 -> /dev/dri/card0
+832 /vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service  :: 7 -> /dev/ion
+832 /vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service  :: 8 -> /dev/dri/card0
+852 /vendor/bin/vpud -f  :: 0 -> /dev/null
+852 /vendor/bin/vpud -f  :: 1 -> /dev/null
+852 /vendor/bin/vpud -f  :: 2 -> /dev/null
+852 /vendor/bin/vpud -f  :: 4 -> /dev/vcu
+853 /vendor/bin/wlan_assistant  :: 0 -> /dev/null
+853 /vendor/bin/wlan_assistant  :: 1 -> /dev/null
+853 /vendor/bin/wlan_assistant  :: 2 -> /dev/null
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 0 -> /dev/null
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 1 -> /dev/null
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 10 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 11 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 12 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 13 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 14 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 15 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 16 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 17 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 18 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 19 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 2 -> /dev/null
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 20 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 21 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 22 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 24 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 27 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 29 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 30 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 31 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 32 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 33 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 34 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 35 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 36 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 37 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 38 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 39 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 4 -> /dev/binderfs/hwbinder
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 40 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 41 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 43 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 44 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 45 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 48 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 52 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 55 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 57 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 6 -> /dev/ion
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 61 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 66 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 7 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 8 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+854 media.swcodec oid.media.swcodec/bin/mediaswcodec  :: 9 -> /dev/ashmem32026971-c781-4655-84df-ae480b828e0d
+865 /system/bin/gatekeeperd /data/misc/gatekeeper  :: 0 -> /dev/null
+865 /system/bin/gatekeeperd /data/misc/gatekeeper  :: 1 -> /dev/null
+865 /system/bin/gatekeeperd /data/misc/gatekeeper  :: 2 -> /dev/null
+865 /system/bin/gatekeeperd /data/misc/gatekeeper  :: 4 -> /dev/binderfs/binder
+865 /system/bin/gatekeeperd /data/misc/gatekeeper  :: 5 -> /dev/binderfs/hwbinder
+876 /system/bin/update_engine --logtostderr --logtofile --foreground  :: 0 -> /dev/null
+876 /system/bin/update_engine --logtostderr --logtofile --foreground  :: 1 -> /dev/null
+876 /system/bin/update_engine --logtostderr --logtofile --foreground  :: 11 -> /dev/binderfs/binder
+876 /system/bin/update_engine --logtostderr --logtofile --foreground  :: 12 -> /dev/binderfs/hwbinder
+876 /system/bin/update_engine --logtostderr --logtofile --foreground  :: 14 -> /dev/device-mapper
+876 /system/bin/update_engine --logtostderr --logtofile --foreground  :: 2 -> /dev/null
+897 /vendor/bin/netdagent  :: 0 -> /dev/null
+897 /vendor/bin/netdagent  :: 1 -> /dev/null
+897 /vendor/bin/netdagent  :: 2 -> /dev/null
+897 /vendor/bin/netdagent  :: 4 -> /dev/binderfs/hwbinder
+947 /vendor/bin/bt_dump  :: 0 -> /dev/null
+947 /vendor/bin/bt_dump  :: 1 -> /dev/null
+947 /vendor/bin/bt_dump  :: 2 -> /dev/null
+947 /vendor/bin/bt_dump  :: 4 -> /dev/conninfra_dev
+948 /vendor/bin/wifi_dump  :: 0 -> /dev/null
+948 /vendor/bin/wifi_dump  :: 1 -> /dev/null
+948 /vendor/bin/wifi_dump  :: 2 -> /dev/null
+948 /vendor/bin/wifi_dump  :: 4 -> /dev/conninfra_dev

@@ -1,0 +1,3518 @@
+service aee_aedv /vendor/bin/aee_aedv
+    group root readproc system debuggerd log radio
+    writepid /dev/cpuset/system-background/tasks
+
+service aeev_set_last_shutdown /vendor/bin/aeev -S
+    oneshot
+    disabled
+    user root
+    group root
+service aee_aedv64 /vendor/bin/aee_aedv64
+    group root readproc system debuggerd log radio
+    writepid /dev/cpuset/system-background/tasks
+on post-fs-data
+    mkdir /data/vendor/audiohal 0771 system audio
+
+service vendor.audio-hal /vendor/bin/hw/android.hardware.audio.service.mediatek
+    class hal
+    user audioserver
+    # media gid needed for /dev/fm (radio) and for /data/misc/media (tee)
+    group audio camera drmrpc inet media mediadrm net_bt net_bt_admin net_bw_acct wakelock context_hub system sdcard_rw
+    capabilities BLOCK_SUSPEND SYS_NICE
+    ioprio rt 4
+    task_profiles ProcessCapacityHigh HighPerformance
+    onrestart restart audioserverservice bluetooth-1-1 /vendor/bin/hw/android.hardware.bluetooth@1.1-service-mediatek
+    class hal
+    user bluetooth
+    group bluetooth net_admin
+    writepid /dev/stune/foreground/tasks
+    capabilities SYS_NICE NET_ADMIN NET_RAW
+
+on property:vts.native_server.on=1 && property:ro.build.type=userdebug
+    stop bluetooth-1-1
+on property:vts.native_server.on=1 && property:ro.build.type=eng
+    stop bluetooth-1-1
+on property:vts.native_server.on=0 && property:ro.build.type=userdebug
+    start bluetooth-1-1
+on property:vts.native_server.on=0 && property:ro.build.type=eng
+    start bluetooth-1-1
+service vendor.boot-hal-1-2 /vendor/bin/hw/android.hardware.boot@1.2-service
+    interface android.hardware.boot@1.0::IBootControl default
+    interface android.hardware.boot@1.1::IBootControl default
+    interface android.hardware.boot@1.2::IBootControl default
+    class early_hal
+    user root
+    group root
+service vendor.cas-hal-1-2 /vendor/bin/hw/android.hardware.cas@1.2-service-lazy
+    interface android.hardware.cas@1.0::IMediaCasService default
+    interface android.hardware.cas@1.1::IMediaCasService default
+    interface android.hardware.cas@1.2::IMediaCasService default
+    oneshot
+    disabled
+    class hal
+    user media
+    group mediadrm drmrpc
+    ioprio rt 4
+    writepid /dev/cpuset/foreground/tasks
+service vendor.drm-clearkey-hal-1-4 /vendor/bin/hw/android.hardware.drm@1.4-service.clearkey
+    interface android.hardware.drm@1.0::ICryptoFactory clearkey
+    interface android.hardware.drm@1.0::IDrmFactory clearkey
+    interface android.hardware.drm@1.1::ICryptoFactory clearkey
+    interface android.hardware.drm@1.1::IDrmFactory clearkey
+    interface android.hardware.drm@1.2::ICryptoFactory clearkey
+    interface android.hardware.drm@1.2::IDrmFactory clearkey
+    interface android.hardware.drm@1.3::ICryptoFactory clearkey
+    interface android.hardware.drm@1.3::IDrmFactory clearkey
+    interface android.hardware.drm@1.4::ICryptoFactory clearkey
+    interface android.hardware.drm@1.4::IDrmFactory clearkey
+    class hal
+    user media
+    group media mediadrm
+    ioprio rt 4
+    writepid /dev/cpuset/foreground/tasks
+on property:init.svc.mediadrm=running
+    mkdir /data/vendor/mediadrm 0770 media mediadrm
+    start vendor.move_data_sh
+
+service vendor.move_data_sh /system/bin/move_widevine_data.sh
+    class late_start
+    user media
+    group media mediadrm system
+    disabled
+    oneshot
+
+service vendor.drm-widevine-hal-1-4 /vendor/bin/hw/android.hardware.drm@1.4-service.widevine
+    interface android.hardware.drm@1.0::ICryptoFactory widevine
+    interface android.hardware.drm@1.0::IDrmFactory widevine
+    interface android.hardware.drm@1.1::ICryptoFactory widevine
+    interface android.hardware.drm@1.1::IDrmFactory widevine
+    interface android.hardware.drm@1.2::ICryptoFactory widevine
+    interface android.hardware.drm@1.2::IDrmFactory widevine
+    interface android.hardware.drm@1.3::ICryptoFactory widevine
+    interface android.hardware.drm@1.3::IDrmFactory widevine
+    interface android.hardware.drm@1.4::ICryptoFactory widevine
+    interface android.hardware.drm@1.4::IDrmFactory widevine
+    interface android.hidl.base@1.0::IBase widevine
+    class hal
+    user media
+    group media mediadrm drmrpc system
+    ioprio rt 4
+    writepid /dev/cpuset/foreground/tasks
+service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
+    interface android.hardware.gatekeeper@1.0::IGatekeeper default
+    class hal
+    user system
+    group system
+service vendor.gnss-default /vendor/bin/hw/android.hardware.gnss-service.mediatek
+    class hal
+    user system
+    capabilities WAKE_ALARM
+    group system gps
+service vendor.gralloc-4-0 /vendor/bin/hw/android.hardware.graphics.allocator@4.0-service-mediatek
+    class hal animation
+    interface android.hardware.graphics.allocator@4.0::IAllocator default
+    user system
+    group graphics drmrpc
+    capabilities SYS_NICE
+    onrestart restart surfaceflinger
+service vendor.hwcomposer-2-3 /vendor/bin/hw/android.hardware.graphics.composer@2.3-service
+    class hal animation
+    user system
+    group graphics drmrpc
+    capabilities SYS_NICE
+    onrestart restart surfaceflinger
+    writepid /dev/cpuset/system-background/tasks
+service health-hal-2-1 /vendor/bin/hw/android.hardware.health@2.1-service
+    class hal charger
+    user system
+    group system
+    capabilities WAKE_ALARM BLOCK_SUSPEND
+    file /dev/kmsg w
+service vendor.keymaster-4-0 /vendor/bin/hw/android.hardware.keymaster@4.0-service
+    interface android.hardware.keymaster@4.0::IKeymasterDevice default
+    class early_hal
+    user system
+    group system drmrpc
+service android-hardware-media-c2-hal-1-2 /vendor/bin/hw/android.hardware.media.c2@1.2-mediatek
+    class hal
+    user mediacodec
+    group camera drmrpc mediadrm media_rw sdcard_rw media system audio inet net_bt net_bt_admin net_bw_acct sdcard_r
+    ioprio rt 4
+    task_profiles ProcessCapacityHigh HighPerformance
+
+service mediacodec /vendor/bin/hw/android.hardware.media.omx@1.0-service
+    class main
+    user mediacodec
+    group camera drmrpc mediadrm media_rw sdcard_rw media system audio inet net_bt net_bt_admin net_bw_acct sdcard_r
+    ioprio rt 4
+    writepid /dev/cpuset/foreground/tasks
+service vendor.memtrack-hal-1-0 /vendor/bin/hw/android.hardware.memtrack@1.0-service
+    interface android.hardware.memtrack@1.0::IMemtrack default
+    class hal
+    user system
+    group system
+service neuralnetworks_hal_service_mtk_neuron /vendor/bin/hw/android.hardware.neuralnetworks@1.3-service-mtk-neuron
+    class hal
+    user system
+    group system readproc
+    disabled
+
+on property:ro.vendor.mtk_nn_baseline_support=1
+    start neuralnetworks_hal_service_mtk_neuron
+
+on post-fs-data
+    mkdir /data/vendor/hmp 0775 system system
+
+on post-fs-data
+    mkdir /data/vendor/nn 0775 system systemservice vendor.sensors-hal-2-0-multihal /vendor/bin/hw/android.hardware.sensors@2.0-service.multihal-mediatek
+    class hal
+    user system
+    group system wakelock context_hub
+    writepid /dev/cpuset/system-background/tasks
+    capabilities BLOCK_SUSPEND
+    rlimit rtprio 10 10
+service vendor.thermal-hal-2-0.mtk /vendor/bin/hw/android.hardware.thermal@2.0-service.mtk
+    interface android.hardware.thermal@1.0::IThermal default
+    interface android.hardware.thermal@2.0::IThermal default
+    socket thermal_hal_socket stream 660 root system
+    class hal
+    user system
+    group system
+on boot
+    chown root system /sys/class/typec/port0/power_role
+    chown root system /sys/class/typec/port0/data_role
+    chown root system /sys/class/typec/port0/port_type
+    chmod 664 /sys/class/typec/port0/power_role
+    chmod 664 /sys/class/typec/port0/data_role
+    chmod 664 /sys/class/typec/port0/port_type
+
+service vendor.usb-hal-1-2 /vendor/bin/hw/android.hardware.usb@1.2-service-mediatekv2
+    class hal
+    user root
+    group root system shell mtp
+    capabilities
+service wpa_supplicant /vendor/bin/hw/wpa_supplicant \
+    -O/data/vendor/wifi/wpa/sockets -dd \
+    -g@android:wpa_wlan0
+    #   we will start as root and wpa_supplicant will switch to user wifi
+    #   after setting up the capabilities required for WEXT
+    #   user wifi
+    #   group wifi inet keystore
+    interface android.hardware.wifi.supplicant@1.0::ISupplicant default
+    interface android.hardware.wifi.supplicant@1.1::ISupplicant default
+    interface android.hardware.wifi.supplicant@1.2::ISupplicant default
+    interface android.hardware.wifi.supplicant@1.3::ISupplicant default
+    interface android.hardware.wifi.supplicant@1.4::ISupplicant default
+    class main
+    socket wpa_wlan0 dgram 660 wifi wifi
+    disabled
+    oneshot
+service vendor.wifi_hal_legacy /vendor/bin/hw/android.hardware.wifi@1.0-service-lazy
+    interface android.hardware.wifi@1.0::IWifi default
+    interface android.hardware.wifi@1.1::IWifi default
+    interface android.hardware.wifi@1.2::IWifi default
+    interface android.hardware.wifi@1.3::IWifi default
+    interface android.hardware.wifi@1.4::IWifi default
+    interface android.hardware.wifi@1.5::IWifi default
+    oneshot
+    disabled
+    class hal
+    capabilities NET_ADMIN NET_RAW SYS_MODULE
+    user wifi
+    group wifi gps
+service atci_service /vendor/bin/atci_service
+    class core
+    socket atci-service stream 660 radio system
+    user root
+    disabled
+    group radio system
+
+on property:ro.build.type=eng
+start atci_service
+
+on property:persist.vendor.service.atci.autostart=1
+start atci_service
+service atcid-daemon-u /vendor/bin/atcid
+    interface vendor.mediatek.hardware.atci@1.0::IAtcid default
+    class hal
+    class main
+    socket adb_atci_socket stream 660 radio system
+    user system
+    group radio system media bluetooth wifi
+    disabled
+    oneshot
+
+on property:persist.vendor.service.atci.autostart=1
+start atcid-daemon-u
+
+on property:persist.vendor.service.atci.atm_mode=1
+start atcid-daemon-u
+
+on property:sys.boot_completed=1
+setprop vendor.mtk.atci.boot_completed 1
+service audio-daemon /vendor/bin/audiocmdservice_atci
+    class main
+    socket atci-audio stream 666 system system
+    user system
+    group system audio
+    disabled
+    oneshot
+
+#====== Capture Boot Systrace ======
+on early-init && property:ro.boot.boot_trace=1
+   # Configuare ftrace
+   write /sys/kernel/tracing/buffer_size_kb "24576"
+   write /sys/kernel/tracing/trace_options "nooverwrite"
+
+   write /sys/kernel/tracing/events/sched/sched_stat_iowait/enable 1
+   write /sys/kernel/tracing/events/sched/sched_wakeup_new/enable 1
+   write /sys/kernel/tracing/events/sched/sched_blocked_reason/enable 1
+   write /sys/kernel/tracing/events/android_fs/enable 1
+   write /sys/kernel/tracing/events/block/block_rq_issue/enable 1
+   write /sys/kernel/tracing/events/block/block_rq_insert/enable 1
+   write /sys/kernel/tracing/events/block/block_rq_complete/enable 1
+   write /sys/kernel/tracing/events/power/cpu_frequency_limits/enable 1
+
+   # enable mtk events for Legacy kernel
+   write /sys/devices/system/cpu/perf/enable 1
+   write /sys/kernel/tracing/events/mtk_events/perf_index_l/enable 1
+   write /sys/kernel/tracing/events/mtk_events/perf_index_s/enable 1
+
+   setprop debug.atrace.tags.enableflags 0x1fffffe
+
+   #Trace SystemUI App for booting
+   setprop debug.atrace.app_number 1
+   setprop debug.atrace.app_0 "com.android.systemui"
+
+# try to enable mtk events early
+on late-fs && property:ro.boot.boot_trace=1
+   write /sys/devices/system/cpu/perf/enable 1
+   write /sys/kernel/tracing/events/perf_tracker/enable 1
+   write /sys/kernel/tracing/events/scheduler/sched_frequency_limits/enable 1
+
+# enable mtk events
+on post-fs-data && property:ro.boot.boot_trace=1
+   write /sys/devices/system/cpu/perf/enable 1
+   write /sys/kernel/tracing/events/perf_tracker/enable 1
+   write /sys/kernel/tracing/events/scheduler/sched_frequency_limits/enable 1
+
+# atrace.rc disable ftrace on late-init, re-enable ftrace
+on late-init && property:ro.boot.boot_trace=1
+   write /sys/kernel/tracing/tracing_on 1
+
+
+#======  Capture Systrace via property  ======
+on property:persist.vendor.boot_trace=1
+   write /proc/bootprof "Persist boot_trace trigger"
+   write /sys/devices/system/cpu/perf/enable 1
+
+   # enable flags for boot Systrace
+   setprop debug.atrace.tags.enableflags 0x1fffffe
+
+   # enable events
+   write /sys/kernel/tracing/events/power/cpu_frequency/enable 1
+   write /sys/kernel/tracing/events/power/cpu_frequency_limits/enable 1
+   write /sys/kernel/tracing/events/sched/sched_wakeup/enable 1
+   write /sys/kernel/tracing/events/sched/sched_wakeup_new/enable 1
+   write /sys/kernel/tracing/events/sched/sched_switch/enable 1
+   write /sys/kernel/tracing/events/sched/sched_blocked_reason/enable 1
+   write /sys/kernel/tracing/events/mtk_ftrace/enable 1
+   write /sys/kernel/tracing/events/perf_tracker/enable 1
+   write /sys/kernel/tracing/events/android_fs/enable 1
+   write /sys/kernel/tracing/events/block/block_rq_issue/enable 1
+   write /sys/kernel/tracing/events/block/block_rq_insert/enable 1
+   write /sys/kernel/tracing/events/block/block_rq_complete/enable 1
+   write /sys/kernel/tracing/events/workqueue/workqueue_execute_start/enable 1
+   write /sys/kernel/tracing/events/workqueue/workqueue_execute_end/enable 1
+   write /sys/kernel/tracing/events/scheduler/sched_frequency_limits/enable 1
+
+   # Configuare ftrace
+   write /sys/kernel/tracing/buffer_size_kb "24576"
+   write /sys/kernel/tracing/trace_options "nooverwrite"
+   write /sys/kernel/tracing/tracing_on 1
+
+   #Trace SystemUI App for booting
+   setprop debug.atrace.app_number 1
+   setprop debug.atrace.app_0 "com.android.systemui"
+
+on property:sys.boot_completed=* && property:persist.vendor.boot_trace=1
+   #force to disable boot ftrace after boot complete.
+   write /sys/devices/system/cpu/perf/enable 0
+   write /sys/kernel/tracing/tracing_on 0
+# Run boringssl self test for each ABI so that later processes can skip it. http://b/139348610
+on early-init && property:ro.product.cpu.abilist32=*
+    exec_start boringssl_self_test32_vendor
+on early-init && property:ro.product.cpu.abilist64=*
+    exec_start boringssl_self_test64_vendor
+
+service boringssl_self_test32_vendor /vendor/bin/boringssl_self_test32
+    setenv BORINGSSL_SELF_TEST_CREATE_FLAG true # Any nonempty value counts as true
+    reboot_on_failure reboot,boringssl-self-check-failed
+    stdio_to_kmsg
+
+service boringssl_self_test64_vendor /vendor/bin/boringssl_self_test64
+    setenv BORINGSSL_SELF_TEST_CREATE_FLAG true # Any nonempty value counts as true
+    reboot_on_failure reboot,boringssl-self-check-failed
+    stdio_to_kmsg
+service camerahalserver /vendor/bin/hw/camerahalserver
+    class main
+    user cameraserver
+    group audio camera input drmrpc sdcard_rw system media graphics
+    ioprio rt 4
+    capabilities SYS_NICE
+    task_profiles CameraServiceCapacity MaxPerformance
+on early-init
+    exec_background - system system -- /vendor/bin/chipinfo
+
+on post-fs-data
+    wait_for_prop ro.vendor.soc.model_ready 1
+    setprop ro.soc.model ${ro.vendor.soc.model}
+    setprop ro.soc.manufacturer ${ro.vendor.soc.manufacturer}# 26M Clock calibration
+service dcxosetcap /vendor/bin/dcxosetcap
+    class main
+    oneshot
+    disabled
+
+on property:vendor.service.nvram_init=Ready
+    start dcxosetcap
+# MTK platform .rc configure
+service dmc_core /vendor/bin/dmc_core
+    class core
+    class hal
+    user system
+    group system
+    interface vendor.mediatek.hardware.dmc@1.0::IDmcService dmc_hidl_service
+    interface vendor.mediatek.hardware.dmc@1.1::IDmcService dmc_hidl_service
+    interface vendor.mediatek.hardware.dmc@1.2::IDmcService dmc_hidl_service
+    interface vendor.mediatek.hardware.apmonitor@2.0::IApmService apm_hidl_service
+    disabled
+    oneshot
+service emhidl_user /vendor/bin/em_hidl
+    interface vendor.mediatek.hardware.engineermode@1.0::IEmd EmHidlServer
+    interface vendor.mediatek.hardware.engineermode@1.1::IEmd EmHidlServer
+    interface vendor.mediatek.hardware.engineermode@1.2::IEmd EmHidlServer
+    interface vendor.mediatek.hardware.engineermode@1.3::IEmd EmHidlServer
+    class hal
+    oneshot
+    disabled
+    user system
+    group bluetooth radio gps system nfc
+# FPSGO
+service fpsgo /vendor/bin/fpsgo
+    class main
+    user system
+    group system readproc wifi media media_rw camera audio
+
+on boot
+    start fpsgo
+service fuelgauged /vendor/bin/fuelgauged
+    class core
+    user system
+    group system
+service fuelgauged_nvram /vendor/bin/fuelgauged_nvram
+    class main
+    user system
+    group system
+    oneshot
+
+# GBE
+service gbe /vendor/bin/gbe
+    class main
+    user system
+    group system readproc wifi media media_rw camera audio
+
+on boot
+    start gbe
+service getgameserver /vendor/bin/getgameserver
+    class main
+    user system
+    group system
+    
+    capabilities NET_ADMIN NET_RAW
+
+    
+
+service vendor.gsm0710muxd /vendor/bin/gsm0710muxd -s /dev/ttyC0 -f 512 -n 8 -m basic
+    class main
+    user radio
+    group radio cache inet misc
+    disabled
+    oneshot
+
+#
+# init.rc fragment for hostapd on Android
+# Copyright (c) 2002-2016, Jouni Malinen <j@w1.fi>
+#
+# This software may be distributed under the terms of the BSD license.
+# See README for more details.
+#
+
+on post-fs-data
+    mkdir /data/vendor/wifi 0770 wifi wifi
+    mkdir /data/vendor/wifi/hostapd 0770 wifi wifi
+    mkdir /data/vendor/wifi/hostapd/sockets 0770 wifi wifi
+
+service hostapd /vendor/bin/hw/hostapd
+    interface android.hardware.wifi.hostapd@1.0::IHostapd default
+    interface android.hardware.wifi.hostapd@1.1::IHostapd default
+    interface android.hardware.wifi.hostapd@1.2::IHostapd default
+    interface android.hardware.wifi.hostapd@1.3::IHostapd default
+    class main
+    capabilities NET_ADMIN NET_RAW
+    user wifi
+    group wifi net_raw net_admin
+    disabled
+    oneshot
+# load bt_drv
+on property:vendor.connsys.driver.ready=yes
+  insmod /vendor/lib/modules/bt_drv_${ro.vendor.bt.platform}.ko
+  chown bluetooth bluetooth /proc/driver/bt_dbg
+on property:vendor.connsys.driver.ready=no
+  insmod /vendor/lib/modules/bt_drv_${ro.vendor.bt.platform}.ko
+  chown bluetooth bluetooth /proc/driver/bt_dbg
+#
+on early-init
+
+on post-fs-data
+
+    # Modem related device nodes
+    mkdir /mnt/vendor/nvdata/md  0770 root system
+    mkdir /mnt/vendor/nvdata/md3  0770 root system
+    mkdir /data/vendor/md3	0770 root system
+#  Build-in Modified - S
+#    insmod /vendor/lib/modules/ccci_plat.ko
+#    insmod /vendor/lib/modules/ccci.ko
+#  Build-in Modified - E
+#   chown radio radio /sys/class/BOOT/BOOT/boot/md
+    chown radio radio /sys/kernel/ccci/boot
+
+#from ccci_fsd
+    mkdir /data/vendor/mdlpm 0770 system radio
+    restorecon /data/vendor/mdlpm
+#    mkdir /data/vendor/md3 0770 system radio
+    restorecon /data/vendor/md3
+
+    mkdir /data/vendor_de/md 0770 system radio
+    restorecon /data/vendor_de/md
+
+    restorecon_recursive /mnt/vendor/protect_f
+    restorecon_recursive /mnt/vendor/protect_s
+
+#SeLinux
+
+service ccci_mdinit /vendor/bin/ccci_mdinit 0
+    user system
+    group radio system
+    class core
+    priority -20
+    ioprio rt 4
+    oneshot
+
+service ccci3_mdinit /vendor/bin/ccci_mdinit 2
+    user system
+    group radio system
+    class core
+    oneshot
+
+#
+
+service vendor.ccci_rpcd /vendor/bin/ccci_rpcd 0
+    user radio
+    group radio system
+    class core
+    oneshot
+
+on boot
+    insmod /vendor/lib/modules/connfem.ko
+on boot
+    insmod /vendor/lib/modules/conninfra.ko
+
+# load fmradio_drv
+on property:vendor.connsys.driver.ready=yes
+  insmod /vendor/lib/modules/fmradio_drv_${ro.vendor.fm.platform}.ko
+
+service frs /vendor/bin/frs
+    class main
+    socket thermal_socket stream 660 root system
+    user root
+    group system
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start frs
+
+# load gps_drv
+on property:vendor.connsys.driver.ready=yes
+  insmod /vendor/lib/modules/${ro.vendor.gps.chrdev}.ko
+service thermal /vendor/bin/thermal
+    class main
+    user system
+    group systemservice thermal_core /vendor/bin/thermal_core
+    class main
+    socket thermal_socket stream 660 root system
+    user root
+    group system radio
+    disabled
+
+on property:ro.vendor.mtk_thermal_2_0=1
+    start thermal_coreservice thermal_manager /vendor/bin/thermal_manager
+    class main
+    user root
+    group system
+    oneshot
+service thermalloadalgod /vendor/bin/thermalloadalgod
+    class main
+    user system
+    group system
+
+# load wifi driver after wmt_loader finish
+on property:vendor.connsys.driver.ready=yes
+  insmod /vendor/lib/modules/${ro.vendor.wlan.chrdev}.ko
+  insmod /vendor/lib/modules/wlan_drv_${ro.vendor.wlan.gen}.ko
+  start wlan_assistant
+service lbs_hidl_service /vendor/bin/lbs_hidl_service
+    class hal
+    user system
+    group system gps radio inet sdcard_r sdcard_rw
+service vendor.light-default /vendor/bin/hw/android.hardware.lights-service.mediatek
+    class hal
+    user system
+    group system
+    shutdown critical
+##LogProxyInVendor tool
+#on boot
+service loghidlvendorservice /vendor/bin/loghidlvendorservice
+    interface vendor.mediatek.hardware.log@1.0::ILog ModemLogHidlServer
+    interface vendor.mediatek.hardware.log@1.0::ILog MobileLogHidlServer
+    interface vendor.mediatek.hardware.log@1.0::ILog ATMWiFiHidlServer
+    interface vendor.mediatek.hardware.log@1.0::ILog ConnsysFWHidlServer
+    interface vendor.mediatek.hardware.log@1.0::ILog LoggerHidlServer
+
+    class hal
+    class main
+    user shell
+    group system
+    disabled
+
+ on property:sys.boot_completed=1 && property:ro.boot.atm=enable
+   start loghidlvendorservice
+on property:persist.vendor.irqmon.enabled=1
+    write /proc/mtmon/irq_handler_tracer/tracing 1
+    write /proc/mtmon/ipi_tracer/tracing 1
+    write /proc/mtmon/hrtimer_expire_tracer/tracing 1
+    write /proc/mtmon/irq_off_tracer/tracing 1
+    write /proc/mtmon/preempt_off_tracer/tracing 1
+    write /proc/mtmon/softirq_tracer/tracing 1
+
+on property:persist.vendor.irqmon.enabled=0
+    write /proc/mtmon/irq_handler_tracer/tracing 0
+    write /proc/mtmon/ipi_tracer/tracing 0
+    write /proc/mtmon/hrtimer_expire_tracer/tracing 0
+    write /proc/mtmon/irq_off_tracer/tracing 0
+    write /proc/mtmon/preempt_off_tracer/tracing 0
+    write /proc/mtmon/softirq_tracer/tracing 0
+
+on property:persist.vendor.irqmon.count.enabled=1
+    write /proc/mtmon/irq_count_tracer/irq_count_tracer 1
+
+on property:persist.vendor.irqmon.count.enabled=0
+    write /proc/mtmon/irq_count_tracer/irq_count_tracer 0
+# MTK platform .rc configure
+
+service mtk_pkm_service /vendor/bin/mtk_pkm_service
+    class core
+    user system
+    group system inet net_admin net_raw
+    capabilities NET_ADMIN NET_RAW
+    disabled
+
+on property:vendor.diagnostic.packetmonitor=0
+    stop mtk_pkm_service
+
+on property:vendor.diagnostic.packetmonitor=1
+    start mtk_pkm_service
+on property:sys.boot_completed=1 && property:ro.build.type=eng
+    write /proc/dynamic_debug/control "file *mediatek* +p ; file *gpu* =_"
+on property:sys.boot_completed=1 && property:ro.build.type=userdebug
+    write /proc/dynamic_debug/control "file *mediatek* +p ; file *gpu* =_"
+
+on property:sys.boot_completed=1
+    write /proc/pl_lk "0"
+    write /proc/mtprintk "0"
+    write /proc/mtprintk "3"
+    write /proc/mtprintk ${persist.vendor.uartconsole.enable}
+
+## mtk printk uart controller
+on property:persist.vendor.uartconsole.enable=*
+    write /proc/mtprintk ${persist.vendor.uartconsole.enable}
+on post-fs-data
+    # create ims db node
+    mkdir /data/vendor/radio 0771 radio radio
+
+service vendor.ril-daemon-mtk /vendor/bin/hw/mtkfusionrild -l libmtk-ril.so
+    class main
+    socket sap_uim_socket1 stream 660 bluetooth bluetooth
+    socket rild-oem stream 660 radio system
+    socket volte_imsvt1 stream 660 root radio
+    socket rild-atci stream 660 root radio
+    user radio
+    group radio net_admin net_raw cache inet misc audio log readproc wakelock sdcard_r sdcard_rw system
+    capabilities BLOCK_SUSPEND NET_ADMIN NET_RAW WAKE_ALARM
+    oneshot
+    disabled
+
+on property:vendor.ril.mtk=1
+    start vendor.ril-daemon-mtk
+
+on property:vendor.ril.mtk.restart=1
+    restart vendor.ril-daemon-mtk
+
+on property:ro.vendor.mtk_mipc_support=1
+    start vendor.ril-daemon-mtk
+
+on property:vold.decrypt=trigger_restart_framework
+    start vendor.ril-daemon-mtk
+
+on property:init.svc.zygote=stopped && property:init.svc.vendor.ril-daemon-mtk=running
+    setprop vendor.ril.zygote.state "stopped"
+
+on property:init.svc.zygote=restarting && property:init.svc.vendor.ril-daemon-mtk=running
+    setprop vendor.ril.zygote.state "restarting"
+service vendor.muxreport-daemon /vendor/bin/muxreport
+    class core
+    user radio
+    group radio cache inet misc
+    disabled
+    oneshot
+
+on property:vendor.ril.muxreport=1
+    start vendor.muxreport-daemon
+service netdagent /vendor/bin/netdagent
+    class late_start
+    #socket netdagent stream 0660 root system
+    user system
+    group net_admin net_raw system misc
+    capabilities NET_ADMIN NET_RAW
+
+on property:persist.vendor.operator.optr=OP12
+    write /proc/sys/net/optr 12
+
+# NTT also need this feature. optr in kernel
+# only is like a feature option to enable this
+# feature. No longer operator code meaning again.
+on property:persist.vendor.operator.optr=OP17
+    write /proc/sys/net/optr 12
+on early-init
+    # Change AOSP default tcp congestion control from cubic to bic.
+    write /proc/sys/net/ipv4/tcp_congestion_control bic
+
+    # When a black hole is detected starts MTU probing
+    write /proc/sys/net/ipv4/tcp_mtu_probing 1
+
+    # turn off hybrid slow start algorithm
+    write /sys/module/tcp_cubic/parameters/hystart 0
+
+    # Change the slow start threshold from 0 to 1400
+    write /sys/module/tcp_cubic/parameters/initial_ssthresh 1400
+
+    # Change the slow start threshold for tcp_bic
+    write /sys/module/tcp_bic/parameters/initial_ssthresh 2000
+
+    # When ftp is active mode, if nf_conntrack_helper is default value--0,
+    # ftp download/upload session will fail with usb tethering, because ftp
+    # response msg doesnot change ip to 192.168.42.xx manually
+    write /proc/sys/net/netfilter/nf_conntrack_helper 1
+
+    # Decrease gro_normal_batch to 1, to avoid received packets are accumulated
+    # which will result from timeout in the lower throughput case--such as mms
+    # write /proc/sys/net/core/gro_normal_batch 1
+service nvram_daemon /vendor/bin/nvram_daemon
+    class core
+    user root
+    group system radio wifi audio bluetooth media
+    oneshotservice tetheroffloadservice /vendor/bin/hw/tetheroffloadservice
+    interface android.hardware.tetheroffload.config@1.0::IOffloadConfig default
+    interface android.hardware.tetheroffload.control@1.0::IOffloadControl default
+    interface android.hardware.tetheroffload.control@1.1::IOffloadControl default
+    class hal
+    user system
+    group net_admin net_raw system misc
+    oneshot
+    disabled
+service aee.log-1-1 /vendor/bin/hw/vendor.mediatek.hardware.aee@1.1-service
+    interface vendor.mediatek.hardware.aee@1.1::IAee AEE
+    interface vendor.mediatek.hardware.aee@1.1::IAee default
+    interface vendor.mediatek.hardware.aee@1.0::IAee AEE
+    interface vendor.mediatek.hardware.aee@1.0::IAee default
+    class hal
+    oneshot
+    disabled
+    user root
+    group root debuggerd
+on post-fs-data
+    mkdir /data/vendor/doe 0711 root root
+    mkdir /data/vendor/doe/data 0700 root root
+    mkdir /data/vendor/doe/testers 0700 root root
+    mkdir /data/vendor/doe/dexecutor 0700 root root
+    mkdir /data/vendor/doe/results 0755 root root
+
+service dplanner-2-0 /vendor/bin/hw/vendor.mediatek.hardware.dplanner@2.0-service
+    interface vendor.mediatek.hardware.dplanner@2.0::IDPlanner default
+    disabled
+    class hal
+    user root
+    group system
+
+on property:init.svc.zygote=stopping && property:init.svc.dplanner-2-0=running
+    restart dplanner-2-0
+
+on property:init.svc.zygote=restarting && property:init.svc.dplanner-2-0=running
+    restart dplanner-2-0
+service mmagent-1-1 /vendor/bin/hw/vendor.mediatek.hardware.mmagent@1.1-service
+    interface vendor.mediatek.hardware.mmagent@1.1::IMMAgent default
+    interface vendor.mediatek.hardware.mmagent@1.0::IMMAgent default
+    class main
+    oneshot
+    disabled
+    user system
+    group system graphicsservice mms-1-6 /vendor/bin/hw/vendor.mediatek.hardware.mms@1.6-service
+    interface vendor.mediatek.hardware.mms@1.6::IMms default
+    interface vendor.mediatek.hardware.mms@1.5::IMms default
+    interface vendor.mediatek.hardware.mms@1.4::IMms default
+    interface vendor.mediatek.hardware.mms@1.3::IMms default
+    interface vendor.mediatek.hardware.mms@1.2::IMms default
+    interface vendor.mediatek.hardware.mms@1.1::IMms default
+    interface vendor.mediatek.hardware.mms@1.0::IMms default
+    oneshot
+    disabled
+    class main
+    user system
+    group system graphics
+on property:sys.boot_completed=1
+    setprop vendor.powerhal.boot_complete 1
+
+on post-fs-data
+    mkdir /data/vendor/powerhal 0775 system system
+
+# EAS. sched
+    chown system system /dev/stune/schedtune.boost
+    chmod 0664 /dev/stune/schedtune.boost
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_uclamp_min
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_uclamp_min
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_fg_uclamp_min
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_fg_uclamp_min
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_bg_uclamp_min
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_bg_uclamp_min
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_ta_uclamp_min
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_ta_uclamp_min
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perf_uclamp_min
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perf_uclamp_min
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perf_fg_uclamp_min
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perf_fg_uclamp_min
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perf_bg_uclamp_min
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perf_bg_uclamp_min
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perf_ta_uclamp_min
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perf_ta_uclamp_min    
+    chown system system /sys/devices/system/cpu/sched/idle_prefer
+    chmod 0664 /sys/devices/system/cpu/sched/idle_prefer
+    chown system system /dev/stune/top-app/schedtune.prefer_idle
+    chmod 0664 /dev/stune/top-app/schedtune.prefer_idle
+    chown system system /dev/stune/foreground/schedtune.prefer_idle
+    chmod 0664 /dev/stune/foreground/schedtune.prefer_idle
+    chown system system /sys/devices/system/cpu/sched/sched_boost
+    chmod 0664 /sys/devices/system/cpu/sched/sched_boost
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/sched_boost
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/sched_boost
+    chown system system /dev/stune/background/schedtune.boost
+    chmod 0664 /dev/stune/background/schedtune.boost
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_schedplus_down_throttle
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_schedplus_down_throttle
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_schedplus_up_throttle
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_schedplus_up_throttle
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_schedplus_sync_flag
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_schedplus_sync_flag
+    chown system system /sys/devices/system/cpu/sched/cpu_prefer
+    chmod 0664 /sys/devices/system/cpu/sched/cpu_prefer
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/cpu_prefer
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/cpu_prefer
+    chown system system /dev/cpuset/foreground/prefer_cpu
+    chmod 0664 /dev/cpuset/foreground/prefer_cpu
+    chown system system /dev/cpuset/background/prefer_cpu
+    chmod 0664 /dev/cpuset/background/prefer_cpu
+    chown system system /dev/cpuset/top-app/prefer_cpu
+    chmod 0664 /dev/cpuset/top-app/prefer_cpu
+    chown system system /dev/cpuset/system-background/prefer_cpu
+    chmod 0664 /dev/cpuset/system-background/prefer_cpu
+    chown system system /sys/module/cache_ctrl/parameters/enable
+    chmod 0664 /sys/module/cache_ctrl/parameters/enable
+    chown system system /sys/devices/system/cpu/cpu4/core_ctl/offline_throttle_ms
+    chmod 0660 /sys/devices/system/cpu/cpu4/core_ctl/offline_throttle_ms
+    chown system system /sys/devices/system/cpu/cpu7/core_ctl/offline_throttle_ms
+    chmod 0660 /sys/devices/system/cpu/cpu7/core_ctl/offline_throttle_ms
+    chown system system /sys/devices/system/cpu/cpu0/core_ctl/btask_up_thresh
+    chmod 0660 /sys/devices/system/cpu/cpu0/core_ctl/btask_up_thresh
+    chown system system /sys/devices/system/cpu/cpu4/core_ctl/btask_up_thresh
+    chmod 0660 /sys/devices/system/cpu/cpu4/core_ctl/btask_up_thresh
+    chown system system /sys/devices/system/cpu/cpu7/core_ctl/cpu_tj_degree
+    chmod 0660 /sys/devices/system/cpu/cpu7/core_ctl/cpu_tj_degree
+    chown system system /sys/devices/system/cpu/cpu7/core_ctl/cpu_tj_btask_thresh
+    chmod 0660 /sys/devices/system/cpu/cpu7/core_ctl/cpu_tj_btask_thresh
+    chown system system /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us
+    chown system system /dev/stune/foreground/schedtune.uclamp.min
+    chmod 0660 /dev/stune/foreground/schedtune.uclamp.min
+    chown system system /dev/stune/background/schedtune.uclamp.min
+    chmod 0660 /dev/stune/foreground/schedtune.uclamp.max
+    chown system system /dev/stune/foreground/schedtune.uclamp.max
+    chmod 0660 /dev/stune/background/schedtune.uclamp.min
+    chown system system /dev/stune/top-app/schedtune.uclamp.min
+    chmod 0660 /dev/stune/top-app/schedtune.uclamp.min
+    chown system system /dev/cpuctl/foreground/cpu.uclamp.min
+    chmod 0660 /dev/cpuctl/foreground/cpu.uclamp.min
+    chown system system /dev/cpuctl/background/cpu.uclamp.min
+    chmod 0660 /dev/cpuctl/background/cpu.uclamp.min
+    chown system system /dev/cpuctl/top-app/cpu.uclamp.min
+    chmod 0660 /dev/cpuctl/top-app/cpu.uclamp.min
+    chown system system /dev/cpuctl/system/cpu.uclamp.min
+    chmod 0660 /dev/cpuctl/system/cpu.uclamp.min
+    chown system system /dev/cpuctl/system-background/cpu.uclamp.min
+    chmod 0660 /dev/cpuctl/system-background/cpu.uclamp.min
+    chown system system /dev/cpuctl/rt/cpu.uclamp.min
+    chmod 0660 /dev/cpuctl/rt/cpu.uclamp.min
+    chown system system /dev/cpuctl/foreground/cpu.uclamp.latency_sensitive
+    chmod 0660 /dev/cpuctl/foreground/cpu.uclamp.latency_sensitive
+    chown system system /dev/cpuctl/background/cpu.uclamp.latency_sensitive
+    chmod 0660 /dev/cpuctl/background/cpu.uclamp.latency_sensitive
+    chown system system /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive
+    chmod 0660 /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive
+    chown system system /dev/cpuctl/system/cpu.uclamp.latency_sensitive
+    chmod 0660 /dev/cpuctl/system/cpu.uclamp.latency_sensitive
+    chown system system /dev/cpuctl/system-background/cpu.uclamp.latency_sensitive
+    chmod 0660 /dev/cpuctl/system-background/cpu.uclamp.latency_sensitive
+    chown system system /dev/cpuctl/rt/cpu.uclamp.latency_sensitive
+    chmod 0660 /dev/cpuctl/rt/cpu.uclamp.latency_sensitive
+    chown system system /dev/cpuctl/foreground/cpu.uclamp.max
+    chmod 0660 /dev/cpuctl/foreground/cpu.uclamp.max
+    chown system system /dev/cpuctl/background/cpu.uclamp.max
+    chmod 0660 /dev/cpuctl/background/cpu.uclamp.max
+    chown system system /dev/cpuctl/top-app/cpu.uclamp.max
+    chmod 0660 /dev/cpuctl/top-app/cpu.uclamp.max
+    chown system system /dev/cpuctl/rt/cpu.uclamp.max
+    chmod 0660 /dev/cpuctl/rt/cpu.uclamp.max
+    chown system system /dev/cpuctl/system/cpu.uclamp.max
+    chmod 0660 /dev/cpuctl/system/cpu.uclamp.max
+    chown system system /dev/cpuctl/system-background/cpu.uclamp.max
+    chmod 0660 /dev/cpuctl/system-background/cpu.uclamp.max
+    chown system system /dev/cpuset/top-app/cpus
+    chmod 0660 /dev/cpuset/top-app/cpus
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy0/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy0/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy4/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy4/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy7/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy7/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/sugov_ext/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy0/sugov_ext/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/sugov_ext/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy4/sugov_ext/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/sugov_ext/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy7/sugov_ext/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy6/sugov_ext/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy6/sugov_ext/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/sugov_ext/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy0/sugov_ext/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/sugov_ext/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy4/sugov_ext/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy6/sugov_ext/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy6/sugov_ext/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/sugov_ext/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy7/sugov_ext/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy6/schedutil/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy6/schedutil/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/schedutil/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy7/schedutil/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy6/schedutil/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy6/schedutil/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/schedutil/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy7/schedutil/up_rate_limit_us
+    chown system system /sys/module/mtk_core_ctl/parameters/policy_enable
+    chmod 0660 /sys/module/mtk_core_ctl/parameters/policy_enable
+    chown system system /sys/devices/system/cpu/sched_ctl/sched_core_pause_info
+    chmod 0660 /sys/devices/system/cpu/sched_ctl/sched_core_pause_info
+    chown system system /sys/devices/system/cpu/cpufreq/sugov_ext/up_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/sugov_ext/up_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/sugov_ext/down_rate_limit_us
+    chmod 0660 /sys/devices/system/cpu/cpufreq/sugov_ext/down_rate_limit_us
+
+# Task turbo
+    chown system system /sys/module/task_turbo/parameters/feats
+    chmod 0664 /sys/module/task_turbo/parameters/feats
+
+# BW monitor
+    chown system system /proc/fliperfs/cg_enable
+    chmod 0664 /proc/fliperfs/cg_enable
+    chown system system /proc/fliperfs/cg_threshold
+    chmod 0664 /proc/fliperfs/cg_threshold
+    chown system system /proc/fliperfs/cg_threshold_ddr3
+    chmod 0664 /proc/fliperfs/cg_threshold_ddr3
+    chown system system /proc/fliperfs/perf
+    chmod 0664 /proc/fliperfs/perf
+    chown system system /proc/fliperfs/perf_ddr3
+    chmod 0664 /proc/fliperfs/perf_ddr3
+    chown system system /proc/fliperfs/emi
+    chmod 0664 /proc/fliperfs/emi
+    chown system system /proc/perfmgr/boost_ctrl/dram_ctrl/emi
+    chmod 0664 /proc/perfmgr/boost_ctrl/dram_ctrl/emi
+    chown system system /proc/perfmgr/boost_ctrl/dram_ctrl/ddr
+    chmod 0664 /proc/perfmgr/boost_ctrl/dram_ctrl/ddr
+    chown system system /proc/perfmgr/boost_ctrl/dram_ctrl/ddr_lp5
+    chmod 0664 /proc/perfmgr/boost_ctrl/dram_ctrl/ddr_lp5
+    chown system system /proc/perfmgr/boost_ctrl/dram_ctrl/ddr_lp5_hfr
+    chmod 0664 /proc/perfmgr/boost_ctrl/dram_ctrl/ddr_lp5_hfr
+    chown system system /proc/perfmgr/boost_ctrl/dram_ctrl/vcore
+    chmod 0664 /proc/perfmgr/boost_ctrl/dram_ctrl/vcore
+    chown system system /proc/perfmgr/boost_ctrl/dram_ctrl/vcore_lp3
+    chmod 0664 /proc/perfmgr/boost_ctrl/dram_ctrl/vcore_lp3
+    chown system system /sys/class/devfreq/mtk-dvfsrc-devfreq/userspace/set_freq
+    chmod 0664 /sys/class/devfreq/mtk-dvfsrc-devfreq/userspace/set_freq
+
+# CPU freq
+    chown system system /proc/cpufreq/cpufreq_cci_mode
+    chmod 0664 /proc/cpufreq/cpufreq_cci_mode
+    chown system system /proc/cpuhvfs/cpufreq_cci_mode
+    chmod 0664 /proc/cpuhvfs/cpufreq_cci_mode
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq
+    chmod 0660 /sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq
+
+# perfmgr
+    chown system system /proc/perfmgr/smart/app_is_sports
+    chmod 0660 /proc/perfmgr/smart/app_is_sports
+    chown system system /proc/perfmgr/legacy/perfserv_core
+    chmod 0664 /proc/perfmgr/legacy/perfserv_core
+    chown system system /proc/perfmgr/legacy/perfserv_freq
+    chmod 0664 /proc/perfmgr/legacy/perfserv_freq
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_ta_boost
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_ta_boost
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_fg_boost
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_fg_boost
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_bg_boost
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_bg_boost
+    chown system system /proc/perfmgr/boost_ctrl/cpu_ctrl/perfserv_freq
+    chmod 0664 /proc/perfmgr/boost_ctrl/cpu_ctrl/perfserv_freq
+    chown system system /proc/perfmgr/boost_ctrl/cpu_ctrl/perfserv_core
+    chmod 0660 /proc/perfmgr/boost_ctrl/cpu_ctrl/perfserv_core
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_ext_launch_mon
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_ext_launch_mon
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/m_sched_migrate_cost_n
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/m_sched_migrate_cost_n
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/sched_big_task_rotation
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/sched_big_task_rotation
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/sched_stune_task_thresh
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/sched_stune_task_thresh
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_prefer_idle
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_prefer_idle
+    chown system system /proc/perfmgr/boost_ctrl/eas_ctrl/perf_prefer_idle
+    chmod 0664 /proc/perfmgr/boost_ctrl/eas_ctrl/perf_prefer_idle
+    chown system system /proc/perfmgr/boost_ctrl/topo_ctrl/is_big_little
+    chmod 0664 /proc/perfmgr/boost_ctrl/topo_ctrl/is_big_little
+    chown system system /proc/perfmgr/boost_ctrl/topo_ctrl/nr_clusters
+    chmod 0664 /proc/perfmgr/boost_ctrl/topo_ctrl/nr_clusters
+    chown system system /proc/perfmgr/boost_ctrl/topo_ctrl/cpus_per_cluster
+    chmod 0664 /proc/perfmgr/boost_ctrl/topo_ctrl/cpus_per_cluster
+    chown system system /proc/perfmgr/tchbst/user/usrtch
+    chmod 0664 /proc/perfmgr/tchbst/user/usrtch
+    chown system system /sys/module/mtk_fpsgo/parameters/cfp_onoff
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/cfp_onoff
+    chown system system /sys/module/mtk_fpsgo/parameters/cfp_polling_ms
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/cfp_polling_ms
+    chown system system /sys/module/mtk_fpsgo/parameters/cfp_up_loading
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/cfp_up_loading
+    chown system system /sys/module/mtk_fpsgo/parameters/cfp_down_loading
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/cfp_down_loading
+    chown system system /sys/module/mtk_fpsgo/parameters/cfp_up_time
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/cfp_up_time
+    chown system system /sys/module/mtk_fpsgo/parameters/cfp_down_time
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/cfp_down_time
+    chown system system /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_enable
+    chmod 0664 /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_enable
+    chown system system /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_polling_ms
+    chmod 0664 /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_polling_ms
+    chown system system /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_up_loading
+    chmod 0664 /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_up_loading
+    chown system system /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_down_loading
+    chmod 0664 /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_down_loading
+    chown system system /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_up_time
+    chmod 0664 /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_up_time
+    chown system system /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_down_time
+    chmod 0664 /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_down_time
+    chown system system /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_up_opp
+    chmod 0664 /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_up_opp
+    chown system system /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_down_opp
+    chmod 0664 /proc/perfmgr/boost_ctrl/cpu_ctrl/cfp_down_opp
+    chown system system /proc/perfmgr/boost_ctrl/cpu_ctrl/perfserv_iso_cpu
+    chmod 0660 /proc/perfmgr/boost_ctrl/cpu_ctrl/perfserv_iso_cpu
+    chown system system /proc/perfmgr/boost_ctrl/cpu_ctrl/perfserv_all_cpu_deisolated
+    chmod 0660 /proc/perfmgr/boost_ctrl/cpu_ctrl/perfserv_all_cpu_deisolated
+    chown system system /proc/perfmgr/syslimiter/syslimiter_force_disable
+    chmod 0664 /proc/perfmgr/syslimiter/syslimiter_force_disable
+    chown system system /proc/perfmgr/syslimiter/syslimiter_tolerance_percent
+    chmod 0664 /proc/perfmgr/syslimiter/syslimiter_tolerance_percent
+    chown system system /proc/perfmgr/syslimiter/syslimiter_limit_freq
+    chmod 0660 /proc/perfmgr/syslimiter/syslimiter_limit_freq
+
+# GED, GPU
+    chown system system /sys/module/ged/parameters/gx_top_app_pid
+    chmod 0660 /sys/module/ged/parameters/gx_top_app_pid
+    chown system system /sys/module/ged/parameters/gx_force_cpu_boost
+    chmod 0660 /sys/module/ged/parameters/gx_force_cpu_boost
+    chown system system /sys/kernel/ged/hal/timer_base_dvfs_margin
+    chmod 0664 /sys/kernel/ged/hal/timer_base_dvfs_margin
+    chown system system /sys/kernel/ged/hal/loading_base_dvfs_step
+    chmod 0664 /sys/kernel/ged/hal/loading_base_dvfs_step
+    chown system system /sys/kernel/ged/hal/dvfs_margin_value
+    chmod 0664 /sys/kernel/ged/hal/dvfs_margin_value
+    chown system system /sys/kernel/ged/hal/dvfs_cwaitg
+    chmod 0664 /sys/kernel/ged/hal/dvfs_cwaitg
+    chown system system /sys/kernel/ged/hal/dvfs_loading_mode
+    chmod 0664 /sys/kernel/ged/hal/dvfs_loading_mode
+    chown system system /sys/kernel/ged/hal/dvfs_workload_mode
+    chmod 0664 /sys/kernel/ged/hal/dvfs_workload_mode
+    chown system system /sys/class/misc/mali0/device/power_policy
+    chmod 0664 /sys/class/misc/mali0/device/power_policy
+    chown system system /sys/class/misc/mali0/device/pm_poweroff
+    chmod 0660 /sys/class/misc/mali0/device/pm_poweroff
+    chown system system /sys/kernel/ged/hal/total_gpu_freq_level_count
+    chmod 0664 /sys/kernel/ged/hal/total_gpu_freq_level_count
+    chown system system /sys/kernel/ged/hal/custom_boost_gpu_freq
+    chmod 0664 /sys/kernel/ged/hal/custom_boost_gpu_freq
+    chown system system /sys/kernel/ged/hal/custom_upbound_gpu_freq
+    chmod 0664 /sys/kernel/ged/hal/custom_upbound_gpu_freq
+    chown system system /sys/kernel/ged/hal/dcs_mode
+    chmod 0664 /sys/kernel/ged/hal/dcs_mode
+    chown system system /sys/kernel/ged/hal/fw_idle
+    chmod 0664 /sys/kernel/ged/hal/fw_idle
+    chown system system /sys/kernel/ged/hal/gpu_boost_level
+    chmod 0664 /sys/kernel/ged/hal/gpu_boost_level
+    chown system system /sys/kernel/ged/hal/loading_window_size
+    chmod 0664 /sys/kernel/ged/hal/loading_window_size
+    chown system system /sys/kernel/ged/hal/loading_stride_size
+    chmod 0664 /sys/kernel/ged/hal/loading_stride_size
+    chown system system /sys/kernel/ged/hal/fallback_timing
+    chmod 0664 /sys/kernel/ged/hal/fallback_timing
+    chown system system /sys/kernel/ged/hal/fallback_interval
+    chmod 0664 /sys/kernel/ged/hal/fallback_interval
+    chown system system /proc/sys/vm/min_free_kbytes
+    chmod 0660 /proc/sys/vm/min_free_kbytes
+    chown system system /sys/kernel/mm/transparent_hugepage/enabled
+    chmod 0660 /sys/kernel/mm/transparent_hugepage/enabled
+    chown system system /sys/kernel/mm/transparent_hugepage/defrag
+    chmod 0660 /sys/kernel/mm/transparent_hugepage/defrag
+    chown system system /sys/kernel/mm/transparent_hugepage/khugepaged/defrag
+    chmod 0660 /sys/kernel/mm/transparent_hugepage/khugepaged/defrag
+    chown system system /sys/kernel/mm/transparent_hugepage/khugepaged/scan_sleep_millisecs
+    chmod 0660 /sys/kernel/mm/transparent_hugepage/khugepaged/scan_sleep_millisecs
+    chown system system /sys/module/ged/parameters/g_fb_dvfs_threshold
+    chmod 0664 /sys/module/ged/parameters/g_fb_dvfs_threshold
+
+
+# PPM
+    chown system system /proc/ppm/policy_status
+    chmod 0664 /proc/ppm/policy_status
+    chown system system /proc/ppm/policy/userlimit_boost
+    chmod 0664 /proc/ppm/policy/userlimit_boost
+    chown system system /proc/ppm/policy/hard_userlimit_cpu_freq
+    chmod 0664 /proc/ppm/policy/hard_userlimit_cpu_freq
+
+# Cache
+    chown system system /sys/module/ca_drv/parameters/enable
+    chmod 0664 /sys/module/ca_drv/parameters/enable
+    chown system system /sys/module/pftch_qos/parameters/enable
+    chmod 0664 /sys/module/pftch_qos/parameters/enable
+
+# FPSGO
+    chown system system /sys/module/fbt_cpu/parameters/bhr_opp
+    chmod 0664 /sys/module/fbt_cpu/parameters/bhr_opp
+    chown system system /sys/module/fbt_cpu/parameters/bhr
+    chmod 0664 /sys/module/fbt_cpu/parameters/bhr
+    chown system system /sys/module/fbt_cpu/parameters/floor_bound
+    chmod 0664 /sys/module/fbt_cpu/parameters/floor_bound
+    chown system system /sys/module/fbt_cpu/parameters/kmin
+    chmod 0664 /sys/module/fbt_cpu/parameters/kmin
+    chown system system /sys/module/fbt_cpu/parameters/variance
+    chmod 0660 /sys/module/fbt_cpu/parameters/variance
+    chown system system /sys/module/mtk_fpsgo/parameters/bhr_opp
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/bhr_opp
+    chown system system /sys/module/mtk_fpsgo/parameters/bhr
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/bhr
+    chown system system /sys/module/mtk_fpsgo/parameters/floor_bound
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/floor_bound
+    chown system system /sys/module/mtk_fpsgo/parameters/kmin
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/kmin
+    chown system system /sys/kernel/fpsgo/fstb/fstb_tune_dfps_ceiling
+    chmod 0664 /sys/kernel/fpsgo/fstb/fstb_tune_dfps_ceiling
+    chown system system /sys/kernel/fpsgo/fstb/fstb_soft_level
+    chmod 0664 /sys/kernel/fpsgo/fstb/fstb_soft_level
+    chown system system /sys/kernel/fpsgo/fstb/fstb_fps_list
+    chmod 0664 /sys/kernel/fpsgo/fstb/fstb_fps_list
+    chown system system /proc/cm_mgr/dbg_cm_mgr
+    chmod 0664 /proc/cm_mgr/dbg_cm_mgr
+    chown system system /sys/kernel/cm_mgr/dbg_cm_mgr
+    chmod 0664 /sys/kernel/cm_mgr/dbg_cm_mgr
+    chown system system /sys/kernel/fpsgo/minitop/enable
+    chmod 0664 /sys/kernel/fpsgo/minitop/enable
+    chown system system /sys/kernel/fpsgo/minitop/thrs_heavy
+    chmod 0664 /sys/kernel/fpsgo/minitop/thrs_heavy
+    chown system system /sys/kernel/fpsgo/fstb/fstb_fteh_list
+    chmod 0664 /sys/kernel/fpsgo/fstb/fstb_fteh_list
+    chown system system /sys/kernel/fpsgo/eara/ai_bench
+    chmod 0664 /sys/kernel/fpsgo/eara/ai_bench
+    chown system system /sys/kernel/fpsgo/common/gpu_block_boost
+    chmod 0664 /sys/kernel/fpsgo/common/gpu_block_boost
+    chown system system /sys/kernel/fpsgo/fbt/boost_ta
+    chmod 0664 /sys/kernel/fpsgo/fbt/boost_ta
+    chown system system /sys/kernel/fpsgo/fstb/margin_mode
+    chmod 0664 /sys/kernel/fpsgo/fstb/margin_mode
+    chown system system /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a
+    chmod 0664 /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a
+    chown system system /sys/kernel/fpsgo/fstb/margin_mode_dbnc_b
+    chmod 0664 /sys/kernel/fpsgo/fstb/margin_mode_dbnc_b
+    chown system system /sys/kernel/fpsgo/fstb/margin_mode_gpu
+    chmod 0664 /sys/kernel/fpsgo/fstb/margin_mode_gpu
+    chown system system /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a
+    chmod 0664 /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a
+    chown system system /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_b
+    chmod 0664 /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_b
+    chown system system /sys/kernel/fpsgo/fstb/jump_check_num
+    chmod 0664 /sys/kernel/fpsgo/fstb/jump_check_num
+    chown system system /sys/kernel/fpsgo/fstb/jump_check_q_pct
+    chmod 0664 /sys/kernel/fpsgo/fstb/jump_check_q_pct
+    chown system system /sys/kernel/fpsgo/fstb/set_render_max_fps
+    chown system system /sys/kernel/fpsgo/fstb/set_render_no_ctrl
+    chown system system /sys/kernel/fpsgo/fstb/set_ui_ctrl
+    chmod 0660 /sys/kernel/fpsgo/fstb/set_render_max_fps
+    chmod 0660 /sys/kernel/fpsgo/fstb/set_render_no_ctrl
+    chmod 0660 /sys/kernel/fpsgo/fstb/set_ui_ctrl
+    chown system system /sys/kernel/eara_thermal/enable
+    chmod 0660 /sys/kernel/eara_thermal/enable
+    chown system system /sys/module/fbt_cpu/parameters/rescue_percent
+    chmod 0664 /sys/module/fbt_cpu/parameters/rescue_percent
+    chown system system /sys/module/fbt_cpu/parameters/rescue_enhance_f
+    chmod 0664 /sys/module/fbt_cpu/parameters/rescue_enhance_f
+    chown system system /sys/module/fbt_cpu/parameters/rescue_opp_c
+    chmod 0664 /sys/module/fbt_cpu/parameters/rescue_opp_c
+    chown system system /sys/module/fbt_cpu/parameters/rescue_second_enable
+    chmod 0664 /sys/module/fbt_cpu/parameters/rescue_second_enable
+    chown system system /sys/module/fbt_cpu/parameters/rescue_second_time
+    chmod 0664 /sys/module/fbt_cpu/parameters/rescue_second_time
+    chown system system /sys/module/fbt_cpu/parameters/rescue_second_group
+    chmod 0664 /sys/module/fbt_cpu/parameters/rescue_second_group
+    chown system system /sys/module/fbt_cpu/parameters/rescue_second_enhance_f
+    chmod 0664 /sys/module/fbt_cpu/parameters/rescue_second_enhance_f
+    chown system system /sys/module/mtk_fpsgo/parameters/rescue_percent
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/rescue_percent
+    chown system system /sys/module/mtk_fpsgo/parameters/rescue_enhance_f
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/rescue_enhance_f
+    chown system system /sys/module/mtk_fpsgo/parameters/rescue_opp_c
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/rescue_opp_c
+    chown system system /sys/module/mtk_fpsgo/parameters/rescue_opp_f
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/rescue_opp_f
+    chown system system /sys/module/mtk_fpsgo/parameters/rescue_second_enable
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/rescue_second_enable
+    chown system system /sys/module/mtk_fpsgo/parameters/rescue_second_time
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/rescue_second_time
+    chown system system /sys/module/mtk_fpsgo/parameters/rescue_second_group
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/rescue_second_group
+    chown system system /sys/module/mtk_fpsgo/parameters/rescue_second_enhance_f
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/rescue_second_enhance_f
+    chown system system /sys/module/mtk_fpsgo/parameters/check_running
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/check_running
+    chown system system /sys/module/mtk_fpsgo/parameters/rescue_second_g_enable
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/rescue_second_g_enable
+    chown system system /sys/kernel/fpsgo/fbt/ultra_rescue
+    chmod 0664 /sys/kernel/fpsgo/fbt/ultra_rescue
+    chown system system /sys/module/fbt_cpu/parameters/deqtime_bound
+    chmod 0664 /sys/module/fbt_cpu/parameters/deqtime_bound
+    chown system system /sys/module/fbt_cpu/parameters/short_rescue_ns
+    chmod 0664 /sys/module/fbt_cpu/parameters/short_rescue_ns
+    chown system system /sys/module/fbt_cpu/parameters/min_rescue_percent
+    chmod 0664 /sys/module/fbt_cpu/parameters/min_rescue_percent
+    chown system system /sys/module/fbt_cpu/parameters/adjust_loading
+    chmod 0664 /sys/module/fbt_cpu/parameters/adjust_loading
+    chown system system /sys/module/fbt_cpu/parameters/loading_adj_cnt
+    chmod 0664 /sys/module/fbt_cpu/parameters/loading_adj_cnt
+    chown system system /sys/module/fbt_cpu/parameters/loading_debnc_cnt
+    chmod 0664 /sys/module/fbt_cpu/parameters/loading_debnc_cnt
+    chown system system /sys/module/fbt_cpu/parameters/loading_time_diff
+    chmod 0664 /sys/module/fbt_cpu/parameters/loading_time_diff
+    chown system system /sys/module/fbt_cpu/parameters/loading_th
+    chmod 0664 /sys/module/fbt_cpu/parameters/loading_th
+    chown system system /sys/module/mtk_fpsgo/parameters/deqtime_bound
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/deqtime_bound
+    chown system system /sys/module/mtk_fpsgo/parameters/short_rescue_ns
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/short_rescue_ns
+    chown system system /sys/module/mtk_fpsgo/parameters/min_rescue_percent
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/min_rescue_percent
+    chown system system /sys/module/mtk_fpsgo/parameters/adjust_loading
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/adjust_loading
+    chown system system /sys/module/mtk_fpsgo/parameters/adjust_loading_hwui_hint
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/adjust_loading_hwui_hint
+    chown system system /sys/module/mtk_fpsgo/parameters/loading_adj_cnt
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/loading_adj_cnt
+    chown system system /sys/module/mtk_fpsgo/parameters/loading_debnc_cnt
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/loading_debnc_cnt
+    chown system system /sys/module/mtk_fpsgo/parameters/loading_time_diff
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/loading_time_diff
+    chown system system /sys/module/mtk_fpsgo/parameters/loading_th
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/loading_th
+    chown system system /sys/kernel/fpsgo/fbt/llf_task_policy
+    chmod 0664 /sys/kernel/fpsgo/fbt/llf_task_policy
+    chown system system /sys/kernel/fpsgo/fbt/light_loading_policy
+    chmod 0664 /sys/kernel/fpsgo/fbt/light_loading_policy
+    chown system system /sys/module/mtk_fpsgo/parameters/loading_ignore_enable
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/loading_ignore_enable
+    chown system system /sys/kernel/fpsgo/fbt/thrm_temp_th
+    chmod 0664 /sys/kernel/fpsgo/fbt/thrm_temp_th
+    chown system system /sys/kernel/fpsgo/fbt/thrm_limit_cpu
+    chmod 0664 /sys/kernel/fpsgo/fbt/thrm_limit_cpu
+    chown system system /sys/kernel/fpsgo/fbt/thrm_sub_cpu
+    chmod 0664 /sys/kernel/fpsgo/fbt/thrm_sub_cpu
+    chown system system /sys/kernel/fpsgo/fbt/thrm_activate_fps
+    chmod 0664 /sys/kernel/fpsgo/fbt/thrm_activate_fps
+    chown system system /sys/module/fbt_cpu/parameters/cm_big_cap
+    chmod 0664 /sys/module/fbt_cpu/parameters/cm_big_cap
+    chown system system /sys/module/fbt_cpu/parameters/cm_tdiff
+    chmod 0664 /sys/module/fbt_cpu/parameters/cm_tdiff
+    chown system system /sys/module/mtk_fpsgo/parameters/cm_big_cap
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/cm_big_cap
+    chown system system /sys/module/mtk_fpsgo/parameters/cm_tdiff
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/cm_tdiff
+    chown system system /sys/module/fbt_cpu/parameters/boost_affinity
+    chmod 0664 /sys/module/fbt_cpu/parameters/boost_affinity
+    chown system system /sys/module/mtk_fpsgo/parameters/boost_affinity
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/boost_affinity
+    chown system system /sys/module/mtk_fpsgo/parameters/boost_LR
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/boost_LR
+    chown system system /sys/module/xgf/parameters/xgf_dep_frames
+    chmod 0664 /sys/module/xgf/parameters/xgf_dep_frames
+    chown system system /sys/module/xgf/parameters/xgf_extra_sub
+    chmod 0664 /sys/module/xgf/parameters/xgf_extra_sub
+    chown system system /sys/module/xgf/parameters/xgf_ema_dividend
+    chmod 0664 /sys/module/xgf/parameters/xgf_ema_dividend
+    chown system system /sys/module/mtk_fpsgo/parameters/xgf_dep_frames
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/xgf_dep_frames
+    chown system system /sys/module/mtk_fpsgo/parameters/xgf_extra_sub
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/xgf_extra_sub
+    chown system system /sys/module/mtk_fpsgo/parameters/xgf_ema_dividend
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/xgf_ema_dividend
+    chown system system /sys/kernel/fpsgo/xgf/xgf_spid_list
+    chmod 0664 /sys/kernel/fpsgo/xgf/xgf_spid_list
+    chown system system /sys/kernel/gbe/gbe_enable1
+    chmod 0664 /sys/kernel/gbe/gbe_enable1
+    chown system system /sys/kernel/gbe/gbe_boost_list1
+    chmod 0664 /sys/kernel/gbe/gbe_boost_list1
+    chown system system /sys/kernel/gbe/gbe_enable2
+    chmod 0664 /sys/kernel/gbe/gbe_enable2
+    chown system system /sys/kernel/gbe/gbe2_timer2
+    chmod 0664 /sys/kernel/gbe/gbe2_timer2
+    chown system system /sys/kernel/gbe/gbe2_loading_th
+    chmod 0664 /sys/kernel/gbe/gbe2_loading_th
+    chown system system /sys/kernel/gbe/gbe2_fg_pid
+    chmod 0664 /sys/kernel/gbe/gbe2_fg_pid
+    chown system system /sys/kernel/gbe/gbe2_max_boost_cnt
+    chmod 0664 /sys/kernel/gbe/gbe2_max_boost_cnt
+    chown system system /sys/kernel/gbe/gbe_policy_mask
+    chmod 0664 /sys/kernel/gbe/gbe_policy_mask
+    chown system system /sys/kernel/gbe/gbe2_timer1
+    chmod 0664 /sys/kernel/gbe/gbe2_timer1
+    chown system system /sys/kernel/gbe/gbe_thrm_hdrm_thrs
+    chmod 0664 /sys/kernel/gbe/gbe_thrm_hdrm_thrs
+    chown system system /sys/kernel/gbe/gbe_cpu_1
+    chmod 0664 /sys/kernel/gbe/gbe_cpu_1
+    chown system system /sys/kernel/gbe/gbe_cpu_0
+    chmod 0664 /sys/kernel/gbe/gbe_cpu_0
+    chown system system /sys/kernel/fpsgo/fbt/switch_idleprefer
+    chmod 0664 /sys/kernel/fpsgo/fbt/switch_idleprefer
+    chown system system /sys/module/xgf/parameters/xgf_sp_name_id
+    chmod 0664 /sys/module/xgf/parameters/xgf_sp_name_id
+    chown system system /sys/module/xgf/parameters/xgf_spid_sub
+    chmod 0664 /sys/module/xgf/parameters/xgf_spid_sub
+    chown system system /sys/module/xgf/parameters/xgf_spid_ck_period
+    chmod 0664 /sys/module/xgf/parameters/xgf_spid_ck_period
+    chown system system /sys/module/mtk_fpsgo/parameters/xgf_sp_name_id
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/xgf_sp_name_id
+    chown system system /sys/module/mtk_fpsgo/parameters/xgf_spid_sub
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/xgf_spid_sub
+    chown system system /sys/module/mtk_fpsgo/parameters/xgf_spid_ck_period
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/xgf_spid_ck_period
+    chown system system /sys/kernel/fpsgo/common/fpsgo_enable
+    chmod 0664 /sys/kernel/fpsgo/common/fpsgo_enable
+    chown system system /sys/kernel/fpsgo/common/force_onoff
+    chmod 0660 /sys/kernel/fpsgo/common/force_onoff
+    chown system system /sys/kernel/fpsgo/common/perfserv_ta
+    chmod 0660 /sys/kernel/fpsgo/common/perfserv_ta
+    chown system system /sys/kernel/fpsgo/common/stop_boost
+    chmod 0664 /sys/kernel/fpsgo/common/stop_boost
+    chown system system /sys/module/xgf/parameters/xgf_stddev_multi
+    chmod 0664 /sys/module/xgf/parameters/xgf_stddev_multi
+    chown system system /sys/module/mtk_fpsgo/parameters/xgf_stddev_multi
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/xgf_stddev_multi
+    chown system system /sys/module/mtk_fpsgo/parameters/xgf_uboost
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/xgf_uboost
+    chown system system /sys/module/mtk_fpsgo/parameters/uboost_enhance_f
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/uboost_enhance_f
+    chown system system /sys/module/fbt_cpu/parameters/qr_enable
+    chmod 0660 /sys/module/fbt_cpu/parameters/qr_enable
+    chown system system /sys/module/fbt_cpu/parameters/qr_hwui_hint
+    chmod 0660 /sys/module/fbt_cpu/parameters/qr_hwui_hint
+    chown system system /sys/module/fbt_cpu/parameters/qr_t2wnt_x
+    chmod 0660 /sys/module/fbt_cpu/parameters/qr_t2wnt_x
+    chown system system /sys/module/fbt_cpu/parameters/qr_t2wnt_y_p
+    chmod 0660 /sys/module/fbt_cpu/parameters/qr_t2wnt_y_p
+    chown system system /sys/module/fbt_cpu/parameters/qr_t2wnt_y_n
+    chmod 0660 /sys/module/fbt_cpu/parameters/qr_t2wnt_y_n
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_enable
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/gcc_enable
+    chown system system /sys/module/fbt_cpu/parameters/gcc_enable
+    chmod 0664 /sys/module/fbt_cpu/parameters/gcc_enable
+    chown system system /sys/module/fbt_cpu/parameters/gcc_enq_bound_thrs
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_enq_bound_thrs
+    chown system system /sys/module/fbt_cpu/parameters/gcc_enq_bound_quota
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_enq_bound_quota
+    chown system system /sys/module/fbt_cpu/parameters/gcc_deq_bound_thrs
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_deq_bound_thrs
+    chown system system /sys/module/fbt_cpu/parameters/gcc_deq_bound_quota
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_deq_bound_quota
+    chown system system /sys/module/fbt_cpu/parameters/gcc_fps_margin
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_fps_margin
+    chown system system /sys/module/fbt_cpu/parameters/gcc_up_sec_pct
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_up_sec_pct
+    chown system system /sys/module/fbt_cpu/parameters/gcc_down_sec_pct
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_down_sec_pct
+    chown system system /sys/module/fbt_cpu/parameters/gcc_up_step
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_up_step
+    chown system system /sys/module/fbt_cpu/parameters/gcc_down_step
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_down_step
+    chown system system /sys/module/fbt_cpu/parameters/gcc_upper_clamp
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_upper_clamp
+    chown system system /sys/module/fbt_cpu/parameters/gcc_reserved_up_quota_pct
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_reserved_up_quota_pct
+    chown system system /sys/module/fbt_cpu/parameters/gcc_reserved_down_quota_pct
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_reserved_down_quota_pct
+    chown system system /sys/module/mtk_fpsgo/parameters/qr_enable
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/qr_enable
+    chown system system /sys/module/mtk_fpsgo/parameters/qr_hwui_hint
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/qr_hwui_hint
+    chown system system /sys/module/mtk_fpsgo/parameters/qr_t2wnt_x
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/qr_t2wnt_x
+    chown system system /sys/module/mtk_fpsgo/parameters/qr_t2wnt_y_p
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/qr_t2wnt_y_p
+    chown system system /sys/module/mtk_fpsgo/parameters/qr_t2wnt_y_n
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/qr_t2wnt_y_n
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_hwui_hint
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_hwui_hint
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_enq_bound_thrs
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_enq_bound_thrs
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_enq_bound_quota
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_enq_bound_quota
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_deq_bound_thrs
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_deq_bound_thrs
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_deq_bound_quota
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_deq_bound_quota
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_fps_margin
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_fps_margin
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_up_sec_pct
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_up_sec_pct
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_down_sec_pct
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_down_sec_pct
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_up_step
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_up_step
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_down_step
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_down_step
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_upper_clamp
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_upper_clamp
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_reserved_up_quota_pct
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_reserved_up_quota_pct
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_reserved_down_quota_pct
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_reserved_down_quota_pct
+    chown system system /sys/module/xgf/parameters/xgf_cfg_spid
+    chmod 0660 /sys/module/xgf/parameters/xgf_cfg_spid
+    chown system system /sys/module/mtk_fpsgo/parameters/xgf_cfg_spid
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/xgf_cfg_spid
+    chown system system /sys/module/fbt_cpu/parameters/gcc_positive_clamp
+    chmod 0660 /sys/module/fbt_cpu/parameters/gcc_positive_clamp
+    chown system system /sys/module/mtk_fpsgo/parameters/gcc_positive_clamp
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/gcc_positive_clamp
+    chown system system /sys/kernel/fpsgo/fbt/limit_cfreq
+    chmod 0660 /sys/kernel/fpsgo/fbt/limit_cfreq
+    chown system system /sys/kernel/fpsgo/fbt/limit_rfreq
+    chmod 0660 /sys/kernel/fpsgo/fbt/limit_rfreq
+    chown system system /sys/kernel/fpsgo/fbt/limit_cfreq_m
+    chmod 0660 /sys/kernel/fpsgo/fbt/limit_cfreq_m
+    chown system system /sys/kernel/fpsgo/fbt/limit_rfreq_m
+    chmod 0660 /sys/kernel/fpsgo/fbt/limit_rfreq_m
+    chown system system /sys/kernel/fpsgo/fbt/enable_ceiling
+    chmod 0660 /sys/kernel/fpsgo/fbt/enable_ceiling
+    chown system system /sys/kernel/fpsgo/fbt/thrm_enable
+    chmod 0660 /sys/kernel/fpsgo/fbt/thrm_enable
+    chown system system /sys/kernel/fpsgo/fstb/adopt_low_fps
+    chmod 0660 /sys/kernel/fpsgo/fstb/adopt_low_fps
+    chown system system /sys/kernel/fpsgo/fstb/set_cam_active
+    chmod 0660 /sys/kernel/fpsgo/fstb/set_cam_active
+    chown system system /sys/kernel/fpsgo/fstb/set_cam_active_fpsgo_off
+    chmod 0660 /sys/kernel/fpsgo/fstb/set_cam_active_fpsgo_off
+    chown system system /sys/module/mtk_fpsgo/parameters/xgf_ema2_enable
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/xgf_ema2_enable
+    chown system system /sys/kernel/fpsgo/fstb/fstb_self_ctrl_fps_enable
+    chmod 0660 /sys/kernel/fpsgo/fstb/fstb_self_ctrl_fps_enable
+    chown system system /sys/module/mtk_fpsgo/parameters/fstb_consider_deq
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/fstb_consider_deq
+    chown system system /sys/module/mtk_fpsgo/parameters/fstb_no_r_timer_enable
+    chmod 0660 /sys/module/mtk_fpsgo/parameters/fstb_no_r_timer_enable
+    chown system system /sys/kernel/fpsgo/fstb/tfps_to_powerhal_enable
+    chmod 0660 /sys/kernel/fpsgo/fstb/tfps_to_powerhal_enable
+    chown system system /sys/kernel/fpsgo/fstb/set_video_pid
+    chmod 0660 /sys/kernel/fpsgo/fstb/set_video_pid
+    chown system system /sys/kernel/fpsgo/fstb/clear_video_pid
+    chmod 0660 /sys/kernel/fpsgo/fstb/clear_video_pid
+    chown system system /sys/kernel/fpsgo/fstb/fstb_fps_bypass_min
+    chmod 0660 /sys/kernel/fpsgo/fstb/fstb_fps_bypass_min
+    chown system system /sys/module/mtk_fpsgo/parameters/loading_enable
+    chmod 0664 /sys/module/mtk_fpsgo/parameters/loading_enable
+    chown system system /sys/kernel/fpsgo/fbt/blc_boost
+    chmod 0660 /sys/kernel/fpsgo/fbt/blc_boost
+
+# NET
+    chown system system /proc/net/wlan/setCAM
+    chmod 0664 /proc/net/wlan/setCAM
+    chown system system /proc/net/wlan/twt_smart_sta
+    chmod 0664 /proc/net/wlan/twt_smart_sta
+
+# BLKDEV
+    chown system system /sys/block/sdc/queue/read_ahead_kb
+    chmod 0664 /sys/block/sdc/queue/read_ahead_kb
+    chown system system /sys/block/dm-2/queue/read_ahead_kb
+    chmod 0664 /sys/block/dm-2/queue/read_ahead_kb
+    chown system system /sys/block/mmcblk0/queue/read_ahead_kb
+    chmod 0664 /sys/block/mmcblk0/queue/read_ahead_kb
+
+# TOUCH
+    chown system system /sys/devices/platform/mtk-tpd2.0/change_rate
+    chmod 0664 /sys/devices/platform/mtk-tpd2.0/change_rate
+
+# DISP
+    chown system system /proc/displowpower/idletime
+    chmod 0660 /proc/displowpower/idletime
+    chown system system /proc/displowpower/hrt_lp
+    chmod 0660 /proc/displowpower/hrt_lp
+
+# CPUIDLE
+    chown system system /proc/cpuidle/enable
+    chmod 0664 /proc/cpuidle/enable
+    chown system system /proc/mcdi/state
+    chmod 0660 /proc/mcdi/state
+    chown system system /dev/cpu_dma_latency
+    chmod 0660 /dev/cpu_dma_latency
+
+# APU
+    chown system system /sys/kernel/apusys/mnoc_apu_qos_boost
+    chmod 0664 /sys/kernel/apusys/mnoc_apu_qos_boost
+
+# CG policy
+    chown system system /sys/kernel/thermal/sports_mode
+    chmod 0664 /sys/kernel/thermal/sports_mode
+
+# G/D policy
+    chown system system /proc/mgq/job_status
+    chmod 0664 /proc/mgq/job_status
+
+# MAGT
+on property:ro.vendor.magt.mtk_magt_support=1
+    chown system system /proc/perfmgr_magt/magt_ioctl
+    chmod 0440 /proc/perfmgr_magt/magt_ioctl
+    chown system system /sys/kernel/fpsgo/xgf/runtime
+    chmod 0440 /sys/kernel/fpsgo/xgf/runtime
+    chown system system /sys/kernel/fpsgo/minitop/list
+    chmod 0440 /sys/kernel/fpsgo/minitop/list
+    chown system system /sys/kernel/fpsgo/common/render_loading
+    chmod 0440 /sys/kernel/fpsgo/common/render_loading
+    chown system system /sys/module/mtk_perf_ioctl_magt/parameters/thermal_aware_threshold
+    chmod 0660 /sys/module/mtk_perf_ioctl_magt/parameters/thermal_aware_threshold
+    chown system system /sys/module/mtk_perf_ioctl_magt/parameters/fpsdrop_aware_threshold
+    chmod 0660 /sys/module/mtk_perf_ioctl_magt/parameters/fpsdrop_aware_threshold
+    chown system system /sys/module/mtk_perf_ioctl_magt/parameters/advice_bat_avg_current
+    chmod 0660 /sys/module/mtk_perf_ioctl_magt/parameters/advice_bat_avg_current
+    chown system system /sys/module/mtk_perf_ioctl_magt/parameters/advice_bat_max_current
+    chmod 0660 /sys/module/mtk_perf_ioctl_magt/parameters/advice_bat_max_current
+
+#memory performance
+on property:sys.sysctl.extra_free_kbytes=*
+    setprop vendor.sys.vm.extrafreekbytes ${sys.sysctl.extra_free_kbytes}
+
+on property:vendor.sys.vm.swappiness=*
+    write /proc/sys/vm/swappiness ${vendor.sys.vm.swappiness}
+on property:vendor.sys.vm.dropcaches=*
+    write /proc/sys/vm/drop_caches ${vendor.sys.vm.dropcaches}
+on property:vendor.sys.vm.extrafreekbytesadj=*
+    write /proc/sys/vm/extra_free_kbytes ${vendor.sys.vm.extrafreekbytesadj}
+on property:vendor.sys.vm.watermarkscalefactor=*
+    write /proc/sys/vm/watermark_scale_factor ${vendor.sys.vm.watermarkscalefactor}
+
+on property:vendor.sys.vm.thrashinglimit=*
+    exec_background /system/bin/lmkd --update thrashinglimit ${vendor.sys.vm.thrashinglimit}
+on property:vendor.sys.vm.swaplow=*
+    exec_background /system/bin/lmkd --update swaplow ${vendor.sys.vm.swaplow}
+on property:vendor.sys.vm.killtimeout=*
+    exec_background /system/bin/lmkd --update killtimeout ${vendor.sys.vm.killtimeout}
+
+service power-hal-1-0 /vendor/bin/hw/vendor.mediatek.hardware.mtkpower@1.0-service
+    class hal
+    capabilities NET_ADMIN
+    user root
+    group system readproc wifi media media_rw camera audio
+service nvram-hidl-1-1 /vendor/bin/hw/vendor.mediatek.hardware.nvram@1.1-service
+    class hal
+    user root
+    group system bluetooth media audio radioservice pq-2-2 /vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service
+    class main
+    user system
+    group system graphics
+    capabilities SYS_NICEservice vendor_flash_recovery /vendor/bin/install-recovery.sh
+    class main
+    oneshot
+service vendor.vibrator-default /vendor/bin/hw/android.hardware.vibrator-service.mediatek
+    class hal
+    user system
+    group system
+service vndservicemanager /vendor/bin/vndservicemanager /dev/vndbinder
+    class core
+    user system
+    group system readproc
+    writepid /dev/cpuset/system-background/tasks
+    onrestart class_restart main
+    onrestart class_restart hal
+    onrestart class_restart early_hal
+    shutdown critical
+#
+# volte_clientapi_ua specific system properties
+#
+on property:sys.boot_completed=1 && property:persist.vendor.clientapi_support=1
+        start volte_clientapi_ua
+
+#
+# volte_clientapi_ua specific system service and socket information
+#
+service volte_clientapi_ua /vendor/bin/volte_clientapi_ua
+    class hal
+    socket volte_clientapi stream 666 root system
+    user system
+    group system log inet radio
+    disabled
+
+service vpud /vendor/bin/vpud -f
+    class main
+    user media
+    group system media drmrpcservice wlan_assistant /vendor/bin/wlan_assistant
+    class main
+    user wifi
+    group system gps inetservice hidl_memory /system/bin/hw/android.hidl.allocator@1.0-service
+    class hal
+    user system
+    group system
+service system_suspend /system/bin/hw/android.system.suspend@1.0-service
+    class early_hal
+    user system
+    group system wakelock
+    capabilities BLOCK_SUSPEND
+service apexd /system/bin/apexd
+    interface aidl apexservice
+    class core
+    user root
+    group system
+    oneshot
+    disabled # does not start with the core class
+    reboot_on_failure reboot,apexd-failed
+
+service apexd-bootstrap /system/bin/apexd --bootstrap
+    user root
+    group system
+    oneshot
+    disabled
+    reboot_on_failure reboot,bootloader,bootstrap-apexd-failed
+
+service apexd-snapshotde /system/bin/apexd --snapshotde
+    user root
+    group system
+    oneshot
+    disabled
+## Permissions to allow system-wide tracing to the kernel trace buffer.
+##
+on late-init
+
+# Allow writing to the kernel trace log.
+    chmod 0222 /sys/kernel/debug/tracing/trace_marker
+    chmod 0222 /sys/kernel/tracing/trace_marker
+
+# Scheduler tracepoints require schedstats=enable
+    write /proc/sys/kernel/sched_schedstats 1
+
+# Grant unix world read/write permissions to kernel tracepoints.
+# Access control to these files is now entirely in selinux policy.
+    chmod 0666 /sys/kernel/debug/tracing/trace_clock
+    chmod 0666 /sys/kernel/tracing/trace_clock
+    chmod 0666 /sys/kernel/debug/tracing/buffer_size_kb
+    chmod 0666 /sys/kernel/tracing/buffer_size_kb
+    chmod 0666 /sys/kernel/debug/tracing/options/overwrite
+    chmod 0666 /sys/kernel/tracing/options/overwrite
+    chmod 0666 /sys/kernel/debug/tracing/options/print-tgid
+    chmod 0666 /sys/kernel/tracing/options/print-tgid
+    chmod 0666 /sys/kernel/debug/tracing/options/record-tgid
+    chmod 0666 /sys/kernel/tracing/options/record-tgid
+    chmod 0666 /sys/kernel/debug/tracing/saved_cmdlines_size
+    chmod 0666 /sys/kernel/tracing/saved_cmdlines_size
+    chmod 0666 /sys/kernel/debug/tracing/events/sched/sched_switch/enable
+    chmod 0666 /sys/kernel/tracing/events/sched/sched_switch/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/sched/sched_wakeup/enable
+    chmod 0666 /sys/kernel/tracing/events/sched/sched_wakeup/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/sched/sched_blocked_reason/enable
+    chmod 0666 /sys/kernel/tracing/events/sched/sched_blocked_reason/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/sched/sched_cpu_hotplug/enable
+    chmod 0666 /sys/kernel/tracing/events/sched/sched_cpu_hotplug/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/sched/sched_pi_setprio/enable
+    chmod 0666 /sys/kernel/tracing/events/sched/sched_pi_setprio/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/sched/sched_process_exit/enable
+    chmod 0666 /sys/kernel/tracing/events/sched/sched_process_exit/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/sched/sched_process_free/enable
+    chmod 0666 /sys/kernel/tracing/events/sched/sched_process_free/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/sched/sched_waking/enable
+    chmod 0666 /sys/kernel/tracing/events/sched/sched_waking/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/sched/sched_wakeup_new/enable
+    chmod 0666 /sys/kernel/tracing/events/sched/sched_wakeup_new/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/cgroup/enable
+    chmod 0666 /sys/kernel/tracing/events/cgroup/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/power/cpu_frequency/enable
+    chmod 0666 /sys/kernel/tracing/events/power/cpu_frequency/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/power/cpu_idle/enable
+    chmod 0666 /sys/kernel/tracing/events/power/cpu_idle/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/power/clock_enable/enable
+    chmod 0666 /sys/kernel/tracing/events/power/clock_enable/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/power/clock_disable/enable
+    chmod 0666 /sys/kernel/tracing/events/power/clock_disable/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/power/clock_set_rate/enable
+    chmod 0666 /sys/kernel/tracing/events/power/clock_set_rate/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/power/cpu_frequency_limits/enable
+    chmod 0666 /sys/kernel/tracing/events/power/cpu_frequency_limits/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/cpuhp/cpuhp_enter/enable
+    chmod 0666 /sys/kernel/tracing/events/cpuhp/cpuhp_enter/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/cpuhp/cpuhp_exit/enable
+    chmod 0666 /sys/kernel/tracing/events/cpuhp/cpuhp_exit/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/cpuhp/cpuhp_pause/enable
+    chmod 0666 /sys/kernel/tracing/events/cpuhp/cpuhp_pause/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/power/gpu_frequency/enable
+    chmod 0666 /sys/kernel/tracing/events/power/gpu_frequency/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/power/gpu_work_period/enable
+    chmod 0666 /sys/kernel/tracing/events/power/gpu_work_period/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/power/suspend_resume/enable
+    chmod 0666 /sys/kernel/tracing/events/power/suspend_resume/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/cpufreq_interactive/enable
+    chmod 0666 /sys/kernel/tracing/events/cpufreq_interactive/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/vmscan/mm_vmscan_direct_reclaim_begin/enable
+    chmod 0666 /sys/kernel/tracing/events/vmscan/mm_vmscan_direct_reclaim_begin/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/vmscan/mm_vmscan_direct_reclaim_end/enable
+    chmod 0666 /sys/kernel/tracing/events/vmscan/mm_vmscan_direct_reclaim_end/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/vmscan/mm_vmscan_kswapd_wake/enable
+    chmod 0666 /sys/kernel/tracing/events/vmscan/mm_vmscan_kswapd_wake/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/vmscan/mm_vmscan_kswapd_sleep/enable
+    chmod 0666 /sys/kernel/tracing/events/vmscan/mm_vmscan_kswapd_sleep/enable
+    chmod 0666 /sys/kernel/debug/tracing/tracing_on
+    chmod 0666 /sys/kernel/tracing/tracing_on
+    chmod 0666 /sys/kernel/debug/tracing/events/binder/binder_transaction/enable
+    chmod 0666 /sys/kernel/tracing/events/binder/binder_transaction/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/binder/binder_transaction_received/enable
+    chmod 0666 /sys/kernel/tracing/events/binder/binder_transaction_received/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/binder/binder_transaction_alloc_buf/enable
+    chmod 0666 /sys/kernel/tracing/events/binder/binder_transaction_alloc_buf/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/binder/binder_lock/enable
+    chmod 0666 /sys/kernel/tracing/events/binder/binder_lock/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/binder/binder_locked/enable
+    chmod 0666 /sys/kernel/tracing/events/binder/binder_locked/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/binder/binder_unlock/enable
+    chmod 0666 /sys/kernel/tracing/events/binder/binder_unlock/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/binder/binder_set_priority/enable
+    chmod 0666 /sys/kernel/tracing/events/binder/binder_set_priority/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/i2c/enable
+    chmod 0666 /sys/kernel/tracing/events/i2c/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/i2c/i2c_read/enable
+    chmod 0666 /sys/kernel/tracing/events/i2c/i2c_read/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/i2c/i2c_write/enable
+    chmod 0666 /sys/kernel/tracing/events/i2c/i2c_write/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/i2c/i2c_result/enable
+    chmod 0666 /sys/kernel/tracing/events/i2c/i2c_result/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/i2c/i2c_reply/enable
+    chmod 0666 /sys/kernel/tracing/events/i2c/i2c_reply/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/i2c/smbus_read/enable
+    chmod 0666 /sys/kernel/tracing/events/i2c/smbus_read/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/i2c/smbus_write/enable
+    chmod 0666 /sys/kernel/tracing/events/i2c/smbus_write/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/i2c/smbus_result/enable
+    chmod 0666 /sys/kernel/tracing/events/i2c/smbus_result/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/i2c/smbus_reply/enable
+    chmod 0666 /sys/kernel/tracing/events/i2c/smbus_reply/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/lowmemorykiller/enable
+    chmod 0666 /sys/kernel/tracing/events/lowmemorykiller/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/sync/enable
+    chmod 0666 /sys/kernel/tracing/events/sync/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/fence/enable
+    chmod 0666 /sys/kernel/tracing/events/fence/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/dma_fence/enable
+    chmod 0666 /sys/kernel/tracing/events/dma_fence/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/kmem/rss_stat/enable
+    chmod 0666 /sys/kernel/tracing/events/kmem/rss_stat/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/kmem/ion_heap_grow/enable
+    chmod 0666 /sys/kernel/tracing/events/kmem/ion_heap_grow/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/kmem/ion_heap_shrink/enable
+    chmod 0666 /sys/kernel/tracing/events/kmem/ion_heap_shrink/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/ion/ion_stat/enable
+    chmod 0666 /sys/kernel/tracing/events/ion/ion_stat/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/mm_event/mm_event_record/enable
+    chmod 0666 /sys/kernel/tracing/events/mm_event/mm_event_record/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/signal/signal_generate/enable
+    chmod 0666 /sys/kernel/tracing/events/signal/signal_generate/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/signal/signal_deliver/enable
+    chmod 0666 /sys/kernel/tracing/events/signal/signal_deliver/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/mm_event/mm_event_record/enable
+    chmod 0666 /sys/kernel/tracing/events/mm_event/mm_event_record/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/lowmemorykiller/lowmemory_kill/enable
+    chmod 0666 /sys/kernel/tracing/events/lowmemorykiller/lowmemory_kill/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/oom/oom_score_adj_update/enable
+    chmod 0666 /sys/kernel/tracing/events/oom/oom_score_adj_update/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/oom/mark_victim/enable
+    chmod 0666 /sys/kernel/tracing/events/oom/mark_victim/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/task/task_rename/enable
+    chmod 0666 /sys/kernel/tracing/events/task/task_rename/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/task/task_newtask/enable
+    chmod 0666 /sys/kernel/tracing/events/task/task_newtask/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/gpu_mem/gpu_mem_total/enable
+    chmod 0666 /sys/kernel/tracing/events/gpu_mem/gpu_mem_total/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/irq/enable
+    chmod 0666 /sys/kernel/tracing/events/irq/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/irq/irq_handler_entry/enable
+    chmod 0666 /sys/kernel/tracing/events/irq/irq_handler_entry/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/irq/irq_handler_exit/enable
+    chmod 0666 /sys/kernel/tracing/events/irq/irq_handler_exit/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/irq/softirq_entry/enable
+    chmod 0666 /sys/kernel/tracing/events/irq/softirq_entry/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/irq/softirq_exit/enable
+    chmod 0666 /sys/kernel/tracing/events/irq/softirq_exit/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/irq/softirq_raise/enable
+    chmod 0666 /sys/kernel/tracing/events/irq/softirq_raise/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/irq/tasklet_entry/enable
+    chmod 0666 /sys/kernel/tracing/events/irq/tasklet_entry/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/irq/tasklet_exit/enable
+    chmod 0666 /sys/kernel/tracing/events/irq/tasklet_exit/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/irq/tasklet_hi_entry/enable
+    chmod 0666 /sys/kernel/tracing/events/irq/tasklet_hi_entry/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/irq/tasklet_hi_exit/enable
+    chmod 0666 /sys/kernel/tracing/events/irq/tasklet_hi_exit/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/ipi/enable
+    chmod 0666 /sys/kernel/tracing/events/ipi/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/ipi/ipi_entry/enable
+    chmod 0666 /sys/kernel/tracing/events/ipi/ipi_entry/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/ipi/ipi_exit/enable
+    chmod 0666 /sys/kernel/tracing/events/ipi/ipi_exit/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/ipi/ipi_raise/enable
+    chmod 0666 /sys/kernel/tracing/events/ipi/ipi_raise/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/clk/clk_enable/enable
+    chmod 0666 /sys/kernel/tracing/events/clk/clk_disable/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/clk/clk_disable/enable
+    chmod 0666 /sys/kernel/tracing/events/clk/clk_enable/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/clk/clk_set_rate/enable
+    chmod 0666 /sys/kernel/tracing/events/clk/clk_set_rate/enable
+
+    # disk
+    chmod 0666 /sys/kernel/tracing/events/f2fs/f2fs_get_data_block/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/f2fs/f2fs_get_data_block/enable
+    chmod 0666 /sys/kernel/tracing/events/f2fs/f2fs_iget/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/f2fs/f2fs_iget/enable
+    chmod 0666 /sys/kernel/tracing/events/f2fs/f2fs_sync_file_enter/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/f2fs/f2fs_sync_file_enter/enable
+    chmod 0666 /sys/kernel/tracing/events/f2fs/f2fs_sync_file_exit/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/f2fs/f2fs_sync_file_exit/enable
+    chmod 0666 /sys/kernel/tracing/events/f2fs/f2fs_write_begin/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/f2fs/f2fs_write_begin/enable
+    chmod 0666 /sys/kernel/tracing/events/f2fs/f2fs_write_end/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/f2fs/f2fs_write_end/enable
+    chmod 0666 /sys/kernel/tracing/events/ext4/ext4_da_write_begin/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/ext4/ext4_da_write_begin/enable
+    chmod 0666 /sys/kernel/tracing/events/ext4/ext4_da_write_end/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/ext4/ext4_da_write_end/enable
+    chmod 0666 /sys/kernel/tracing/events/ext4/ext4_es_lookup_extent_enter/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/ext4/ext4_es_lookup_extent_enter/enable
+    chmod 0666 /sys/kernel/tracing/events/ext4/ext4_es_lookup_extent_exit/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/ext4/ext4_es_lookup_extent_exit/enable
+    chmod 0666 /sys/kernel/tracing/events/ext4/ext4_load_inode/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/ext4/ext4_load_inode/enable
+    chmod 0666 /sys/kernel/tracing/events/ext4/ext4_sync_file_enter/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/ext4/ext4_sync_file_enter/enable
+    chmod 0666 /sys/kernel/tracing/events/ext4/ext4_sync_file_exit/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/ext4/ext4_sync_file_exit/enable
+    chmod 0666 /sys/kernel/tracing/events/block/block_rq_issue/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/block/block_rq_issue/enable
+    chmod 0666 /sys/kernel/tracing/events/block/block_rq_complete/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/block/block_rq_complete/enable
+
+    # filemap events for iorapd
+    chmod 0666 /sys/kernel/tracing/events/filemap/mm_filemap_add_to_page_cache/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/filemap/mm_filemap_add_to_page_cache/enable
+    chmod 0666 /sys/kernel/tracing/events/filemap/mm_filemap_delete_from_page_cache/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/filemap/mm_filemap_delete_from_page_cache/enable
+
+    # thermal
+    chmod 0666 /sys/kernel/debug/tracing/events/thermal/thermal_temperature/enable
+    chmod 0666 /sys/kernel/tracing/events/thermal/thermal_temperature/enable
+    chmod 0666 /sys/kernel/debug/tracing/events/thermal/cdev_update/enable
+    chmod 0666 /sys/kernel/tracing/events/thermal/cdev_update/enable
+
+# Tracing disabled by default
+    write /sys/kernel/debug/tracing/tracing_on 0
+    write /sys/kernel/tracing/tracing_on 0
+
+# Read and truncate the kernel trace.
+    chmod 0666 /sys/kernel/debug/tracing/trace
+    chmod 0666 /sys/kernel/tracing/trace
+
+# Read and truncate the per-CPU kernel trace.
+# Cannot use wildcards in .rc files. Update this if there is a phone with
+# more CPUs.
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu0/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu0/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu1/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu1/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu2/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu2/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu3/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu3/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu4/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu4/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu5/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu5/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu6/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu6/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu7/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu7/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu8/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu8/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu9/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu9/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu10/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu10/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu11/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu11/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu12/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu12/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu13/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu13/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu14/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu14/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu15/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu15/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu16/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu16/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu17/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu17/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu18/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu18/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu19/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu19/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu20/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu20/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu21/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu21/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu22/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu22/trace
+    chmod 0666 /sys/kernel/debug/tracing/per_cpu/cpu23/trace
+    chmod 0666 /sys/kernel/tracing/per_cpu/cpu23/trace
+
+# Setup synthetic events
+    chmod 0666 /sys/kernel/tracing/synthetic_events
+    chmod 0666 /sys/kernel/debug/tracing/synthetic_events
+
+    # rss_stat_throttled
+    write /sys/kernel/tracing/synthetic_events "rss_stat_throttled unsigned int mm_id; unsigned int curr; int member; long size"
+    write /sys/kernel/debug/tracing/synthetic_events "rss_stat_throttled unsigned int mm_id; unsigned int curr; int member; long size"
+
+    # allow creating event triggers
+    chmod 0666 /sys/kernel/debug/tracing/events/kmem/rss_stat/trigger
+    chmod 0666 /sys/kernel/tracing/events/kmem/rss_stat/trigger
+
+# Only create the tracing instance if persist.mm_events.enabled
+# Attempting to remove the tracing instance after it has been created
+# will likely fail with EBUSY as it would be in use by traced_probes.
+on post-fs-data && property:persist.mm_events.enabled=true
+# Create MM Events Tracing Instance for Kmem Activity Trigger
+    mkdir /sys/kernel/debug/tracing/instances/mm_events 0755 system system
+    mkdir /sys/kernel/tracing/instances/mm_events 0755 system system
+
+# Read and set per CPU buffer size
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/buffer_size_kb
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/buffer_size_kb
+
+# Set the default buffer size to the minimum
+    write /sys/kernel/debug/tracing/instances/mm_events/buffer_size_kb 1
+    write /sys/kernel/tracing/instances/mm_events/buffer_size_kb 1
+
+# Read and enable tracing
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/tracing_on
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/tracing_on
+
+# Tracing disabled by default
+    write /sys/kernel/debug/tracing/instances/mm_events/tracing_on 0
+    write /sys/kernel/tracing/instances/mm_events/tracing_on 0
+
+# Read and truncate kernel trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/trace
+
+# Enable trace events
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/events/vmscan/mm_vmscan_direct_reclaim_begin/enable
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/events/vmscan/mm_vmscan_direct_reclaim_begin/enable
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/events/vmscan/mm_vmscan_kswapd_wake/enable
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/events/vmscan/mm_vmscan_kswapd_wake/enable
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/events/compaction/mm_compaction_begin/enable
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/events/compaction/mm_compaction_begin/enable
+
+# Read and clear per-CPU raw kernel trace
+# Cannot use wildcards in .rc files. Update this if there is a phone with
+# more CPUs.
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu0/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu0/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu1/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu1/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu2/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu2/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu3/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu3/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu4/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu4/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu5/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu5/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu6/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu6/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu7/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu7/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu8/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu8/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu9/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu9/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu10/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu10/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu11/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu11/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu12/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu12/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu13/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu13/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu14/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu14/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu15/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu15/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu16/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu16/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu17/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu17/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu18/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu18/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu19/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu19/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu20/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu20/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu21/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu21/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu22/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu22/trace
+    chmod 0666 /sys/kernel/debug/tracing/instances/mm_events/per_cpu/cpu23/trace
+    chmod 0666 /sys/kernel/tracing/instances/mm_events/per_cpu/cpu23/trace
+
+on property:persist.debug.atrace.boottrace=1
+    start boottrace
+
+# Run atrace with the categories written in a file
+service boottrace /system/bin/atrace --async_start -f /data/misc/boottrace/categories
+    disabled
+    oneshot
+service audioserver /system/bin/audioserver
+    class core
+    user audioserver
+    # media gid needed for /dev/fm (radio) and for /data/misc/media (tee)
+    group audio camera drmrpc media mediadrm net_bt net_bt_admin net_bw_acct wakelock log
+    capabilities BLOCK_SUSPEND
+    ioprio rt 4
+    task_profiles ProcessCapacityHigh HighPerformance
+    onrestart restart vendor.audio-hal
+    onrestart restart vendor.audio-hal-4-0-msd
+    onrestart restart audio_proxy_service
+    # Keep the original service names for backward compatibility
+    onrestart restart vendor.audio-hal-2-0
+    onrestart restart audio-hal-2-0
+
+on property:vts.native_server.on=1
+    stop audioserver
+on property:vts.native_server.on=0
+    start audioserver
+#[ALPS04217601] restart AudioServer to sync with AudioService
+on property:vold.decrypt=trigger_reset_main
+    restart audioserver
+
+on property:init.svc.audioserver=stopped
+    stop vendor.audio-hal
+    stop vendor.audio-hal-4-0-msd
+    stop audio_proxy_service
+    # Keep the original service names for backward compatibility
+    stop vendor.audio-hal-2-0
+    stop audio-hal-2-0
+    # See b/155364397. Need to have HAL service running for VTS.
+    # Can't use 'restart' because then HAL service would restart
+    # audioserver bringing it back into running state.
+    start vendor.audio-hal
+    start vendor.audio-hal-4-0-msd
+    start audio_proxy_service
+    # Keep the original service names for backward compatibility
+    start vendor.audio-hal-2-0
+    start audio-hal-2-0
+
+on property:init.svc.audioserver=running
+    start vendor.audio-hal
+    start vendor.audio-hal-4-0-msd
+    start audio_proxy_service
+    # Keep the original service names for backward compatibility
+    start vendor.audio-hal-2-0
+    start audio-hal-2-0
+
+on property:sys.audio.restart.hal=1
+    # See b/159966243. Avoid restart loop between audioserver and HAL.
+    # Keep the original service names for backward compatibility
+    stop vendor.audio-hal
+    stop vendor.audio-hal-4-0-msd
+    stop audio_proxy_service
+    stop vendor.audio-hal-2-0
+    stop audio-hal-2-0
+    start vendor.audio-hal
+    start vendor.audio-hal-4-0-msd
+    start audio_proxy_service
+    start vendor.audio-hal-2-0
+    start audio-hal-2-0
+    # reset the property
+    setprop sys.audio.restart.hal 0
+
+on init
+    mkdir /dev/socket/audioserver 0775 audioserver audioserver
+
+# MTK DebugLogger Dynamic Settings
+on property:vendor.af.audioserver.restart=0
+    stop audioserver
+on property:vendor.af.audioserver.restart=1
+    start audioserver
+#monitor battery status
+service batterywarning /system/bin/batterywarning
+    class main
+    user system
+    group system
+    disabled
+
+on property:sys.boot_completed=1
+    start batterywarning
+service blank_screen /system/bin/blank_screen
+    user system
+    oneshot
+    group system
+    shutdown critical
+
+# Update the second boot logo
+service bootlogoupdater /system/bin/boot_logo_updater
+    class core
+    oneshot
+    group graphics# This file is the LOCAL_INIT_RC file for the bootstat command.
+
+# Mirror bootloader boot reason to system boot reason
+# ro.boot.bootreason should be set by init already
+# before post-fs trigger
+on post-fs && property:ro.boot.bootreason=*
+    setprop sys.boot.reason ${ro.boot.bootreason}
+
+on post-fs-data
+    mkdir /data/misc/bootstat 0700 system log
+    # To deal with ota transition resulting from a change in DAC from
+    # root.root to system.log, may be deleted after ota has settled.
+    chown system log /data/misc/bootstat/absolute_boot_time
+    chown system log /data/misc/bootstat/boot_complete
+    chown system log /data/misc/bootstat/boot_complete_no_encryption
+    chown system log /data/misc/bootstat/boot_reason
+    chown system log /data/misc/bootstat/boottime.bootloader.1BLE
+    chown system log /data/misc/bootstat/boottime.bootloader.1BLL
+    chown system log /data/misc/bootstat/boottime.bootloader.2BLE
+    chown system log /data/misc/bootstat/boottime.bootloader.2BLL
+    chown system log /data/misc/bootstat/boottime.bootloader.AVB
+    chown system log /data/misc/bootstat/boottime.bootloader.KD
+    chown system log /data/misc/bootstat/boottime.bootloader.KL
+    chown system log /data/misc/bootstat/boottime.bootloader.ODT
+    chown system log /data/misc/bootstat/boottime.bootloader.SW
+    chown system log /data/misc/bootstat/boottime.bootloader.total
+    chown system log /data/misc/bootstat/build_date
+    chown system log /data/misc/bootstat/factory_reset
+    chown system log /data/misc/bootstat/factory_reset_boot_complete
+    chown system log /data/misc/bootstat/factory_reset_boot_complete_no_encryption
+    chown system log /data/misc/bootstat/factory_reset_current_time
+    chown system log /data/misc/bootstat/factory_reset_record_value
+    chown system log /data/misc/bootstat/last_boot_time_utc
+    chown system log /data/misc/bootstat/ota_boot_complete
+    chown system log /data/misc/bootstat/ota_boot_complete_no_encryption
+    chown system log /data/misc/bootstat/post_decrypt_time_elapsed
+    chown system log /data/misc/bootstat/ro.boottime.init
+    chown system log /data/misc/bootstat/ro.boottime.init.cold_boot_wait
+    chown system log /data/misc/bootstat/ro.boottime.init.selinux
+    chown system log /data/misc/bootstat/time_since_factory_reset
+    chown system log /data/misc/bootstat/time_since_last_boot
+    # end ota transitional support
+
+# Record the time at which the user has successfully entered the pin to decrypt
+# the device, /data is decrypted, and the system is entering the main boot phase.
+#
+# post-fs-data: /data is writable
+# property:init.svc.bootanim=running: The boot animation is running
+# property:ro.crypto.type=block: FDE device
+on post-fs-data && property:init.svc.bootanim=running && property:ro.crypto.type=block
+    exec_background - system log -- /system/bin/bootstat -r post_decrypt_time_elapsed
+
+# Initialize bootstat state machine.
+#
+# sys.bootstat.first_boot_completed: responsible for making sure that record_boot_complete happens
+# only once per device hard reboot. Possible values:
+#
+#   sys.bootstat.first_boot_completed=0 - first boot completed trigger wasn't processed yet.
+#   sys.bootstat.first_boot_completed=1 - first boot completed trigger was processed and
+#                                         record_boot_complete was called. Subsequent boot completed
+#                                         triggers (e.g. due to userspace reboot) won't retrigger
+#                                         record_boot_complete
+#
+# IMPORTANT, ro.persistent_properties.ready=1 trigger is used here to ensure that we initialize
+# state machine only once, which as result ensures that bootstat --set_system_boot_reason and
+# bootstat --record_boot_complete will be called only once per full reboot.
+on property:ro.persistent_properties.ready=true
+  setprop sys.bootstat.first_boot_completed 0
+
+# Set boot reason
+on property:ro.persistent_properties.ready=true
+    # Converts bootloader boot reason and persist.sys.boot.reason to system boot reason
+    # Need go after persist peroperties are loaded which is right before zygote-start trigger
+    exec_background - system log -- /system/bin/bootstat --set_system_boot_reason
+
+# Record boot complete metrics.
+on property:sys.boot_completed=1 && property:sys.bootstat.first_boot_completed=0
+    # Record boot_complete and related stats (decryption, etc).
+    # Record the boot reason.
+    # Record time since factory reset.
+    # Log all boot events.
+    exec_background - system log -- /system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l
+    setprop sys.bootstat.first_boot_completed 1
+# zygote-start is what officially starts netd (see //system/core/rootdir/init.rc)
+# However, on some hardware it's started from post-fs-data as well, which is just
+# a tad earlier.  There's no benefit to that though, since on 4.9+ P+ devices netd
+# will just block until bpfloader finishes and sets the bpf.progs_loaded property.
+#
+# It is important that we start bpfloader after:
+#   - /sys/fs/bpf is already mounted,
+#   - apex (incl. rollback) is initialized (so that in the future we can load bpf
+#     programs shipped as part of apex mainline modules)
+#   - logd is ready for us to log stuff
+#
+# At the same time we want to be as early as possible to reduce races and thus
+# failures (before memory is fragmented, and cpu is busy running tons of other
+# stuff) and we absolutely want to be before netd and the system boot slot is
+# considered to have booted successfully.
+#
+on load_bpf_programs
+    # Linux 5.16-rc1 has changed the default to 2 (disabled but changeable),
+    # but we need 0
+    write /proc/sys/kernel/unprivileged_bpf_disabled 0
+    # Enable the eBPF JIT -- but do note that on 64-bit kernels it is likely
+    # already force enabled by the kernel config option BPF_JIT_ALWAYS_ON
+    write /proc/sys/net/core/bpf_jit_enable 1
+    # Enable JIT kallsyms export for privileged users only
+    write /proc/sys/net/core/bpf_jit_kallsyms 1
+    exec_start bpfloader
+
+service bpfloader /system/bin/bpfloader
+    capabilities CHOWN SYS_ADMIN NET_ADMIN
+    #
+    # Set RLIMIT_MEMLOCK to 1GiB for bpfloader
+    #
+    # Actually only 8MiB would be needed if bpfloader ran as its own uid.
+    #
+    # However, while the rlimit is per-thread, the accounting is system wide.
+    # So, for example, if the graphics stack has already allocated 10MiB of
+    # memlock data before bpfloader even gets a chance to run, it would fail
+    # if its memlock rlimit is only 8MiB - since there would be none left for it.
+    #
+    # bpfloader succeeding is critical to system health, since a failure will
+    # cause netd crashloop and thus system server crashloop... and the only
+    # recovery is a full kernel reboot.
+    #
+    # We've had issues where devices would sometimes (rarely) boot into
+    # a crashloop because bpfloader would occasionally lose a boot time
+    # race against the graphics stack's boot time locked memory allocation.
+    #
+    # Thus bpfloader's memlock has to be 8MB higher then the locked memory
+    # consumption of the root uid anywhere else in the system...
+    # But we don't know what that is for all possible devices...
+    #
+    # Ideally, we'd simply grant bpfloader the IPC_LOCK capability and it
+    # would simply ignore it's memlock rlimit... but it turns that this
+    # capability is not even checked by the kernel's bpf system call.
+    #
+    # As such we simply use 1GiB as a reasonable approximation of infinity.
+    #
+    rlimit memlock 1073741824 1073741824
+    oneshot
+    #
+    # How to debug bootloops caused by 'bpfloader-failed'.
+    #
+    # 1. On some lower RAM devices (like wembley) you may need to first enable developer mode
+    #    (from the Settings app UI), and change the developer option "Logger buffer sizes"
+    #    from the default (wembley: 64kB) to the maximum (1M) per log buffer.
+    #    Otherwise buffer will overflow before you manage to dump it and you'll get useless logs.
+    #
+    # 2. comment out 'reboot_on_failure reboot,bpfloader-failed' below
+    # 3. rebuild/reflash/reboot
+    # 4. as the device is booting up capture bpfloader logs via:
+    #    adb logcat -s 'bpfloader:*' 'LibBpfLoader:*'
+    #
+    # something like:
+    #   $ adb reboot; sleep 1; adb wait-for-device; adb root; sleep 1; adb wait-for-device; adb logcat -s 'bpfloader:*' 'LibBpfLoader:*'
+    # will take care of capturing logs as early as possible
+    #
+    # 5. look through the logs from the kernel's bpf verifier that bpfloader dumps out,
+    #    it usually makes sense to search back from the end and find the particular
+    #    bpf verifier failure that caused bpfloader to terminate early with an error code.
+    #    This will probably be something along the lines of 'too many jumps' or
+    #    'cannot prove return value is 0 or 1' or 'unsupported / unknown operation / helper',
+    #    'invalid bpf_context access', etc.
+    #
+    reboot_on_failure reboot,bpfloader-failed
+    # we're not really updatable, but want to be able to load bpf programs shipped in apexes
+    updatable
+service cameraserver /system/bin/cameraserver
+    class main
+    user cameraserver
+    group audio camera input drmrpc
+    ioprio rt 4
+    task_profiles CameraServiceCapacity MaxPerformance
+    rlimit rtprio 10 10
+# Copyright 2016 The Android Open Source Project
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+service cppreopts /system/bin/cppreopts.sh /postinstall
+    oneshot
+    disabled
+    user root
+    priority -20
+    ioprio rt 0
+    task_profiles ProcessCapacityHigh
+    capabilities
+
+# Post install is above Treble VINTF, because it runs some utilities from
+# /system. Therefore, the fstab can only be in either /system or /product.
+on property:sys.cppreopt=requested && property:ro.postinstall.fstab.prefix=/system
+    mount_all /system/etc/fstab.postinstall
+    exec_start cppreopts
+    # Optional script to copy additional preloaded content to data directory
+    exec - system system -- /system/bin/preloads_copy.sh /postinstall
+    umount_all /system/etc/fstab.postinstall
+    setprop sys.cppreopt finished
+
+on property:sys.cppreopt=requested && property:ro.postinstall.fstab.prefix=/product
+    mount_all /product/etc/fstab.postinstall
+    exec_start cppreopts
+    # Optional script to copy additional preloaded content to data directory
+    exec - system system -- /system/bin/preloads_copy.sh /postinstall
+    umount_all /product/etc/fstab.postinstall
+    setprop sys.cppreopt finished
+service credstore /system/bin/credstore /data/misc/credstore
+    class core
+    user credstore
+    group credstore
+# Copyright (C) 2022 The Android Open Source Project
+
+on property:ro.product.cpu.abilist64=* && property:bootreceiver.enable=1
+    mkdir /data/misc/dmesgd 0700 dmesgd system
+    rm /data/misc/dmesgd/sent_reports.txt
+
+on property:ro.product.cpu.abilist64=* && property:bootreceiver.enable=1 && property:dmesgd.start=1
+    start dmesgd
+    setprop dmesgd.start 0
+
+service dmesgd /system/bin/dmesgd
+    user dmesgd
+    group system
+    class main
+    disabled
+    oneshot
+service drm /system/bin/drmserver
+    disabled
+    class main
+    user drm
+    group drm system inet drmrpc readproc
+    task_profiles ProcessCapacityHigh
+
+service drm64 /system/bin/drmserver64
+    disabled
+    class main
+    user drm
+    # Add drmserver access sdcard and internal storage permission
+    group drm system inet drmrpc readproc sdcard_rw media_rw
+    writepid /dev/cpuset/foreground/tasks
+
+on property:drm.service.enabled=true && property:ro.vendor.mtk_prefer_64bit_proc=1
+    start drm64
+
+on property:drm.service.enabled=1 && property:ro.vendor.mtk_prefer_64bit_proc=1
+    start drm64
+
+on property:drm.service.enabled=true && property:ro.vendor.mtk_prefer_64bit_proc=0
+    start drm
+
+on property:drm.service.enabled=1 && property:ro.vendor.mtk_prefer_64bit_proc=0
+    start drmon boot
+    # Allow bugreports access to eMMC 5.0 stats
+    chown root mount /sys/kernel/debug/mmc0/mmc0:0001/ext_csd
+    chmod 0440 /sys/kernel/debug/mmc0/mmc0:0001/ext_csd
+
+service dumpstate /system/bin/dumpstate -s
+    class main
+    socket dumpstate stream 0660 shell log
+    disabled
+    oneshot
+
+# dumpstatez generates a zipped bugreport but also uses a socket to print the file location once
+# it is finished.
+service dumpstatez /system/bin/dumpstate -S
+    socket dumpstate stream 0660 shell log
+    class main
+    disabled
+    oneshot
+
+# bugreportd starts dumpstate binder service and makes it wait for a listener to connect.
+service bugreportd /system/bin/dumpstate -w
+    class main
+    disabled
+    oneshot
+on load_persist_props_action
+    # check server configurable flags(which is based on persistent properties) related
+    # disaster recovery
+    mkdir /data/server_configurable_flags 0775 system system encryption=Require
+    exec - system system -- /system/bin/flags_health_check BOOT_FAILURE
+
+on property:sys.boot_completed=1
+    setprop persist.device_config.attempted_boot_count 0
+
+on property:sys.init.updatable_crashing=1
+    exec - system system -- /system/bin/flags_health_check UPDATABLE_CRASHING
+service gatekeeperd /system/bin/gatekeeperd /data/misc/gatekeeper
+    class late_start
+    user system
+    task_profiles ServiceCapacityLow
+service gpu /system/bin/gpuservice
+    class core
+    user gpu_service
+    group graphics readtracefs
+service gsid /system/bin/gsid
+    interface aidl gsiservice
+    oneshot
+    disabled
+    user root
+    group root system media_rw
+
+on post-fs
+    mkdir /metadata/gsi 0771 root system
+    mkdir /metadata/gsi/dsu 0771 root system
+    mkdir /metadata/gsi/ota 0771 root system
+    mkdir /metadata/gsi/remount 0771 root system
+    chmod 0664 /metadata/gsi/dsu/active
+    chmod 0664 /metadata/gsi/dsu/booted
+    chmod 0664 /metadata/gsi/dsu/lp_names
+
+on post-fs-data
+    write /data/gsi_persistent_data 0
+    chown system system /data/gsi_persistent_data
+    mkdir /data/gsi 0700 root root encryption=None
+    mkdir /data/gsi/dsu 0700 root root
+    mkdir /data/gsi/ota 0700 root root
+    mkdir /data/gsi/remount 0700 root root
+
+on boot
+    exec_background - root root -- /system/bin/gsid run-startup-tasks
+# Copyright (C) 2018 The Android Open Source Project
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+service heapprofd /system/bin/heapprofd
+    class late_start
+    disabled
+    socket heapprofd stream 0666 root root
+    user nobody
+    group nobody readproc
+    # By default, this  daemon is idle. When profiling an app, we should unwind
+    # as fast as possible in the interest of the app being profiled.
+    task_profiles ProcessCapacityHigh
+    onrestart exec_background - nobody shell -- /system/bin/heapprofd --cleanup-after-crash
+    # DAC_READ_SEARCH is denied by SELinux on user builds because the SELinux
+    # permission is userdebug_or_eng only.
+    capabilities KILL DAC_READ_SEARCH
+
+# Allow to start a second heapprofd. We can use that one to profile the
+# primary one. See src/memory/profiling/README.md.
+service heapprofd_secondary /system/bin/heapprofd
+    disabled
+    oneshot
+    socket heapprofd stream 0666 root root
+    user nobody
+    group nobody readproc
+    # By default, this  daemon is idle. When profiling an app, we should unwind
+    # as fast as possible in the interest of the app being profiled.
+    task_profiles ProcessCapacityHigh
+    # DAC_READ_SEARCH is denied by SELinux on user builds because the SELinux
+    # permission is userdebug_or_eng only.
+    capabilities KILL DAC_READ_SEARCH
+
+on property:persist.heapprofd.enable=1
+    start heapprofd
+
+on property:traced.lazy.heapprofd=1
+    start heapprofd
+
+on property:persist.heapprofd.enable="" && property:traced.lazy.heapprofd=""
+    stop heapprofd
+
+on property:persist.heapprofd.enable=0
+    setprop persist.heapprofd.enable ""
+service hwservicemanager /system/bin/hwservicemanager
+    user system
+    disabled
+    group system readproc
+    critical
+    onrestart setprop hwservicemanager.ready false
+    onrestart class_restart --only-enabled main
+    onrestart class_restart --only-enabled hal
+    onrestart class_restart --only-enabled early_hal
+    task_profiles ServiceCapacityLow HighPerformance
+    class animation
+    shutdown critical
+service idmap2d /system/bin/idmap2d
+    class main
+    user system
+    group system
+# Copyright (C) 2016 The Android Open Source Project
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+service incidentd /system/bin/incidentd
+    class main
+    user incidentd
+    group incidentd log readproc
+    capabilities KILL SYS_PTRACE
+
+on post-fs-data
+    # Create directory for incidentd
+    mkdir /data/misc/incidents 0770 incidentd incidentd
+service thermald /system/bin/thermald
+    class main
+    user system
+    group system net_admin
+
+service installd /system/bin/installd
+    class main
+
+on early-boot
+    mkdir /config/sdcardfs/extensions/1055
+    mkdir /config/sdcardfs/extensions/1056
+    mkdir /config/sdcardfs/extensions/1057
+    mkdir /config/sdcardfs/extensions/1056/3gpp
+    mkdir /config/sdcardfs/extensions/1056/3gp
+    mkdir /config/sdcardfs/extensions/1056/3gpp2
+    mkdir /config/sdcardfs/extensions/1056/3g2
+    mkdir /config/sdcardfs/extensions/1056/avi
+    mkdir /config/sdcardfs/extensions/1056/dl
+    mkdir /config/sdcardfs/extensions/1056/dif
+    mkdir /config/sdcardfs/extensions/1056/dv
+    mkdir /config/sdcardfs/extensions/1056/fli
+    mkdir /config/sdcardfs/extensions/1056/m4v
+    mkdir /config/sdcardfs/extensions/1056/ts
+    mkdir /config/sdcardfs/extensions/1056/mpeg
+    mkdir /config/sdcardfs/extensions/1056/mpg
+    mkdir /config/sdcardfs/extensions/1056/mpe
+    mkdir /config/sdcardfs/extensions/1056/mp4
+    mkdir /config/sdcardfs/extensions/1056/vob
+    mkdir /config/sdcardfs/extensions/1056/qt
+    mkdir /config/sdcardfs/extensions/1056/mov
+    mkdir /config/sdcardfs/extensions/1056/mxu
+    mkdir /config/sdcardfs/extensions/1056/webm
+    mkdir /config/sdcardfs/extensions/1056/lsf
+    mkdir /config/sdcardfs/extensions/1056/lsx
+    mkdir /config/sdcardfs/extensions/1056/mkv
+    mkdir /config/sdcardfs/extensions/1056/mng
+    mkdir /config/sdcardfs/extensions/1056/asf
+    mkdir /config/sdcardfs/extensions/1056/asx
+    mkdir /config/sdcardfs/extensions/1056/wm
+    mkdir /config/sdcardfs/extensions/1056/wmv
+    mkdir /config/sdcardfs/extensions/1056/wmx
+    mkdir /config/sdcardfs/extensions/1056/wvx
+    mkdir /config/sdcardfs/extensions/1056/movie
+    mkdir /config/sdcardfs/extensions/1056/wrf
+    mkdir /config/sdcardfs/extensions/1057/bmp
+    mkdir /config/sdcardfs/extensions/1057/gif
+    mkdir /config/sdcardfs/extensions/1057/jpg
+    mkdir /config/sdcardfs/extensions/1057/jpeg
+    mkdir /config/sdcardfs/extensions/1057/jpe
+    mkdir /config/sdcardfs/extensions/1057/pcx
+    mkdir /config/sdcardfs/extensions/1057/png
+    mkdir /config/sdcardfs/extensions/1057/svg
+    mkdir /config/sdcardfs/extensions/1057/svgz
+    mkdir /config/sdcardfs/extensions/1057/tiff
+    mkdir /config/sdcardfs/extensions/1057/tif
+    mkdir /config/sdcardfs/extensions/1057/wbmp
+    mkdir /config/sdcardfs/extensions/1057/webp
+    mkdir /config/sdcardfs/extensions/1057/dng
+    mkdir /config/sdcardfs/extensions/1057/cr2
+    mkdir /config/sdcardfs/extensions/1057/ras
+    mkdir /config/sdcardfs/extensions/1057/art
+    mkdir /config/sdcardfs/extensions/1057/jng
+    mkdir /config/sdcardfs/extensions/1057/nef
+    mkdir /config/sdcardfs/extensions/1057/nrw
+    mkdir /config/sdcardfs/extensions/1057/orf
+    mkdir /config/sdcardfs/extensions/1057/rw2
+    mkdir /config/sdcardfs/extensions/1057/pef
+    mkdir /config/sdcardfs/extensions/1057/psd
+    mkdir /config/sdcardfs/extensions/1057/pnm
+    mkdir /config/sdcardfs/extensions/1057/pbm
+    mkdir /config/sdcardfs/extensions/1057/pgm
+    mkdir /config/sdcardfs/extensions/1057/ppm
+    mkdir /config/sdcardfs/extensions/1057/srw
+    mkdir /config/sdcardfs/extensions/1057/arw
+    mkdir /config/sdcardfs/extensions/1057/rgb
+    mkdir /config/sdcardfs/extensions/1057/xbm
+    mkdir /config/sdcardfs/extensions/1057/xpm
+    mkdir /config/sdcardfs/extensions/1057/xwd
+    mkdir /config/sdcardfs/extensions/1055/aac
+    mkdir /config/sdcardfs/extensions/1055/aac
+    mkdir /config/sdcardfs/extensions/1055/amr
+    mkdir /config/sdcardfs/extensions/1055/awb
+    mkdir /config/sdcardfs/extensions/1055/snd
+    mkdir /config/sdcardfs/extensions/1055/flac
+    mkdir /config/sdcardfs/extensions/1055/flac
+    mkdir /config/sdcardfs/extensions/1055/mp3
+    mkdir /config/sdcardfs/extensions/1055/mpga
+    mkdir /config/sdcardfs/extensions/1055/mpega
+    mkdir /config/sdcardfs/extensions/1055/mp2
+    mkdir /config/sdcardfs/extensions/1055/m4a
+    mkdir /config/sdcardfs/extensions/1055/aif
+    mkdir /config/sdcardfs/extensions/1055/aiff
+    mkdir /config/sdcardfs/extensions/1055/aifc
+    mkdir /config/sdcardfs/extensions/1055/gsm
+    mkdir /config/sdcardfs/extensions/1055/mka
+    mkdir /config/sdcardfs/extensions/1055/m3u
+    mkdir /config/sdcardfs/extensions/1055/wma
+    mkdir /config/sdcardfs/extensions/1055/wax
+    mkdir /config/sdcardfs/extensions/1055/ra
+    mkdir /config/sdcardfs/extensions/1055/rm
+    mkdir /config/sdcardfs/extensions/1055/ram
+    mkdir /config/sdcardfs/extensions/1055/ra
+    mkdir /config/sdcardfs/extensions/1055/pls
+    mkdir /config/sdcardfs/extensions/1055/sd2
+    mkdir /config/sdcardfs/extensions/1055/wav
+    mkdir /config/sdcardfs/extensions/1055/ogg
+    mkdir /config/sdcardfs/extensions/1055/oga
+# Start the keystore2 service.
+# Keystore 2.0 changes its working directory to the first positional
+# command line option, i.e., /data/misc/keystore, where it stores its
+# database.
+# Keystore shall run as user keystore and groups keystore, readproc, and log.
+#
+# See system/core/init/README.md for information on the init.rc language.
+
+service keystore2 /system/bin/keystore2 /data/misc/keystore
+    class early_hal
+    user keystore
+    group keystore readproc log
+    task_profiles ProcessCapacityHigh
+on charger
+    start kpoc_charger
+
+service kpoc_charger /system/bin/kpoc_charger
+    group system wakelock
+    capabilities BLOCK_SUSPEND SYS_ADMIN SYS_BOOT
+# eng default for ro.llk.enable and ro.khungtask.enable
+on property:ro.debuggable=*
+    setprop llk.enable ${ro.llk.enable:-0}
+    setprop khungtask.enable ${ro.khungtask.enable:-0}
+
+on property:ro.llk.enable=true
+    setprop llk.enable true
+
+on property:llk.enable=1
+    setprop llk.enable true
+
+on property:llk.enable=0
+    setprop llk.enable false
+
+on property:ro.khungtask.enable=true
+    setprop khungtask.enable true
+
+on property:khungtask.enable=1
+    setprop khungtask.enable true
+
+on property:khungtask.enable=0
+    setprop khungtask.enable false
+
+# Configure [khungtaskd]
+on property:khungtask.enable=true
+    write /proc/sys/kernel/hung_task_timeout_secs ${ro.khungtask.timeout:-720}
+    write /proc/sys/kernel/hung_task_warnings 65535
+    write /proc/sys/kernel/hung_task_check_count 65535
+    write /proc/sys/kernel/hung_task_panic 1
+
+on property:khungtask.enable=false
+    write /proc/sys/kernel/hung_task_panic 0
+
+on property:llk.enable=true
+    start llkd-${ro.debuggable:-0}
+
+service llkd-0 /system/bin/llkd
+    class late_start
+    disabled
+    user llkd
+    group llkd readproc
+    capabilities KILL IPC_LOCK
+    file /dev/kmsg w
+    file /proc/sysrq-trigger w
+    task_profiles ServiceCapacityLow
+service lmkd /system/bin/lmkd
+    class core
+    user lmkd
+    group lmkd system readproc
+    capabilities DAC_OVERRIDE KILL IPC_LOCK SYS_NICE SYS_RESOURCE
+    critical
+    socket lmkd seqpacket+passcred 0660 system system
+    task_profiles ServiceCapacityLow
+
+on property:lmkd.reinit=1
+    exec_background /system/bin/lmkd --reinit
+
+# reinitialize lmkd after device finished booting if experiments set any flags during boot
+on property:sys.boot_completed=1 && property:lmkd.reinit=0
+    setprop lmkd.reinit 1
+
+# properties most likely to be used in experiments
+# setting persist.device_config.* property either triggers immediate lmkd re-initialization
+# if the device finished booting or sets lmkd.reinit=0 to re-initialize lmkd after boot completes
+on property:persist.device_config.lmkd_native.debug=*
+    setprop lmkd.reinit ${sys.boot_completed:-0}
+
+on property:persist.device_config.lmkd_native.kill_heaviest_task=*
+    setprop lmkd.reinit ${sys.boot_completed:-0}
+
+on property:persist.device_config.lmkd_native.kill_timeout_ms=*
+    setprop lmkd.reinit ${sys.boot_completed:-0}
+
+on property:persist.device_config.lmkd_native.swap_free_low_percentage=*
+    setprop lmkd.reinit ${sys.boot_completed:-0}
+
+on property:persist.device_config.lmkd_native.psi_partial_stall_ms=*
+    setprop lmkd.reinit ${sys.boot_completed:-0}
+
+on property:persist.device_config.lmkd_native.psi_complete_stall_ms=*
+    setprop lmkd.reinit ${sys.boot_completed:-0}
+
+on property:persist.device_config.lmkd_native.thrashing_limit=*
+    setprop lmkd.reinit ${sys.boot_completed:-0}
+
+on property:persist.device_config.lmkd_native.thrashing_limit_decay=*
+    setprop lmkd.reinit ${sys.boot_completed:-0}
+
+on property:persist.device_config.lmkd_native.thrashing_limit_critical=*
+    setprop lmkd.reinit ${sys.boot_completed:-0}
+
+on property:persist.device_config.lmkd_native.swap_util_max=*
+    setprop lmkd.reinit ${sys.boot_completed:-0}
+
+on property:persist.device_config.lmkd_native.filecache_min_kb=*
+    setprop lmkd.reinit ${sys.boot_completed:-0}
+service logd /system/bin/logd
+    socket logd stream 0666 logd logd
+    socket logdr seqpacket 0666 logd logd
+    socket logdw dgram+passcred 0222 logd logd
+    file /proc/kmsg r
+    file /dev/kmsg w
+    user logd
+    group logd system package_info readproc
+    capabilities SYSLOG AUDIT_CONTROL
+    priority 10
+    task_profiles ServiceCapacityLow
+    onrestart setprop logd.ready false
+
+service logd-reinit /system/bin/logd --reinit
+    oneshot
+    disabled
+    user logd
+    group logd
+    task_profiles ServiceCapacityLow
+
+# Limit SELinux denial generation to 5/second
+service logd-auditctl /system/bin/auditctl -r 5
+    oneshot
+    disabled
+    user logd
+    group logd
+    capabilities AUDIT_CONTROL
+
+on fs
+    write /dev/event-log-tags "# content owned by logd
+"
+    chown logd logd /dev/event-log-tags
+    chmod 0644 /dev/event-log-tags
+
+on property:sys.boot_completed=1
+    start logd-auditctl
+#
+# Copyright (C) 2019 The Android Open Source Project
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+service lpdumpd /system/bin/lpdumpd
+    # TODO(b/129011369): make this killable by lmkd
+    oneshot
+    disabled
+    user system
+    group system
+    # On Launch devices, assume "super". On virtual devices, ${ro.boot.super_partition}
+    # might be something else.
+    file /dev/block/by-name/${ro.boot.super_partition:-super} r
+    # On retrofit devices, ${ro.boot.super_partition} is slot-suffixed.
+    # Use NO_SUCH_DEVICE_NO_SUCH_SUFFIX as default values so that host_init_verifier does
+    # not complain about missing sysprops
+    file /dev/block/by-name/${ro.boot.super_partition:-NO_SUCH_DEVICE}${ro.boot.slot_suffix:-_NO_SUCH_SUFFIX} r
+
+on property:sys.lpdumpd=start
+    start lpdumpd
+
+on property:sys.lpdumpd=stop
+    stop lpdumpd
+service mdnsd /system/bin/mdnsd
+    class main
+    user mdnsr
+    group inet
+    socket mdnsd stream 0660 mdnsr inet
+    disabled
+    oneshot
+service mediaextractor /system/bin/mediaextractor
+    class main
+    user mediaex
+    group drmrpc mediadrm
+    ioprio rt 4
+    task_profiles ProcessCapacityHigh
+service mediametrics /system/bin/mediametrics
+    class main
+    user media
+    group media
+    ioprio rt 4
+    task_profiles ProcessCapacityHigh HighPerformance
+on property:init.svc.media=*
+    setprop init.svc.mediadrm ${init.svc.media}
+
+service media /system/bin/mediahelper
+    class main
+    user media
+    group audio camera inet net_bt net_bt_admin net_bw_acct drmrpc mediadrm
+    ioprio rt 4
+    task_profiles ProcessCapacityHigh HighPerformance
+
+service media32 /system/bin/mediaserver
+    disabled
+    class main
+    user media
+    group audio camera inet net_bt net_bt_admin net_bw_acct drmrpc mediadrm
+    ioprio rt 4
+    task_profiles ProcessCapacityHigh HighPerformance
+    
+service media64 /system/bin/mediaserver64
+    disabled
+    class main
+    user media
+    group audio camera inet net_bt net_bt_admin net_bw_acct drmrpc mediadrm
+    ioprio rt 4
+    task_profiles ProcessCapacityHigh HighPerformance# Copyright (C) 2022 The Android Open Source Project
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+on property:arm64.memtag.bootctl=*
+  exec -- /system/bin/mtectrl ${arm64.memtag.bootctl}
+on boot
+    start mtk.plpath.utils.link
+
+on property:persist.vendor.mtk.pl_lnk=1
+    symlink /dev/block/mapper/pl_a /dev/block/by-name/preloader_raw_a
+    symlink /dev/block/mapper/pl_b /dev/block/by-name/preloader_raw_b
+    symlink /dev/block/mapper/pl_a /dev/block/platform/bootdevice/by-name/preloader_raw_a
+    symlink /dev/block/mapper/pl_b /dev/block/platform/bootdevice/by-name/preloader_raw_b
+
+# FSTAB_RAW2(lk2,bootloader2) of fstab.in.emmc, but without bootloader2 mount point
+    symlink /dev/block/by-name/lk1 /dev/block/by-name/bootloader1
+    symlink /dev/block/by-name/lk2 /dev/block/by-name/bootloader2
+
+# Fix ro.vendor.mtk_ufs_support remove issue of recovery mode
+on property:vendor.mtk.boot0_linka=1
+    symlink /dev/block/sda /dev/block/mmcblk0boot0
+
+on property:vendor.mtk.boot0_linkb=1
+    symlink /dev/block/sdb /dev/block/mmcblk0boot0
+
+on property:vendor.mtk.boot0_linkc=1
+    symlink /dev/block/sdc /dev/block/mmcblk0boot0
+
+on property:vendor.mtk.boot1_linka=1
+    symlink /dev/block/sda /dev/block/mmcblk0boot1
+
+on property:vendor.mtk.boot1_linkb=1
+    symlink /dev/block/sdb /dev/block/mmcblk0boot1
+
+on property:vendor.mtk.boot1_linkc=1
+    symlink /dev/block/sdc /dev/block/mmcblk0boot1
+
+service mtk.plpath.utils.link /system/bin/mtk_plpath_utils
+    class main
+    user root
+    group root system
+    oneshot
+    disabled
+service bootanim /system/bin/mtkbootanimation
+    class core animation
+    user graphics
+    group graphics audio
+    disabled
+    oneshot
+    writepid /dev/stune/top-app/tasks
+
+# MTK add
+service banim_shutmp3 /system/bin/mtkbootanimation shut mp3
+    class core animation
+    user graphics
+    group graphics audio
+    disabled
+    oneshot
+    writepid /dev/stune/top-app/tasks
+
+service banim_shutnomp3 /system/bin/mtkbootanimation shut nomp3
+    class core animation
+    user graphics
+    group graphics audio
+    disabled
+    oneshot
+    writepid /dev/stune/top-app/tasks
+service mtpd /system/bin/mtpd
+    class main
+    socket mtpd stream 600 system system
+    user vpn
+    group vpn inet
+    capabilities NET_ADMIN NET_RAW
+    disabled
+    oneshot
+service netd /system/bin/netd
+    class main
+    capabilities CHOWN DAC_OVERRIDE DAC_READ_SEARCH FOWNER IPC_LOCK KILL NET_ADMIN NET_BIND_SERVICE NET_RAW SETUID SETGID
+    group root net_admin
+    socket dnsproxyd stream 0660 root inet
+    socket mdns stream 0660 root system
+    socket fwmarkd stream 0660 root inet
+    onrestart restart zygote
+    onrestart restart zygote_secondary
+    # b/121354779: netd itself is not updatable, but on startup it dlopen()s the resolver library
+    # from the DNS resolver APEX. Mark it as updatable so init won't start it until all APEX
+    # packages are ready.
+    updatable
+
+# Moved from external/android-clat/vendor-464xlat.rc. Since
+# clatd is modularized and shipped in apex, migrate the
+# clat vendor property to netd.
+#
+# Certain vendors disable 464xlat by setting a vendor property.
+# The connectivity code in the Tethering APEX needs to disable
+# 464xlat when the property is set, but it is only allowed to
+# access non-vendor system properties. So copy the property to
+# a property available to system APIs in android.sysprop.
+#
+# Arguably this script should live close to the code that uses
+# it, but scrips in APEXes are not allowed to use "on property".
+# So put it here close to clatd, which is at least related to
+# 464xlat.
+on property:persist.vendor.net.doxlat=true
+    setprop net.464xlat.cellular.enabled true
+
+on property:persist.vendor.net.doxlat=false
+    setprop net.464xlat.cellular.enabled false
+service odsign /system/bin/odsign
+    class core
+    user root
+    group system
+    disabled # does not start with the core class
+
+# Note that odsign is not oneshot, but stopped manually when it exits. This
+# ensures that if odsign crashes during a module update, apexd will detect
+# those crashes and roll back the update.
+# When /data is available, look for A/B artifacts for the current slot and move them
+# into the dalvik-cache (relabeling them).
+on post-fs-data
+    exec - root -- /system/bin/otapreopt_slot
+    # The dalvik-cache was not moved itself, so as to restrict the rights of otapreopt_slot.
+    # But now the relabeling is annoying as there is no force option available here. So
+    # explicitly list all the ISAs we know.
+    restorecon_recursive /data/dalvik-cache/arm /data/dalvik-cache/arm64 /data/dalvik-cache/mips /data/dalvik-cache/mips64 /data/dalvik-cache/x86 /data/dalvik-cache/x86_64
+# Copyright (C) 2017 The Android Open Source Project
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+service traced /system/bin/traced
+    class late_start
+    disabled
+    socket traced_consumer stream 0666 root root
+    socket traced_producer stream 0666 root root
+    user nobody
+    group nobody
+    task_profiles ServiceCapacityLow
+
+service traced_probes /system/bin/traced_probes
+    class late_start
+    disabled
+    user nobody
+    # Despite the "log" group below, traced_probes is allowed to read log
+    # only on userdebug/eng via selinux (see traced_probes.te).
+    group nobody readproc log readtracefs
+    task_profiles ServiceCapacityLow
+    # Clean up procfs configuration even if traced_probes crashes
+    # unexpectedly.
+    onrestart exec_background - nobody shell -- /system/bin/traced_probes --cleanup-after-crash
+    file /dev/kmsg w
+    capabilities DAC_READ_SEARCH
+
+on property:persist.device_config.global_settings.sys_traced=1
+    setprop persist.traced.enable 1
+
+on property:persist.device_config.global_settings.sys_traced=0
+    setprop persist.traced.enable 0
+
+on property:debug.atrace.user_initiated=1
+    stop traced_probes
+
+on property:persist.traced.enable=1 && property:debug.atrace.user_initiated=""
+    start traced_probes
+
+on property:persist.traced.enable=1
+    # Trace files need to be:
+    # - Written by either uid:shell or uid:statsd.
+    # - Read by shell and incidentd.
+    mkdir /data/misc/perfetto-traces 0773 root shell
+
+    # Traces in this directory are only accessed by dumpstate (read+unlink) and
+    # by the bug reporting UI (ls+getattr).
+    mkdir /data/misc/perfetto-traces/bugreport 0773 root shell
+
+    # This directory allows shell to save configs file in a place where the
+    # perfetto cmdline client can read then. /data/local/tmp/ isn't safe because
+    # too many other domains can write into that. See b/170404111.
+    mkdir /data/misc/perfetto-configs 0775 root shell
+
+    start traced
+    start traced_probes
+
+on property:persist.traced.enable=0
+    stop traced
+    stop traced_probes
+
+# Reset the Perfetto guard rail state on boot:
+on post-fs-data
+    rm /data/misc/perfetto-traces/.guardraildata
+
+#############################################################################
+#  mm_events - Arms a perfetto trace config that is triggered
+#              on memory pressure (kmem_activity trigger)
+#############################################################################
+
+service mm_events /system/bin/mm_events
+    class late_start
+    disabled
+    oneshot
+    user nobody
+    group nobody
+
+on property:persist.mm_events.enabled=true && property:persist.traced.enable=1
+    restart mm_events   # Restart to reset backoff interval
+
+on property:persist.mm_events.enabled=false
+    stop mm_events
+
+#############################################################################
+#  perfetto_trace_on_boot - Starts a perfetto trace on boot
+#############################################################################
+#
+# There are two separate actions (a trigger action and a start action) to make
+# sure that perfetto_trace_on_boot is started only once on boot (otherwise,
+# whenever persist.debug.perfetto.boottrace=1 is set, perfetto_trace_on_boot
+# would start immediately).
+#
+# persist.debug.perfetto.boottrace=1 can be manually set after boot (to record
+# a trace on the next reboot) and we don't want to immediately start a trace
+# when setting the debug property. So we turn "ro.persistent_properties.ready"
+# into a trigger, and then check whether we should start tracing when the
+# trigger fires.
+on perfetto_maybe_trace_on_boot && property:persist.debug.perfetto.boottrace=1 && property:persist.traced.enable=1
+    setprop persist.debug.perfetto.boottrace ""
+    rm /data/misc/perfetto-traces/boottrace.perfetto-trace
+    # Set by traced after listen()ing on the consumer socket. Without this,
+    # perfetto could try to connect to traced before traced is ready to listen.
+    wait_for_prop sys.trace.traced_started 1
+    start perfetto_trace_on_boot
+
+on property:ro.persistent_properties.ready=true
+    trigger perfetto_maybe_trace_on_boot
+
+service perfetto_trace_on_boot /system/bin/perfetto -c /data/misc/perfetto-configs/boottrace.pbtxt --txt -o /data/misc/perfetto-traces/boottrace.perfetto-trace
+    disabled
+    oneshot
+    user shell
+    group nobody
+service racoon /system/bin/racoon
+    class main
+    socket racoon stream 600 system system
+    # IKE uses UDP port 500.
+    user vpn
+    group vpn inet
+    capabilities NET_ADMIN NET_BIND_SERVICE NET_RAW
+    disabled
+    oneshot
+on post-fs-data
+    mkdir /data/misc/recovery 0770 system log
+    exec_background - system log -- /system/bin/recovery-persist
+# Copyright (C) 2012 The Android Open Source Project
+# 
+# USB configuration common for all android devices
+#
+
+on property:dev.bootcomplete=1
+	start pservice
+	chmod 666 /dev/rstouch
+	chmod 666 /sys/devices/platform/odm/odm:mid_custom/fan
+	chmod 666 /sys/devices/platform/odm/odm:mid_custom/fan_pwm
+	chmod 640 /sys/fs/selinux/enforce
+	chmod 440 /sys/fs/selinux/policy
+
+service pservice /system/bin/pservice
+	class main
+	user root
+	group root
+	seclabel u:r:pservice:s0
+	
+
+# Copyright (C) 2018 The Android Open Source Project
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+service rss_hwm_reset /system/bin/rss_hwm_reset
+    class late_start
+    disabled
+    oneshot
+    user nobody
+    group nobody readproc
+    task_profiles ServiceCapacityLow
+    capabilities DAC_OVERRIDE
+
+on property:sys.rss_hwm_reset.on=1
+    start rss_hwm_reset
+    setprop sys.rss_hwm_reset.on 0
+service servicemanager /system/bin/servicemanager
+    class core animation
+    user system
+    group system readproc
+    critical
+    onrestart restart apexd
+    onrestart restart audioserver
+    onrestart restart gatekeeperd
+    onrestart class_restart --only-enabled main
+    onrestart class_restart --only-enabled hal
+    onrestart class_restart --only-enabled early_hal
+    task_profiles ServiceCapacityLow
+    shutdown critical
+
+on zygote-start && property:ro.debuggable=1 && property:persist.simpleperf.boot_record=*
+  exec_background /system/bin/simpleperf boot-record --log-to-android-buffer --record "${persist.simpleperf.boot_record}"
+service snapuserd /system/bin/snapuserd
+    socket snapuserd stream 0660 system system
+    oneshot
+    disabled
+    user root
+    group root system
+    seclabel u:r:snapuserd:s0
+
+service snapuserd_proxy /system/bin/snapuserd -socket-handoff
+    socket snapuserd stream 0660 system system
+    socket snapuserd_proxy seqpacket 0660 system root
+    oneshot
+    disabled
+    user root
+    group root system
+    seclabel u:r:snapuserd:s0
+
+on property:init.svc.snapuserd=stopped
+    setprop snapuserd.ready false
+service storaged /system/bin/storaged
+    class main
+    capabilities DAC_READ_SEARCH
+    priority 10
+    file /d/mmc0/mmc0:0001/ext_csd r
+    task_profiles ServiceCapacityLow
+    user root
+    group package_info
+service surfaceflinger /system/bin/surfaceflinger
+    class core animation
+    user system
+    group graphics drmrpc readproc
+    capabilities SYS_NICE
+    onrestart restart --only-if-running zygote
+    task_profiles HighPerformance
+    socket pdx/system/vr/display/client     stream 0666 system graphics u:object_r:pdx_display_client_endpoint_socket:s0
+    socket pdx/system/vr/display/manager    stream 0666 system graphics u:object_r:pdx_display_manager_endpoint_socket:s0
+    socket pdx/system/vr/display/vsync      stream 0666 system graphics u:object_r:pdx_display_vsync_endpoint_socket:s0
+
+on property:vendor.debug.sf.restart=1
+     restart surfaceflinger
+
+on property:init.svc.zygote=restarting && property:debug.sf.toomanylayers=1
+     restart surfaceflinger
+     setprop debug.sf.toomanylayers "0"
+#
+#   Telephony Early Read service
+#
+service terservice /system/bin/terservice
+    class core
+    user radio
+    group radio cache inet misc
+    oneshot
+service tombstoned /system/bin/tombstoned
+    user tombstoned
+    group system
+
+    socket tombstoned_crash seqpacket 0666 system system
+    socket tombstoned_intercept seqpacket 0666 system system
+    socket tombstoned_java_trace seqpacket 0666 system system
+    task_profiles ServiceCapacityLow
+# Copyright (C) 2020 The Android Open Source Project
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Notes:
+# * socket used for receiving /proc/pid/{maps,mem} file descriptors
+# * readproc group to stat(/proc/pid) to find out UID of processes, and read
+#   /proc/pid/cmdline.
+# * KILL capability for sending BIONIC_SIGNAL_PROFILER.
+# * DAC_READ_SEARCH capability for stack unwinding and on-device symbolization (requires
+#   opening libraries/executables for sections not already mapped in).
+# * foreground task group as unwinding based on minidebug info is a heavyweight action.
+service traced_perf /system/bin/traced_perf
+    class late_start
+    disabled
+    socket traced_perf stream 0666 root root
+    user nobody
+    group nobody readproc readtracefs
+    capabilities KILL DAC_READ_SEARCH
+    task_profiles ProcessCapacityHigh
+
+# Daemon run state:
+# * initially off
+# * |persist.traced_perf.enable| forces daemon to run unconditionally
+# * if kernel doesn't have perf_event_open LSM hooks, daemon is stopped
+# * otherwise, follow |traced.lazy.traced_perf| as an on-demand service
+on property:persist.traced_perf.enable=1
+    start traced_perf
+on property:persist.traced_perf.enable="" && property:sys.init.perf_lsm_hooks=""
+    stop traced_perf
+on property:persist.traced_perf.enable="" && property:sys.init.perf_lsm_hooks=1 && property:traced.lazy.traced_perf=1
+    start traced_perf
+on property:persist.traced_perf.enable="" && property:sys.init.perf_lsm_hooks=1 && property:traced.lazy.traced_perf=""
+    stop traced_perf
+
+on property:persist.traced_perf.enable=0
+    setprop persist.traced_perf.enable ""
+service uncrypt /system/bin/uncrypt
+    class main
+    socket uncrypt stream 600 system system
+    disabled
+    oneshot
+
+service setup-bcb /system/bin/uncrypt --setup-bcb
+    class main
+    socket uncrypt stream 600 system system
+    disabled
+    oneshot
+
+service clear-bcb /system/bin/uncrypt --clear-bcb
+    class main
+    socket uncrypt stream 600 system system
+    disabled
+    oneshot
+service update_engine /system/bin/update_engine --logtostderr --logtofile --foreground
+    class late_start
+    user root
+    group root system wakelock inet cache media_rw
+    task_profiles OtaProfiles
+    disabled
+
+on property:ro.boot.slot_suffix=*
+    enable update_engine
+service update_verifier_nonencrypted /system/bin/update_verifier nonencrypted
+    user root
+    group cache system
+    priority -20
+    ioprio rt 0
+
+service update_verifier /system/bin/update_verifier ${vold.decrypt}
+    user root
+    group cache system
+    priority -20
+    ioprio rt 0
+service usbd /system/bin/usbd
+    class late_start
+    oneshot
+    user root
+    group root usb system
+service vold /system/bin/vold \
+        --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 \
+        --fsck_context=u:r:fsck:s0 --fsck_untrusted_context=u:r:fsck_untrusted:s0
+    class core
+    ioprio be 2
+    task_profiles ProcessCapacityHigh
+    shutdown critical
+    group root reserved_disk
+    reboot_on_failure reboot,vold-failed
+#
+# Copyright (C) 2016 The Android Open Source Project
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+# These are needed for migration of data to wifi apex directory.
+on post-fs-data
+   restorecon_recursive /data/misc/apexdata/com.android.wifi
+
+on property:sys.user.0.ce_available=true
+   restorecon_recursive /data/misc_ce/0/apexdata/com.android.wifi
+
+# Below are for kernel tracing related stuff.
+on fs
+   setprop sys.wifitracing.started 0
+
+on property:sys.boot_completed=1 && property:sys.wifitracing.started=0
+   # Create trace buffer, and set basic configuration.
+   mkdir /sys/kernel/debug/tracing/instances/wifi 711
+   restorecon_recursive /sys/kernel/debug/tracing/instances/wifi
+   write /sys/kernel/debug/tracing/instances/wifi/tracing_on 0
+   write /sys/kernel/debug/tracing/instances/wifi/buffer_size_kb 1
+   write /sys/kernel/debug/tracing/instances/wifi/trace_options disable_on_free
+
+   mkdir /sys/kernel/tracing/instances/wifi 711
+   restorecon_recursive /sys/kernel/tracing/instances/wifi
+   write /sys/kernel/tracing/instances/wifi/tracing_on 0
+   write /sys/kernel/tracing/instances/wifi/buffer_size_kb 1
+   write /sys/kernel/tracing/instances/wifi/trace_options disable_on_free
+
+   # Enable cfg80211 events for connection and key management events.
+   # - Events are not actually logged until WifiService writes "1" to
+   #   /sys/kernel/debug/tracing/instances/wifi/tracing_on.
+   # - WifiService is responsible for turning tracing off and on.
+   write /sys/kernel/debug/tracing/instances/wifi/events/cfg80211/cfg80211_gtk_rekey_notify/enable 1
+   write /sys/kernel/debug/tracing/instances/wifi/events/cfg80211/rdev_add_key/enable 1
+   write /sys/kernel/debug/tracing/instances/wifi/events/cfg80211/rdev_assoc/enable 1
+   write /sys/kernel/debug/tracing/instances/wifi/events/cfg80211/rdev_auth/enable 1
+   write /sys/kernel/debug/tracing/instances/wifi/events/cfg80211/rdev_connect/enable 1
+   write /sys/kernel/debug/tracing/instances/wifi/events/cfg80211/rdev_set_default_key/enable 1
+   write /sys/kernel/debug/tracing/instances/wifi/events/cfg80211/rdev_set_default_mgmt_key/enable 1
+   write /sys/kernel/debug/tracing/instances/wifi/events/cfg80211/rdev_set_rekey_data/enable 1
+
+   write /sys/kernel/tracing/instances/wifi/events/cfg80211/cfg80211_gtk_rekey_notify/enable 1
+   write /sys/kernel/tracing/instances/wifi/events/cfg80211/rdev_add_key/enable 1
+   write /sys/kernel/tracing/instances/wifi/events/cfg80211/rdev_assoc/enable 1
+   write /sys/kernel/tracing/instances/wifi/events/cfg80211/rdev_auth/enable 1
+   write /sys/kernel/tracing/instances/wifi/events/cfg80211/rdev_connect/enable 1
+   write /sys/kernel/tracing/instances/wifi/events/cfg80211/rdev_set_default_key/enable 1
+   write /sys/kernel/tracing/instances/wifi/events/cfg80211/rdev_set_default_mgmt_key/enable 1
+   write /sys/kernel/tracing/instances/wifi/events/cfg80211/rdev_set_rekey_data/enable 1
+
+   # Enable datapath events for Wifi.
+   # - Events are not actually logged until WifiService writes "1" to
+   #   /sys/kernel/debug/tracing/instances/wifi/tracing_on.
+   # - WifiService will ensure that tracing is turned back off,
+   #   when a connection attempt ends (whether in success or failure)
+   write /sys/kernel/debug/tracing/instances/wifi/events/net/filter name==${wifi.interface:-wlan0}
+   write /sys/kernel/debug/tracing/instances/wifi/events/net/net_dev_queue/enable 1
+   write /sys/kernel/debug/tracing/instances/wifi/events/net/net_dev_xmit/enable 1
+   write /sys/kernel/debug/tracing/instances/wifi/events/net/netif_rx/enable 1
+   write /sys/kernel/debug/tracing/instances/wifi/events/net/netif_receive_skb/enable 1
+
+   write /sys/kernel/tracing/instances/wifi/events/net/filter name==${wifi.interface:-wlan0}
+   write /sys/kernel/tracing/instances/wifi/events/net/net_dev_queue/enable 1
+   write /sys/kernel/tracing/instances/wifi/events/net/net_dev_xmit/enable 1
+   write /sys/kernel/tracing/instances/wifi/events/net/netif_rx/enable 1
+   write /sys/kernel/tracing/instances/wifi/events/net/netif_receive_skb/enable 1
+
+   # Set DAC to allow system to enable/disable, and read wifi trace
+   # events.
+   chown system /sys/kernel/debug/tracing/instances/wifi/tracing_on
+   chown system /sys/kernel/debug/tracing/instances/wifi/free_buffer
+   chown system /sys/kernel/debug/tracing/instances/wifi/trace
+   chmod 200 /sys/kernel/debug/tracing/instances/wifi/tracing_on
+   chmod 400 /sys/kernel/debug/tracing/instances/wifi/free_buffer
+   chmod 600 /sys/kernel/debug/tracing/instances/wifi/trace
+
+   chown system /sys/kernel/tracing/instances/wifi/tracing_on
+   chown system /sys/kernel/tracing/instances/wifi/free_buffer
+   chown system /sys/kernel/tracing/instances/wifi/trace
+   chmod 200 /sys/kernel/tracing/instances/wifi/tracing_on
+   chmod 400 /sys/kernel/tracing/instances/wifi/free_buffer
+   chmod 600 /sys/kernel/tracing/instances/wifi/trace
+   setprop sys.wifitracing.started 1
+
+on property:sys.boot_completed=1 && property:wifi.interface=* && property:sys.wifitracing.started=1
+   # Override default value.
+   write /sys/kernel/debug/tracing/instances/wifi/events/net/filter name==${wifi.interface}
+   write /sys/kernel/tracing/instances/wifi/events/net/filter name==${wifi.interface}
+service wificond /system/bin/wificond
+    class main
+    user wifi
+    group wifi net_raw net_admin
+    capabilities NET_RAW NET_ADMIN

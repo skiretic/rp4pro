@@ -1,0 +1,301 @@
+-rwxr-xr-x 1 root shell 16504 2008-12-31 19:00 /system/bin/pservice
+td 3
+/system/bin/linker
+Android
+__libc_init
+_ZN7android12ProcessState4selfEv
+_ZN7android21defaultServiceManagerEv
+_ZN7android12ProcessState15startThreadPoolEv
+_ZNK7android7RefBase9decStrongEPKv
+_ZN7android14IPCThreadState4selfEv
+_ZN7android14IPCThreadState14joinThreadPoolEb
+__stack_chk_fail
+__stack_chk_guard
+_ZN7android8String16C1EPKc
+_Znwj
+_ZN7android7RefBaseC2Ev
+_ZN7android7BBinderC2Ev
+_ZN7android23sp_report_stack_pointerEv
+_ZNK7android7RefBase9incStrongEPKv
+_ZN7android8String16D1Ev
+_ZN7android7BBinderD2Ev
+_ZN7android7RefBaseD2Ev
+_ZdlPv
+calloc
+_ZNK7android6Parcel9readInt32Ev
+_ZNK7android6Parcel12readString16Ev
+_ZN7android7String8C1ERKNS_8String16E
+strlen
+_Znaj
+strcpy
+_ZN7android7String8D1Ev
+_ZN7android6Parcel14writeByteArrayEjPKh
+free
+pthread_create
+_ZN7android7IBinder19queryLocalInterfaceERKNS_8String16E
+_ZNK7android7BBinder22getInterfaceDescriptorEv
+_ZNK7android7BBinder13isBinderAliveEv
+_ZN7android7BBinder10pingBinderEv
+_ZN7android7BBinder4dumpEiRKNS_6VectorINS_8String16EEE
+_ZN7android7BBinder8transactEjRKNS_6ParcelEPS1_j
+_ZN7android7BBinder11linkToDeathERKNS_2spINS_7IBinder14DeathRecipientEEEPvj
+_ZN7android7BBinder13unlinkToDeathERKNS_2wpINS_7IBinder14DeathRecipientEEEPvjPS4_
+_ZNK7android7IBinder13checkSubclassEPKv
+_ZN7android7BBinder12attachObjectEPKvPvS3_PFvS2_S3_S3_E
+_ZNK7android7BBinder10findObjectEPKv
+_ZN7android7BBinder12detachObjectEPKv
+_ZN7android7BBinder11localBinderEv
+_ZN7android7IBinder12remoteBinderEv
+_ZN7android7RefBase10onFirstRefEv
+_ZN7android7RefBase15onLastStrongRefEPKv
+_ZN7android7RefBase20onIncStrongAttemptedEjPKv
+_ZN7android7RefBase13onLastWeakRefEPKv
+_ZN7android7BBinderD1Ev
+_ZN7android7BBinderD0Ev
+_ZN7android7BBinder10onTransactEjRKNS_6ParcelEPS1_j
+_ZTv0_n12_N7android7BBinderD1Ev
+_ZTv0_n12_N7android7BBinderD0Ev
+__cxa_pure_virtual
+_ZN7android7IBinder11localBinderEv
+_ZN7android7IBinderD1Ev
+_ZN7android7IBinderD0Ev
+_ZTv0_n12_N7android7IBinderD1Ev
+_ZTv0_n12_N7android7IBinderD0Ev
+unlink
+socket
+bind
+rename
+stat
+chmod
+opendir
+readdir
+closedir
+listen
+close
+__android_log_print
+__errno
+strerror
+accept
+read
+usleep
+popen
+pclose
+__vsprintf_chk
+signal
+property_get_int32
+property_set
+_exit
+sleep
+malloc
+fgets
+__strlen_chk
+atoi
+exit
+strstr
+inotify_init
+inotify_add_watch
+perror
+__strcat_chk
+strtok
+memcpy
+memmove
+memset
+liblog.so
+LIBLOG
+libstdc++.so
+LIBC_O
+libbinder.so
+LIBBINDER
+libc.so
+LIBC
+libandroid.so
+libandroid_runtime.so
+libcutils.so
+libutils.so
+libc++.so
+libm.so
+libdl.so
+/dev/ttyS1
+persist.sys.isclearpackage: %d
+res.data malloc failed
+decode done
+cmd %s 
+read
+cat 
+cpu_init performance index=%d
+echo 33 > /sys/kernel/ged/hal/custom_boost_gpu_freq
+/dev/uinput
+start listening...
+run_cmd token
+sys.boot_completed
+cpu_init boot_completed cpugpumode=%d
+cpu_init temp:%d
+setprop debug.tracing.screen_state 2
+replaceString 1 filepath
+%s res.data
+echo 10 -1 -1 > /proc/ppm/policy/ut_fix_freq_idx
+echo 0 > /proc/gpufreq/gpufreq_opp_freq
+setenforce 0
+replaceString 0 filepath
+%s res.data
+persist.sys.performance
+echo -1 -1 -1 > /proc/ppm/policy/ut_fix_freq_idx
+/dev/rscom
+echo 0 > /sys/devices/platform/10012000.dvfsrc/helio-dvfsrc/dvfsrc_force_vcore_dvfs_opp
+PServerBinder
+persist.sys.isclearpackage
+cpu_init start
+debug.tracing.screen_state
+rsinput manager start failed(bind error)
+/dev/input
+cpu_init index=%d
+echo 6 6 0 > /proc/ppm/policy/retro_min_cpu_freq
+rsinput disconnect client, do restore
+/mnt/media_rw/
+cat /sys/class/thermal/thermal_zone4/temp
+echo 15 15 15 > /proc/ppm/policy/retro_min_cpu_freq
+echo 6 10 11 > /proc/ppm/policy/retro_min_cpu_freq
+echo 0 0 0 > /proc/ppm/policy/ut_fix_freq_idx
+%s/%s
+echo -1 > /sys/devices/platform/10012000.dvfsrc/helio-dvfsrc/dvfsrc_force_vcore_dvfs_opp
+rsinput read  ret   %d  recv_buf %s
+cpu_init timeout=%d
+rsinput manager exit
+pservice
+inotify_add_watch
+file creat
+echo 0 > /sys/kernel/ged/hal/custom_boost_gpu_freq
+echo 24 > /sys/kernel/ged/hal/custom_boost_gpu_freq
+persist.vendor.debug.mode
+/common/shell
+rm -rf /data/system/package_cache/*/*
+rsinput read fail ret %d  %s 
+echo 2 1 0 > /proc/ppm/policy/ut_fix_freq_idx
+inotify_init failed
+/dev/rsinput
+IyD	h	h
+/HxD
++IyD
+&HxD
+0h*F
+	IyD	h	h
+$8FAF
+XF9F
+)@ F
+ F1F
+IyD	h	h
+!Fn"
+X}DxD)F
+p4F1F
+`1F}HxD
+uHxD
+<F9F
+NMOHxD}D
+NHNNOOOLxD~D
+ )FRFKF
+FXFO
+@FYFO
+ )F2FKF
+XF9F
+ )F"F[F
+ )FzD
+ yDzD
+%I%J
+ yDzD
+"HxD
+IyD	h	h
+IyD	h	h
+IyD	h	h
+/HxD
+.HxD
+)H*L|DxD!F
+'H!FxD
+ F!JzD
+ J F
+ #FyDzD
+IxDyD
+IxDyD
+IyD	h	h
+ yDzD
+}D~D
+ )F2F[F
+ CF}DzD)F
+ )F[FzD
+wHxD
+wHxD
+vIvJ
+ yDzD
+tOuH
+DxD%F
+N~D1F
+8F1F
+FPFO
+FPFO
+WIWJ
+ ;FyDzD
+QHRN~DxD1F
+OH1FxD
+LOMHO
+>H>L|DxD!F
+;H!FxD
+9H!FxD
+6I7H
+FyDxD
+:H;N~DxD1F
+8H1FxD
+5O6HO
+DxDX
+4H4N~DxD1F
+1H1FxD
+/O/HO
+DxDA
+.I/J
+ yDzD
+``(F
+F FIF
+ FAF:F
+wIxJyDzD
+tIuJyDzD
+pJzD
+tHxD
+FbHxD
+ IF+F
+II8FO
+8F)FO
+@IPFO
+PF9FO
+;IPFO
+4IPFyD
+FXFO
+ IFSF)JzD
+(IXF:FyD
+ IFSF
+"JzD
+!IXFyD
+ +FyDzD
+I(FyD
+D`G@
+aeabi
+C2.09
+cortex-a55
+.preinit_array
+.init_array
+.fini_array
+.ARM.exidx
+.text
+.got
+.note.android.ident
+.got.plt
+.rel.plt
+.bss
+.ARM.attributes
+.dynstr
+.gnu.version_r
+.interp
+.data.rel.ro
+.rel.dyn
+.gnu.version
+.dynsym
+.gnu.hash
+.note.gnu.build-id
+.dynamic

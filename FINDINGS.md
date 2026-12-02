@@ -43,9 +43,15 @@ on MT6891-Mainline.
 |---|---|---|---|
 | C1 | OBS | Input devices: mtk-kpd `0019:2454:6500` (platform/10010000.kp), mtk-tpd (virtual), ACCDET (virtual), **Xbox Wireless Controller `0003:2022:3002` (virtual)**, **Retroid Pocket Virtual Mouse `0003:2022:3001` (virtual)** | `/sys/class/input/input*` |
 | C2 | OBS | `/dev/uinput` is `crw-rw-rw- system net_bt_admin`, set in vendor init | `ls -l`, `/vendor/etc/init/hw/init.mt8797.rc:544` |
-| C3 | INF | Gamepad + mouse are created by userspace through uinput. Confirm: find the process holding `/dev/uinput` (needs root) or the code path in RsMapping | C1, C2 |
+| C3 | OBS | Gamepad + mouse created by com.rp.mapping (PID 1484), only /dev/uinput holder | device-snapshot/uinput_holders.txt |
 | C4 | OBS | `librsinput.so` (in RsMapping.apk) contains one of: "Xbox Wireless Controller", "/dev/uinput", "/dev/ttyS", "hidraw", "Virtual Mouse". Which ones not yet checked | `grep -rla` over unzipped APKs |
-| C5 | UNK | Where button data comes from: serial (`/dev/ttyS0` is root-only), i2c, hidraw, a vendor node? | - |
+| C5 | OBS | Button data source: com.rp.mapping reads /dev/rscom = ttyS1 = UART1 (apuart1 @0x11003000, irq 91, RX GPIO94/TX GPIO95), renamed at boot by /system/bin/pservice | device-snapshot/SUMMARY.md |
+| C8 | INF | External MCU on UART1 sends input frames; baud/protocol UNK (controller RE agent) | C5, librsinput termios calls |
+| C9 | INF | Panel node mcu-gpios = <&pio 22> controls MCU power/reset | device-snapshot/live.dts:1258 |
+| H1 | OBS | Panel nt36672a + rt4801 bias, video mode 750x1334@60, DSI0; bias ocp2131 i2c6 0x3e; backlight disp_pwm0 | device-snapshot/SUMMARY.md |
+| H2 | OBS | Touch Hynitron CST3xx (hyn_ts) i2c0 0x1a, IRQ GPIO21, reset GPIO20 | device-snapshot/SUMMARY.md |
+| H3 | OBS | Fan: vendor mid_custom, enable GPIO18, PWM on GPIO148 (legacy MTK PWM INF) | device-snapshot/SUMMARY.md |
+| H4 | OBS | Debug console ttyS0 @ 921600 | device-snapshot/cmdline |
 | C6 | ~~INF~~ | ~~`getgameserver` is the controller daemon~~ - **ruled out**: links libpcap, has NET_ADMIN/NET_RAW -> network capture service | `llvm-readelf -d`, `/vendor/etc/init/getgameserver.rc` |
 | C7 | OBS | `/dev/ttyGS0-3` exist (USB gadget serial, `system radio`) | `ls -l /dev` |
 
