@@ -24,3 +24,5 @@ Newest last. Record anything that changes device state.
 - Created PRIVATE repos skiretic/rp4pro and skiretic/rp4pro-memory.
 - Memory moved to ~/.claude/projects/-Volumes-external2-rp4pro/memory (git, hooks/ copied
   from rage128-memory); pushed. CLAUDE.md: push targets + hook install line.
+- Ran install-claude-hooks.sh for /Volumes/external2/rp4pro: 4 hooks + push permission,
+  all checks passed (.claude/settings.local.json, gitignored). Active next session.
