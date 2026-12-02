@@ -14,3 +14,8 @@ Newest last. Record anything that changes device state.
 - Pulled 6 Retroid APKs → `pulled/apk/`; `/vendor/bin/getgameserver` → `pulled/vendor/`.
 - No writes to any partition besides the unlock itself.
 - Moved working files from session scratchpad to `/Volumes/external2/rp4pro`.
+- Evaluated github.com/morluto/rea (cloned to scratchpad, read only; not installed).
+- Confirmed Ghidra 12.2 (Homebrew) + JDK 21 present.
+- Restructured NOTES.md: finding IDs + tags (OBS/DER/INF/UNK/EXT) + sources.
+- Added CLAUDE.md (session rules: ledger as you go, ask before device writes, no remote).
+- Wrote Claude memory entries (project pointer, ledger preference, line-up-front).
