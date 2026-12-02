@@ -53,7 +53,11 @@ on MT6891-Mainline.
 | C12 | OBS | cmd 0x02 input: u16BE buttons (bit15..0 B,A,Y,X,Right,Left,Down,Up,Back,Home,R3,L3,Start,Select,R1,L1) + 6x s16LE axes (L2,R2,LX,LY,RX,RY) | research/controller-re.md |
 | C13 | OBS | Host->MCU cmd 0x01: 06 version (live V01.05.001.01), 05 01 <u32BE 5><u32BE 4> report config, 07 01/02 screen on/off, E9 fw upgrade. No rumble/LED | research/controller-re.md |
 | C14 | OBS | Live capture 10 s: 1227 frames, all cmd 0x02 len 14 (23 B), 0 checksum errors, ~123 Hz (~8 ms, not 4). All 16 buttons decoded; axes LX/LY/RX/RY ~ -1280..+1300, L2/R2 ~ 220..1820 | research/captures/rscom-10s.bin |
-| H5 | UNK | Panel identity conflict: kernel driver panel-nt36672a-rt4801-vdo (snapshot) vs LK "fc11339_wuxga_7", 3 lanes, ID 68 52 02 (expdb logs). Panel agent reconciling | research/mainline-gap.md, device-snapshot/SUMMARY.md |
+| H5 | OBS | Panel: kernel "nt36672a,rt4801" name is reused; kernel and LK send the same init table (LK = fc11339_wuxga_7). Controller unknown (ID 68 52 02, FF 30/52 paging), probably not NT36672A | research/panel-nt36672a.md |
+| H6 | OBS | Init: 137 two-byte writes (<=0xAF DCS, above generic), 0x11 +120 ms, 0x29 +20 ms. Off: 0x28 50 ms, 0x10 50 ms | research/panel-nt36672a.md |
+| H7 | OBS | DSI: 3 lanes, RGB888, VIDEO|NO_EOT|LPM (no burst), 74927 kHz, h 750/824/827/901, v 1334/1363/1367/1384 (~60.09 Hz) | research/panel-nt36672a.md |
+| H8 | OBS | Power on: GPIO22 (MCU) 1, vdd18 GPIO14 1, 20 ms, bias GPIO27+28 1, 20 ms, reset GPIO42 H20/L50/H20 ms. vdd28 GPIO13 untouched by kernel (UNK) | research/panel-nt36672a.md |
+| H9 | OBS | LK framebuffer 0x7e3b0000, pitch 3072, BGRA8888 | expdb log via panel agent |
 | M1 | INF | MT6891-Mainline 7.3.4 covers SoC basics, keys, MT6360 charger/Type-C, USB gadget, Wi-Fi/BT, GPU (350 MHz fixed), display engine. Gaps: panel init, fan PWM, fuel gauge/SGM41513, fusb304/DP, USB host, suspend | research/mainline-gap.md |
 | M2 | INF | Boot: keep stock dtb section (LK applies dtbo, refuses otherwise); kernel uses built-in DT; gzip Image, bootopt=64S3,32N2,64N2; simple-framebuffer @0x7e3b0000 750x1334 (stride UNK) | research/mainline-gap.md |
 | C15 | OBS | Triggers inverted: rest ~1780-1810, fully pressed ~376 (R2) / ~538 (L2). Sticks ~ -1310..+1310, rest within ~60 of 0 | research/captures/padtest-20261202-183504.json, rscom-10s.bin |

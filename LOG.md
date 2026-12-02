@@ -60,3 +60,4 @@ Newest last. Record anything that changes device state.
 - Paused com.rp.mapping (SIGSTOP/SIGCONT), captured /dev/rscom 10 s -> research/captures/rscom-10s.bin; protocol confirmed. Test-built MT6891-Mainline chopin (Image.gz 17 MB + dtb) on rp4build: OK.
 - Mainline gap analysis (agent) -> research/mainline-gap.md; dtbo_a decompiled -> stock-image/dtbo/. Panel identity conflict logged (H5).
 - padtest capture 38 s (padtest-20261202-183504): all buttons, stick ranges, triggers inverted; tool trigger check fixed.
+- Panel init extracted (agent, unicorn emulation) -> research/panel-nt36672a.md. Wrote gamepad serdev driver (kernel/retroid-pocket-gamepad.c; also on rp4pro branch of /Volumes/rp4build/mt6891-linux, local only, NOT pushed - origin is public); compiles clean W=1.
