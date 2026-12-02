@@ -58,6 +58,11 @@ on MT6891-Mainline.
 | H7 | OBS | DSI: 3 lanes, RGB888, VIDEO|NO_EOT|LPM (no burst), 74927 kHz, h 750/824/827/901, v 1334/1363/1367/1384 (~60.09 Hz) | research/panel-nt36672a.md |
 | H8 | OBS | Power on: GPIO22 (MCU) 1, vdd18 GPIO14 1, 20 ms, bias GPIO27+28 1, 20 ms, reset GPIO42 H20/L50/H20 ms. vdd28 GPIO13 untouched by kernel (UNK) | research/panel-nt36672a.md |
 | H9 | OBS | LK framebuffer 0x7e3b0000, pitch 3072, BGRA8888 | expdb log via panel agent |
+| H10 | OBS | microSD: mmc1 @0x11240000 "mediatek,mt6779-mmc", 4-bit, UHS SDR12-DDR50 (no SDR104), max 200 MHz, cd-gpios GPIO23 active-low, vmmc/vqmmc from PMIC. Card present (SD128, 119 GiB, mmcblk0 p1) | device-snapshot/live.dts:8092-8114, dmesg 5.36 s |
+| H11 | DER | mtk-sd mainline driver has mt6779 compat (drivers/mmc/host/mtk-sd.c:718); mt6893.dtsi has no mmc1 node -> add node + MT6359 regulators in our DTS | kernel tree grep |
+| P1 | OBS | Perf modes: SystemUI tile -> persist.vendor.debug.mode; root pservice applies via echo. 0 Normal: CPU floors ~1.35 GHz, GPU floor 492 MHz. 1 Performance: CPU fixed 1725/2507/3000, GPU floor 675, dvfsrc OPP0. 2 High: CPU fixed 2000/2600/3000, GPU floor 886, dvfsrc OPP0 | research/perf-modes.md |
+| P2 | OBS | Prop unset -> pservice defaults to mode 1; snapshot shows PPM fixed 2/1/0 (Performance) | research/perf-modes.md, dmesg.txt:13554 |
+| P3 | OBS | Fan tied to mode: High=SPORT, Performance=QUIET unless SMART, Normal=off | FanTile.java:56-89 |
 | M1 | INF | MT6891-Mainline 7.3.4 covers SoC basics, keys, MT6360 charger/Type-C, USB gadget, Wi-Fi/BT, GPU (350 MHz fixed), display engine. Gaps: panel init, fan PWM, fuel gauge/SGM41513, fusb304/DP, USB host, suspend | research/mainline-gap.md |
 | M2 | INF | Boot: keep stock dtb section (LK applies dtbo, refuses otherwise); kernel uses built-in DT; gzip Image, bootopt=64S3,32N2,64N2; simple-framebuffer @0x7e3b0000 750x1334 (stride UNK) | research/mainline-gap.md |
 | C15 | OBS | Triggers inverted: rest ~1780-1810, fully pressed ~376 (R2) / ~538 (L2). Sticks ~ -1310..+1310, rest within ~60 of 0 | research/captures/padtest-20261202-183504.json, rscom-10s.bin |

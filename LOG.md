@@ -63,3 +63,4 @@ Newest last. Record anything that changes device state.
 - Panel init extracted (agent, unicorn emulation) -> research/panel-nt36672a.md. Wrote gamepad serdev driver (kernel/retroid-pocket-gamepad.c; also on rp4pro branch of /Volumes/rp4build/mt6891-linux, local only, NOT pushed - origin is public); compiles clean W=1.
 - Started first-boot image build (agent).
 - Installed tio (Mac). Opened kernel tree in VSCodium. Started perf-modes RE agent. Device left in fastboot for first boot test.
+- Perf-modes RE (agent, offline) -> research/perf-modes.md; decompiled SystemUI/pservice/rp3launcher in decompiled/ (gitignored). Logged SD slot (H10-H11), perf modes (P1-P3).
