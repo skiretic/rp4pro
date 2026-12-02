@@ -37,3 +37,6 @@ Newest last. Record anything that changes device state.
   boot_a (64 MB, kernel "#1 SMP PREEMPT Mon Sep 1 14:31:59 HKT 2025" = running kernel,
   sha256 dbe6b63cf4c06382...). Failed/discarded: vbmeta_system_a, vbmeta_vendor_a,
   seccfg, frp, lk_a.
+- Installed Magisk v31.1 (official GitHub, apk sha256 89cefac0a318afa3...). Patched boot_a ->
+  dumps/fw167/magisk_patched-31100_7CY1b.img (kernel unchanged, ramdisk 15306441->15478427).
+  fastboot flash boot_a <patched> (slot a), rebooted. Restore: fastboot flash boot_a dumps/fw167/boot_a.bin
