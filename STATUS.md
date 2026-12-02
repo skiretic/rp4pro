@@ -2,21 +2,19 @@
 
 Updated: 2026-12-02
 
-- Device: stock Android 13 (fw V1.0.0.167), bootloader UNLOCKED, ROOTED (Magisk v31.1,
-  patched boot_a). Root shell: `adb shell /debug_ramdisk/su -c ...`.
-- Backup COMPLETE except userdata:
-  - dumps/fw167-adb/: 61 partitions incl. super, lk, preloader (sda/sdb), sha256-verified.
-  - dumps/fw167/: mtkclient copies; boot_a.bin there is the ORIGINAL (unpatched).
-- Restore paths: fastboot (boot/vbmeta/etc.), mtkclient via BROM ("unprotected", needs
-  --preloader; sessions short -> small partitions per session; rm .state first).
-- Research running: research/mainline-gap.md (MT6891-Mainline vs RP4 Pro board).
-
-- Constraint: no soldering / no opening the case (owner). Debug via on-screen fb console,
-  pstore/ramoops (read back from stock), USB gadget serial once USB works.
+- Device: stock Android 13 (fw V1.0.0.167), bootloader UNLOCKED, ROOTED (Magisk v31.1).
+  Root shell: `adb shell /debug_ramdisk/su -c ...`.
+- Backup complete except userdata (dumps/fw167-adb verified; dumps/fw167 has ORIGINAL boot_a.bin).
+- Constraint: no soldering / no opening the case. Debug via fb console, ramoops, USB gadget.
+- Known hardware: gamepad = MCU on UART1 115200 (protocol confirmed live); panel init + 3-lane
+  timings recovered; touch CST3xx i2c0 0x1a; fan mid_custom GPIO18/PWM GPIO148.
+- Kernel: /Volumes/rp4build/mt6891-linux (PUBLIC origin - never push). Branch rp4pro: gamepad
+  driver (compiles clean). Build VM: OrbStack `debian`.
 
 ## Now
-1. Read panel/touch/controller hardware from dtbo_a + gap report.
+1. Agent building first-boot image (rp4pro DTS, simple-framebuffer, initramfs) ->
+   /Volumes/rp4build/out-rp4pro/boot-rp4pro.img, notes research/first-boot.md.
+2. Review, then `fastboot boot` it (RAM only, no flash). Reboot = back to stock.
 
 ## Next
-2. RE controller path: RsMapping dex (jadx) + librsinput.so (Ghidra). C3/C5.
-3. Decide track: mainline Linux (preferred) vs Android GSI.
+3. Panel DRM driver from research/panel-nt36672a.md; touch; MT6360 charging; Wi-Fi.
