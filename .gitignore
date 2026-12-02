@@ -1,0 +1,7 @@
+stock-image/
+pulled/
+decompiled/
+*.img
+*.apk
+*.so
+.DS_Store
