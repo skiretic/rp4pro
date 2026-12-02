@@ -58,3 +58,4 @@ Newest last. Record anything that changes device state.
 - Device snapshot (read-only, agent) -> device-snapshot/: live merged DT, dmesg, buses, uinput holder. Controller = MCU on UART1 (/dev/rscom). Panel nt36672a, touch CST3xx, fan mid_custom.
 - Controller RE (agent): protocol recovered -> research/controller-re.md (115200 8N1, A5D35A3D frames).
 - Paused com.rp.mapping (SIGSTOP/SIGCONT), captured /dev/rscom 10 s -> research/captures/rscom-10s.bin; protocol confirmed. Test-built MT6891-Mainline chopin (Image.gz 17 MB + dtb) on rp4build: OK.
+- Mainline gap analysis (agent) -> research/mainline-gap.md; dtbo_a decompiled -> stock-image/dtbo/. Panel identity conflict logged (H5).
