@@ -56,6 +56,8 @@ on MT6891-Mainline.
 | H5 | UNK | Panel identity conflict: kernel driver panel-nt36672a-rt4801-vdo (snapshot) vs LK "fc11339_wuxga_7", 3 lanes, ID 68 52 02 (expdb logs). Panel agent reconciling | research/mainline-gap.md, device-snapshot/SUMMARY.md |
 | M1 | INF | MT6891-Mainline 7.3.4 covers SoC basics, keys, MT6360 charger/Type-C, USB gadget, Wi-Fi/BT, GPU (350 MHz fixed), display engine. Gaps: panel init, fan PWM, fuel gauge/SGM41513, fusb304/DP, USB host, suspend | research/mainline-gap.md |
 | M2 | INF | Boot: keep stock dtb section (LK applies dtbo, refuses otherwise); kernel uses built-in DT; gzip Image, bootopt=64S3,32N2,64N2; simple-framebuffer @0x7e3b0000 750x1334 (stride UNK) | research/mainline-gap.md |
+| C15 | OBS | Triggers inverted: rest ~1780-1810, fully pressed ~376 (R2) / ~538 (L2). Sticks ~ -1310..+1310, rest within ~60 of 0 | research/captures/padtest-20261202-183504.json, rscom-10s.bin |
+| C16 | OBS | MCU also sends cmd 0x01 len 1 payload 00 (~1/s while host app paused, 45 in 38 s) and cmd 0x01 len 2 "06 16" once. Input frame gap median 16 ms this run (8 ms earlier) | padtest-20261202-183504.bin |
 | H1 | OBS | Panel nt36672a + rt4801 bias, video mode 750x1334@60, DSI0; bias ocp2131 i2c6 0x3e; backlight disp_pwm0 | device-snapshot/SUMMARY.md |
 | H2 | OBS | Touch Hynitron CST3xx (hyn_ts) i2c0 0x1a, IRQ GPIO21, reset GPIO20 | device-snapshot/SUMMARY.md |
 | H3 | OBS | Fan: vendor mid_custom, enable GPIO18, PWM on GPIO148 (legacy MTK PWM INF) | device-snapshot/SUMMARY.md |

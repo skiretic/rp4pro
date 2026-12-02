@@ -16,7 +16,7 @@ BTN = ["B", "A", "Y", "X", "Right", "Left", "Down", "Up",
        "Back", "Home", "R3", "L3", "Start", "Select", "R1", "L1"]  # bit15 .. bit0
 AXES = ["L2", "R2", "LX", "LY", "RX", "RY"]
 STICK_GOAL = 1100   # |value| counted as "full deflection"
-TRIG_GOAL = 1600    # trigger value counted as "fully pressed"
+TRIG_GOAL = 700     # triggers rest ~1800 and DROP when pressed; <= this = fully pressed
 
 DEV_SCRIPT = """P=$(pidof com.rp.mapping)
 echo $P > /data/local/tmp/padtest.pid
@@ -74,18 +74,18 @@ def main():
             row.append(f"{mark}{live}{b:<7}")
         for i in range(0, 16, 4):
             print("  " + "".join(row[i:i + 4]))
-        print("\nSticks: rotate each fully;  Triggers: press fully")
+        print("\nSticks: rotate each fully;  Triggers: press fully (value drops)")
         for i, n in enumerate(AXES):
             goal = TRIG_GOAL if n in ("L2", "R2") else STICK_GOAL
             if n in ("L2", "R2"):
-                done = hi[i] >= goal
+                done = lo[i] <= goal
             else:
                 done = lo[i] <= -goal and hi[i] >= goal
             print(f"  [{'x' if done else ' '}] {n}: now {cur_ax[i]:6d}   "
                   f"min {lo[i] if frames else 0:6d}   max {hi[i] if frames else 0:6d}")
         print(f"\nframes {frames}  bad checksum {bad}  other cmds {other}")
         if all(seen.values()) and all(
-                (hi[i] >= TRIG_GOAL) if AXES[i] in ("L2", "R2")
+                (lo[i] <= TRIG_GOAL) if AXES[i] in ("L2", "R2")
                 else (lo[i] <= -STICK_GOAL and hi[i] >= STICK_GOAL) for i in range(6)):
             print("\nALL DONE. Let go of everything for 2 s, then Ctrl-C to save.")
         sys.stdout.flush()

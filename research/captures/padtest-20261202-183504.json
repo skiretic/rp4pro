@@ -1,0 +1,67 @@
+{
+ "frames": 2275,
+ "bad_checksum": 1,
+ "other_frames": 46,
+ "duration_s": 37.991,
+ "frame_gap_ms_median": 16.14,
+ "button_frames": {
+  "B": 27,
+  "A": 5,
+  "Y": 19,
+  "X": 11,
+  "Right": 12,
+  "Left": 8,
+  "Down": 10,
+  "Up": 6,
+  "Back": 14,
+  "Home": 8,
+  "R3": 13,
+  "L3": 9,
+  "Start": 8,
+  "Select": 8,
+  "R1": 11,
+  "L1": 6
+ },
+ "buttons_missing": [],
+ "axes": {
+  "L2": {
+   "min": 1780,
+   "max": 1786,
+   "first_sample": 1786
+  },
+  "R2": {
+   "min": 376,
+   "max": 1815,
+   "first_sample": 1808
+  },
+  "LX": {
+   "min": -1309,
+   "max": 1218,
+   "first_sample": -58
+  },
+  "LY": {
+   "min": -1275,
+   "max": 1275,
+   "first_sample": 44
+  },
+  "RX": {
+   "min": -1259,
+   "max": 1267,
+   "first_sample": 10
+  },
+  "RY": {
+   "min": -1268,
+   "max": 1310,
+   "first_sample": 4
+  }
+ },
+ "final_sample_after_release": {
+  "L2": 1780,
+  "R2": 1809,
+  "LX": -35,
+  "LY": 15,
+  "RX": 13,
+  "RY": 18
+ },
+ "raw_file": "padtest-20261202-183504.bin"
+}
