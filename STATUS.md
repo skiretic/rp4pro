@@ -42,6 +42,7 @@
 - Permanent rootfs on userdata (ext4 sparse via fastboot) after UFS stage 1. SD partition also OK.
 - ROCKNIX target: their fan/cooling-profile control must work on our pwmfan hwmon (verify their script + sysfs paths). ROCKNIX discord following progress.
 - PS2 GOAL (big): owner ran GT4 upscaled 60 fps on stock Android (Mali blob Vulkan/GLES). Linux path: ARMSX2 (Linux ARM64 since 2026-07, libretro core exists); needs renderer check; Vulkan via PanVK-v9 work or Mali blob via libhybris.
+- OC (owner wants): GPU first (kernel owns PLL + MT6315 vbuck; step above 886 MHz w/ glmark2 + temps), CPU later (MCUPM fused OPP table; D1200 same die 3.0 GHz).
 - LATER: USB 3, real suspend, ROCKNIX userspace on our kernel, Halium alt path, PanVK v9 (no Vulkan now).
 
 ## Handoffs
