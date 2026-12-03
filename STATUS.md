@@ -40,3 +40,4 @@ Updated: 2026-12-02 (evening)
 - Battery health on stock: /sys/class/power_supply/battery (charge_full vs _design, cycle_count).
 - Panel DRM driver, touch, MT6360 charging, Wi-Fi, fan, perf modes under mainline.
 - VM later: mmdebstrap (Debian rootfs), erofs-utils.
+- LATER (owner): enable USB 3 (mtu3 is U3 IP; DT caps high-speed; needs U3 PHY/tphy u3port + Type-C orientation via fusb304/ptn36241g redriver).
