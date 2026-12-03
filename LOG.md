@@ -135,3 +135,8 @@ Newest last. Record anything that changes device state.
   7.3.4-rp4pro-g60ea7f209a70). Docs: display-bringup.md s9, gpu-bringup.md s8, handoff-integrator
   queue note (image 13), tools/dma-gpu-diag.sh (read-only).
 - 2026-12-03 cpufreq stage C agent: driver rework on kernel branch rp4pro-cpufreq-c (worktree /Volumes/rp4build/wt-cpufreqc, on rp4pro-boot 67ebb1be5): 587979db8 (MT6359P vsram registers fixed, limits, alive ping, slowest-OPP request, CSRAM read-back, mbox1 IRQ, on-OPP check), 717132b20 (dtsi), 44369bc8c (rp4pro_mcupm_dvfs.config, mode=1). kernel/cpufreq/0005-0007, kernel/rp4pro-boot/build13b.sh. Built boot-rp4pro-13b.img (a7e2914c..., checks pass). Docs: cpufreq-fan.md 3-5, FINDINGS P6-P8 + M25 corrected, handoff-integrator queue note. No device commands, nothing pushed.
+- 2026-12-03 wdt agent (no device commands): branch rp4pro-wdt (worktree /Volumes/rp4build/wt-wdt) on 67ebb1be5:
+  4956e7126 mtk_wdt programs an LK-started watchdog (clears IRQ/dual mode), 6954cb575 toprgu without bark IRQ
+  (as stock), ca7a2abea lockup/hung-task panic + panic=10 + ramoops.ecc=16. Check build out-wdt exit 0
+  (7.3.4-rp4pro-gca7a2abead56). Patches kernel/wdt/; research/watchdog-pstore.md; queue notes for image 14
+  (handoff-integrator) and the rootfs (systemd RuntimeWatchdogSec, pstore Unlink=no: v5 systemd-pstore erases records).

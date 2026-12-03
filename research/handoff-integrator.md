@@ -322,3 +322,21 @@ Copies kernel/cpufreq/0005-0007. Built by out-rp4pro/build13b.sh (O=obj-13b, ini
 list-13b.txt; same initramfs content as 12): boot-rp4pro-13b.img sha256
 a7e2914cf837803c634648c2825945dd52a738774a32908b855a32f23055b3a9 (checks in cpufreq-fan.md section 5). Test: cpufreq-fan.md section 4 stage C. Fallback 12. For the next integrated image
 take 0005 + 0006 only (mode=0 stays read-only but prints correct vsram); add 0007 only for a DVFS image.
+
+Queue note (wdt agent, 2026-12-03; for image 14): hang recovery - watchdog, lockup/hung-task panic, panic=10,
+ramoops ECC. Branch `rp4pro-wdt` (worktree /Volumes/rp4build/wt-wdt) on rp4pro-boot 67ebb1be5, 3 commits
+(kernel/wdt/0001-0003); research/watchdog-pstore.md. Cherry-pick in order onto the image 13 tip:
+- 4956e7126 watchdog: mtk_wdt: program the mode of a bootloader-started watchdog (driver, built in).
+- 6954cb575 dts: base mt6893-retroid-rp4pro.dts `&toprgu` `/delete-property/ interrupts;` (as stock).
+- ca7a2abea rp4pro_defconfig: WATCHDOG_SYSFS, soft/hard(buddy)lockup + hung-task (120 s) detectors that
+  panic, PANIC_ON_OOPS; CMDLINE `panic=0` -> `panic=10 softlockup_all_cpu_backtrace=1`, `ramoops.ecc=0` -> `=16`.
+  CONFLICT EXPECTED on the CONFIG_CMDLINE line with the firstboot13/14 marker bump: resolve by hand, keep
+  both edits. No fragment overrides any of these options (checked).
+Check build: /Volumes/rp4build/out-wdt/build.sh (rp4pro_defconfig + rp4pro_drm_gpu_audio.config,
+Image + modules + drm-gpu-audio dtb, W=1 mtk_wdt.o). Check the embedded tree: `dtc -I dtb -O dts
+.../rp4pro-drm-gpu-audio-board.dtb | grep -A8 "toprgu@10007000"` has no `interrupts`. `grep -E
+"panic=10|ecc=16" obj/.config`.
+BEFORE flashing 14: read /sys/fs/pstore of the old image (ecc=16 discards the ecc=0 records). Test plan
+(read-only checks, then a sysrq-c panic test and a /dev/watchdog expiry test, both reboot): watchdog-pstore.md
+section 5. Rootfs side (RuntimeWatchdogSec, pstore Unlink=no): handoff-rootfs.md wdt queue note.
+Fallback: image 13.

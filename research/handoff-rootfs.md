@@ -204,3 +204,23 @@ Overlay changed (not built; v5 untouched):
   at every stream start, so the DL half of the ladder only lasts until the next stream there.
 - Check on the device: `journalctl -u rp4-audio -u rp4-volkeys`; `amixer -c rp4pro cget
   name=ADDA_DL_GAIN` = 8000 at boot and after RetroArch starts audio.
+
+## Queue note (wdt agent, 2026-12-03): hang recovery - systemd watchdog + keep pstore (for v6 or later)
+Background: research/watchdog-pstore.md. Kernel side is image 14 (rp4pro-wdt); these overlay changes are
+harmless on older images (systemd just finds /dev/watchdog0 already fed by the kernel).
+- New `etc/systemd/system.conf.d/50-rp4-watchdog.conf`:
+  `[Manager]` / `RuntimeWatchdogSec=30s` / `RebootWatchdogSec=2min`. The MT6893 watchdog maxes at 31 s,
+  so keep RuntimeWatchdogSec <= 30s. systemd opens /dev/watchdog0 and the kernel stops feeding it: PID 1
+  frozen for 30 s -> TOPRGU reset -> boot_a -> busybox ACM console. RebootWatchdogSec: a hung
+  reboot/poweroff resets after 2 min; use `off` if a hung poweroff must stay down (STATUS poweroff item).
+- v5 has systemd-pstore.service enabled with Unlink=yes (default): every Debian boot moves /sys/fs/pstore
+  into /var/lib/systemd/pstore (RAM overlay) and ERASES the ramoops records. Add `etc/systemd/pstore.conf`:
+  `[PStore]` / `Storage=external` / `Unlink=no`.
+- New oneshot `rp4-pstore-save.service` (After=systemd-pstore.service local-fs.target, WantedBy=multi-user):
+  if /sys/fs/pstore is not empty, `cp -a /sys/fs/pstore/. /root/pstore/$(date +%Y%m%d-%H%M%S)/` and
+  `head -40 /sys/fs/pstore/dmesg-ramoops-0` (if present) to the journal. The rootfs is RAM-only, so this
+  only helps within the session; the primary read point stays the busybox console right after the reboot.
+  When a writable SD/userdata exists, copy there instead.
+- Check in the VM build: `systemctl is-enabled systemd-pstore rp4-pstore-save`; on the device
+  `systemctl show -p RuntimeWatchdogUSec` = 30s, `cat /sys/class/watchdog/watchdog0/state` = active
+  (needs WATCHDOG_SYSFS, image 14).
