@@ -84,3 +84,5 @@ Newest last. Record anything that changes device state.
 - Run 4 checks: landscape OK; SD pinctrl EINVAL (M10). Image 5 requested from agent.
 - Owner: "go all out". Started parallel agents: image 5 (SD fix + USB NCM net + simpledrm + netroot loader), Debian rootfs with RetroArch (squashfs over USB into RAM), framebuffer gamepad demo/mini-game, native DSI panel prep (worktree wt-display), GPU Panfrost prep (worktree wt-gpu). Only main session touches the device.
 - Owner decision: internal userdata may be wiped for a permanent Debian rootfs, as long as Android is recoverable (restore: fastboot flash boot_a magisk/stock boot + fastboot erase/format userdata -> Android re-creates it). Plan: netroot RAM test first, then UFS bring-up, then fastboot flash userdata <ext4 sparse>.
+- 19:46 Run 5: reboot-bootloader (image 4 helper) -> fastboot flash boot_a boot-rp4pro-5.img (1d442594...), reboot.
+- rp4demo built (agent): static fb demo, menu + pad test + VOID DRIFTER mini-game; /Volumes/rp4build/demo/rp4demo sha256 172b83f1...
