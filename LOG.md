@@ -71,3 +71,4 @@ Newest last. Record anything that changes device state.
 - Run 1 analysis (agent): LK cmd_boot panics "boot image decapsulate fail" (boot image is NULL) - fastboot boot unsupported by this LK; kernel never ran. Built boot-rp4pro-2.img (fb 0x7e3b0000, cmdline rp4pro=firstboot2). Checked: lk_a != lk_b, dtbo/vbmeta a != b -> prefer flashing boot_a over slot switch.
 - 19:10 Run 2: fastboot flash boot_a boot-rp4pro-2.img (sha256 4563aa44...), fastboot reboot (owner go). Restore: fastboot flash boot_a dumps/fw167/magisk_patched-31100_7CY1b.img
 - Run 2: mainline kernel BOOTED to busybox init; USB ACM console enumerated; screen shows only logo; ACM shell respawn bug blocks commands (M4-M5). Agent reports in: research/linux-paths.md + stock-kernel-4.19.191.config, battery search.
+- Correction: run 2 screen shows fbcon kernel log + busybox prompt (owner photo, screen-run2.jpg); earlier "logo only" was a misread of a mid-message report.
