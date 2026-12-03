@@ -69,6 +69,9 @@ on MT6891-Mainline.
 | B4 | DER | Real health not readable from stock; would need own coulomb counting (full discharge->charge via CAR) | B1-B2 |
 | M1 | INF | MT6891-Mainline 7.3.4 covers SoC basics, keys, MT6360 charger/Type-C, USB gadget, Wi-Fi/BT, GPU (350 MHz fixed), display engine. Gaps: panel init, fan PWM, fuel gauge/SGM41513, fusb304/DP, USB host, suspend | research/mainline-gap.md |
 | M2 | INF | Boot: keep stock dtb section (LK applies dtbo, refuses otherwise); kernel uses built-in DT; gzip Image, bootopt=64S3,32N2,64N2; simple-framebuffer @0x7e3b0000 750x1334 (stride UNK) | research/mainline-gap.md |
+| M3 | OBS | Run 1: LK `fastboot boot` panics ("boot image is NULL", "boot image decapsulate fail") for any image; kernels must be flashed to boot_a | expdb-after.txt:103784-103817 |
+| M4 | OBS | Run 2 (boot-rp4pro-2.img flashed to boot_a): mainline kernel boots to busybox init; USB ACM gadget "RP4 Pro mainline console" (serial rp4pro-firstboot) enumerates on the Mac as cu.usbmodem1101 with shell prompt. Panel shows only the Retroid logo, no fbcon text | owner report; research/captures/firstboot2/ |
+| M5 | DER | ttyGS0 shell respawns ~1/s and input splits between shells: busybox setsid forks when run as pgrp leader, init sees exit and respawns. Fix: getty/cttyhack, or setsid -w | serial capture |
 | C15 | OBS | Triggers inverted: rest ~1780-1810, fully pressed ~376 (R2) / ~538 (L2). Sticks ~ -1310..+1310, rest within ~60 of 0 | research/captures/padtest-20261202-183504.json, rscom-10s.bin |
 | C16 | OBS | MCU also sends cmd 0x01 len 1 payload 00 (~1/s while host app paused, 45 in 38 s) and cmd 0x01 len 2 "06 16" once. Input frame gap median 16 ms this run (8 ms earlier) | padtest-20261202-183504.bin |
 | H1 | OBS | Panel nt36672a + rt4801 bias, video mode 750x1334@60, DSI0; bias ocp2131 i2c6 0x3e; backlight disp_pwm0 | device-snapshot/SUMMARY.md |
