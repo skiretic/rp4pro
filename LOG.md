@@ -87,3 +87,4 @@ Newest last. Record anything that changes device state.
 - 19:46 Run 5: reboot-bootloader (image 4 helper) -> fastboot flash boot_a boot-rp4pro-5.img (1d442594...), reboot.
 - rp4demo built (agent): static fb demo, menu + pad test + VOID DRIFTER mini-game; /Volumes/rp4build/demo/rp4demo sha256 172b83f1...
 - 19:50 Run 5 FAILED: stalled early (lines over logo, no USB). Fastboot combo failed; BROM mtkclient wrote boot-rp4pro-4.img back to boot_a (OK).
+- Run 5 log (pstore, read from image 4): image 5 booted; SD mounted ro (104G used); simpledrm deferred waiting for /panel (fw_devlink) -> no display; ACM+NCM gadget bound but Mac saw no device. Image 6 requested.
