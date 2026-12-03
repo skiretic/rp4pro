@@ -75,3 +75,4 @@ Newest last. Record anything that changes device state.
 - Image 3 built (agent): getty on ttyGS0, rp4-diag -> pmsg, LK overlay clear; sha256 66fb1935...
 - 19:21 mtkclient w boot_a image3 via BROM: USB dropped at 0x800000/0x1129800 -> boot_a PARTIAL (image3 head + image2 tail). Retrying.
 - 19:22 Retry OK: mtkclient wrote boot-rp4pro-3.img (0x1129800 bytes) to boot_a. Note: fastboot key combo unknown (Vol-Down+Pwr, Vol-Up+Pwr both just boot); BROM (both vol) works as fallback.
+- evtest over ACM (mainline): 14 pad buttons + 6 axes OK; missing L3, R3, Vol+/-, Power.

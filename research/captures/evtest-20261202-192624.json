@@ -1,0 +1,25 @@
+{
+ "keys": {},
+ "axes": {},
+ "missing": [
+  "VOLDOWN",
+  "VOLUP",
+  "POWER",
+  "BACK",
+  "BTN_SOUTH(A)",
+  "BTN_EAST(B)",
+  "BTN_NORTH(X)",
+  "BTN_WEST(Y)",
+  "BTN_TL(L1)",
+  "BTN_TR(R1)",
+  "BTN_SELECT",
+  "BTN_START",
+  "BTN_MODE(Home)",
+  "BTN_THUMBL(L3)",
+  "BTN_THUMBR(R3)",
+  "DPAD_UP",
+  "DPAD_DOWN",
+  "DPAD_LEFT",
+  "DPAD_RIGHT"
+ ]
+}

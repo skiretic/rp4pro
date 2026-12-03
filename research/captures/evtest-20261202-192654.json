@@ -1,0 +1,51 @@
+{
+ "keys": {
+  "BTN_TR(R1)": 2,
+  "BTN_TL(L1)": 1,
+  "BTN_SELECT": 2,
+  "BACK": 2,
+  "BTN_START": 2,
+  "BTN_MODE(Home)": 2,
+  "BTN_EAST(B)": 2,
+  "BTN_WEST(Y)": 3,
+  "DPAD_DOWN": 1,
+  "BTN_NORTH(X)": 4,
+  "BTN_SOUTH(A)": 1,
+  "DPAD_LEFT": 1,
+  "DPAD_UP": 1,
+  "DPAD_RIGHT": 1
+ },
+ "axes": {
+  "ABS_RX(RX)": [
+   -1260,
+   1262
+  ],
+  "ABS_RY(RY)": [
+   -1309,
+   1270
+  ],
+  "ABS_RZ(R2)": [
+   19,
+   1500
+  ],
+  "ABS_X(LX)": [
+   -1313,
+   1205
+  ],
+  "ABS_Y(LY)": [
+   -1311,
+   1260
+  ],
+  "ABS_Z(L2)": [
+   42,
+   1500
+  ]
+ },
+ "missing": [
+  "VOLDOWN",
+  "VOLUP",
+  "POWER",
+  "BTN_THUMBL(L3)",
+  "BTN_THUMBR(R3)"
+ ]
+}
