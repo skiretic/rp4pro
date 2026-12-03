@@ -42,7 +42,7 @@
 - Permanent rootfs on userdata (ext4 sparse via fastboot) after UFS stage 1. SD partition also OK.
 - ROCKNIX target: their fan/cooling-profile control must work on our pwmfan hwmon (verify their script + sysfs paths). ROCKNIX discord following progress.
 - PS2 GOAL (big): owner ran GT4 upscaled 60 fps on stock Android (Mali blob Vulkan/GLES). Linux path: ARMSX2 (Linux ARM64 since 2026-07, libretro core exists); needs renderer check; Vulkan via PanVK-v9 work or Mali blob via libhybris.
-- OC (owner wants): GPU first (kernel owns PLL + MT6315 vbuck; step above 886 MHz w/ glmark2 + temps), CPU unlikely (stock High mode already runs prime 3.0 GHz = table top, P1). Retroid High mode already pins GPU 886 = table top, so >886 is new ground.
+- OC: PARKED by owner 2026-12-02 - first validate stock 886 MHz stability + thermals. Later: GPU first (kernel owns PLL + MT6315 vbuck; step above 886 MHz w/ glmark2 + temps), CPU unlikely (stock High mode already runs prime 3.0 GHz = table top, P1). Retroid High mode already pins GPU 886 = table top, so >886 is new ground.
 - LATER: USB 3, real suspend, ROCKNIX userspace on our kernel, Halium alt path, PanVK v9 (no Vulkan now).
 
 ## Handoffs
