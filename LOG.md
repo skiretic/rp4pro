@@ -96,3 +96,4 @@ Newest last. Record anything that changes device state.
 - 2026-12-02 20:10 GPU agent: kernel branch rp4pro-gpu (worktree /Volumes/rp4build/wt-gpu, 4 commits on rp4pro-boot d14df5bcb; patches kernel/gpu/), stage-1/2 Images in /Volumes/rp4build/out-gpu/artifacts, Mesa 25.0.7+G77 tree /Volumes/rp4build/mesa-out; research/gpu-bringup.md; FINDINGS G2-G15. No device commands.
 - Owner: NES game runs in RetroArch (nestopia, software render) on mainline netroot Debian.
 - 20:14 Run 7: devmem reboot-to-fastboot from Debian -> flash boot_a boot-rp4pro-7.img (f44151a5...), reboot.
+- 20:23 MT6360 (i2c0 0x34) charger: AICR 0x13 0x22->0x72 (500->1500 mA), ICHG 0x17 0x10->0x38 (500->1500 mA), owner go.
