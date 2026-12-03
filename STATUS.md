@@ -65,13 +65,16 @@
   `modprobe phy-mtk-ufs && modprobe ufs-mediatek && sh /bin/ufs-ro.sh`; check wp_guard=Y (ufs-bringup.md s4).
   Wi-Fi not buildable as modules (vendor stack is bool); firmware sources listed in handoff-integrator.md.
 - Image 13b (CPU DVFS mode=1, base image 12) sha256 a7e2914c...: owner present only, plan cpufreq-fan.md s4.
-- Branch rp4pro-wdt (watchdog hard reset, lockup/hung-task panic, panic=10, ramoops ecc=16): for image 14,
-  research/watchdog-pstore.md; rootfs v7 needs RuntimeWatchdogSec + pstore Unlink=no (handoff-rootfs.md).
-- Image 14 = 13 + wdt + cpufreq 0005/0006 (mode=0, logging only).
+- Image 14 `/Volumes/rp4build/out-rp4pro/boot-rp4pro-14.img` sha256 1601184b... (rp4pro-boot14, wt-boot14,
+  rel 7.3.4-rp4pro-g8fcddddac2ba) = 13 + rp4pro-wdt (watchdog hard reset, lockup/hung-task panic, panic=10,
+  ramoops ecc=16) + cpufreq 0005/0006 (mode=0, logging only). Test plan watchdog-pstore.md s5; read the old
+  image's /sys/fs/pstore BEFORE flashing (ecc change). Fallback 13.
+- Rootfs v7 `/Volumes/rp4build/rootfs/v7` sha256 39193c73... = v6 + RuntimeWatchdogSec=30s/RebootWatchdogSec=2min,
+  pstore Unlink=no, rp4-pstore-save.service (copies /sys/fs/pstore to /root/pstore/<time>/).
 
 ## Next session order
 1. Recover the device, save pstore. 2. Flash 13, netroot v6, check touch (touch.md s10/11), audio gain, swiotlb gone.
-3. Build 14 (wdt) so unattended runs self-recover. 4. Overnight-style tests (GPU soak in sway, games, UFS 13u,
+3. Flash 14 + netroot v7 (built) so unattended runs self-recover. 4. Overnight-style tests (GPU soak in sway, games, UFS 13u,
    poweroff behaviour). 5. 13b CPU DVFS with the owner. 6. Power-off-stays-off investigation (MT6359 poweroff).
 
 ## Ready, not yet tested

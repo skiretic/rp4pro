@@ -1,0 +1,38 @@
+From 692332e9383f8e6364d07fb2d9bb9c6bf1f17aa6 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 23:44:11 -0500
+Subject: [PATCH 4/6] arm64: dts: mt6893: rp4pro: watchdog without bark
+ interrupt, as stock
+
+The stock RP4 Pro tree describes watchdog@10007000 without interrupts;
+the MT6893 bark is handled by secure firmware.  mt6893.dtsi (from the
+chopin port) gives toprgu SPI 0x1b1, which makes mtk-wdt enable
+pretimeout and set IRQ_EN|DUAL_EN.  Drop it on this board so a watchdog
+expiry is a direct TOPRGU reset.
+---
+ arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index 975d9be92..ca0525de3 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -353,6 +353,15 @@ &mtu3_0 {
+  */
+ &toprgu {
+ 	compatible = "mediatek,mt6589-wdt", "mediatek,toprgu", "syscon", "simple-mfd";
++	/*
++	 * Hang recovery: LK leaves this watchdog running (mode 0x7d) and
++	 * mtk-wdt keeps it fed from the kernel; systemd takes it over with
++	 * RuntimeWatchdogSec.  The stock node (live.dts watchdog@10007000)
++	 * has no interrupt: the bark line belongs to ATF (FIQ).  Without
++	 * one, mtk-wdt runs without pretimeout and clears IRQ/dual mode,
++	 * so an expiry is a plain TOPRGU reset (no detour through ATF).
++	 */
++	/delete-property/ interrupts;
+ 
+ 	reboot-mode {
+ 		compatible = "syscon-reboot-mode";
+-- 
+2.56.1
+

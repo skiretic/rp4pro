@@ -1,0 +1,12 @@
+[Unit]
+Description=Copy ramoops records (/sys/fs/pstore) to /root/pstore
+After=systemd-pstore.service local-fs.target
+ConditionDirectoryNotEmpty=/sys/fs/pstore
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/rp4-pstore-save
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

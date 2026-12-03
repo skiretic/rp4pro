@@ -46,6 +46,14 @@ Image 13 is on the separate local branch `rp4pro-boot13` (worktree /Volumes/rp4b
 | 7befbf307 | marker firstboot13 | |
 | 6ec9c790d | touch 0007: i2c0 pads bias-pull-up RSEL 011 (0xcb), 1000 uA | rp4pro-touch14 1fa807463 |
 
+Image 14 is on the local branch `rp4pro-boot14` (worktree /Volumes/rp4build/wt-boot14), on rp4pro-boot13 6ec9c790d:
+
+| commit | what | origin |
+|---|---|---|
+| 51ddbdfad, cea88951b | cpufreq 0005 driver rework, 0006 dtsi (mbox0, mbox1 IRQ, cooling maps); NOT 0007 (mode=1 fragment), so mode=0 = read-only | rp4pro-cpufreq-c 587979db8, 717132b20 |
+| 0cb98978b, 692332e93, 4874ccc07 | mtk_wdt boot-enabled mode, toprgu without interrupts, hang-recovery defconfig (panic=10, ramoops.ecc=16) | rp4pro-wdt 4956e7126, 6954cb575, ca7a2abea (CMDLINE conflict resolved by hand, kept both edits) |
+| 8fcddddac | marker firstboot14 | |
+
 Branch `rp4pro-boot13u` (wt-boot13u) = rp4pro-boot13 + UFS 7c21cab34, 65c877f2b (rp4pro-ufs 6f304db82, 30f88ea35)
 + 46ceccf9b (rp4pro_ufs_mod.config). rp4pro-boot itself still ends at 67ebb1be5.
 
@@ -73,6 +81,7 @@ LK's FDT in setup_arch().
 | 12 (= 11 + audio HP, GPU DVFS, touch 0005, uinput) | same as 11 | same as 11 | same dir (build12.sh, initramfs-12.cpio / list-12.txt; overrides INITRAMFS_SOURCE in the O= .config because the fragment pins initramfs-11.cpio) |
 | 13 (= 12 + fix13 + dma + touch 0007) | same as 11 | same as 11 | out-rp4pro/obj-13 (build13.sh from wt-boot13, initramfs-13.cpio / list-13.txt; pack13.sh <tag> <obj> <cpio>) |
 | 13u (= 13 + UFS read-only as modules) | + rp4pro_ufs_mod.config | same as 11 | out-rp4pro/obj-13u (build13u.sh from wt-boot13u) |
+| 14 (= 13 + wdt + cpufreq 0005/0006, mode=0) | same as 11 | same as 11 | out-rp4pro/obj-14 (build14.sh from wt-boot14, initramfs-14.cpio / list-14.txt; pack14.sh) |
 
 Since 26d903274 the base dts (all variants) carries thermal, fan, MCUPM node and touch; the
 touch driver is =y in rp4pro_defconfig (8b-style builds) and =m with rp4pro_gpu.config.
@@ -197,6 +206,14 @@ recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootl
   only the marker and INITRAMFS_SOURCE. Without touch 0007 (superseded, do not flash):
   boot-rp4pro-13-pre14.img 0075d983c10d0b4b1122cae8275c8f735131328b4b6db2aaefed2159921529d7 (g7befbf3071bb).
   Test plan: the DMA/fix13/touch queue notes below. Fallback 12.
+- 14 untested: /Volumes/rp4build/out-rp4pro/boot-rp4pro-14.img sha256
+  1601184b625b86a9f5e53ab50fcbf70e265abc930ef3ee1585fc858556412d7c, rel 7.3.4-rp4pro-g8fcddddac2ba (branch rp4pro-boot14,
+  patches kernel/rp4pro-boot/patches-run14). Checks: compare_hdr only sizes/id differ, dtb section IDENTICAL, gzip FLG 0;
+  embedded cpio matches; depmod -e clean; all modules vermagic g8fcddddac2ba; embedded tree toprgu@10007000 has no
+  interrupts, cpufreq@11bc00 (4 regs, irq 0xb3) + cooling maps, adda-dl-gain 0x1f40, i2c0 0xcb/1000 uA, opp-836000000;
+  Image cmdline panic=10 softlockup_all_cpu_backtrace=1 ... ramoops.ecc=16 rp4pro=firstboot14, no
+  mediatek_cpufreq_mcupm.mode= (driver default 0). Pair with rootfs v7. Test plan watchdog-pstore.md s5 + cpufreq-fan.md
+  s4 stage B (vsram now read from the MT6359P registers). Read the old image's pstore BEFORE flashing. Fallback 13.
 - 13u untested: /Volumes/rp4build/out-rp4pro/boot-rp4pro-13u.img sha256
   15ef48be5e3814f188f70c973902e63e9711d0113ce1db91d5a00ab3eac9b1cb, rel 7.3.4-rp4pro-g46ceccf9bbc0 (branch rp4pro-boot13u,
   patches kernel/rp4pro-boot/patches-run13u). = 13 + UFS write guard + DT ufshci/ufs_mphy okay, UFS built as modules
@@ -344,7 +361,7 @@ Before building, the main session can test the same pad values on image 12 with 
 SoC pad registers only, reversible, owner go). On 13: `python3 tools/touch-pad.py read` -> eh 7/7, rsel 3/3; then
 `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" + "Hynitron cst3xx Touchscreen".
 
-Queue note (cpufreq stage C agent, 2026-12-03): CPU DVFS image 13b, owner-present test only.
+Queue note (cpufreq stage C agent, 2026-12-03) [0005+0006 IN image 14]: CPU DVFS image 13b, owner-present test only.
 Branch `rp4pro-cpufreq-c` (worktree /Volumes/rp4build/wt-cpufreqc) on rp4pro-boot 67ebb1be5:
 587979db8 driver rework (MT6359P vsram registers fixed, vendor-limit checks, alive ping, stale-bit
 clear, slowest-OPP request before on-marks, CSRAM read-back, mbox1 IRQ for MCUPM notifications,
@@ -355,7 +372,7 @@ list-13b.txt; same initramfs content as 12): boot-rp4pro-13b.img sha256
 a7e2914cf837803c634648c2825945dd52a738774a32908b855a32f23055b3a9 (checks in cpufreq-fan.md section 5). Test: cpufreq-fan.md section 4 stage C. Fallback 12. For the next integrated image
 take 0005 + 0006 only (mode=0 stays read-only but prints correct vsram); add 0007 only for a DVFS image.
 
-Queue note (wdt agent, 2026-12-03; for image 14): hang recovery - watchdog, lockup/hung-task panic, panic=10,
+Queue note (wdt agent, 2026-12-03; for image 14) [DONE in image 14, 0cb98978b 692332e93 4874ccc07]: hang recovery - watchdog, lockup/hung-task panic, panic=10,
 ramoops ECC. Branch `rp4pro-wdt` (worktree /Volumes/rp4build/wt-wdt) on rp4pro-boot 67ebb1be5, 3 commits
 (kernel/wdt/0001-0003); research/watchdog-pstore.md. Cherry-pick in order onto the image 13 tip:
 - 4956e7126 watchdog: mtk_wdt: program the mode of a bootloader-started watchdog (driver, built in).

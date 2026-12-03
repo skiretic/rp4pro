@@ -25,6 +25,14 @@ Full reference: research/rootfs.md. This file is the short version for the next 
   rp4-audio-defaults (DL 8000) and rp4-volkeys (ladder) differed from v5; kiosk files and
   retroarch-wayland.cfg were already identical. Log /Volumes/rp4build/rootfs/build-v6.log.
   Serve: tools/serve-rootfs.sh /Volumes/rp4build/rootfs/v6. Wants kernel image 13 (DL gain hold).
+- v7 (built in the VM 2026-12-03, not run on the device): /Volumes/rp4build/rootfs/v7/rootfs.squashfs
+  471445504 B, sha256 39193c7376743352c2d6203d3f1e9b4f54221e3e151365ec713d59dd064b4655. = v6 + the wdt queue
+  note items: `BASE=v6 IMG_DIR=v7 ENABLE=rp4-pstore-save.service tools/rootfs-reoverlay.sh`. Only the 4 new
+  files differed: etc/systemd/system.conf.d/50-rp4-watchdog.conf, etc/systemd/pstore.conf,
+  etc/systemd/system/rp4-pstore-save.service (enabled, multi-user), usr/local/sbin/rp4-pstore-save.
+  systemd-pstore.service stays enabled (sysinit). Log /Volumes/rp4build/rootfs/build-v7.log.
+  Serve: tools/serve-rootfs.sh /Volumes/rp4build/rootfs/v7. Pairs with kernel image 14 (WATCHDOG_SYSFS,
+  ecc=16); harmless on 13.
 - Committed in the local git repo only. No push.
 
 ## Build commands (Mac; the scripts re-exec themselves as root in OrbStack VM "debian")
@@ -210,7 +218,7 @@ Overlay changed (not built; v5 untouched):
 - Check on the device: `journalctl -u rp4-audio -u rp4-volkeys`; `amixer -c rp4pro cget
   name=ADDA_DL_GAIN` = 8000 at boot and after RetroArch starts audio.
 
-## Queue note (wdt agent, 2026-12-03): hang recovery - systemd watchdog + keep pstore (for v6 or later)
+## Queue note (wdt agent, 2026-12-03): hang recovery - systemd watchdog + keep pstore (for v6 or later) [DONE: v7 built]
 Background: research/watchdog-pstore.md. Kernel side is image 14 (rp4pro-wdt); these overlay changes are
 harmless on older images (systemd just finds /dev/watchdog0 already fed by the kernel).
 - New `etc/systemd/system.conf.d/50-rp4-watchdog.conf`:

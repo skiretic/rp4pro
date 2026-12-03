@@ -1,0 +1,12 @@
+#!/bin/sh
+# Copy the ramoops records left by the previous boot (/sys/fs/pstore) to /root/pstore/<time>/
+# and put the head of the last dmesg record in the journal.  The rootfs is RAM-only, so the
+# copy lasts for this session; the primary read point is the busybox console after the reboot.
+P=/sys/fs/pstore
+[ -n "$(ls -A $P 2>/dev/null)" ] || { echo "pstore empty"; exit 0; }
+D=/root/pstore/$(date +%Y%m%d-%H%M%S)
+mkdir -p "$D"
+cp -a $P/. "$D/"
+echo "pstore: copied $(ls $P | wc -l) record(s) to $D: $(ls $P | tr '\n' ' ')"
+[ -f $P/dmesg-ramoops-0 ] && head -40 $P/dmesg-ramoops-0
+exit 0
