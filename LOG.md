@@ -88,3 +88,4 @@ Newest last. Record anything that changes device state.
 - rp4demo built (agent): static fb demo, menu + pad test + VOID DRIFTER mini-game; /Volumes/rp4build/demo/rp4demo sha256 172b83f1...
 - 19:50 Run 5 FAILED: stalled early (lines over logo, no USB). Fastboot combo failed; BROM mtkclient wrote boot-rp4pro-4.img back to boot_a (OK).
 - Run 5 log (pstore, read from image 4): image 5 booted; SD mounted ro (104G used); simpledrm deferred waiting for /panel (fw_devlink) -> no display; ACM+NCM gadget bound but Mac saw no device. Image 6 requested.
+- rp4demo run on image 4 (pushed over ACM, sha verified): works on panel, rotation OK, gamepad incl. analog triggers OK (owner).
