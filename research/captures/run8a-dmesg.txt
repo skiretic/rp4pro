@@ -1,0 +1,1503 @@
+dmesg
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] Linux version 7.3.4-rp4pro-ga090e0c44541 (anthony@debian) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT Wed Dec  2 21:12:39 EST 2026
+[    0.000000] Machine model: MT8797Z/CNZA
+[    0.000000] CHOPIN-DTB: overriding LK FDT with embedded board tree (159695 bytes)
+[    0.000000] CHOPIN-LKDT: bootloader tree (before override):
+[    0.000000] CHOPIN-LKDT: /memory reg: 00000000 40000000 00000002 00000000
+[    0.000000] CHOPIN-LKDT: rm mblock-24-dtb_addr_mrdump reg: 00000000 47c80000 00000000 00080000
+[    0.000000] CHOPIN-LKDT: rm mblock-23-lk_addr_mrdump [no-map] reg: 00000000 48200000 00000000 00900000
+[    0.000000] CHOPIN-LKDT: rm mblock-22-DPM-reserved [no-map] reg: 00000000 ffe60000 00000000 00190000
+[    0.000000] CHOPIN-LKDT: rm mblock-21-SCP-reserved [no-map] reg: 00000000 9fb00000 00000000 00400000
+[    0.000000] CHOPIN-LKDT: rm mblock-20-SPM-reserved [no-map] reg: 00000000 77ff0000 00000000 00010000
+[    0.000000] CHOPIN-LKDT: rm mblock-19-vpu_binary [no-map] reg: 00000000 be0b0000 00000000 01d50000
+[    0.000000] CHOPIN-LKDT: rm mblock-18-framebuffer reg: 00000000 7e3b0000 00000000 00c4e000
+[    0.000000] CHOPIN-LKDT: rm mblock-17-pl-boottag reg: 00000000 49000000 00000000 00100000
+[    0.000000] CHOPIN-LKDT: rm mblock-16-pl-drambuf reg: 00000000 48f00000 00000000 00100000
+[    0.000000] CHOPIN-LKDT: rm mblock-15-minirdump [no-map] reg: 00000000 48170000 00000000 00010000
+[    0.000000] CHOPIN-LKDT: rm mblock-14-pstore [no-map] reg: 00000000 48090000 00000000 000e0000
+[    0.000000] CHOPIN-LKDT: rm mblock-13-aee_debug_kinfo [no-map] reg: 00000000 48080000 00000000 00010000
+[    0.000000] CHOPIN-LKDT: rm mblock-12-PICACHU [no-map] reg: 00000000 5ff00000 00000000 00080000
+[    0.000000] CHOPIN-LKDT: rm mblock-11-MCUPM-reserved [no-map] reg: 00000000 7f500000 00000000 00100000
+[    0.000000] CHOPIN-LKDT: rm mblock-10-SSPM-reserved [no-map] reg: 00000000 7feb0000 00000000 00100000
+[    0.000000] CHOPIN-LKDT: rm mblock-9-tee-secmem [no-map] reg: 00000000 7f000000 00000000 00400000
+[    0.000000] CHOPIN-LKDT: rm mblock-8-atf-log-reserved [no-map] reg: 00000000 bfe00000 00000000 00040000
+[    0.000000] CHOPIN-LKDT: rm mblock-7-atf-ramdump-reserved [no-map] reg: 00000000 bff80000 00000000 00080000
+[    0.000000] CHOPIN-LKDT: rm mblock-6-atf-reserved [no-map] reg: 00000000 48c00000 00000000 00200000
+[    0.000000] CHOPIN-LKDT: rm mblock-5-log_store reg: 00000000 7ffbf000 00000000 00040000
+[    0.000000] CHOPIN-LKDT: rm mblock-4-gz-log reg: 00000000 7f400000 00000000 00041000
+[    0.000000] CHOPIN-LKDT: rm mblock-3-gz [no-map] reg: 00000000 7f600000 00000000 00800000
+[    0.000000] CHOPIN-LKDT: rm mblock-2-emi_mbist_buf [no-map] reg: 00000000 7ffff000 00000000 00001000
+[    0.000000] CHOPIN-LKDT: rm mblock-1-dramc-rk0 [no-map] reg: 00000001 3ffff000 00000000 00001000
+[    0.000000] CHOPIN-LKDT: rm zone-movable-cma-memory reg:
+[    0.000000] CHOPIN-LKDT: rm reserve-memory-dram_r1_dummy_read reg:
+[    0.000000] CHOPIN-LKDT: rm reserve-memory-dram_r0_dummy_read reg:
+[    0.000000] CHOPIN-LKDT: rm ion-carveout-heap [no-map] reg:
+[    0.000000] CHOPIN-LKDT: rm consys-reserve-memory [no-map] reg:
+[    0.000000] CHOPIN-LKDT: rm wifi-reserve-memory [no-map] reg:
+[    0.000000] CHOPIN-LKDT: rm gps-reserve-memory [no-map] reg:
+[    0.000000] CHOPIN-LKDT: rm reserve-memory-sspm_share [no-map] reg:
+[    0.000000] CHOPIN-LKDT: rm reserve-memory-adsp_share [no-map] reg:
+[    0.000000] CHOPIN-LKDT: rm reserve-memory-scp_share [no-map] reg:
+[    0.000000] CHOPIN-LKDT: rm reserve-memory-mcupm_share [no-map] reg:
+[    0.000000] CHOPIN-LKDT: rm ssmr-reserved-cma_memory reg:
+[    0.000000] CHOPIN-DTB: captured LK /chosen/atag,devinfo (884 bytes)
+[    0.000000] earlycon: mtk8250 MMIO32:0x0000000011002000 (options '')
+[    0.000000] printk: legacy bootconsole [mtk8250] enabled
+[    0.000000] efi: UEFI not found.
+[    0.000000] [Firmware Bug]: Kernel image misaligned at boot, please fix your bootloader!
+[    0.000000] OF: reserved mem: 0x000000013ffff000..0x000000013fffffff (4 KiB) nomap non-reusable mblock-1-dramc-rk0@13ffff000
+[    0.000000] OF: reserved mem: 0x000000007ffff000..0x000000007fffffff (4 KiB) nomap non-reusable mblock-2-emi_mbist_buf@7ffff000
+[    0.000000] OF: reserved mem: 0x000000007f600000..0x000000007fdfffff (8192 KiB) nomap non-reusable mblock-3-gz@7f600000
+[    0.000000] OF: reserved mem: 0x000000007f400000..0x000000007f440fff (260 KiB) map non-reusable mblock-4-gz-log@7f400000
+[    0.000000] OF: reserved mem: 0x000000007ffbf000..0x000000007fffefff (256 KiB) map non-reusable mblock-5-log_store@7ffbf000
+[    0.000000] OF: reserved mem: 0x0000000048c00000..0x0000000048dfffff (2048 KiB) nomap non-reusable mblock-6-atf-reserved@48c00000
+[    0.000000] OF: reserved mem: 0x00000000bff80000..0x00000000bfffffff (512 KiB) nomap non-reusable mblock-7-atf-ramdump-reserved@bff80000
+[    0.000000] OF: reserved mem: 0x00000000bfe00000..0x00000000bfe3ffff (256 KiB) nomap non-reusable mblock-8-atf-log-reserved@bfe00000
+[    0.000000] OF: reserved mem: 0x000000007f000000..0x000000007f3fffff (4096 KiB) nomap non-reusable mblock-9-tee-secmem@7f000000
+[    0.000000] OF: reserved mem: 0x000000007feb0000..0x000000007ffaffff (1024 KiB) nomap non-reusable mblock-10-SSPM-reserved@7feb0000
+[    0.000000] OF: reserved mem: 0x000000007f500000..0x000000007f5fffff (1024 KiB) nomap non-reusable mblock-11-MCUPM-reserved@7f500000
+[    0.000000] OF: reserved mem: 0x000000005ff00000..0x000000005ff7ffff (512 KiB) nomap non-reusable mblock-12-PICACHU@5ff00000
+[    0.000000] OF: reserved mem: 0x0000000048080000..0x000000004808ffff (64 KiB) nomap non-reusable mblock-13-aee_debug_kinfo@48080000
+[    0.000000] OF: reserved mem: 0x0000000048090000..0x000000004816ffff (896 KiB) nomap non-reusable mblock-14-pstore@48090000
+[    0.000000] OF: reserved mem: 0x0000000048170000..0x000000004817ffff (64 KiB) nomap non-reusable mblock-15-minirdump@48170000
+[    0.000000] OF: reserved mem: 0x0000000048f00000..0x0000000048ffffff (1024 KiB) map non-reusable mblock-16-pl-drambuf@48f00000
+[    0.000000] OF: reserved mem: 0x0000000049000000..0x00000000490fffff (1024 KiB) map non-reusable mblock-17-pl-boottag@49000000
+[    0.000000] OF: reserved mem: 0x000000007e3b0000..0x000000007effdfff (12600 KiB) nomap non-reusable mblock-18-framebuffer@7e3b0000
+[    0.000000] OF: reserved mem: 0x00000000be0b0000..0x00000000bfdfffff (30016 KiB) nomap non-reusable mblock-19-vpu_binary@be0b0000
+[    0.000000] OF: reserved mem: 0x0000000077ff0000..0x0000000077ffffff (64 KiB) nomap non-reusable mblock-20-SPM-reserved@77ff0000
+[    0.000000] OF: reserved mem: 0x000000009fb00000..0x000000009fefffff (4096 KiB) nomap non-reusable mblock-21-SCP-reserved@9fb00000
+[    0.000000] OF: reserved mem: 0x00000000ffe60000..0x00000000fffeffff (1600 KiB) nomap non-reusable mblock-22-DPM-reserved@ffe60000
+[    0.000000] OF: reserved mem: 0x0000000048200000..0x0000000048afffff (9216 KiB) nomap non-reusable mblock-23-lk_addr_mrdump@48200000
+[    0.000000] OF: reserved mem: 0x0000000047c80000..0x0000000047cfffff (512 KiB) map non-reusable mblock-24-dtb_addr_mrdump@47c80000
+[    0.000000] OF: reserved mem: 0x000000007d3b0000..0x000000007e3affff (16384 KiB) nomap non-reusable lk-logo-db@7d3b0000
+[    0.000000] OF: reserved mem: 0x000000007cfc0000..0x000000007d3affff (4032 KiB) nomap non-reusable lk-display-others-logo-fb@7cfc0000
+[    0.000000] NUMA: Faking a node at [mem 0x0000000040000000-0x000000023fffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x23ef47940-0x23ef4a03f]
+[    0.000000] cma: Reserved 256 MiB at 0x00000000efe00000
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: MIGRATE_INFO_TYPE not supported.
+[    0.000000] psci: SMC Calling Convention v1.1
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x00000000ffffffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   [mem 0x0000000100000000-0x000000023fffffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000004807ffff]
+[    0.000000]   node   0: [mem 0x0000000048080000-0x000000004817ffff]
+[    0.000000]   node   0: [mem 0x0000000048180000-0x00000000481fffff]
+[    0.000000]   node   0: [mem 0x0000000048200000-0x0000000048afffff]
+[    0.000000]   node   0: [mem 0x0000000048b00000-0x0000000048bfffff]
+[    0.000000]   node   0: [mem 0x0000000048c00000-0x0000000048dfffff]
+[    0.000000]   node   0: [mem 0x0000000048e00000-0x000000005fefffff]
+[    0.000000]   node   0: [mem 0x000000005ff00000-0x000000005ff7ffff]
+[    0.000000]   node   0: [mem 0x000000005ff80000-0x0000000077feffff]
+[    0.000000]   node   0: [mem 0x0000000077ff0000-0x0000000077ffffff]
+[    0.000000]   node   0: [mem 0x0000000078000000-0x000000007cfbffff]
+[    0.000000]   node   0: [mem 0x000000007cfc0000-0x000000007effdfff]
+[    0.000000]   node   0: [mem 0x000000007effe000-0x000000007effffff]
+[    0.000000]   node   0: [mem 0x000000007f000000-0x000000007f3fffff]
+[    0.000000]   node   0: [mem 0x000000007f400000-0x000000007f4fffff]
+[    0.000000]   node   0: [mem 0x000000007f500000-0x000000007fdfffff]
+[    0.000000]   node   0: [mem 0x000000007fe00000-0x000000007feaffff]
+[    0.000000]   node   0: [mem 0x000000007feb0000-0x000000007ffaffff]
+[    0.000000]   node   0: [mem 0x000000007ffb0000-0x000000007fffefff]
+[    0.000000]   node   0: [mem 0x000000007ffff000-0x000000007fffffff]
+[    0.000000]   node   0: [mem 0x0000000080000000-0x000000009fafffff]
+[    0.000000]   node   0: [mem 0x000000009fb00000-0x000000009fefffff]
+[    0.000000]   node   0: [mem 0x000000009ff00000-0x00000000be0affff]
+[    0.000000]   node   0: [mem 0x00000000be0b0000-0x00000000bfe3ffff]
+[    0.000000]   node   0: [mem 0x00000000bfe40000-0x00000000bff7ffff]
+[    0.000000]   node   0: [mem 0x00000000bff80000-0x00000000bfffffff]
+[    0.000000]   node   0: [mem 0x00000000c0000000-0x00000000ffe5ffff]
+[    0.000000]   node   0: [mem 0x00000000ffe60000-0x00000000fffeffff]
+[    0.000000]   node   0: [mem 0x00000000ffff0000-0x000000013fffefff]
+[    0.000000]   node   0: [mem 0x000000013ffff000-0x000000013fffffff]
+[    0.000000]   node   0: [mem 0x0000000140000000-0x000000023fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000023fffffff]
+[    0.000000] percpu: Embedded 26 pages/cpu s68440 r8192 d29864 u106496
+[    0.000000] pcpu-alloc: s68440 r8192 d29864 u106496 alloc=26*4096
+[    0.000000] pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 [0] 4 [0] 5 [0] 6 [0] 7 
+[    0.000000] Detected VIPT I-cache on CPU0
+[    0.000000] CPU features: detected: GICv3 CPU interface
+[    0.000000] CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot8 rp4pro.netroot=0
+[    0.000000] Unknown kernel command line parameters "rp4pro=firstboot8", will be passed to user space.
+[    0.000000] printk: log buffer data + meta data: 4194304 + 14680064 = 18874368 bytes
+[    0.000000] printk: early log buf free: 120112(91%)
+[    0.000000] Dentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+[    0.000000] software IO TLB: area num 8.
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size roundup to 2MB
+[    0.000000] software IO TLB: mapped [mem 0x00000000efc00000-0x00000000efe00000] (2MB)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 2097152
+[    0.000000] Policy zone: Normal
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=8, Nodes=1
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=8.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=8
+[    0.000000] RCU Tasks: Setting shift to 3 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=8.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] GICv3: 832 SPIs implemented
+[    0.000000] GICv3: 0 Extended SPIs implemented
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv3: GICv3 features: 16 PPIs
+[    0.000000] GICv3: GICD_CTLR.DS=0, SCR_EL3.FIQ=1
+[    0.000000] GICv3: CPU0: found redistributor 0 region 0:0x000000000c040000
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000] arch_timer: cp15 timer running at 13.00MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x2ff89eacb, max_idle_ns: 440795202429 ns
+[    0.000002] sched_clock: 56 bits at 13MHz, resolution 76ns, wraps every 4398046511101ns
+[    0.003765] Console: colour dummy device 80x25
+[    0.004361] printk: legacy console [tty0] enabled
+[    0.004989] printk: legacy bootconsole [mtk8250] disabled
+[    0.005782] Calibrating delay loop (skipped), value calculated using timer frequency.. 26.00 BogoMIPS (lpj=52000)
+[    0.005802] pid_max: default: 32768 minimum: 301
+[    0.006073] Mount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.006102] Mountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.006375] VFS: Finished mounting rootfs on nullfs
+[    0.008122] CHOPIN-DTB: restored LK /chosen/atag,devinfo (884 bytes, replaced static DTB)
+[    0.008246] rcu: Hierarchical SRCU implementation.
+[    0.008258] rcu: 	Max phase no-delay instances is 1000.
+[    0.008441] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.013439] mtk-logstore: [mtk-fb] --- early, right after the logstore early_initcall ---
+[    0.013458] mtk-logstore: [mtk-fb] ovl0+0x000c = 0x00000001  (canary: block is alive)
+[    0.013469] mtk-logstore: [mtk-fb] rdma0+0x0f00 = 0x00000000
+[    0.013479] mtk-logstore: [mtk-fb] rdma1+0x0f00 = 0x00000000
+[    0.013492] mtk-logstore: [mtk-fb] ovl0+0x0f40 = 0x00000000
+[    0.013504] mtk-logstore: [mtk-fb] ovl1+0x0f40 = 0x00000000
+[    0.013513] mtk-logstore: [mtk-fb] disp_rdma4+0x0f00 = 0x00000000
+[    0.013525] mtk-logstore: [mtk-fb] mdp_rdma0+0x0f00 = 0x00000000
+[    0.037196] printk: legacy console [mtk_logstore_co0] enabled
+[    0.040077] mtk-logstore: windows at +0x800 and +0x20000 of 0x277a/0x2689 used
+[    0.042710] EFI services will not be available.
+[    0.042995] smp: Bringing up secondary CPUs ...
+[    0.043734] Detected VIPT I-cache on CPU1
+[    0.043793] GICv3: CPU1: found redistributor 100 region 0:0x000000000c060000
+[    0.043823] CPU1: Booted secondary processor 0x0000000100 [0x412fd050]
+[    0.044642] Detected VIPT I-cache on CPU2
+[    0.044685] GICv3: CPU2: found redistributor 200 region 0:0x000000000c080000
+[    0.044709] CPU2: Booted secondary processor 0x0000000200 [0x412fd050]
+[    0.045427] Detected VIPT I-cache on CPU3
+[    0.045464] GICv3: CPU3: found redistributor 300 region 0:0x000000000c0a0000
+[    0.045485] CPU3: Booted secondary processor 0x0000000300 [0x412fd050]
+[    0.046332] CPU features: detected: Spectre-v4
+[    0.046341] CPU features: detected: Spectre-BHB
+[    0.046349] CPU features: detected: Broken broadcast TLBI completion
+[    0.046352] CPU features: detected: SSBS not fully self-synchronizing
+[    0.046357] Detected PIPT I-cache on CPU4
+[    0.046399] GICv3: CPU4: found redistributor 400 region 0:0x000000000c0c0000
+[    0.046422] CPU4: Booted secondary processor 0x0000000400 [0x411fd410]
+[    0.047201] Detected PIPT I-cache on CPU5
+[    0.047250] GICv3: CPU5: found redistributor 500 region 0:0x000000000c0e0000
+[    0.047275] CPU5: Booted secondary processor 0x0000000500 [0x411fd410]
+[    0.048087] Detected PIPT I-cache on CPU6
+[    0.048136] GICv3: CPU6: found redistributor 600 region 0:0x000000000c100000
+[    0.048159] CPU6: Booted secondary processor 0x0000000600 [0x411fd410]
+[    0.048932] Detected PIPT I-cache on CPU7
+[    0.048982] GICv3: CPU7: found redistributor 700 region 0:0x000000000c120000
+[    0.049006] CPU7: Booted secondary processor 0x0000000700 [0x411fd410]
+[    0.049099] smp: Brought up 1 node, 8 CPUs
+[    0.049254] SMP: Total of 8 processors activated.
+[    0.049263] CPU: All CPU(s) started at EL1
+[    0.049282] CPU features: detected: 32-bit EL0 Support
+[    0.049293] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    0.049305] CPU features: detected: Common not Private translations
+[    0.049315] CPU features: detected: CRC32 instructions
+[    0.049329] CPU features: detected: RCpc load-acquire (LDAPR)
+[    0.049339] CPU features: detected: LSE atomic instructions
+[    0.049350] CPU features: detected: Privileged Access Never
+[    0.049360] CPU features: detected: PMUv3
+[    0.049369] CPU features: detected: RAS Extension Support
+[    0.049380] CPU features: detected: XNX
+[    0.049391] CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+[    0.049460] alternatives: applying system-wide alternatives
+[    0.052993] CPU features: detected: Hardware dirty bit management on CPU4-7
+[    0.053606] Memory: 7790716K/8388608K available (20288K kernel code, 5798K rwdata, 15820K rodata, 4864K init, 1224K bss, 331220K reserved, 262144K cma-reserved)
+[    0.055723] devtmpfs: initialized
+[    0.071885] posixtimers hash table entries: 4096 (order: 4, 65536 bytes, linear)
+[    0.072010] futex hash table entries: 2048 (131072 bytes on 1 NUMA nodes, total 128 KiB, linear).
+[    0.073325] 20704 pages in range for non-PLT usage
+[    0.073332] 512224 pages in range for PLT usage
+[    0.078080] DMI: not present or invalid.
+[    0.080293] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.081030] DMA: preallocated 1024 KiB GFP_KERNEL pool for atomic allocations
+[    0.081221] DMA: preallocated 1024 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.081261] audit: initializing netlink subsys (disabled)
+[    0.081368] audit: type=2000 audit(0.076:1): state=initialized audit_enabled=0 res=1
+[    0.081392] ramoops: using module parameters
+[    0.081610] ramoops: found existing invalid buffer, size 128, start 2097152
+[    0.081660] ramoops: found existing invalid buffer, size 268451840, start 16777472
+[    0.081701] ramoops: found existing invalid buffer, size 16512, start 2097408
+[    0.081724] ramoops: found existing invalid buffer, size 196609, start 0
+[    0.081791] ramoops: found existing invalid buffer, size 0, start 4194368
+[    0.081816] ramoops: found existing invalid buffer, size 0, start 16
+[    0.081835] ramoops: found existing invalid buffer, size 1073741824, start 0
+[    0.081852] ramoops: found existing invalid buffer, size 65537, start 131072
+[    0.081913] ramoops: found existing invalid buffer, size 1073741824, start 268435456
+[    0.081986] ramoops: found existing invalid buffer, size 65537, start 1
+[    0.082009] ramoops: found existing invalid buffer, size 131200, start 0
+[    0.082053] ramoops: found existing invalid buffer, size 0, start 16640
+[    0.082069] ramoops: found existing invalid buffer, size 2162688, start 1
+[    0.082133] ramoops: found existing invalid buffer, size 0, start 16640
+[    0.082150] ramoops: found existing invalid buffer, size 268435456, start 256
+[    0.082176] ramoops: found existing invalid buffer, size 2293760, start 1
+[    0.082205] ramoops: found existing invalid buffer, size 4194304, start 16
+[    0.082275] ramoops: found existing invalid buffer, size 2293760, start 0
+[    0.082292] ramoops: found existing invalid buffer, size 0, start 268435456
+[    0.082319] ramoops: found existing invalid buffer, size 268451840, start 0
+[    0.082339] ramoops: found existing invalid buffer, size 0, start 4194305
+[    0.082391] ramoops: found existing invalid buffer, size 131072, start 0
+[    0.082485] ramoops: found existing invalid buffer, size 8192, start 0
+[    0.082518] pstore: Using crash dump compression: deflate
+[    0.082534] printk: legacy console [ramoops-1] enabled
+[    0.083368] pstore: Registered ramoops as persistent store backend
+[    0.083385] ramoops: using 0xe0000@0x48090000, ecc: 0
+[    0.087593] thermal_sys: Registered thermal governor 'step_wise'
+[    0.087601] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.087689] cpuidle: using governor menu
+[    0.087968] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.088104] ASID allocator initialised with 65536 entries
+[    0.091131] Serial: AMBA PL011 UART driver
+[    0.100226] mt6893-pinctrl 10005000.pinctrl: EINT 12 left unmasked (owned by another core)
+[    0.166565] /mdpsys_config@1f000000: Fixed dependency cycle(s) with /mdpsys_config@1f000000
+[    0.182125] /dsi@1400e000/panel@0: Fixed dependency cycle(s) with /dsi@1400e000
+[    0.182157] /dsi@1400e000: Fixed dependency cycle(s) with /dsi@1400e000/panel@0
+[    0.185748] /dispsys_config@14116000: Fixed dependency cycle(s) with /dispsys_config@14116000
+[    0.193785] /camsys@1a000000: Fixed dependency cycle(s) with /camsys@1a000000
+[    0.203288] /imgsys_config@15020000: Fixed dependency cycle(s) with /imgsys_config@15020000
+[    0.243966] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.243990] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.244006] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.244019] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.244033] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.244046] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.244060] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.244073] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.246990] ACPI: Interpreter disabled.
+[    0.266753] iommu: Default domain type: Passthrough (set via kernel command line)
+[    0.267343] SCSI subsystem initialized
+[    0.267451] libata version 3.00 loaded.
+[    0.267616] usbcore: registered new interface driver usbfs
+[    0.267663] usbcore: registered new interface driver hub
+[    0.267698] usbcore: registered new device driver usb
+[    0.272659] pps_core: LinuxPPS API ver. 1 registered
+[    0.272677] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.272699] PTP clock support registered
+[    0.273180] EDAC MC: Ver: 3.0.0
+[    0.273741] scmi_core: SCMI protocol bus registered
+[    0.277544] FPGA manager framework
+[    0.278737] vgaarb: loaded
+[    0.279445] clocksource: Switched to clocksource arch_sys_counter
+[    0.279689] VFS: Disk quotas dquot_6.6.0
+[    0.279717] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    0.279942] pnp: PnP ACPI: disabled
+[    0.284590] NET: Registered PF_INET protocol family
+[    0.284767] IP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.288229] tcp_listen_portaddr_hash hash table entries: 4096 (order: 4, 65536 bytes, linear)
+[    0.288286] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.288312] TCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.288571] TCP bind hash table entries: 65536 (order: 9, 2097152 bytes, linear)
+[    0.289680] TCP: Hash tables configured (established 65536 bind 65536)
+[    0.289768] UDP hash table entries: 4096 (order: 6, 262144 bytes, linear)
+[    0.290004] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.290281] RPC: Registered named UNIX socket transport module.
+[    0.290300] RPC: Registered udp transport module.
+[    0.290312] RPC: Registered tcp transport module.
+[    0.290324] RPC: Registered tcp-with-tls transport module.
+[    0.290337] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.291010] PCI: CLS 0 bytes, default 64
+[    0.295506] kvm [1]: HYP mode not available
+[    0.296518] Initialise system trusted keyrings
+[    0.296686] workingset: timestamp_bits=42 (anon: 37) max_order=21 bucket_order=0 (anon: 0)
+[    0.296954] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.297189] NFS: Registering the id_resolver key type
+[    0.297226] Key type id_resolver registered
+[    0.297239] Key type id_legacy registered
+[    0.297266] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.297282] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.297584] NET: Registered PF_ALG protocol family
+[    0.297605] Key type asymmetric registered
+[    0.297618] Asymmetric key parser 'x509' registered
+[    0.297659] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 241)
+[    0.297677] io scheduler mq-deadline registered
+[    0.297690] io scheduler kyber registered
+[    0.297731] io scheduler bfq registered
+[    0.334296] Unpacking initramfs...
+[    0.373104] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.378482] Freeing initrd memory: 1268K
+[    0.475412] mt6893-scpsys-clk 10001000.scpsys: boot: PWR_STATUS 10180e00/10180e01 DIS_PWR_CON 0000000d
+[    0.475459] mt6893-scpsys-clk 10001000.scpsys: boot: MFG0_PWR_CON 00001112
+[    0.475477] mt6893-scpsys-clk 10001000.scpsys: boot: MFG1_PWR_CON 00001112
+[    0.475493] mt6893-scpsys-clk 10001000.scpsys: boot: MFG2_PWR_CON 00001112
+[    0.475509] mt6893-scpsys-clk 10001000.scpsys: boot: MFG3_PWR_CON 00001112
+[    0.475525] mt6893-scpsys-clk 10001000.scpsys: boot: MFG4_PWR_CON 00001112
+[    0.475541] mt6893-scpsys-clk 10001000.scpsys: boot: MFG5_PWR_CON 00001112
+[    0.475557] mt6893-scpsys-clk 10001000.scpsys: boot: MFG6_PWR_CON 00001112
+[    0.475576] mt6893-scpsys-clk 10001000.scpsys: boot: bus prot EN 00000080/00000000/00000000/000000c0 STA1 e70c508e/519c0000/000000e7/000500c0
+[    0.475713] mt6893-scpsys-clk 10001000.scpsys: MTCMOS clocks: 7 real (MFG), 33 placeholders
+[    0.577992] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.582642] printk: console [ttyS0] disabled
+[    0.603013] 11002000.serial: ttyS0 MMIO32:0x0000000011002000 (irq = 239, base_baud = 1625000) is a ST16650V2
+[    0.603177] printk: console [ttyS0] enabled
+[    0.623984] 11003000.serial: ttyS1 MMIO32:0x0000000011003000 (irq = 240, base_baud = 1625000) is a ST16650V2
+[    0.624130] serial serial0: tty port ttyS1 registered
+[    0.631035] msm_serial: driver initialized
+[    0.633253] SuperH (H)SCI(F) driver initialized
+[    0.634639] STM32 USART driver initialized
+[    0.645424] mi_disp_core:[mi_disp_core_init:148] mi disp_core driver initialized!
+[    0.645453] mi_disp_core:[mi_disp_cdev_register:54] cdev name = disp_feature, dev_id = (510:0)
+[    0.645569] mi_disp_log:[mi_disp_feature_init:499] mi disp_feature driver initialized!
+[    0.645601] mi_disp_core:[mi_disp_cdev_register:54] cdev name = disp_log, dev_id = (509:0)
+[    0.645674] mi_disp_log:[mi_disp_log_init:641] mi disp_log driver initialized!
+[    0.670632] [mml_pq_core][flow]mml_pq_core_init result: 0
+[    0.670653] [mml]mml_topology_register_ip ip mt6895
+[    0.671457] [drm] Initialized simpledrm 1.0.0 for 7e3b0000.framebuffer on minor 0
+[    0.685077] Console: switching to colour frame buffer device 111x34
+[    0.692853] simple-framebuffer 7e3b0000.framebuffer: [drm] fb0: simpledrmdrmfb frame buffer device
+[    0.701240] loop: module loaded
+[    0.701818] [cmdq] cmdq_drv_init enter
+[    0.701874] [cmdq] cmdq_util_init begin
+[    0.702011] [cmdq] cmdq_util_init end
+[    0.707047] mtk_cmdq_mbox 10228000.gce_mbox: cmdq thread:24 shift:3 mminfra:0x0 base:0xffff800083ad4000 pa:0x10228000
+[    0.709117] [cmdq] cmdq thread:24 shift:3 base:0xffff800083ad4000 pa:0x10228000
+[    0.709117] 
+[    0.711042] [cmdq] mbox set dma mask bit:32 result:0
+[    0.711042] 
+[    0.713701] [cmdq] init cmd buffer:0xffff8000839f1000 (0xf0000000)
+[    0.714789] [cmdq] failed to get mediatek,smi
+[    0.715872] [cmdq] failed to find smi node
+[    0.716898] mtk_cmdq_mbox 10228000.gce_mbox: register mailbox successfully
+[    0.718173] [cmdq] cmdq_util_track_ctrl cmdq:(____ptrval____) sec:false
+[    0.719208] [cmdq] cmdq_util_get_hw_id cmdq_platform->util_hw_id is NULL 
+[    0.720213] mtk_cmdq_mbox 10228000.gce_mbox: mbox_request_channel: can't parse "mboxes" property
+[    0.721185] [cmdq][err] channel request fail:-2 idx:0 @cmdq_mbox_create,248
+[    0.722172] CPU: 6 UID: 0 PID: 1 Comm: swapper/0 Not tainted 7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[    0.722180] Hardware name: MT8797Z/CNZA (DT)
+[    0.722184] Call trace:
+[    0.722198]  show_stack+0x18/0x24 (C)
+[    0.722213]  dump_stack_lvl+0x60/0x80
+[    0.722226]  dump_stack+0x18/0x24
+[    0.722241]  cmdq_mbox_create+0x190/0x1a0
+[    0.722251]  cmdq_probe+0xadc/0xb1c
+[    0.722261]  platform_probe+0x5c/0xa4
+[    0.722269]  really_probe+0xbc/0x2c0
+[    0.722275]  __driver_probe_device+0x11c/0x184
+[    0.722281]  driver_probe_device+0x3c/0x118
+[    0.722287]  __driver_attach+0x94/0x1a0
+[    0.722295]  bus_for_each_dev+0x7c/0xdc
+[    0.722308]  driver_attach+0x24/0x3c
+[    0.722321]  bus_add_driver+0xe4/0x20c
+[    0.722332]  driver_register+0x68/0x130
+[    0.722340]  __platform_driver_register+0x28/0x40
+[    0.722351]  cmdq_drv_init+0x48/0x84
+[    0.722363]  do_one_initcall+0x60/0x1d4
+[    0.722378]  kernel_init_freeable+0x254/0x2dc
+[    0.722393]  kernel_init+0x2c/0x130
+[    0.722405]  ret_from_fork+0x10/0x20
+[    0.722918] mtk_cmdq_mbox 10318000.gce_mbox_m: cmdq thread:24 shift:3 mminfra:0x0 base:0xffff800083af8000 pa:0x10318000
+[    0.741312] [cmdq] cmdq thread:24 shift:3 base:0xffff800083af8000 pa:0x10318000
+[    0.741312] 
+[    0.742550] [cmdq] mbox set dma mask bit:32 result:0
+[    0.742550] 
+[    0.744433] [cmdq] init cmd buffer:0xffff800083ad9000 (0xf0004000)
+[    0.745108] [cmdq] failed to get mediatek,smi
+[    0.745752] [cmdq] failed to find smi node
+[    0.746317] mtk_cmdq_mbox 10318000.gce_mbox_m: register mailbox successfully
+[    0.747213] [cmdq] cmdq_util_track_ctrl cmdq:(____ptrval____) sec:false
+[    0.747893] [cmdq] cmdq_util_get_hw_id cmdq_platform->util_hw_id is NULL 
+[    0.748546] mtk_cmdq_mbox 10318000.gce_mbox_m: mbox_request_channel: can't parse "mboxes" property
+[    0.749218] [cmdq][err] channel request fail:-2 idx:0 @cmdq_mbox_create,248
+[    0.749892] CPU: 6 UID: 0 PID: 1 Comm: swapper/0 Not tainted 7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[    0.749899] Hardware name: MT8797Z/CNZA (DT)
+[    0.749903] Call trace:
+[    0.749916]  show_stack+0x18/0x24 (C)
+[    0.749930]  dump_stack_lvl+0x60/0x80
+[    0.749942]  dump_stack+0x18/0x24
+[    0.749956]  cmdq_mbox_create+0x190/0x1a0
+[    0.749967]  cmdq_probe+0xadc/0xb1c
+[    0.749976]  platform_probe+0x5c/0xa4
+[    0.749983]  really_probe+0xbc/0x2c0
+[    0.749989]  __driver_probe_device+0x11c/0x184
+[    0.749994]  driver_probe_device+0x3c/0x118
+[    0.750000]  __driver_attach+0x94/0x1a0
+[    0.750008]  bus_for_each_dev+0x7c/0xdc
+[    0.750021]  driver_attach+0x24/0x3c
+[    0.750034]  bus_add_driver+0xe4/0x20c
+[    0.750045]  driver_register+0x68/0x130
+[    0.750052]  __platform_driver_register+0x28/0x40
+[    0.750064]  cmdq_drv_init+0x48/0x84
+[    0.750076]  do_one_initcall+0x60/0x1d4
+[    0.750090]  kernel_init_freeable+0x254/0x2dc
+[    0.750105]  kernel_init+0x2c/0x130
+[    0.750118]  ret_from_fork+0x10/0x20
+[    0.751164] [cmdq] cmdq_helper_init enter
+[    0.767388] [cmdq] hwid:0 client:0000000000000000
+[    0.767955] [cmdq][err] unknown addr:10318000 @cmdq_util_hw_id,154
+[    0.768504] [cmdq] hwid:0 client:0000000000000000
+[    0.777028] megasas: 07.734.00.00-rc1
+[    0.796541] tun: Universal TUN/TAP device driver, 1.6
+[    0.800277] VFIO - User Level meta-driver version: 0.3
+[    0.809163] mtu3 11201000.usb: supply vbus not found, using dummy regulator
+[    0.809860] mtu3 11201000.usb: dr_mode: 3, drd: auto
+[    0.810413] mtu3 11201000.usb: u2p_dis_msk: 0, u3p_dis_msk: 0
+[    0.814304] mtu3 11201000.usb: usb3-drd: 0
+[    0.814879] mtu3 11201000.usb: irq 251
+[    0.815370] mtu3 11201000.usb: IP version 0x1001(U3 IP)
+[    0.815859] mtu3 11201000.usb: max_speed: high-speed
+[    0.819463] mtu3 11201000.usb: fifosz/epnum: Tx=0x2000/8, Rx=0x2000/8
+[    0.820032] mtu3 11201000.usb: dma mask: 36 bits
+[    0.822099] mtu3 11201000.usb: xHCI platform device register success...
+[    0.826989] xhci-mtk 11200000.usb: supply vbus not found, using dummy regulator
+[    0.828062] xhci-mtk 11200000.usb: xHCI Host Controller
+[    0.828674] xhci-mtk 11200000.usb: new USB bus registered, assigned bus number 1
+[    0.829305] xhci-mtk 11200000.usb: USB0 root hub has no ports
+[    0.829869] xhci-mtk 11200000.usb: hcc params 0x01400f99 hci version 0x110 quirks 0x0000000000200010
+[    0.830470] xhci-mtk 11200000.usb: irq 252, io mem 0x11200000
+[    0.831580] hub 1-0:1.0: USB hub found
+[    0.832270] hub 1-0:1.0: 1 port detected
+[    0.833872] usbcore: registered new interface driver usb-storage
+[    0.841108] LUN: removable file: (no medium)
+[    0.841913] no file given for LUN0
+[    0.845938] udc 11201000.usb: failed to start g_multi: -22
+[    0.846659] g_multi gadget.0: probe with driver g_multi failed with error -22
+[    0.847381] UDC core: g_multi: couldn't find an available UDC
+[    0.852704] input: mtk-pmic-keys as /devices/platform/10026000.pwrap/10026000.pwrap:mt6359-pmic/mt6359-keys/input/input0
+[    0.911624] input: mtk-kpd as /devices/platform/10010000.kp/input/input1
+[    0.915920] mtk-kpd 10010000.kp: mtk keypad ready (72 keys, irq 253)
+[    0.920303] mt6577-uart 11003000.serial: failed to request DMA
+[    0.921398] input: Retroid Pocket Controller as /devices/platform/11003000.serial/11003000.serial:0/11003000.serial:0.0/serial0/serial0-0/input/input2
+[    0.924044] mt6397-rtc mt6359-rtc: registered as rtc0
+[    0.925202] mt6397-rtc mt6359-rtc: setting system clock to 2086-12-02T02:17:26 UTC (3689633846)
+[    0.928419] i2c_dev: i2c /dev entries driver
+[    0.935074] mt6360-adc: Failed to locate of_node [id: -2]
+[    0.936624] mt6360-chg: Failed to locate of_node [id: -2]
+[    0.938255] mt6360-led: Failed to locate of_node [id: -2]
+[    0.943305] mt6360-tcpc: Failed to locate of_node [id: -2]
+[    0.963462] mtk-lvts-thermal 1100b000.lvts: Loaded LVTS calibration from /chosen/atag,devinfo (words=220, gt=60)
+[    0.966081] mtk-lvts-thermal 1100b000.lvts: golden temp=60
+[    0.968540] thermal_sys: No trip points found for lvts@1100b000 id=0
+[    0.974691] thermal_sys: No trip points found for lvts@1100b000 id=1
+[    0.981360] thermal_sys: No trip points found for lvts@1100b000 id=2
+[    0.987926] thermal_sys: No trip points found for lvts@1100b000 id=3
+[    0.994544] thermal_sys: No trip points found for lvts@1100b000 id=4
+[    1.000500] thermal_sys: No trip points found for lvts@1100b000 id=5
+[    1.007158] thermal_sys: No trip points found for lvts@1100b000 id=6
+[    1.013109] thermal_sys: No trip points found for lvts@1100b000 id=7
+[    1.019126] thermal_sys: No trip points found for lvts@1100b000 id=8
+[    1.025342] mtk-lvts-thermal 11278000.lvts: Loaded LVTS calibration from /chosen/atag,devinfo (words=220, gt=60)
+[    1.031234] mtk-lvts-thermal 11278000.lvts: golden temp=60
+[    1.053765] thermal_sys: No trip points found for lvts@11278000 id=4
+[    1.059391] thermal_sys: No trip points found for lvts@11278000 id=5
+[    1.065056] thermal_sys: No trip points found for lvts@11278000 id=6
+[    1.070943] thermal_sys: No trip points found for lvts@11278000 id=7
+[    1.086816] mtk-wdt 10007000.toprgu: Watchdog enabled (timeout=31 sec, nowayout=0)
+[    1.100711] cpu cpu0: error -ENODEV: cpu0: failed to get cci device
+[    1.107556] mtk-msdc 11240000.msdc: Got CD GPIO
+[    1.111710] vmc: unsupportable voltage range: 3500000-3300000uV
+[    1.126578] usbcore: registered new interface driver usbhid
+[    1.127477] usbhid: USB HID core driver
+[    1.138584] mtk-msdc 11240000.msdc: msdc probed
+[    1.145601] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 (0,8000003f) counters available
+[    1.180020] NET: Registered PF_INET6 protocol family
+[    1.184206] Segment Routing with IPv6
+[    1.185341] In-situ OAM (IOAM) with IPv6
+[    1.186333] NET: Registered PF_PACKET protocol family
+[    1.187248] Key type dns_resolver registered
+[    1.220169] registered taskstats version 1
+[    1.221482] Loading compiled-in X.509 certificates
+[    1.229853] Demotion targets for Node 0: null
+[    1.269607] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    1.273155] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    1.274640] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    1.275781] clk: Not disabling unused clocks
+[    1.276779] PM: genpd: Not disabling unused power domains
+[    1.279190] Freeing unused kernel memory: 4864K
+[    1.280463] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    1.281563] cfg80211: failed to load regulatory.db
+[    1.282759] Run /init as init process
+[    1.283808]   with arguments:
+[    1.284762]     /init
+[    1.285784]   with environment:
+[    1.286767]     HOME=/
+[    1.287753]     TERM=linux
+[    1.288732]     rp4pro=firstboot8
+[    1.314517] rp4pro-init: ==================================================
+[    1.316712] rp4pro-init:  Retroid Pocket 4 Pro - mainline first boot
+[    1.318812] rp4pro-init: ==================================================
+[    1.322362] rp4pro-init: Linux (none) 7.3.4-rp4pro-ga090e0c44541 #1 SMP PREEMPT Wed Dec  2 21:12:39 EST 2026 aarch64 GNU/Linux
+[    1.330945] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot8 rp4pro.netroot=0
+[    1.340913] rp4pro-init: fb: 0 simpledrmdrmfb 
+[    1.345740] rp4pro-init: mem: MemTotal:        8063520 kB
+[    1.348484] rp4pro-init: charger: i2c-0 0x34 reg13=0x72 (0x72 AICR 1500 mA) reg17=0x38 (0x38 ICHG 1500 mA)
+[    1.353597] rp4pro-init: cpus online: 0-7
+[    1.359723] rp4pro-init: pstore (previous boot): console-ramoops-0 
+[    1.369720] rp4pro-init: --- key dmesg lines ---
+[    1.374081] rp4pro-init: [    0.082292] ramoops: found existing invalid buffer, size 0, start 268435456
+[    1.377470] rp4pro-init: [    0.082319] ramoops: found existing invalid buffer, size 268451840, start 0
+[    1.380882] rp4pro-init: [    0.082339] ramoops: found existing invalid buffer, size 0, start 4194305
+[    1.384219] rp4pro-init: [    0.082391] ramoops: found existing invalid buffer, size 131072, start 0
+[    1.387512] rp4pro-init: [    0.082485] ramoops: found existing invalid buffer, size 8192, start 0
+[    1.390653] rp4pro-init: [    0.082534] printk: legacy console [ramoops-1] enabled
+[    1.393735] rp4pro-init: [    0.083368] pstore: Registered ramoops as persistent store backend
+[    1.396650] rp4pro-init: [    0.083385] ramoops: using 0xe0000@0x48090000, ecc: 0
+[    1.399536] rp4pro-init: [    0.671457] [drm] Initialized simpledrm 1.0.0 for 7e3b0000.framebuffer on minor 0
+[    1.403787] rp4pro-init: [    0.692853] simple-framebuffer 7e3b0000.framebuffer: [drm] fb0: simpledrmdrmfb frame buffer device
+[    1.408184] rp4pro-init: [    0.809163] mtu3 11201000.usb: supply vbus not found, using dummy regulator
+[    1.411162] rp4pro-init: [    0.809860] mtu3 11201000.usb: dr_mode: 3, drd: auto
+[    1.414277] rp4pro-init: [    0.810413] mtu3 11201000.usb: u2p_dis_msk: 0, u3p_dis_msk: 0
+[    1.417361] rp4pro-init: [    0.814304] mtu3 11201000.usb: usb3-drd: 0
+[    1.420436] rp4pro-init: [    0.814879] mtu3 11201000.usb: irq 251
+[    1.423430] rp4pro-init: [    0.815370] mtu3 11201000.usb: IP version 0x1001(U3 IP)
+[    1.426395] rp4pro-init: [    0.815859] mtu3 11201000.usb: max_speed: high-speed
+[    1.429344] rp4pro-init: [    0.819463] mtu3 11201000.usb: fifosz/epnum: Tx=0x2000/8, Rx=0x2000/8
+[    1.432228] rp4pro-init: [    0.820032] mtu3 11201000.usb: dma mask: 36 bits
+[    1.435096] rp4pro-init: [    0.822099] mtu3 11201000.usb: xHCI platform device register success...
+[    1.437992] rp4pro-init: [    0.845938] udc 11201000.usb: failed to start g_multi: -22
+[    1.440948] rp4pro-init: [    0.935074] mt6360-adc: Failed to locate of_node [id: -2]
+[    1.443857] rp4pro-init: [    0.936624] mt6360-chg: Failed to locate of_node [id: -2]
+[    1.446650] rp4pro-init: [    0.938255] mt6360-led: Failed to locate of_node [id: -2]
+[    1.449347] rp4pro-init: [    0.943305] mt6360-tcpc: Failed to locate of_node [id: -2]
+[    1.451997] rp4pro-init: [    1.107556] mtk-msdc 11240000.msdc: Got CD GPIO
+[    1.454580] rp4pro-init: [    1.138584] mtk-msdc 11240000.msdc: msdc probed
+[    1.463252] rp4pro-init: [    1.330945] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot8 rp4pro.netroot=0
+[    1.463820] mmc0: host does not support reading read-only switch, assuming write-enable
+[    1.474557] rp4pro-init: [    1.340913] rp4pro-init: fb: 0 simpledrmdrmfb
+[    1.477764] rp4pro-init: [    1.359723] rp4pro-init: pstore (previous boot): console-ramoops-0
+[    1.479567] mmc0: Host Software Queue enabled
+[    1.479589] mmc0: new high speed SDXC card at address aaaa
+[    1.480409] mmcblk0: mmc0:aaaa SD128 119 GiB
+[    1.485121] rp4pro-init: --- /proc/bus/input/devices ---
+[    1.491209]  mmcblk0: p1
+[    1.492913] rp4pro-init: N: Name="mtk-pmic-keys"
+[    1.495837] rp4pro-init: H: Handlers=kbd event0
+[    1.498693] rp4pro-init: N: Name="mtk-kpd"
+[    1.501504] rp4pro-init: H: Handlers=kbd event1
+[    1.504045] rp4pro-init: N: Name="Retroid Pocket Controller"
+[    1.506346] rp4pro-init: H: Handlers=kbd event2
+[    1.510526] rp4pro-init: gamepad on /dev/input/event2 - press buttons / move sticks (5 s)
+[    2.272145] mtk-logstore: [mtk-fb] cleared LK overlay buffer 0x7e7a0000 (4002000 bytes)
+[    3.939327] retroid-pocket-gamepad serial0-0: left stick center (0,0) -> (-23,-41)
+[    3.940639] retroid-pocket-gamepad serial0-0: right stick center (0,0) -> (7,-19)
+[    6.562653] rp4pro-init: gamepad: 0 bytes of events (0 input_event records)
+[    6.571359] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[    6.573768] rp4pro-init: usb: ACM gadget bound to 11201000.usb (host: /dev/ttyACM0 or cu.usbmodem*)
+[    6.577343] rp4pro-init: shell: tty1 (no keyboard on the device) and ttyGS0 over USB
+[    6.580218] rp4pro-init: back to Android: 'reboot' in a shell, or hold power ~10 s
+[    6.583178] rp4pro-init: ==================================================
+[    6.625481] rp4pro-init: sd: /dev/mmcblk0p1 mounted read-only on /mnt/sd (/dev/mmcblk0p1          119.1G    104.2G     14.8G  88% /mnt/sd)
+[    6.629896] rp4pro-init: reboot to LK fastboot: reboot-bootloader   recovery: reboot-recovery
+[    6.632548] rp4pro-init: USB network (opt-in, auto-reverts to ACM-only): usbnet [ecm|ncm]
+[    6.635255] rp4pro-init: rootfs over USB: netroot [url]  (default http://10.55.0.2:8000/rootfs.squashfs; runs usbnet first)
+[    6.639399] rp4pro-init: console rotation: echo N > /sys/class/graphics/fbcon/rotate_all (0-3)
+[    9.039458] random: crng init done
+[   10.104230] retroid-pocket-gamepad serial0-0: right stick center (7,-19) -> (0,-12)
+[   12.947149] retroid-pocket-gamepad serial0-0: left stick center (-23,-41) -> (-15,-40)
+[   15.950122] retroid-pocket-gamepad serial0-0: left stick center (-15,-40) -> (-11,-41)
+[   16.624859] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_ovl@14000000, comp_id:28
+[   16.626800] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_ovl@14001000, comp_id:28
+[   16.631620] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_rdma@14003000, comp_id:53
+[   16.633345] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_wdma@14006000, comp_id:65
+[   16.634766] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_color@14007000, comp_id:15
+[   16.636219] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_ccorr@14008000, comp_id:11
+[   16.637562] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_aal@14009000, comp_id:0
+[   16.638867] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_gamma@1400a000, comp_id:24
+[   16.640201] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_dither@1400b000, comp_id:18
+[   16.641510] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_postmask@1400d000, comp_id:72
+[   16.642687] mediatek-drm mediatek-drm.7.auto: Adding component match for dsi@1400e000, comp_id:22
+[   16.679713] Console: switching to colour dummy device 80x25
+[   16.681436] [DISP][E]Cannot find disp pinctrl!
+[   16.686704] [DISP][E]read ccorr_bit failed
+[   16.686741] [DISP][E]read ccorr_number failed
+[   16.686753] [DISP][E]read ccorr_linear failed
+[   16.686765] [DISP][E]read ccorr_prim_force_linear failed
+[   16.688067] [DISP][E]comp_id: 24, gamma_data_mode = 0
+[   16.688090] [DISP][E]comp_id: 24, color_protect_lsb = 0
+[   16.688104] [DISP][E]comp_id: 24, color_protect_red = 0
+[   16.688118] [DISP][E]comp_id: 24, color_protect_green = 0
+[   16.688131] [DISP][E]comp_id: 24, color_protect_blue = 0
+[   16.688144] [DISP][E]comp_id: 24, color_protect_black = 0
+[   16.688158] [DISP][E]comp_id: 24, color_protect_white = 0
+[   16.689400] [disp_aal][ERR]mtk_disp_aal_probe:comp_id: 0, mtk_aal_support = 0
+[   16.689423] [disp_aal][ERR]mtk_disp_aal_probe:comp_id: 0, mtk_dre30_support = 0
+[   16.689646] [disp_aal][debug] dre30 is not support
+[   16.692090] [DISP][E]comp_id: 18, pure_clr_det = 0
+[   16.692112] [DISP][E]comp_id: 18, pure_clr_num = 0
+[   16.692126] [DISP][E]comp_id: 18, get pure_clr error
+[   16.698655] panel-retroid-rp4pro 1400e000.dsi.0: panel left on by the bootloader, adopted
+[   16.699469] mediatek-drm mediatek-drm.7.auto: no display OPP table, mmdvfs voting disabled
+[   16.699511] mediatek-drm mediatek-drm.7.auto: bound 14000000.disp_ovl (ops mtk_disp_ovl_component_ops)
+[   16.699534] mediatek-disp-ovl 14001000.disp_ovl: Failed to register component disp_ovl@14001000: -16
+[   16.699555] mediatek-drm mediatek-drm.7.auto: failed to bind 14001000.disp_ovl (ops mtk_disp_ovl_component_ops): -16
+[   16.699641] mediatek-drm mediatek-drm.7.auto: adev bind failed: -16
+[   16.699660] mtk-dsi 1400e000.dsi: Failed to add component: -16
+[   16.699745] ------------[ cut here ]------------
+[   16.699769] WARNING: drivers/gpu/drm/drm_mipi_dsi.c:401 at mipi_dsi_detach+0x44/0x58, CPU#1: kworker/u32:0/12
+[   16.709308] Modules linked in:
+[   16.709715] CPU: 1 UID: 0 PID: 12 Comm: kworker/u32:0 Not tainted 7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   16.710920] Hardware name: MT8797Z/CNZA (DT)
+[   16.711475] Workqueue: events_unbound deferred_probe_work_func
+[   16.712231] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   16.713121] pc : mipi_dsi_detach+0x44/0x58
+[   16.713655] lr : rp4pro_remove+0x1c/0x58
+[   16.714165] sp : ffff800083013820
+[   16.714593] x29: ffff800083013820 x28: 0000000000000000 x27: 0000000000000000
+[   16.715515] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   16.716436] x23: ffff800082d49dd0 x22: ffff800082d49dd0 x21: 0000000000000000
+[   16.717356] x20: ffff0000c08eb300 x19: ffff0000c0d59c08 x18: 0000000000000006
+[   16.718276] x17: 6f5f707369642e30 x16: 3030313030343120 x15: ffff0000c0502560
+[   16.719197] x14: 0000000000000000 x13: ffff0000c009da10 x12: ffff0000c0502480
+[   16.720118] x11: 0000000000000030 x10: ffff0000c009da18 x9 : ffff0000c009da10
+[   16.721039] x8 : ffff0000c05024a8 x7 : ffff0000c009daa8 x6 : 0001000000000000
+[   16.721960] x5 : 0000000000000000 x4 : 0000000000000000 x3 : 0000000000000000
+[   16.722881] x2 : ffff800081ad5f40 x1 : ffff0000c0d59c00 x0 : ffff0000c03a3138
+[   16.723802] Call trace:
+[   16.724125]  mipi_dsi_detach+0x44/0x58 (P)
+[   16.724659]  mipi_dsi_drv_remove+0x20/0x30
+[   16.725192]  device_remove+0x70/0x80
+[   16.725661]  device_release_driver_internal+0x1dc/0x240
+[   16.726334]  device_release_driver+0x18/0x24
+[   16.726888]  bus_remove_device+0xe4/0x1a0
+[   16.727412]  device_del+0x14c/0x420
+[   16.727868]  device_unregister+0x18/0x40
+[   16.728380]  mipi_dsi_remove_device_fn+0x48/0x60
+[   16.728978]  device_for_each_child+0x68/0xc4
+[   16.729532]  mipi_dsi_host_unregister+0x38/0x78
+[   16.730121]  mtk_dsi_probe+0x548/0x734
+[   16.730611]  platform_probe+0x5c/0xa4
+[   16.731089]  really_probe+0xbc/0x2c0
+[   16.731554]  __driver_probe_device+0x11c/0x184
+[   16.732128]  driver_probe_device+0x3c/0x118
+[   16.732671]  __device_attach_driver+0xb8/0x120
+[   16.733246]  bus_for_each_drv+0x88/0xe8
+[   16.733745]  __device_attach+0xa0/0x198
+[   16.734243]  device_initial_probe+0x50/0x70
+[   16.734786]  __bus_probe_device+0x38/0xa4
+[   16.735309]  bus_probe_device_deferred+0x2c/0x80
+[   16.735908]  deferred_probe_work_func+0x90/0xc8
+[   16.736500]  process_one_work+0x180/0x2e0
+[   16.737023]  worker_thread+0x18c/0x300
+[   16.737515]  kthread+0x118/0x124
+[   16.737941]  ret_from_fork+0x10/0x20
+[   16.738408] ---[ end trace 0000000000000000 ]---
+[   16.739098] panel-retroid-rp4pro 1400e000.dsi.0: failed to detach from DSI host: -22
+[   16.739158] ------------[ cut here ]------------
+[   16.739181] WARNING: drivers/regulator/core.c:2676 at _regulator_put+0x50/0x60, CPU#1: kworker/u32:0/12
+[   16.742423] Modules linked in:
+[   16.742827] CPU: 1 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   16.744230] Tainted: [W]=WARN
+[   16.744615] Hardware name: MT8797Z/CNZA (DT)
+[   16.745167] Workqueue: events_unbound deferred_probe_work_func
+[   16.745921] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   16.746812] pc : _regulator_put+0x50/0x60
+[   16.747334] lr : regulator_bulk_free+0x50/0x7c
+[   16.747909] sp : ffff800083013780
+[   16.748337] x29: ffff800083013780 x28: 0000000000000000 x27: 0000000000000000
+[   16.749258] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   16.750180] x23: 0000000000000006 x22: ffff0000c08eb3d8 x21: ffff0000c03e9180
+[   16.751101] x20: ffff800082ec77f0 x19: ffff0000c08eb390 x18: 0000000000000006
+[   16.752022] x17: 6820495344206d6f x16: 7266206863617465 x15: 64206f742064656c
+[   16.752943] x14: 696166203a302e69 x13: 32322d203a74736f x12: 0000000000000000
+[   16.753864] x11: 0000000000000040 x10: ffff0000c0aacda0 x9 : ffff0000c0aacd98
+[   16.754785] x8 : ffff0000c04a66f0 x7 : 0000000000000002 x6 : fffffffffffffe74
+[   16.755705] x5 : 000000000000003c x4 : ffff800083013780 x3 : ffff0000c309b400
+[   16.756626] x2 : ffff0000c0218000 x1 : 0000000000000001 x0 : ffff0000c03e9180
+[   16.757548] Call trace:
+[   16.757870]  _regulator_put+0x50/0x60 (P)
+[   16.758394]  regulator_bulk_free+0x50/0x7c
+[   16.758928]  devm_regulator_bulk_release+0x1c/0x34
+[   16.759549]  dr_node_release+0x1c/0x28
+[   16.760040]  devres_release_all+0xb0/0x120
+[   16.760574]  device_unbind_cleanup+0x2c/0x84
+[   16.761129]  device_release_driver_internal+0x1fc/0x240
+[   16.761802]  device_release_driver+0x18/0x24
+[   16.762357]  bus_remove_device+0xe4/0x1a0
+[   16.762879]  device_del+0x14c/0x420
+[   16.763336]  device_unregister+0x18/0x40
+[   16.763848]  mipi_dsi_remove_device_fn+0x48/0x60
+[   16.764446]  device_for_each_child+0x68/0xc4
+[   16.764999]  mipi_dsi_host_unregister+0x38/0x78
+[   16.765587]  mtk_dsi_probe+0x548/0x734
+[   16.766076]  platform_probe+0x5c/0xa4
+[   16.766553]  really_probe+0xbc/0x2c0
+[   16.767019]  __driver_probe_device+0x11c/0x184
+[   16.767594]  driver_probe_device+0x3c/0x118
+[   16.768135]  __device_attach_driver+0xb8/0x120
+[   16.768710]  bus_for_each_drv+0x88/0xe8
+[   16.769210]  __device_attach+0xa0/0x198
+[   16.769708]  device_initial_probe+0x50/0x70
+[   16.770250]  __bus_probe_device+0x38/0xa4
+[   16.770773]  bus_probe_device_deferred+0x2c/0x80
+[   16.771372]  deferred_probe_work_func+0x90/0xc8
+[   16.771962]  process_one_work+0x180/0x2e0
+[   16.772486]  worker_thread+0x18c/0x300
+[   16.772977]  kthread+0x118/0x124
+[   16.773402]  ret_from_fork+0x10/0x20
+[   16.773869] ---[ end trace 0000000000000000 ]---
+[   16.774648] ------------[ cut here ]------------
+[   16.774671] WARNING: drivers/regulator/core.c:2676 at _regulator_put+0x50/0x60, CPU#1: kworker/u32:0/12
+[   16.776450] Modules linked in:
+[   16.776853] CPU: 1 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   16.778256] Tainted: [W]=WARN
+[   16.778641] Hardware name: MT8797Z/CNZA (DT)
+[   16.779193] Workqueue: events_unbound deferred_probe_work_func
+[   16.779947] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   16.780838] pc : _regulator_put+0x50/0x60
+[   16.781361] lr : regulator_bulk_free+0x50/0x7c
+[   16.781936] sp : ffff800083013780
+[   16.782364] x29: ffff800083013780 x28: 0000000000000000 x27: 0000000000000000
+[   16.783285] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   16.784206] x23: 0000000000000006 x22: ffff0000c08eb3d8 x21: ffff0000c03e90c0
+[   16.785128] x20: ffff800082ec77f0 x19: ffff0000c08eb3a8 x18: 00000000ffffffff
+[   16.786048] x17: 6820495344206d6f x16: 7266206863617465 x15: ffff0000c0502568
+[   16.786969] x14: 0000000000000000 x13: ffff0000c009da10 x12: ffff0000c0502480
+[   16.787889] x11: 0000000000000030 x10: ffff0000c009da18 x9 : ffff0000c009da10
+[   16.788811] x8 : ffff0000c05024a8 x7 : ffff0000c05f9d88 x6 : 0001000000000000
+[   16.789731] x5 : 000000000000003c x4 : ffff8000830136e0 x3 : ffff0000c03f0a00
+[   16.790652] x2 : ffff0000c0218000 x1 : 0000000000000001 x0 : ffff0000c03e90c0
+[   16.791573] Call trace:
+[   16.791895]  _regulator_put+0x50/0x60 (P)
+[   16.792418]  regulator_bulk_free+0x50/0x7c
+[   16.792952]  devm_regulator_bulk_release+0x1c/0x34
+[   16.793573]  dr_node_release+0x1c/0x28
+[   16.794063]  devres_release_all+0xb0/0x120
+[   16.794598]  device_unbind_cleanup+0x2c/0x84
+[   16.795153]  device_release_driver_internal+0x1fc/0x240
+[   16.795826]  device_release_driver+0x18/0x24
+[   16.796380]  bus_remove_device+0xe4/0x1a0
+[   16.796902]  device_del+0x14c/0x420
+[   16.797358]  device_unregister+0x18/0x40
+[   16.797870]  mipi_dsi_remove_device_fn+0x48/0x60
+[   16.798468]  device_for_each_child+0x68/0xc4
+[   16.799023]  mipi_dsi_host_unregister+0x38/0x78
+[   16.799611]  mtk_dsi_probe+0x548/0x734
+[   16.800100]  platform_probe+0x5c/0xa4
+[   16.800577]  really_probe+0xbc/0x2c0
+[   16.801043]  __driver_probe_device+0x11c/0x184
+[   16.801618]  driver_probe_device+0x3c/0x118
+[   16.802159]  __device_attach_driver+0xb8/0x120
+[   16.802735]  bus_for_each_drv+0x88/0xe8
+[   16.803234]  __device_attach+0xa0/0x198
+[   16.803733]  device_initial_probe+0x50/0x70
+[   16.804276]  __bus_probe_device+0x38/0xa4
+[   16.804800]  bus_probe_device_deferred+0x2c/0x80
+[   16.805398]  deferred_probe_work_func+0x90/0xc8
+[   16.805988]  process_one_work+0x180/0x2e0
+[   16.806510]  worker_thread+0x18c/0x300
+[   16.807001]  kthread+0x118/0x124
+[   16.807426]  ret_from_fork+0x10/0x20
+[   16.807892] ---[ end trace 0000000000000000 ]---
+[   16.808639] ------------[ cut here ]------------
+[   16.808666] WARNING: drivers/regulator/core.c:2676 at _regulator_put+0x50/0x60, CPU#0: kworker/u32:0/12
+[   16.810446] Modules linked in:
+[   16.810850] CPU: 0 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   16.812253] Tainted: [W]=WARN
+[   16.812638] Hardware name: MT8797Z/CNZA (DT)
+[   16.813190] Workqueue: events_unbound deferred_probe_work_func
+[   16.813945] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   16.814836] pc : _regulator_put+0x50/0x60
+[   16.815357] lr : regulator_bulk_free+0x50/0x7c
+[   16.815932] sp : ffff800083013780
+[   16.816361] x29: ffff800083013780 x28: 0000000000000000 x27: 0000000000000000
+[   16.817282] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   16.818204] x23: 0000000000000006 x22: ffff0000c08eb3d8 x21: ffff0000c03e9000
+[   16.819125] x20: ffff800082ec77f0 x19: ffff0000c08eb3c0 x18: 00000000ffffffff
+[   16.820046] x17: 6820495344206d6f x16: 7266206863617465 x15: ffff0000c05025d0
+[   16.820966] x14: 0000000000000000 x13: ffff0000c009da10 x12: ffff0000c0502480
+[   16.821887] x11: 0000000000000030 x10: ffff0000c009da18 x9 : ffff0000c009da10
+[   16.822808] x8 : ffff0000c05024a8 x7 : ffff0000c05f9d88 x6 : 0001000000000000
+[   16.823729] x5 : 000000000000003c x4 : ffff8000830136e0 x3 : ffff0000c002ce00
+[   16.824650] x2 : ffff0000c0218000 x1 : 0000000000000001 x0 : ffff0000c03e9000
+[   16.825571] Call trace:
+[   16.825893]  _regulator_put+0x50/0x60 (P)
+[   16.826417]  regulator_bulk_free+0x50/0x7c
+[   16.826951]  devm_regulator_bulk_release+0x1c/0x34
+[   16.827571]  dr_node_release+0x1c/0x28
+[   16.828061]  devres_release_all+0xb0/0x120
+[   16.828595]  device_unbind_cleanup+0x2c/0x84
+[   16.829151]  device_release_driver_internal+0x1fc/0x240
+[   16.829824]  device_release_driver+0x18/0x24
+[   16.830378]  bus_remove_device+0xe4/0x1a0
+[   16.830901]  device_del+0x14c/0x420
+[   16.831357]  device_unregister+0x18/0x40
+[   16.831869]  mipi_dsi_remove_device_fn+0x48/0x60
+[   16.832467]  device_for_each_child+0x68/0xc4
+[   16.833021]  mipi_dsi_host_unregister+0x38/0x78
+[   16.833609]  mtk_dsi_probe+0x548/0x734
+[   16.834099]  platform_probe+0x5c/0xa4
+[   16.834576]  really_probe+0xbc/0x2c0
+[   16.835042]  __driver_probe_device+0x11c/0x184
+[   16.835616]  driver_probe_device+0x3c/0x118
+[   16.836157]  __device_attach_driver+0xb8/0x120
+[   16.836733]  bus_for_each_drv+0x88/0xe8
+[   16.837233]  __device_attach+0xa0/0x198
+[   16.837731]  device_initial_probe+0x50/0x70
+[   16.838273]  __bus_probe_device+0x38/0xa4
+[   16.838796]  bus_probe_device_deferred+0x2c/0x80
+[   16.839395]  deferred_probe_work_func+0x90/0xc8
+[   16.839985]  process_one_work+0x180/0x2e0
+[   16.840508]  worker_thread+0x18c/0x300
+[   16.840997]  kthread+0x118/0x124
+[   16.841422]  ret_from_fork+0x10/0x20
+[   16.841888] ---[ end trace 0000000000000000 ]---
+[   16.842652] ------------[ cut here ]------------
+[   16.842676] WARNING: drivers/regulator/core.c:2676 at _regulator_put+0x50/0x60, CPU#1: kworker/u32:0/12
+[   16.844456] Modules linked in:
+[   16.844861] CPU: 1 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   16.846264] Tainted: [W]=WARN
+[   16.846650] Hardware name: MT8797Z/CNZA (DT)
+[   16.847201] Workqueue: events_unbound deferred_probe_work_func
+[   16.847956] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   16.848846] pc : _regulator_put+0x50/0x60
+[   16.849368] lr : regulator_bulk_free+0x50/0x7c
+[   16.849943] sp : ffff800083013780
+[   16.850371] x29: ffff800083013780 x28: 0000000000000000 x27: 0000000000000000
+[   16.851293] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   16.852214] x23: 0000000000000006 x22: ffff0000c08eb3d8 x21: ffff0000c03e8f00
+[   16.853134] x20: ffff800082ec77f0 x19: ffff0000c08eb3d8 x18: 00000000ffffffff
+[   16.854055] x17: 6820495344206d6f x16: 7266206863617465 x15: ffff0000c0502638
+[   16.854976] x14: 0000000000000000 x13: ffff0000c009da10 x12: ffff0000c0502480
+[   16.855898] x11: 0000000000000030 x10: ffff0000c009da18 x9 : ffff0000c009da10
+[   16.856818] x8 : ffff0000c05024a8 x7 : ffff0000c05f9d88 x6 : 0001000000000000
+[   16.857740] x5 : 000000000000003c x4 : ffff8000830136e0 x3 : ffff0000c03f0a00
+[   16.858660] x2 : ffff0000c0218000 x1 : 0000000000000001 x0 : ffff0000c03e8f00
+[   16.859581] Call trace:
+[   16.859903]  _regulator_put+0x50/0x60 (P)
+[   16.860426]  regulator_bulk_free+0x50/0x7c
+[   16.860960]  devm_regulator_bulk_release+0x1c/0x34
+[   16.861579]  dr_node_release+0x1c/0x28
+[   16.862069]  devres_release_all+0xb0/0x120
+[   16.862604]  device_unbind_cleanup+0x2c/0x84
+[   16.863159]  device_release_driver_internal+0x1fc/0x240
+[   16.863832]  device_release_driver+0x18/0x24
+[   16.864386]  bus_remove_device+0xe4/0x1a0
+[   16.864909]  device_del+0x14c/0x420
+[   16.865365]  device_unregister+0x18/0x40
+[   16.865877]  mipi_dsi_remove_device_fn+0x48/0x60
+[   16.866475]  device_for_each_child+0x68/0xc4
+[   16.867029]  mipi_dsi_host_unregister+0x38/0x78
+[   16.867617]  mtk_dsi_probe+0x548/0x734
+[   16.868107]  platform_probe+0x5c/0xa4
+[   16.868583]  really_probe+0xbc/0x2c0
+[   16.869049]  __driver_probe_device+0x11c/0x184
+[   16.869623]  driver_probe_device+0x3c/0x118
+[   16.870164]  __device_attach_driver+0xb8/0x120
+[   16.870740]  bus_for_each_drv+0x88/0xe8
+[   16.871240]  __device_attach+0xa0/0x198
+[   16.871737]  device_initial_probe+0x50/0x70
+[   16.872280]  __bus_probe_device+0x38/0xa4
+[   16.872803]  bus_probe_device_deferred+0x2c/0x80
+[   16.873402]  deferred_probe_work_func+0x90/0xc8
+[   16.873992]  process_one_work+0x180/0x2e0
+[   16.874515]  worker_thread+0x18c/0x300
+[   16.875006]  kthread+0x118/0x124
+[   16.875430]  ret_from_fork+0x10/0x20
+[   16.875897] ---[ end trace 0000000000000000 ]---
+[   16.879416] panel-retroid-rp4pro 1400e000.dsi.0: panel left on by the bootloader, adopted
+[   16.879943] mediatek-drm mediatek-drm.7.auto: no display OPP table, mmdvfs voting disabled
+[   16.879977] mediatek-drm mediatek-drm.7.auto: bound 14000000.disp_ovl (ops mtk_disp_ovl_component_ops)
+[   16.879999] mediatek-disp-ovl 14001000.disp_ovl: Failed to register component disp_ovl@14001000: -16
+[   16.880020] mediatek-drm mediatek-drm.7.auto: failed to bind 14001000.disp_ovl (ops mtk_disp_ovl_component_ops): -16
+[   16.880094] mediatek-drm mediatek-drm.7.auto: adev bind failed: -16
+[   16.880112] mtk-dsi 1400e000.dsi: Failed to add component: -16
+[   16.880189] ------------[ cut here ]------------
+[   16.880209] WARNING: drivers/gpu/drm/drm_mipi_dsi.c:401 at mipi_dsi_detach+0x44/0x58, CPU#2: kworker/u32:0/12
+[   16.889751] Modules linked in:
+[   16.890155] CPU: 2 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   16.891557] Tainted: [W]=WARN
+[   16.891943] Hardware name: MT8797Z/CNZA (DT)
+[   16.892494] Workqueue: events_unbound deferred_probe_work_func
+[   16.893249] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   16.894138] pc : mipi_dsi_detach+0x44/0x58
+[   16.894672] lr : rp4pro_remove+0x1c/0x58
+[   16.895181] sp : ffff800083013820
+[   16.895610] x29: ffff800083013820 x28: 0000000000000000 x27: 0000000000000000
+[   16.896531] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   16.897452] x23: ffff800082d49dd0 x22: ffff800082d49dd0 x21: 0000000000000000
+[   16.898373] x20: ffff0000c1734500 x19: ffff0000c30f9c08 x18: 0000000000000006
+[   16.899293] x17: 6f5f707369642e30 x16: 3030313030343120 x15: ffff0000c05023d8
+[   16.900214] x14: 0000000000000000 x13: ffff0000c009da10 x12: ffff0000c0502238
+[   16.901134] x11: 0000000000000031 x10: ffff0000c009da18 x9 : ffff0000c009da10
+[   16.902055] x8 : ffff0000c0502260 x7 : ffff0000c009daa8 x6 : 0002000000000000
+[   16.902976] x5 : 0000000000000000 x4 : 0000000000000000 x3 : 0000000000000000
+[   16.903896] x2 : ffff800081ad5f40 x1 : ffff0000c30f9c00 x0 : ffff0000c03a3138
+[   16.904817] Call trace:
+[   16.905139]  mipi_dsi_detach+0x44/0x58 (P)
+[   16.905673]  mipi_dsi_drv_remove+0x20/0x30
+[   16.906206]  device_remove+0x70/0x80
+[   16.906674]  device_release_driver_internal+0x1dc/0x240
+[   16.907348]  device_release_driver+0x18/0x24
+[   16.907902]  bus_remove_device+0xe4/0x1a0
+[   16.908425]  device_del+0x14c/0x420
+[   16.908882]  device_unregister+0x18/0x40
+[   16.909393]  mipi_dsi_remove_device_fn+0x48/0x60
+[   16.909992]  device_for_each_child+0x68/0xc4
+[   16.910545]  mipi_dsi_host_unregister+0x38/0x78
+[   16.911133]  mtk_dsi_probe+0x548/0x734
+[   16.911623]  platform_probe+0x5c/0xa4
+[   16.912100]  really_probe+0xbc/0x2c0
+[   16.912565]  __driver_probe_device+0x11c/0x184
+[   16.913140]  driver_probe_device+0x3c/0x118
+[   16.913681]  __device_attach_driver+0xb8/0x120
+[   16.914257]  bus_for_each_drv+0x88/0xe8
+[   16.914757]  __device_attach+0xa0/0x198
+[   16.915255]  device_initial_probe+0x50/0x70
+[   16.915797]  __bus_probe_device+0x38/0xa4
+[   16.916319]  bus_probe_device_deferred+0x2c/0x80
+[   16.916919]  deferred_probe_work_func+0x90/0xc8
+[   16.917508]  process_one_work+0x180/0x2e0
+[   16.918030]  worker_thread+0x18c/0x300
+[   16.918521]  kthread+0x118/0x124
+[   16.918945]  ret_from_fork+0x10/0x20
+[   16.919411] ---[ end trace 0000000000000000 ]---
+[   16.920025] panel-retroid-rp4pro 1400e000.dsi.0: failed to detach from DSI host: -22
+[   16.920080] ------------[ cut here ]------------
+[   16.920099] WARNING: drivers/regulator/core.c:2676 at _regulator_put+0x50/0x60, CPU#2: kworker/u32:0/12
+[   16.923345] Modules linked in:
+[   16.923748] CPU: 2 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   16.925151] Tainted: [W]=WARN
+[   16.925536] Hardware name: MT8797Z/CNZA (DT)
+[   16.926087] Workqueue: events_unbound deferred_probe_work_func
+[   16.926841] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   16.927732] pc : _regulator_put+0x50/0x60
+[   16.928254] lr : regulator_bulk_free+0x50/0x7c
+[   16.928829] sp : ffff800083013780
+[   16.929258] x29: ffff800083013780 x28: 0000000000000000 x27: 0000000000000000
+[   16.930179] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   16.931100] x23: 0000000000000006 x22: ffff0000c17345d8 x21: ffff0000c03e8c00
+[   16.932021] x20: ffff800082ec77f0 x19: ffff0000c1734590 x18: 0000000000000006
+[   16.932942] x17: 6820495344206d6f x16: 7266206863617465 x15: 64206f742064656c
+[   16.933863] x14: 696166203a302e69 x13: 32322d203a74736f x12: 0000000000000000
+[   16.934783] x11: 0000000000000040 x10: ffff0000c0aacda0 x9 : ffff0000c0aacd98
+[   16.935704] x8 : ffff0000c04a66f0 x7 : 0000000000000002 x6 : fffffffffffffe78
+[   16.936625] x5 : 000000000000003c x4 : ffff800083013780 x3 : ffff0000c03f3a00
+[   16.937546] x2 : ffff0000c0218000 x1 : 0000000000000001 x0 : ffff0000c03e8c00
+[   16.938466] Call trace:
+[   16.938788]  _regulator_put+0x50/0x60 (P)
+[   16.939312]  regulator_bulk_free+0x50/0x7c
+[   16.939846]  devm_regulator_bulk_release+0x1c/0x34
+[   16.940466]  dr_node_release+0x1c/0x28
+[   16.940956]  devres_release_all+0xb0/0x120
+[   16.941489]  device_unbind_cleanup+0x2c/0x84
+[   16.942045]  device_release_driver_internal+0x1fc/0x240
+[   16.942718]  device_release_driver+0x18/0x24
+[   16.943272]  bus_remove_device+0xe4/0x1a0
+[   16.943794]  device_del+0x14c/0x420
+[   16.944250]  device_unregister+0x18/0x40
+[   16.944762]  mipi_dsi_remove_device_fn+0x48/0x60
+[   16.945360]  device_for_each_child+0x68/0xc4
+[   16.945915]  mipi_dsi_host_unregister+0x38/0x78
+[   16.946502]  mtk_dsi_probe+0x548/0x734
+[   16.946991]  platform_probe+0x5c/0xa4
+[   16.947469]  really_probe+0xbc/0x2c0
+[   16.947935]  __driver_probe_device+0x11c/0x184
+[   16.948509]  driver_probe_device+0x3c/0x118
+[   16.949050]  __device_attach_driver+0xb8/0x120
+[   16.949626]  bus_for_each_drv+0x88/0xe8
+[   16.950125]  __device_attach+0xa0/0x198
+[   16.950624]  device_initial_probe+0x50/0x70
+[   16.951165]  __bus_probe_device+0x38/0xa4
+[   16.951688]  bus_probe_device_deferred+0x2c/0x80
+[   16.952288]  deferred_probe_work_func+0x90/0xc8
+[   16.952877]  process_one_work+0x180/0x2e0
+[   16.953400]  worker_thread+0x18c/0x300
+[   16.953891]  kthread+0x118/0x124
+[   16.954315]  ret_from_fork+0x10/0x20
+[   16.954782] ---[ end trace 0000000000000000 ]---
+[   16.955555] ------------[ cut here ]------------
+[   16.955578] WARNING: drivers/regulator/core.c:2676 at _regulator_put+0x50/0x60, CPU#2: kworker/u32:0/12
+[   16.957358] Modules linked in:
+[   16.957761] CPU: 2 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   16.959164] Tainted: [W]=WARN
+[   16.959550] Hardware name: MT8797Z/CNZA (DT)
+[   16.960101] Workqueue: events_unbound deferred_probe_work_func
+[   16.960856] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   16.961746] pc : _regulator_put+0x50/0x60
+[   16.962268] lr : regulator_bulk_free+0x50/0x7c
+[   16.962842] sp : ffff800083013780
+[   16.963271] x29: ffff800083013780 x28: 0000000000000000 x27: 0000000000000000
+[   16.964193] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   16.965115] x23: 0000000000000006 x22: ffff0000c17345d8 x21: ffff0000c03e8b40
+[   16.966036] x20: ffff800082ec77f0 x19: ffff0000c17345a8 x18: 00000000ffffffff
+[   16.966956] x17: 6820495344206d6f x16: 7266206863617465 x15: ffff0000c05023e0
+[   16.967877] x14: 0000000000000000 x13: ffff0000c009da10 x12: ffff0000c0502238
+[   16.968798] x11: 0000000000000031 x10: ffff0000c009da18 x9 : ffff0000c009da10
+[   16.969719] x8 : ffff0000c0502260 x7 : ffff0000c05f9d88 x6 : 0002000000000000
+[   16.970640] x5 : 000000000000003c x4 : ffff8000830136e0 x3 : ffff0000c0009400
+[   16.971560] x2 : ffff0000c0218000 x1 : 0000000000000001 x0 : ffff0000c03e8b40
+[   16.972481] Call trace:
+[   16.972803]  _regulator_put+0x50/0x60 (P)
+[   16.973327]  regulator_bulk_free+0x50/0x7c
+[   16.973861]  devm_regulator_bulk_release+0x1c/0x34
+[   16.974480]  dr_node_release+0x1c/0x28
+[   16.974969]  devres_release_all+0xb0/0x120
+[   16.975504]  device_unbind_cleanup+0x2c/0x84
+[   16.976059]  device_release_driver_internal+0x1fc/0x240
+[   16.976732]  device_release_driver+0x18/0x24
+[   16.977286]  bus_remove_device+0xe4/0x1a0
+[   16.977809]  device_del+0x14c/0x420
+[   16.978265]  device_unregister+0x18/0x40
+[   16.978777]  mipi_dsi_remove_device_fn+0x48/0x60
+[   16.979375]  device_for_each_child+0x68/0xc4
+[   16.979929]  mipi_dsi_host_unregister+0x38/0x78
+[   16.980517]  mtk_dsi_probe+0x548/0x734
+[   16.981006]  platform_probe+0x5c/0xa4
+[   16.981482]  really_probe+0xbc/0x2c0
+[   16.981947]  __driver_probe_device+0x11c/0x184
+[   16.982521]  driver_probe_device+0x3c/0x118
+[   16.983063]  __device_attach_driver+0xb8/0x120
+[   16.983638]  bus_for_each_drv+0x88/0xe8
+[   16.984138]  __device_attach+0xa0/0x198
+[   16.984637]  device_initial_probe+0x50/0x70
+[   16.985179]  __bus_probe_device+0x38/0xa4
+[   16.985701]  bus_probe_device_deferred+0x2c/0x80
+[   16.986301]  deferred_probe_work_func+0x90/0xc8
+[   16.986891]  process_one_work+0x180/0x2e0
+[   16.987414]  worker_thread+0x18c/0x300
+[   16.987905]  kthread+0x118/0x124
+[   16.988330]  ret_from_fork+0x10/0x20
+[   16.988797] ---[ end trace 0000000000000000 ]---
+[   16.989530] ------------[ cut here ]------------
+[   16.989555] WARNING: drivers/regulator/core.c:2676 at _regulator_put+0x50/0x60, CPU#0: kworker/u32:0/12
+[   16.991335] Modules linked in:
+[   16.991738] CPU: 0 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   16.993141] Tainted: [W]=WARN
+[   16.993527] Hardware name: MT8797Z/CNZA (DT)
+[   16.994078] Workqueue: events_unbound deferred_probe_work_func
+[   16.994833] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   16.995723] pc : _regulator_put+0x50/0x60
+[   16.996245] lr : regulator_bulk_free+0x50/0x7c
+[   16.996820] sp : ffff800083013780
+[   16.997249] x29: ffff800083013780 x28: 0000000000000000 x27: 0000000000000000
+[   16.998170] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   16.999091] x23: 0000000000000006 x22: ffff0000c17345d8 x21: ffff0000c03e8a80
+[   17.000012] x20: ffff800082ec77f0 x19: ffff0000c17345c0 x18: 00000000ffffffff
+[   17.000933] x17: 6820495344206d6f x16: 7266206863617465 x15: ffff0000c0502448
+[   17.001853] x14: 0000000000000000 x13: ffff0000c009da10 x12: ffff0000c0502238
+[   17.002774] x11: 0000000000000031 x10: ffff0000c009da18 x9 : ffff0000c009da10
+[   17.003695] x8 : ffff0000c0502260 x7 : ffff0000c05f9d88 x6 : 0002000000000000
+[   17.004616] x5 : 000000000000003c x4 : ffff8000830136e0 x3 : ffff0000c002ce00
+[   17.005537] x2 : ffff0000c0218000 x1 : 0000000000000001 x0 : ffff0000c03e8a80
+[   17.006457] Call trace:
+[   17.006780]  _regulator_put+0x50/0x60 (P)
+[   17.007303]  regulator_bulk_free+0x50/0x7c
+[   17.007837]  devm_regulator_bulk_release+0x1c/0x34
+[   17.008457]  dr_node_release+0x1c/0x28
+[   17.008948]  devres_release_all+0xb0/0x120
+[   17.009482]  device_unbind_cleanup+0x2c/0x84
+[   17.010037]  device_release_driver_internal+0x1fc/0x240
+[   17.010710]  device_release_driver+0x18/0x24
+[   17.011264]  bus_remove_device+0xe4/0x1a0
+[   17.011787]  device_del+0x14c/0x420
+[   17.012243]  device_unregister+0x18/0x40
+[   17.012755]  mipi_dsi_remove_device_fn+0x48/0x60
+[   17.013353]  device_for_each_child+0x68/0xc4
+[   17.013907]  mipi_dsi_host_unregister+0x38/0x78
+[   17.014495]  mtk_dsi_probe+0x548/0x734
+[   17.014983]  platform_probe+0x5c/0xa4
+[   17.015460]  really_probe+0xbc/0x2c0
+[   17.015926]  __driver_probe_device+0x11c/0x184
+[   17.016501]  driver_probe_device+0x3c/0x118
+[   17.017042]  __device_attach_driver+0xb8/0x120
+[   17.017617]  bus_for_each_drv+0x88/0xe8
+[   17.018117]  __device_attach+0xa0/0x198
+[   17.018616]  device_initial_probe+0x50/0x70
+[   17.019157]  __bus_probe_device+0x38/0xa4
+[   17.019680]  bus_probe_device_deferred+0x2c/0x80
+[   17.020280]  deferred_probe_work_func+0x90/0xc8
+[   17.020870]  process_one_work+0x180/0x2e0
+[   17.021393]  worker_thread+0x18c/0x300
+[   17.021884]  kthread+0x118/0x124
+[   17.022308]  ret_from_fork+0x10/0x20
+[   17.022775] ---[ end trace 0000000000000000 ]---
+[   17.023551] ------------[ cut here ]------------
+[   17.023575] WARNING: drivers/regulator/core.c:2676 at _regulator_put+0x50/0x60, CPU#2: kworker/u32:0/12
+[   17.025354] Modules linked in:
+[   17.025757] CPU: 2 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   17.027160] Tainted: [W]=WARN
+[   17.027546] Hardware name: MT8797Z/CNZA (DT)
+[   17.028097] Workqueue: events_unbound deferred_probe_work_func
+[   17.028851] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   17.029741] pc : _regulator_put+0x50/0x60
+[   17.030263] lr : regulator_bulk_free+0x50/0x7c
+[   17.030838] sp : ffff800083013780
+[   17.031267] x29: ffff800083013780 x28: 0000000000000000 x27: 0000000000000000
+[   17.032188] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   17.033109] x23: 0000000000000006 x22: ffff0000c17345d8 x21: ffff0000c03e89c0
+[   17.034030] x20: ffff800082ec77f0 x19: ffff0000c17345d8 x18: 00000000ffffffff
+[   17.034951] x17: 6820495344206d6f x16: 7266206863617465 x15: ffff0000c2227738
+[   17.035872] x14: 0000000000000000 x13: ffff0000c009da10 x12: ffff0000c22276c0
+[   17.036792] x11: 0000000000000032 x10: ffff0000c009da18 x9 : ffff0000c009da10
+[   17.037713] x8 : ffff0000c22276e8 x7 : ffff0000c05f9d88 x6 : 0004000000000000
+[   17.038634] x5 : 000000000000003c x4 : ffff8000830136e0 x3 : ffff0000c0009400
+[   17.039555] x2 : ffff0000c0218000 x1 : 0000000000000001 x0 : ffff0000c03e89c0
+[   17.040476] Call trace:
+[   17.040798]  _regulator_put+0x50/0x60 (P)
+[   17.041322]  regulator_bulk_free+0x50/0x7c
+[   17.041856]  devm_regulator_bulk_release+0x1c/0x34
+[   17.042476]  dr_node_release+0x1c/0x28
+[   17.042966]  devres_release_all+0xb0/0x120
+[   17.043501]  device_unbind_cleanup+0x2c/0x84
+[   17.044056]  device_release_driver_internal+0x1fc/0x240
+[   17.044729]  device_release_driver+0x18/0x24
+[   17.045283]  bus_remove_device+0xe4/0x1a0
+[   17.045805]  device_del+0x14c/0x420
+[   17.046261]  device_unregister+0x18/0x40
+[   17.046773]  mipi_dsi_remove_device_fn+0x48/0x60
+[   17.047372]  device_for_each_child+0x68/0xc4
+[   17.047926]  mipi_dsi_host_unregister+0x38/0x78
+[   17.048514]  mtk_dsi_probe+0x548/0x734
+[   17.049002]  platform_probe+0x5c/0xa4
+[   17.049480]  really_probe+0xbc/0x2c0
+[   17.049946]  __driver_probe_device+0x11c/0x184
+[   17.050520]  driver_probe_device+0x3c/0x118
+[   17.051061]  __device_attach_driver+0xb8/0x120
+[   17.051637]  bus_for_each_drv+0x88/0xe8
+[   17.052137]  __device_attach+0xa0/0x198
+[   17.052635]  device_initial_probe+0x50/0x70
+[   17.053178]  __bus_probe_device+0x38/0xa4
+[   17.053700]  bus_probe_device_deferred+0x2c/0x80
+[   17.054300]  deferred_probe_work_func+0x90/0xc8
+[   17.054889]  process_one_work+0x180/0x2e0
+[   17.055412]  worker_thread+0x18c/0x300
+[   17.055903]  kthread+0x118/0x124
+[   17.056327]  ret_from_fork+0x10/0x20
+[   17.056793] ---[ end trace 0000000000000000 ]---
+[   17.059939] panel-retroid-rp4pro 1400e000.dsi.0: panel left on by the bootloader, adopted
+[   17.060428] mediatek-drm mediatek-drm.7.auto: no display OPP table, mmdvfs voting disabled
+[   17.060461] mediatek-drm mediatek-drm.7.auto: bound 14000000.disp_ovl (ops mtk_disp_ovl_component_ops)
+[   17.060483] mediatek-disp-ovl 14001000.disp_ovl: Failed to register component disp_ovl@14001000: -16
+[   17.060504] mediatek-drm mediatek-drm.7.auto: failed to bind 14001000.disp_ovl (ops mtk_disp_ovl_component_ops): -16
+[   17.060576] mediatek-drm mediatek-drm.7.auto: adev bind failed: -16
+[   17.060594] mtk-dsi 1400e000.dsi: Failed to add component: -16
+[   17.060670] ------------[ cut here ]------------
+[   17.060690] WARNING: drivers/gpu/drm/drm_mipi_dsi.c:401 at mipi_dsi_detach+0x44/0x58, CPU#1: kworker/u32:0/12
+[   17.069738] Modules linked in:
+[   17.070141] CPU: 1 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   17.071544] Tainted: [W]=WARN
+[   17.071929] Hardware name: MT8797Z/CNZA (DT)
+[   17.072481] Workqueue: events_unbound deferred_probe_work_func
+[   17.073235] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   17.074126] pc : mipi_dsi_detach+0x44/0x58
+[   17.074659] lr : rp4pro_remove+0x1c/0x58
+[   17.075168] sp : ffff800083013820
+[   17.075597] x29: ffff800083013820 x28: 0000000000000000 x27: 0000000000000000
+[   17.076518] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   17.077440] x23: ffff800082d49dd0 x22: ffff800082d49dd0 x21: 0000000000000000
+[   17.078361] x20: ffff0000c1734200 x19: ffff0000c435cc08 x18: 0000000000000006
+[   17.079282] x17: 6f5f707369642e30 x16: 3030313030343120 x15: ffff0000c05028e8
+[   17.080202] x14: 0000000000000000 x13: ffff0000c009da10 x12: ffff0000c05026c8
+[   17.081123] x11: 0000000000000032 x10: ffff0000c009da18 x9 : ffff0000c009da10
+[   17.082044] x8 : ffff0000c05026f0 x7 : ffff0000c009daa8 x6 : 0004000000000000
+[   17.082965] x5 : 0000000000000000 x4 : 0000000000000000 x3 : 0000000000000000
+[   17.083885] x2 : ffff800081ad5f40 x1 : ffff0000c435cc00 x0 : ffff0000c03a3138
+[   17.084807] Call trace:
+[   17.085129]  mipi_dsi_detach+0x44/0x58 (P)
+[   17.085662]  mipi_dsi_drv_remove+0x20/0x30
+[   17.086195]  device_remove+0x70/0x80
+[   17.086664]  device_release_driver_internal+0x1dc/0x240
+[   17.087337]  device_release_driver+0x18/0x24
+[   17.087891]  bus_remove_device+0xe4/0x1a0
+[   17.088413]  device_del+0x14c/0x420
+[   17.088870]  device_unregister+0x18/0x40
+[   17.089381]  mipi_dsi_remove_device_fn+0x48/0x60
+[   17.089979]  device_for_each_child+0x68/0xc4
+[   17.090533]  mipi_dsi_host_unregister+0x38/0x78
+[   17.091120]  mtk_dsi_probe+0x548/0x734
+[   17.091609]  platform_probe+0x5c/0xa4
+[   17.092086]  really_probe+0xbc/0x2c0
+[   17.092552]  __driver_probe_device+0x11c/0x184
+[   17.093127]  driver_probe_device+0x3c/0x118
+[   17.093669]  __device_attach_driver+0xb8/0x120
+[   17.094245]  bus_for_each_drv+0x88/0xe8
+[   17.094744]  __device_attach+0xa0/0x198
+[   17.095243]  device_initial_probe+0x50/0x70
+[   17.095785]  __bus_probe_device+0x38/0xa4
+[   17.096307]  bus_probe_device_deferred+0x2c/0x80
+[   17.096907]  deferred_probe_work_func+0x90/0xc8
+[   17.097497]  process_one_work+0x180/0x2e0
+[   17.098019]  worker_thread+0x18c/0x300
+[   17.098511]  kthread+0x118/0x124
+[   17.098935]  ret_from_fork+0x10/0x20
+[   17.099401] ---[ end trace 0000000000000000 ]---
+[   17.100015] panel-retroid-rp4pro 1400e000.dsi.0: failed to detach from DSI host: -22
+[   17.100069] ------------[ cut here ]------------
+[   17.100089] WARNING: drivers/regulator/core.c:2676 at _regulator_put+0x50/0x60, CPU#1: kworker/u32:0/12
+[   17.103333] Modules linked in:
+[   17.103737] CPU: 1 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   17.105140] Tainted: [W]=WARN
+[   17.105525] Hardware name: MT8797Z/CNZA (DT)
+[   17.106076] Workqueue: events_unbound deferred_probe_work_func
+[   17.106831] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   17.107722] pc : _regulator_put+0x50/0x60
+[   17.108243] lr : regulator_bulk_free+0x50/0x7c
+[   17.108817] sp : ffff800083013780
+[   17.109246] x29: ffff800083013780 x28: 0000000000000000 x27: 0000000000000000
+[   17.110168] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   17.111089] x23: 0000000000000006 x22: ffff0000c17342d8 x21: ffff0000c16d4600
+[   17.112010] x20: ffff800082ec77f0 x19: ffff0000c1734290 x18: 0000000000000006
+[   17.112931] x17: 6820495344206d6f x16: 7266206863617465 x15: 64206f742064656c
+[   17.113852] x14: 696166203a302e69 x13: 32322d203a74736f x12: 0000000000000000
+[   17.114773] x11: 0000000000000040 x10: ffff0000c0aacda0 x9 : ffff0000c0aacd98
+[   17.115694] x8 : ffff0000c04a66f0 x7 : 0000000000000002 x6 : fffffffffffffe7c
+[   17.116615] x5 : 000000000000003c x4 : ffff800083013780 x3 : ffff0000c309b400
+[   17.117536] x2 : ffff0000c0218000 x1 : 0000000000000001 x0 : ffff0000c16d4600
+[   17.118457] Call trace:
+[   17.118779]  _regulator_put+0x50/0x60 (P)
+[   17.119303]  regulator_bulk_free+0x50/0x7c
+[   17.119837]  devm_regulator_bulk_release+0x1c/0x34
+[   17.120457]  dr_node_release+0x1c/0x28
+[   17.120947]  devres_release_all+0xb0/0x120
+[   17.121482]  device_unbind_cleanup+0x2c/0x84
+[   17.122037]  device_release_driver_internal+0x1fc/0x240
+[   17.122710]  device_release_driver+0x18/0x24
+[   17.123264]  bus_remove_device+0xe4/0x1a0
+[   17.123787]  device_del+0x14c/0x420
+[   17.124243]  device_unregister+0x18/0x40
+[   17.124754]  mipi_dsi_remove_device_fn+0x48/0x60
+[   17.125352]  device_for_each_child+0x68/0xc4
+[   17.125907]  mipi_dsi_host_unregister+0x38/0x78
+[   17.126494]  mtk_dsi_probe+0x548/0x734
+[   17.126983]  platform_probe+0x5c/0xa4
+[   17.127461]  really_probe+0xbc/0x2c0
+[   17.127927]  __driver_probe_device+0x11c/0x184
+[   17.128501]  driver_probe_device+0x3c/0x118
+[   17.129042]  __device_attach_driver+0xb8/0x120
+[   17.129618]  bus_for_each_drv+0x88/0xe8
+[   17.130117]  __device_attach+0xa0/0x198
+[   17.130616]  device_initial_probe+0x50/0x70
+[   17.131158]  __bus_probe_device+0x38/0xa4
+[   17.131681]  bus_probe_device_deferred+0x2c/0x80
+[   17.132280]  deferred_probe_work_func+0x90/0xc8
+[   17.132869]  process_one_work+0x180/0x2e0
+[   17.133391]  worker_thread+0x18c/0x300
+[   17.133882]  kthread+0x118/0x124
+[   17.134307]  ret_from_fork+0x10/0x20
+[   17.134773] ---[ end trace 0000000000000000 ]---
+[   17.135536] ------------[ cut here ]------------
+[   17.135558] WARNING: drivers/regulator/core.c:2676 at _regulator_put+0x50/0x60, CPU#1: kworker/u32:0/12
+[   17.137337] Modules linked in:
+[   17.137740] CPU: 1 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   17.139143] Tainted: [W]=WARN
+[   17.139528] Hardware name: MT8797Z/CNZA (DT)
+[   17.140079] Workqueue: events_unbound deferred_probe_work_func
+[   17.140833] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   17.141723] pc : _regulator_put+0x50/0x60
+[   17.142245] lr : regulator_bulk_free+0x50/0x7c
+[   17.142819] sp : ffff800083013780
+[   17.143248] x29: ffff800083013780 x28: 0000000000000000 x27: 0000000000000000
+[   17.144170] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   17.145091] x23: 0000000000000006 x22: ffff0000c17342d8 x21: ffff0000c16d4540
+[   17.146012] x20: ffff800082ec77f0 x19: ffff0000c17342a8 x18: 00000000ffffffff
+[   17.146933] x17: 6820495344206d6f x16: 7266206863617465 x15: ffff0000c05024a8
+[   17.147854] x14: 0000000000000000 x13: ffff0000c009da10 x12: ffff0000c0502480
+[   17.148775] x11: 0000000000000033 x10: ffff0000c009da18 x9 : ffff0000c009da10
+[   17.149696] x8 : ffff0000c05024a8 x7 : ffff0000c05f9d88 x6 : 0008000000000000
+[   17.150617] x5 : 000000000000003c x4 : ffff8000830136e0 x3 : ffff0000c03f0a00
+[   17.151538] x2 : ffff0000c0218000 x1 : 0000000000000001 x0 : ffff0000c16d4540
+[   17.152458] Call trace:
+[   17.152781]  _regulator_put+0x50/0x60 (P)
+[   17.153305]  regulator_bulk_free+0x50/0x7c
+[   17.153839]  devm_regulator_bulk_release+0x1c/0x34
+[   17.154459]  dr_node_release+0x1c/0x28
+[   17.154949]  devres_release_all+0xb0/0x120
+[   17.155484]  device_unbind_cleanup+0x2c/0x84
+[   17.156039]  device_release_driver_internal+0x1fc/0x240
+[   17.156711]  device_release_driver+0x18/0x24
+[   17.157265]  bus_remove_device+0xe4/0x1a0
+[   17.157787]  device_del+0x14c/0x420
+[   17.158243]  device_unregister+0x18/0x40
+[   17.158754]  mipi_dsi_remove_device_fn+0x48/0x60
+[   17.159352]  device_for_each_child+0x68/0xc4
+[   17.159907]  mipi_dsi_host_unregister+0x38/0x78
+[   17.160495]  mtk_dsi_probe+0x548/0x734
+[   17.160984]  platform_probe+0x5c/0xa4
+[   17.161461]  really_probe+0xbc/0x2c0
+[   17.161927]  __driver_probe_device+0x11c/0x184
+[   17.162502]  driver_probe_device+0x3c/0x118
+[   17.163043]  __device_attach_driver+0xb8/0x120
+[   17.163618]  bus_for_each_drv+0x88/0xe8
+[   17.164119]  __device_attach+0xa0/0x198
+[   17.164616]  device_initial_probe+0x50/0x70
+[   17.165159]  __bus_probe_device+0x38/0xa4
+[   17.165683]  bus_probe_device_deferred+0x2c/0x80
+[   17.166282]  deferred_probe_work_func+0x90/0xc8
+[   17.166870]  process_one_work+0x180/0x2e0
+[   17.167393]  worker_thread+0x18c/0x300
+[   17.167884]  kthread+0x118/0x124
+[   17.168308]  ret_from_fork+0x10/0x20
+[   17.168775] ---[ end trace 0000000000000000 ]---
+[   17.169529] ------------[ cut here ]------------
+[   17.169555] WARNING: drivers/regulator/core.c:2676 at _regulator_put+0x50/0x60, CPU#2: kworker/u32:0/12
+[   17.171334] Modules linked in:
+[   17.171737] CPU: 2 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   17.173140] Tainted: [W]=WARN
+[   17.173525] Hardware name: MT8797Z/CNZA (DT)
+[   17.174077] Workqueue: events_unbound deferred_probe_work_func
+[   17.174832] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   17.175722] pc : _regulator_put+0x50/0x60
+[   17.176244] lr : regulator_bulk_free+0x50/0x7c
+[   17.176818] sp : ffff800083013780
+[   17.177247] x29: ffff800083013780 x28: 0000000000000000 x27: 0000000000000000
+[   17.178168] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   17.179089] x23: 0000000000000006 x22: ffff0000c17342d8 x21: ffff0000c16d4b40
+[   17.180011] x20: ffff800082ec77f0 x19: ffff0000c17342c0 x18: 00000000ffffffff
+[   17.180933] x17: 6820495344206d6f x16: 7266206863617465 x15: ffff0000c0502510
+[   17.181853] x14: 0000000000000000 x13: ffff0000c009da10 x12: ffff0000c0502480
+[   17.182774] x11: 0000000000000033 x10: ffff0000c009da18 x9 : ffff0000c009da10
+[   17.183695] x8 : ffff0000c05024a8 x7 : ffff0000c05f9d88 x6 : 0008000000000000
+[   17.184616] x5 : 000000000000003c x4 : ffff8000830136e0 x3 : ffff0000c0009400
+[   17.185537] x2 : ffff0000c0218000 x1 : 0000000000000001 x0 : ffff0000c16d4b40
+[   17.186458] Call trace:
+[   17.186780]  _regulator_put+0x50/0x60 (P)
+[   17.187304]  regulator_bulk_free+0x50/0x7c
+[   17.187838]  devm_regulator_bulk_release+0x1c/0x34
+[   17.188458]  dr_node_release+0x1c/0x28
+[   17.188948]  devres_release_all+0xb0/0x120
+[   17.189481]  device_unbind_cleanup+0x2c/0x84
+[   17.190037]  device_release_driver_internal+0x1fc/0x240
+[   17.190710]  device_release_driver+0x18/0x24
+[   17.191264]  bus_remove_device+0xe4/0x1a0
+[   17.191787]  device_del+0x14c/0x420
+[   17.192243]  device_unregister+0x18/0x40
+[   17.192755]  mipi_dsi_remove_device_fn+0x48/0x60
+[   17.193353]  device_for_each_child+0x68/0xc4
+[   17.193908]  mipi_dsi_host_unregister+0x38/0x78
+[   17.194496]  mtk_dsi_probe+0x548/0x734
+[   17.194985]  platform_probe+0x5c/0xa4
+[   17.195462]  really_probe+0xbc/0x2c0
+[   17.195928]  __driver_probe_device+0x11c/0x184
+[   17.196503]  driver_probe_device+0x3c/0x118
+[   17.197045]  __device_attach_driver+0xb8/0x120
+[   17.197621]  bus_for_each_drv+0x88/0xe8
+[   17.198121]  __device_attach+0xa0/0x198
+[   17.198619]  device_initial_probe+0x50/0x70
+[   17.199161]  __bus_probe_device+0x38/0xa4
+[   17.199683]  bus_probe_device_deferred+0x2c/0x80
+[   17.200283]  deferred_probe_work_func+0x90/0xc8
+[   17.200873]  process_one_work+0x180/0x2e0
+[   17.201396]  worker_thread+0x18c/0x300
+[   17.201887]  kthread+0x118/0x124
+[   17.202311]  ret_from_fork+0x10/0x20
+[   17.202777] ---[ end trace 0000000000000000 ]---
+[   17.203512] ------------[ cut here ]------------
+[   17.203538] WARNING: drivers/regulator/core.c:2676 at _regulator_put+0x50/0x60, CPU#0: kworker/u32:0/12
+[   17.205317] Modules linked in:
+[   17.205720] CPU: 0 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   17.207123] Tainted: [W]=WARN
+[   17.207508] Hardware name: MT8797Z/CNZA (DT)
+[   17.208060] Workqueue: events_unbound deferred_probe_work_func
+[   17.208815] pstate: 80400005 (Nzcv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   17.209705] pc : _regulator_put+0x50/0x60
+[   17.210227] lr : regulator_bulk_free+0x50/0x7c
+[   17.210801] sp : ffff800083013780
+[   17.211230] x29: ffff800083013780 x28: 0000000000000000 x27: 0000000000000000
+[   17.212152] x26: ffff800082f47168 x25: ffff800081ae6f10 x24: 0000000000000090
+[   17.213074] x23: 0000000000000006 x22: ffff0000c17342d8 x21: ffff0000c16d4a80
+[   17.213995] x20: ffff800082ec77f0 x19: ffff0000c17342d8 x18: 00000000ffffffff
+[   17.214916] x17: 6820495344206d6f x16: 7266206863617465 x15: ffff0000c0502578
+[   17.215836] x14: 0000000000000000 x13: ffff0000c009da10 x12: ffff0000c0502480
+[   17.216757] x11: 0000000000000033 x10: ffff0000c009da18 x9 : ffff0000c009da10
+[   17.217678] x8 : ffff0000c05024a8 x7 : ffff0000c05f9d88 x6 : 0008000000000000
+[   17.218600] x5 : 000000000000003c x4 : ffff8000830136e0 x3 : ffff0000c002ce00
+[   17.219521] x2 : ffff0000c0218000 x1 : 0000000000000001 x0 : ffff0000c16d4a80
+[   17.220441] Call trace:
+[   17.220764]  _regulator_put+0x50/0x60 (P)
+[   17.221287]  regulator_bulk_free+0x50/0x7c
+[   17.221821]  devm_regulator_bulk_release+0x1c/0x34
+[   17.222441]  dr_node_release+0x1c/0x28
+[   17.222932]  devres_release_all+0xb0/0x120
+[   17.223466]  device_unbind_cleanup+0x2c/0x84
+[   17.224021]  device_release_driver_internal+0x1fc/0x240
+[   17.224694]  device_release_driver+0x18/0x24
+[   17.225248]  bus_remove_device+0xe4/0x1a0
+[   17.225771]  device_del+0x14c/0x420
+[   17.226227]  device_unregister+0x18/0x40
+[   17.226739]  mipi_dsi_remove_device_fn+0x48/0x60
+[   17.227337]  device_for_each_child+0x68/0xc4
+[   17.227892]  mipi_dsi_host_unregister+0x38/0x78
+[   17.228479]  mtk_dsi_probe+0x548/0x734
+[   17.228968]  platform_probe+0x5c/0xa4
+[   17.229445]  really_probe+0xbc/0x2c0
+[   17.229911]  __driver_probe_device+0x11c/0x184
+[   17.230485]  driver_probe_device+0x3c/0x118
+[   17.231026]  __device_attach_driver+0xb8/0x120
+[   17.231602]  bus_for_each_drv+0x88/0xe8
+[   17.232102]  __device_attach+0xa0/0x198
+[   17.232601]  device_initial_probe+0x50/0x70
+[   17.233143]  __bus_probe_device+0x38/0xa4
+[   17.233665]  bus_probe_device_deferred+0x2c/0x80
+[   17.234265]  deferred_probe_work_func+0x90/0xc8
+[   17.234854]  process_one_work+0x180/0x2e0
+[   17.235377]  worker_thread+0x18c/0x300
+[   17.235868]  kthread+0x118/0x124
+[   17.236292]  ret_from_fork+0x10/0x20
+[   17.236760] ---[ end trace 0000000000000000 ]---
+[   17.239905] panel-retroid-rp4pro 1400e000.dsi.0: panel left on by the bootloader, adopted
+[   17.240027] Unable to handle kernel paging request at virtual address fffffffffffffff0
+[   17.240046] Mem abort info:
+[   17.240057]   ESR = 0x0000000096000006
+[   17.240070]   EC = 0x25: DABT (current EL), IL = 32 bits
+[   17.240084]   SET = 0, FnV = 0
+[   17.240095]   EA = 0, S1PTW = 0
+[   17.240107]   FSC = 0x06: level 2 translation fault
+[   17.240119] Data abort info:
+[   17.240130]   ISV = 0, ISS = 0x00000006, ISS2 = 0x00000000
+[   17.240144]   CM = 0, WnR = 0, TnD = 0, TagAccess = 0
+[   17.240157]   GCS = 0, Overlay = 0, DirtyBit = 0
+[   17.240170] swapper pgtable: 4k pages, 48-bit VAs, pgdp=00000000423e4000
+[   17.240184] [fffffffffffffff0] pgd=0000000000000000, p4d=0000000042f8c403, pud=0000000042f8d403, pmd=0000000000000000
+[   17.240218] Internal error: Oops: 0000000096000006 [#1]  SMP
+[   17.250269] Modules linked in:
+[   17.250671] CPU: 2 UID: 0 PID: 12 Comm: kworker/u32:0 Tainted: G        W           7.3.4-rp4pro-ga090e0c44541 #1 PREEMPT 
+[   17.252074] Tainted: [W]=WARN
+[   17.252459] Hardware name: MT8797Z/CNZA (DT)
+[   17.253011] Workqueue: events_unbound deferred_probe_work_func
+[   17.253765] pstate: a0400005 (NzCv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[   17.254656] pc : find_panel_ext+0x54/0xa4
+[   17.255175] lr : find_panel_ext+0x28/0xa4
+[   17.255693] sp : ffff800083013a30
+[   17.256122] x29: ffff800083013a30 x28: 0000000000000000 x27: 0000000000000000
+[   17.257043] x26: ffff0000c005ac28 x25: ffff0001fefcb580 x24: ffff0000c03a3138
+[   17.257964] x23: ffff800082f49000 x22: ffff0000c0d54000 x21: ffff800082f4b1e0
+[   17.258885] x20: ffff0000c08eb400 x19: fffffffffffffff0 x18: 00000000ffffffff
+[   17.259806] x17: 6f6c746f6f622065 x16: 6874207962206e6f x15: ffff0000c1ce932a
+[   17.260727] x14: ffffffffffffffff x13: 0000000000000000 x12: 000000000000000c
+[   17.261649] x11: 0101010101010101 x10: 00000000001c5010 x9 : 0000000000000003
+[   17.262569] x8 : 0101010101010101 x7 : 7f7f7f7f7f7f7f7f x6 : 1d150c11f5f38080
+[   17.263490] x5 : 00007375110c151d x4 : 8080808000000000 x3 : 9ba30ba3ab980000
+[   17.264411] x2 : ffff0000c0218000 x1 : 0000000000000000 x0 : ffff800082d492b0
+[   17.265332] Call trace:
+[   17.265653]  find_panel_ext+0x54/0xa4 (P)
+[   17.266175]  mtk_dsi_probe+0x434/0x734
+[   17.266664]  platform_probe+0x5c/0xa4
+[   17.267141]  really_probe+0xbc/0x2c0
+[   17.267606]  __driver_probe_device+0x11c/0x184
+[   17.268181]  driver_probe_device+0x3c/0x118
+[   17.268723]  __device_attach_driver+0xb8/0x120
+[   17.269299]  bus_for_each_drv+0x88/0xe8
+[   17.269799]  __device_attach+0xa0/0x198
+[   17.270297]  device_initial_probe+0x50/0x70
+[   17.270839]  __bus_probe_device+0x38/0xa4
+[   17.271361]  bus_probe_device_deferred+0x2c/0x80
+[   17.271961]  deferred_probe_work_func+0x90/0xc8
+[   17.272551]  process_one_work+0x180/0x2e0
+[   17.273074]  worker_thread+0x18c/0x300
+[   17.273565]  kthread+0x118/0x124
+[   17.273989]  ret_from_fork+0x10/0x20
+[   17.274458] Code: f9400a61 d1004033 eb01001f 540001a0 (f9400261) 
+[   17.275238] ---[ end trace 0000000000000000 ]---
+[   17.303154] pstore: backend (ramoops) writing error (-28)
+[   31.711450] regulator: Not disabling unused regulators
+rp4pro# [6n

@@ -107,3 +107,5 @@ Newest last. Record anything that changes device state.
 - 21:05 Run 8c: flash boot_a boot-rp4pro-8c.img (85718e54..., GPU stage 2, vbuck1 600 mV / vsram 750 mV), reboot.
 - GPU render test: glmark2 score 1853 on Mali-G77 (Panfrost, 350 MHz) offscreen.
 - 2026-12-02 cpufreq/fan agent: kernel branch rp4pro-cpufreq (worktree /Volumes/rp4build/wt-cpufreq on rp4pro-boot 11f83dfe5): LVTS hot/critical trips, pwm-fan (GPIO18 + PWM_1 GPIO148) with active trips + gpio-fan fallback dtsi, new mediatek-cpufreq-mcupm driver (read-only unless mode=1); build /Volumes/rp4build/out-cpufreq exit 0; patches kernel/cpufreq/0001-0004; research/cpufreq-fan.md; FINDINGS P4/P5. No device commands.
+- 21:17 Run 8a: flash boot_a boot-rp4pro-8a.img (ee565e26..., display stage B, no GPU), reboot.
+- Run 8a: boots (8 tux, ACM OK), mediatek-drm binds components, panel adopted, but mtk_dsi_probe loops (mipi_dsi_detach WARN, regulator_put WARNs) and oopses in find_panel_ext; simpledrm gone -> no /dev/dri. Capture research/captures/run8a-dmesg.txt.

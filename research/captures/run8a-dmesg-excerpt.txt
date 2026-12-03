@@ -1,0 +1,30 @@
+cat /proc/uptime; grep -o "rp4pro=[a-z0-9]*" /proc/cmdline; ls /dev/dri;
+ for c in /sys/class/drm/card?; do echo $c $(grep DRIVER $c/device/uevent); done
+; cat /sys/class/drm/card*-*/status 2>/dev/null; dmesg | grep -i -E "dsi|panel|m
+ediatek-drm|mtk-drm|drm\]|probe fail" | head -20
+19.33 156.13
+rp4pro=firstboot8
+ls: /dev/dri: No such file or directory
+grep: /sys/class/drm/card?/device/uevent: No such file or directory
+/sys/class/drm/card?
+[    0.182125] /dsi@1400e000/panel@0: Fixed dependency cycle(s) with /dsi@1400e000
+[    0.182157] /dsi@1400e000: Fixed dependency cycle(s) with /dsi@1400e000/panel@0
+[    0.671457] [drm] Initialized simpledrm 1.0.0 for 7e3b0000.framebuffer on minor 0
+[    0.692853] simple-framebuffer 7e3b0000.framebuffer: [drm] fb0: simpledrmdrmfb frame buffer device
+[    1.399536] rp4pro-init: [    0.671457] [drm] Initialized simpledrm 1.0.0 for 7e3b0000.framebuffer on minor 0
+[    1.403787] rp4pro-init: [    0.692853] simple-framebuffer 7e3b0000.framebuffer: [drm] fb0: simpledrmdrmfb frame buffer device
+[   16.624859] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_ovl@14000000, comp_id:28
+[   16.626800] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_ovl@14001000, comp_id:28
+[   16.631620] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_rdma@14003000, comp_id:53
+[   16.633345] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_wdma@14006000, comp_id:65
+[   16.634766] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_color@14007000, comp_id:15
+[   16.636219] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_ccorr@14008000, comp_id:11
+[   16.637562] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_aal@14009000, comp_id:0
+[   16.638867] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_gamma@1400a000, comp_id:24
+[   16.640201] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_dither@1400b000, comp_id:18
+[   16.641510] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_postmask@1400d000, comp_id:72
+[   16.642687] mediatek-drm mediatek-drm.7.auto: Adding component match for dsi@1400e000, comp_id:22
+[   16.698655] panel-retroid-rp4pro 1400e000.dsi.0: panel left on by the bootloader, adopted
+[   16.699469] mediatek-drm mediatek-drm.7.auto: no display OPP table, mmdvfs voting disabled
+[   16.699511] mediatek-drm mediatek-drm.7.auto: bound 14000000.disp_ovl (ops mtk_disp_ovl_component_ops)
+rp4pro# [6n
