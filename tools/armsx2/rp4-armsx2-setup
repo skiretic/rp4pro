@@ -1,0 +1,32 @@
+#!/bin/sh
+# Prepare <RetroArch system>/pcsx2 for the ARMSX2 core: a real, writable dir (inis, memcards,
+# cache live there) with resources -> /usr/share/armsx2/resources and bios/ holding links to
+# every PS2 BIOS image found on the read-only microSD. Idempotent; run before RetroArch
+# (rp4-retroarch). BIOS files are only linked, never copied or modified.
+SYS=${1:-/root/.local/share/retroarch/system}
+P=$SYS/pcsx2
+# rp4-retroarch links top-level card entries into $SYS; a card dir named pcsx2 would make
+# $SYS/pcsx2 a read-only link. Replace that link by a real dir and take its bios/ along.
+card_pcsx2=
+if [ -L "$P" ]; then card_pcsx2=$(readlink -f "$P"); rm -f "$P"; fi
+mkdir -p "$P/bios" "$P/inis"
+ln -sfn /usr/share/armsx2/resources "$P/resources"
+for d in "$card_pcsx2/bios" /mnt/sd/Roms/bios/pcsx2/bios /mnt/sd/Roms/bios/pcsx2 /mnt/sd/Roms/bios/ps2 \
+	/mnt/sd/Roms/bios/PS2 /mnt/sd/Roms/bios /mnt/sd/Roms/BIOS /mnt/sd/Roms/Bios /mnt/sd/bios /mnt/sd/BIOS; do
+	[ -d "$d" ] || continue
+	for f in "$d"/*; do
+		[ -f "$f" ] || continue
+		# PS2 BIOS dumps are 4 MiB (some 8 MiB with extra ROMs); skip everything else.
+		s=$(stat -Lc %s "$f" 2>/dev/null || echo 0)
+		[ "$s" -eq 4194304 ] || [ "$s" -eq 8388608 ] || continue
+		t="$P/bios/$(basename "$f")"
+		if [ -L "$t" ] || [ ! -e "$t" ]; then ln -sfn "$f" "$t"; fi
+		# Companion ROMs (DVD player, EROM) sit next to the dump under the same base name.
+		# The .nvm (NVRAM) is not linked: PCSX2 writes it, so it is created in bios/.
+		for c in "${f%.*}".rom1 "${f%.*}".rom2 "${f%.*}".erom "${f%.*}".ROM1 "${f%.*}".ROM2 "${f%.*}".EROM; do
+			[ -f "$c" ] && [ ! -e "$P/bios/$(basename "$c")" ] && ln -sfn "$c" "$P/bios/$(basename "$c")"
+		done
+	done
+done
+n=$(ls "$P/bios" 2>/dev/null | grep -vci "\.\(rom1\|rom2\|erom\|nvm\|mec\)$")
+echo "rp4-armsx2-setup: $P ready, $n BIOS candidate(s) in bios/"
