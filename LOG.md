@@ -82,3 +82,4 @@ Newest last. Record anything that changes device state.
   -> device came up in fastboot (JY202403040104241). Fastboot path from Linux confirmed.
 - 19:36 Run 4: fastboot flash boot_a boot-rp4pro-4.img (sha256 1c6f798c...), reboot.
 - Run 4 checks: landscape OK; SD pinctrl EINVAL (M10). Image 5 requested from agent.
+- Owner: "go all out". Started parallel agents: image 5 (SD fix + USB NCM net + simpledrm + netroot loader), Debian rootfs with RetroArch (squashfs over USB into RAM), framebuffer gamepad demo/mini-game, native DSI panel prep (worktree wt-display), GPU Panfrost prep (worktree wt-gpu). Only main session touches the device.
