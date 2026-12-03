@@ -155,3 +155,62 @@ Test plan B (image 17, busybox console, before Debian):
    W11/W12). Next boot: same checks. A difference between 3/4 and 5 localises the loss to the exception path.
 6. Only then run the PPSSPP test (gpu-bringup.md s10) with `usbnet ecmlog` + acmklog.py running, so the log up to the
    death is on the Mac whatever pstore does.
+
+## 8. Root cause: LK restores an old expdb kedump over the pstore range on every boot (2026-12-03, offline)
+
+Inputs: dumps/fw167-adb/lk_a.img (LK, Thumb-2, PIC, loaded at 0x48200000 = file offset 0x200; disassembled with r2
+plus a PC-relative string resolver), research/captures/firstboot1/expdb-after.{img,txt}, run17/klog-T10.1.txt,
+strings of dumps/fw167-adb/super.img, `git diff rp4pro-boot14 rp4pro-boot17`. No device commands.
+
+| # | tag | finding | source |
+|---|---|---|---|
+| W27 | OBS | No kernel change explains it: 14..17 touch neither the ramoops region (mblock-14-pstore 0x48090000+0xe0000 no-map, same cmdline region) nor RGU/NONRST. New in 16: wifi carve-outs 0x8fb00000/0xbc000000, PWRHOLD power-off (sys-off POWER_OFF only, not restart), idle states default-off, mtk_wdt suspend/resume; 17: attach log, compress=none, record_size | git diff rp4pro-boot14..rp4pro-boot17 |
+| W28 | OBS | LK runs `kedump_mini` on EVERY boot ("kedump mini start", "boot_reason(N)"). Normal boots print "kedump: last is (not) full pmic reset!" and then BOTH branches call the expdb restore routine at lk 0x48233e58 (call site 0x482352b4) | lk 0x48235282-0x482352b4, 0x482358ca; expdb-after.txt:103333, 108277, 117747 |
+| W29 | OBS | Restore routine 0x48233e58: reads 0x1030 bytes at expdb offset 0; needs magic 0xaee0dead and entry count > 16; prints "kedump: found content in expdb"; walks the 0x40-byte entries for KEDUMP_CRC, SYS_RAMCONSOLE_RAW and SYS_PSTORE_RAW; reads both into temp buffers and checks crc32 against KEDUMP_CRC ("temp pstore crc fail" otherwise); then if `ram_console_should_restore(saved_rc)` (0x48237bcc) it prints "kedump: ram_console_should_restore" and memcpy()s the saved ram_console over SRAM 0x11d000 and the saved 0xe0000 pstore image over pstore_addr (0x48090000, from the preloader's memory_info: "RAM_CONSOLE pstore_addr:0x48090000, pstore_size:0xE0000") | lk 0x48233e8e-0x48233ed0, 0x48233f5c-0x482341fa; memcpy calls 0x482341f6, 0x48234208 |
+| W30 | OBS | `ram_console_should_restore` returns 1 if any non-zero saved field differs from this boot's: saved wdt_status (rc+0x40) vs current, saved fiq_step (rc+off_linux) vs current, saved exp_type (rc+off_linux+4, tag 0xaeedead0) vs current. An exception dump (watchdog/LK crash) vs a normal boot (wdt_status 2 after a kernel reset, exp_type 0) always differs | lk 0x48237bcc-0x48237c60; current values set at 0x482379a4-0x482379bc |
+| W31 | OBS | Nothing in LK clears the expdb header after restoring (only rc+0x24 "lk dump step" is zeroed, 0x4823836c). Stock Android's AEE daemon has write access to expdb and an erase step: aee_aedv strings "ipanic_blk_erase", "erase ipanic partition before read", "There is already a wdt_status(0x%x) read from expdb"; sepolicy `allow aee_aedv expdb_block_device (blk_file (... write ...))` | super.img strings |
+| W32 | OBS | The format matches the run-1 capture: expdb offset 0 = magic 0xaee0dead, 17 entries, SYS_RAMCONSOLE_RAW @0x2000+0x800, SYS_PSTORE_RAW @0x2800+0xe0000, KEDUMP_CRC @0xe2800 = crc32 of both (verified: 0x44b8ff4b, 0x5432ee8a); saved wdt_status 6, exp_type 6 | tools/expdb-kedump.py on firstboot1/expdb-after.img |
+| W33 | DER | Root cause: the image-16 loop ended in a hardware-watchdog exception boot, LK's kedump saved the pstore range (= the v1 loop console, 54592 bytes ending at panfrost 7.55 s, plus the old "Apr 13" dmesg record) to expdb, and full-PMIC-reset into a normal boot. Since then no stock Android boot has run to erase the header, so on EVERY boot (16 loop, 16d, 17, after sysrq-b, after panic) LK copies that same snapshot over 0x48090000 before the kernel starts. The kernel's writes do reach DRAM (17 marker seen via /dev/mem) and are overwritten at the next boot. Explains W19-W24: identical attach lines every boot, pmsg "empty" (empty at dump time), dmesg1-7 sig 0xffffffff, marker gone | W28-W32, klog-T10.1.txt:246-297 |
+| W34 | INF | Why 12/13/14 were not hit after the run-1 LK-crash dump: run 1 ended in a stock Android boot whose aee_aedv processed the dump and erased the header (W31); the expdb copy in firstboot1 was taken during that stock boot. The stock boot's console-ramoops (262132 bytes, "old session") was itself LK's restore | LOG 19:04; W31 |
+| W35 | UNK | Whether later exception boots (16d's panfrost freeze, the PSP reset) re-dumped: the record never changed, so either they did not dump (LK skips when its ram_console "dump step" rc+0x24 is set, "kedump: last lk dump is not finished at step %u", or another guard) or they dumped the same restored image. Reading expdb answers it | lk 0x4823837c, 0x48235f34 |
+
+Not the cause (checked): DT ramoops vs cmdline (cmdline only, unchanged), mem_type/caching (writes seen in DRAM through an
+uncached /dev/mem map), overlap (0x48090000 is only mblock-14-pstore; neighbours aee_debug_kinfo 0x48080000, minirdump
+0x48170000), RGU/PWRHOLD/boot-reason patches (no NONRST/MODE writes in 14..17 beyond mtk_wdt mode at probe).
+
+Fix (two parts):
+1. Clear the stale dump (makes image 17 persist again, no rebuild). Read expdb first, it is also the direct proof:
+   `<mtkvenv>/bin/mtk r expdb expdb-17.bin --preloader ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img` (same
+   preloader-window procedure as STATUS "No console"), then offline `python3 -I tools/expdb-kedump.py expdb-17.bin`
+   -> expect magic VALID, CRCs ok, saved wdt_status/exp_type of a watchdog exception, pstore console "size 54592".
+   The LK text log in the same dump should show "kedump: found content in expdb" and "kedump:
+   ram_console_should_restore" in every boot since the loop. Then `tools/expdb-kedump.py expdb-17.bin --clean
+   expdb-17-clean.bin` (zeroes only the first 4 KiB) and `mtk w expdb expdb-17-clean.bin --preloader ...`. Booting
+   stock Android once should do the same (aee_aedv, W31), but is not verified.
+   Every later exception boot (hardware watchdog, LK crash) re-arms it until the header is cleared again; a durable
+   clear needs UFS writes to expdb (13u write guard would need an expdb-only exception).
+2. Kernel branch rp4pro-boot17p (local, off rp4pro-boot17; patches kernel/rp4pro-boot/patches-run17p; NOT built,
+   /Volumes/rp4build has 3 GiB free): 75c0306e0 dts: no-map carve-out `rp4pro-ramoops@200000000` (1 MiB, mid rank 1,
+   clear of LK mblocks, 0x49100000 kedump/fastboot buffer, RKP 0xd0000000, DRAMC calibration pages); LK's pstore mblock
+   stays reserved, unused. 804da40ab cmdline `ramoops.mem_address=0x200000000` (sizes/ECC/layout unchanged: dmesg
+   0x200000000, console 0x20008f000, pmsg 0x2000cf000), marker firstboot17p. LK's restore then cannot touch live
+   records, whatever expdb holds. Trade-off: LK only saves its own range to expdb, so a hang that goes through the LK
+   exception path (watchdog -> kedump -> full PMIC reset) keeps its log only if DRAM survives that reset (UNK). With
+   part 1 alone, such hangs ARE captured via expdb (that is how the loop record survived), at the price of re-clearing.
+   Recommendation: do part 1 now; build 17p when disk allows and use it if exceptions keep re-arming the restore.
+   initramfs rp4-pstore-check (source updated, needs a re-pack) reads the zones from the cmdline, so it follows the
+   move; on 17p it also prints the LK window headers (lk-dmesg0/lk-console): "size 54592" there = restore still armed.
+
+Device test plan C (owner; mtkclient steps reboot the device):
+1. Before anything: on the running image, `dmesg | grep -a ramoops` (attach lines, note console size/start).
+2. mtkclient `r expdb` (preloader window), offline expdb-kedump.py: confirm W33 (magic, CRC ok, console 54592).
+   grep the LK text in the dump for "found content in expdb" / "ram_console_should_restore".
+3. Write the cleaned copy back; boot image 17. This first boot's attach lines show whatever DRAM held (the last
+   restored snapshot, maybe plus the previous boot's text): not a test yet. `rp4-pstore-check mark`, then
+   `echo 1 > /proc/sys/kernel/sysrq; echo b > /proc/sysrq-trigger`.
+4. Next boot: console attach size/start = the values after the mark, summary lists the marker; dmesg 1-7 still
+   empty. Then plan B steps 4 (sysrq c) and 5 (`echo 1 > /dev/watchdog`). After step 5 (exception path) expect the
+   restore to be armed again: next boot shows the step-5 log (good), the boot after that shows it AGAIN even after a
+   new mark (re-armed); re-read + clean expdb.
+5. 17p (when built): same marks; persistence across sysrq b/c must hold with expdb left dirty; lk-console shows the
+   stale snapshot. Step 5 on 17p tells whether DRAM survives the exception path's full PMIC reset.

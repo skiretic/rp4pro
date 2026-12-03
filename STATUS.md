@@ -33,7 +33,9 @@
     run -> device reset. The pstore "Panic#1" is NOT from that run: it is the stale image-14 sysrq-c record (already listed
     before any PPSSPP run); reset cause unknown. Hypotheses + A/B plan: gpu-bringup.md s10.
   - pstore: since the 16 loop NO boot's writes (console, pmsg, dmesg) show up in the next boot; old content stays and
-    decays (watchdog-pstore.md s7, W19-W24). Image 17 has the live check (rp4-pstore-check mark) and a live klog port.
+    decays (watchdog-pstore.md s7, W19-W24). CAUSE FOUND (s8): LK restores the 16-loop kedump snapshot from expdb over
+    0x48090000 on every boot until the expdb header is erased. Fix: mtkclient read + clean expdb (tools/expdb-kedump.py,
+    test plan C) and/or image 17p (rp4pro-boot17p, ramoops moved to 0x200000000; not built: disk 3 GiB).
 - Touch: pads + 400 kHz clock match stock, chip still NACKs/returns junk; 16 has 100 kHz + retry (untested because of loop).
 - Power-off: kernel already powers off (PSCI); comes back because USB present -> LK charger boot, or key held.
   16 has MT6359 PWRHOLD driver + boot reason log; v8 powerkey waits for release. Owner decision pending: "charger-only"

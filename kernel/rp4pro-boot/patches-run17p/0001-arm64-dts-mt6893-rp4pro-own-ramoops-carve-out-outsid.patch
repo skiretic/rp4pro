@@ -1,0 +1,78 @@
+From 75c0306e0519d02c7ab42ae0cafad0c6171ca7aa Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 14:45:58 -0500
+Subject: [PATCH 1/2] arm64: dts: mt6893: rp4pro: own ramoops carve-out outside
+ LK's pstore window
+
+Since the image-16 boot loop nothing a boot wrote to ramoops survived a
+reset: every later boot attached the same console record (size 54592,
+the last loop boot) and the same old dmesg record, even after a warm
+sysrq-b reset or a panic, while /dev/mem showed this boot's writes in
+DRAM before the reset.
+
+The bootloader does it.  The loop ended in a hardware-watchdog reset, so
+LK's exception path (kedump) saved the ram_console SRAM and the whole
+pstore range 0x48090000+0xe0000 to the expdb partition (SYS_RAMCONSOLE_RAW,
+SYS_PSTORE_RAW, KEDUMP_CRC; header magic 0xaee0dead).  On every boot LK's
+kedump_mini then reads expdb back (lk_a 0x48233e58): with a valid header
+and matching CRCs it asks ram_console_should_restore() (0x48237bcc),
+which is true whenever the saved wdt_status/fiq_step/exp_type differ
+from this boot's (saved: watchdog exception, now: normal reset), and
+memcpy()s the saved image over 0x48090000 before the kernel starts.
+Stock Android's aee_aedv erases the expdb header once it has turned the
+dump into a db (ipanic_blk_erase); mainline never does, so the restore
+repeats on every boot until expdb is cleared.
+
+Move ramoops to its own no-map carve-out at 0x2_0000_0000 (1 MiB, middle
+of rank 1, clear of LK's mblocks, the 0x49100000 kedump/fastboot buffer,
+GZ's RKP window at 0xd0000000 and the DRAMC calibration pages), so LK's
+restore can no longer overwrite live records.  LK's own pstore mblock
+stays reserved and unused.  Cost: a hard hang that goes through the LK
+exception path ends in a full PMIC reset, and LK only saves its own
+pstore range to expdb, so such a hang keeps its log only if DRAM
+survives that reset.
+---
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    | 22 +++++++++++++++----
+ 1 file changed, 18 insertions(+), 4 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index 1f98c154e..d9abc2411 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -152,15 +152,29 @@ mblock-13-aee_debug_kinfo@48080000 {
+ 			no-map;
+ 		};
+ 		/*
+-		 * LK's pstore region.  ramoops is attached to it from the
+-		 * cmdline (ramoops.mem_address=0x48090000 ...) with the stock
+-		 * layout, as chopin does; no "ramoops" node here so the two
+-		 * cannot disagree.
++		 * LK's pstore region.  Kept reserved but NOT used by ramoops
++		 * any more: once an exception boot has saved it to expdb
++		 * (kedump SYS_PSTORE_RAW + KEDUMP_CRC), LK copies that saved
++		 * image back over this range on every later boot until the
++		 * expdb header is erased (stock aee_aedv does that; we
++		 * cannot), so nothing written here outlives a reset.
+ 		 */
+ 		mblock-14-pstore@48090000 {
+ 			reg = <0x0 0x48090000 0x0 0xe0000>;
+ 			no-map;
+ 		};
++		/*
++		 * ramoops (rp4pro): own carve-out in the middle of rank 1,
++		 * away from LK's mblocks, the kedump/fastboot buffer at
++		 * 0x49100000, GZ's RKP window at 0xd0000000 and the DRAMC
++		 * calibration pages at the rank ends.  Attached from the
++		 * cmdline (ramoops.mem_address=0x200000000, same sizes as
++		 * before); no "ramoops" node so the two cannot disagree.
++		 */
++		rp4pro-ramoops@200000000 {
++			reg = <0x2 0x0 0x0 0x100000>;
++			no-map;
++		};
+ 		mblock-15-minirdump@48170000 {
+ 			reg = <0x0 0x48170000 0x0 0x10000>;
+ 			no-map;
+-- 
+2.56.1
+

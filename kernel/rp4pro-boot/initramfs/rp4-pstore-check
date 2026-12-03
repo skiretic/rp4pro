@@ -1,5 +1,5 @@
 #!/bin/sh
-# rp4-pstore-check [mark]  (image 17, busybox stage)
+# rp4-pstore-check [mark]  (image 17/17p, busybox stage)
 # Shows the LIVE ramoops zone headers (sig, start, size) read straight from
 # DRAM through /dev/mem (busybox devmem, uncached), so one boot can show
 # whether its pstore writes land in the region at all.
@@ -30,6 +30,14 @@ show() {
 	hdr dmesg0 $MA
 	hdr console $CON
 	hdr pmsg $PM
+	# 17p: ramoops no longer lives in LK's pstore window.  LK copies its
+	# expdb kedump snapshot over 0x48090000 at every boot while the expdb
+	# header is valid (watchdog-pstore.md s8), so these two show whether
+	# that restore is still active (console "size 54592" = 16-loop snapshot).
+	if [ $((MA)) -ne $((0x48090000)) ]; then
+		hdr lk-dmesg0 $((0x48090000))
+		hdr lk-console $((0x4811f000))
+	fi
 }
 # ascii of [a, a+n) (n multiple of 4), non-printables as '.'
 dumpa() {
