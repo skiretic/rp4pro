@@ -1,0 +1,55 @@
+#!/bin/sh
+# tty1 kiosk: sway (pixman, rotated output) + RetroArch, then fallbacks.
+# Config: /etc/rp4pro/kiosk.conf. Logs: journalctl -u rp4-kiosk, /run/rp4-*.log
+MODE=auto SWAY_TRANSFORM=270 KMS_ROTATION=3
+[ -r /etc/rp4pro/kiosk.conf ] && . /etc/rp4pro/kiosk.conf
+export HOME=/root
+export XDG_RUNTIME_DIR=/run/rp4-kiosk
+mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
+
+log() { echo "rp4-kiosk: $*"; echo "rp4-kiosk: $*" > /dev/kmsg 2>/dev/null; }
+
+# Ran long enough to count as "worked" (then a restart is fine).
+ok_runtime=20
+
+i=0
+while [ ! -e /dev/dri/card0 ] && [ $i -lt 10 ]; do sleep 1; i=$((i+1)); done
+
+run_sway() {
+	[ -e /dev/dri/card0 ] || { log "no /dev/dri/card0"; return 1; }
+	sed "s/@TRANSFORM@/$SWAY_TRANSFORM/" /etc/rp4pro/sway.config.in > "$XDG_RUNTIME_DIR/sway.config"
+	log "starting sway (pixman, transform $SWAY_TRANSFORM)"
+	t0=$(date +%s)
+	WLR_RENDERER=pixman WLR_BACKENDS=drm WLR_DRM_DEVICES=/dev/dri/card0 \
+	WLR_LIBINPUT_NO_DEVICES=1 LIBSEAT_BACKEND=seatd \
+		sway -c "$XDG_RUNTIME_DIR/sway.config" > /run/rp4-sway.log 2>&1
+	rc=$?; dt=$(( $(date +%s) - t0 ))
+	log "sway exited rc=$rc after ${dt}s"
+	[ $dt -ge $ok_runtime ]
+}
+
+run_kms() {
+	[ -e /dev/dri/card0 ] || return 1
+	sed "\$a video_rotation = \"$KMS_ROTATION\"" /etc/rp4pro/retroarch-kms.cfg > "$XDG_RUNTIME_DIR/kms.cfg"
+	log "starting retroarch kms (rotation $KMS_ROTATION)"
+	t0=$(date +%s)
+	/usr/local/bin/rp4-retroarch --appendconfig "$XDG_RUNTIME_DIR/kms.cfg"
+	rc=$?; dt=$(( $(date +%s) - t0 ))
+	log "retroarch kms exited rc=$rc after ${dt}s"
+	[ $dt -ge $ok_runtime ]
+}
+
+run_console() {
+	log "falling back to a login prompt on tty1"
+	exec /sbin/agetty --noclear tty1 linux
+}
+
+case "$MODE" in
+	sway) run_sway; exit $? ;;
+	kms) run_kms; exit $? ;;
+	console) run_console ;;
+esac
+# auto: a mode that ran >= ok_runtime and then exited is retried by systemd.
+[ -e "$XDG_RUNTIME_DIR/no-sway" ] || { run_sway && exit 0; touch "$XDG_RUNTIME_DIR/no-sway"; }
+[ -e "$XDG_RUNTIME_DIR/no-kms" ] || { run_kms && exit 0; touch "$XDG_RUNTIME_DIR/no-kms"; }
+run_console

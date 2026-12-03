@@ -1,0 +1,24 @@
+[Unit]
+Description=RP4 Pro kiosk on tty1 (sway + RetroArch, fallbacks: kms, getty)
+Documentation=file:/etc/rp4pro/README
+After=systemd-user-sessions.service systemd-udev-trigger.service seatd.service getty@tty1.service
+Wants=seatd.service
+Conflicts=getty@tty1.service
+ConditionPathExists=!/etc/rp4pro/no-kiosk
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/local/bin/rp4-kiosk
+Restart=always
+RestartSec=2
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+StandardInput=tty-force
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+IgnoreSIGPIPE=no
+
+[Install]
+WantedBy=multi-user.target

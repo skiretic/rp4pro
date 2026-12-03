@@ -1,0 +1,4 @@
+127.0.0.1	localhost
+127.0.1.1	rp4pro
+10.55.0.2	mac
+::1	localhost ip6-localhost ip6-loopback

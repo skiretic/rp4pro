@@ -1,0 +1,13 @@
+# Generated into $XDG_RUNTIME_DIR by rp4-kiosk (@TRANSFORM@ substituted).
+output * transform @TRANSFORM@
+xwayland disable
+output * bg #000000 solid_color
+default_border none
+default_floating_border none
+focus_follows_mouse no
+seat * hide_cursor 1
+for_window [app_id=".*"] fullscreen enable
+# USB keyboard, if any: Super+Return = terminal, Super+Shift+e = exit sway.
+bindsym Mod4+Return exec foot
+bindsym Mod4+Shift+e exit
+exec "/usr/local/bin/rp4-retroarch; swaymsg exit"

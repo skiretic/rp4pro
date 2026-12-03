@@ -1,0 +1,15 @@
+# USB NCM link to the Mac (Mac = 10.55.0.2). Survives switch_root.
+[Match]
+Name=usb0
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+Address=10.55.0.1/24
+# Only useful if the Mac shares internet / NATs this link.
+Gateway=10.55.0.2
+LinkLocalAddressing=no
+IPv6AcceptRA=no
+ConfigureWithoutCarrier=yes
+KeepConfiguration=yes

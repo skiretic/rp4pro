@@ -1,0 +1,2 @@
+# microSD partition 1 -> /dev/rp4sd (mounted read-only at /mnt/sd by fstab).
+SUBSYSTEM=="block", KERNEL=="mmcblk[0-9]p1", SYMLINK+="rp4sd"

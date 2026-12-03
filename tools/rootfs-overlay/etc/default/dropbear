@@ -1,0 +1,2 @@
+# -R: create host keys on first connection (none are baked into the image).
+DROPBEAR_EXTRA_ARGS="-R"

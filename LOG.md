@@ -91,3 +91,4 @@ Newest last. Record anything that changes device state.
 - rp4demo run on image 4 (pushed over ACM, sha verified): works on panel, rotation OK, gamepad incl. analog triggers OK (owner).
 - 19:58 Run 6: reboot-bootloader -> fastboot flash boot_a boot-rp4pro-6.img (8704e5e0...), reboot.
 - Run 6 OK: display (simpledrm) + SD + ACM (after replug) + ECM network (ping OK).
+- 20:05 rootfs built (agent): /Volumes/rp4build/rootfs/rootfs.squashfs 375M sha256 b419f0d7..., rootfs-ext4.simg sha256 a65701b6...; tools/build-rootfs.sh, tools/serve-rootfs.sh, tools/rootfs-overlay/, research/rootfs.md. VM: installed mmdebstrap squashfs-tools android-sdk-libsparse-utils python3-evdev dosfstools. Not on device yet.

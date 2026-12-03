@@ -1,0 +1,7 @@
+#!/bin/sh
+# RetroArch with the rp4pro config. Extra args are passed through.
+export HOME=/root
+mkdir -p /root/.local/share/retroarch/saves /root/.local/share/retroarch/states \
+	/root/.local/share/retroarch/screenshots /root/.local/share/retroarch/system \
+	/root/.local/share/retroarch/logs /tmp/retroarch-cache
+exec retroarch --verbose --log-file=/run/rp4-retroarch.log "$@"

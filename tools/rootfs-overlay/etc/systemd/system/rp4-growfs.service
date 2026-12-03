@@ -1,0 +1,14 @@
+[Unit]
+Description=Grow ext4 root to the partition size (first boot from userdata)
+ConditionPathExists=!/var/lib/rp4pro/grown
+After=systemd-remount-fs.service
+DefaultDependencies=no
+Before=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/rp4-growfs
+RemainAfterExit=yes
+
+[Install]
+WantedBy=local-fs.target

@@ -1,0 +1,9 @@
+# Keep the NCM gadget netdev named usb0 and keep its MAC (the initramfs
+# already configured it; renaming or a new MAC would drop the link).
+[Match]
+OriginalName=usb0
+
+[Link]
+NamePolicy=
+Name=usb0
+MACAddressPolicy=none

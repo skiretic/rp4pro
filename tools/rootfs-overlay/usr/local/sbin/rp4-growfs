@@ -1,0 +1,9 @@
+#!/bin/sh
+# Grow an ext4 root to fill its partition once (userdata install only).
+set -e
+src=$(findmnt -n -o SOURCE /)
+fstype=$(findmnt -n -o FSTYPE /)
+[ "$fstype" = ext4 ] || { echo "root is $fstype, nothing to do"; exit 0; }
+resize2fs "$src"
+mkdir -p /var/lib/rp4pro
+touch /var/lib/rp4pro/grown
