@@ -1,107 +1,82 @@
-# STATUS (current state only) - 2026-12-03 ~00:15, end of session 1
+# STATUS (current state only) - 2026-12-03 ~14:30, session 2 compaction
 
 ## Device now
-- boot_a = **boot-rp4pro-12.img** (sha256 3d8d6ea9...), rp4pro-boot 67ebb1be5 (local only; kernel tree origin
-  is PUBLIC, NEVER push). Debian **rootfs v5** netbooted into RAM (lost on reboot -> busybox console).
-- Works:
-  - native display mediatek-drm (card1), DSI 750x1334, fbcon landscape;
-  - GPU panfrost (card0) Mali-G77 MC9 with DVFS 350-836 MHz, 11 OPPs, simple_ondemand; switching 553/836 clean;
-  - sway gles2 rotated + RetroArch GL/wayland; PS1 GT 50 fps PAL locked, Mario Kart 64 60, THPS8 PSP ~60;
-  - PS2 ARMSX2 GT4 boots, ~10 fps (no CPU DVFS, defaults);
-  - audio: speakers via MT6359 HP buffer, stereo correct;
-  - gamepad, Vol/Power keys, fan PWM + thermal trips, charger 1500 mA, SD ro, USB ACM + ECM;
-  - /dev/uinput (virtual input for unattended tests).
-- Broken/open:
-  - touch: chip appears in i2cdetect at 0x1a but register reads NACK; reset timing suspected.
-  - CPU DVFS absent: CPUs at LK operating point; MCUPM CSRAM is garbage -> driver must init it.
-  - "swiotlb buffer is full (2 MiB)" from mediatek-drm every ~4 s.
-  - one panfrost "gpu sched timeout js=1" (recovered).
-  - ADDA_DL_GAIN resets to 63311 on stream start; owner wants 8000 (~-18 dB); Headset Volume 18 alone too loud.
-  - GPU DVFS stays at 350 under light load (expected).
-  - power key = screen off + SIGSTOP only (no real suspend).
-  - ECM net sometimes dies mid-session: fallback is acmpush.py (~7 KB/s).
+- boot_a = **boot-rp4pro-16d.img** (sha256 7f71711a..., rp4pro-boot16 kernel g05323335b91f, init v2: busybox shell FIRST,
+  modules 15 s later unless `touch /tmp/hold`; `rp4-modules` runs the module stage by hand; previous boot's pstore copied
+  to /tmp/pstore-prev + /tmp/pstore-summary.txt). Currently sitting on the busybox console with /tmp/hold set.
+- WARNING 16d: if not held within 15 s of boot, it runs `modprobe panfrost` with l2_slow_pwr=1 -> total freeze -> watchdog
+  reboot -> loop. On every 16d boot: catch the shell and `touch /tmp/hold`, then `modprobe panfrost l2_slow_pwr=0`,
+  then `rp4-modules`. Better: flash image 17 (being built) or 14.
+- Kernel branches are LOCAL ONLY. Kernel tree origin (MT6891-Mainline) is PUBLIC: NEVER push it.
+
+## What works (verified on device)
+- Display (mediatek-drm card1, DSI 750x1334), GPU panfrost card0 DVFS 350-836, sway gles2 + RetroArch GL/wayland.
+- Games: PS1 GT 50 fps (PAL), Mario Kart 64 59.9 fps (30-min soak on image 14: 0 faults, 49-52 C, fan briefly pwm 77),
+  PSP intros 60 fps; PS2 ARMSX2 GT4 boots ~10 fps.
+- Audio: speakers via MT6359 HP buffer, stereo; ADDA_DL_GAIN holds 8000 across streams (image 13+ DT default).
+- swiotlb "buffer is full" FIXED (image 13+; one informational "PRIME import refused" line by design).
+- Watchdog + panic=10 + hung/softlockup panic (image 14+): sysrq-c panic -> self-reboot ~10 s, panic saved in pstore.
+  Real hangs also self-recovered today (16d freeze, PSP panic).
+- cpufreq mode=0 logging (14+): MT6359P, vproc1 650 mV / vsram1 750, vproc2 1000/1000 (vsram bug fixed).
+- Remote control: tools/acm/rp4-keys.py (uinput keyboard: enter=Start, x=A...), tools/acm/acmshot.py (grim screenshot over
+  ACM), launch extra RetroArch via `swaymsg exec`, park kiosk window: `swaymsg "[pid=K] move scratchpad"` then
+  `"[pid=K] scratchpad show"` toggles hidden. Soak scripts tools/acm/n64soak.sh, pspsoak.sh (run via systemd-run).
+- Gamepad, keys, fan + thermal, charger, SD ro, USB ACM + ECM, uinput.
+
+## Broken / open
+- GPU under heavy load (top issue):
+  - Legacy page tables (image 13/14): PPSSPP GTA VCS 2x reaches gameplay ~53 fps, then ~8 min in: sched timeouts,
+    DATA_INVALID/INSTR_INVALID_ENC/JOB_BUS_FAULT, translation faults; GPU wedges (AS_ACTIVE stuck, resets fail) ->
+    hang. 553 MHz cap does not help. Analysis gpu-bringup.md s9.
+  - gpu15 L2 slow-clock (37ce05892, l2_slow_pwr=1 default) FREEZES at panfrost probe = cause of the 15g/16 boot loops.
+  - AArch64 page tables (gpu15, l2_slow_pwr=0): menu fine, 0 faults, but PPSSPP exits silently in the intro (x2), third
+    run -> kernel panic (pstore "Panic#1", body corrupt) -> watchdog reboot.
+  - pstore: dmesg record corrupt even with ecc=16; console-ramoops stale across boots. Being fixed (image 17 agent).
+- Touch: pads + 400 kHz clock match stock, chip still NACKs/returns junk; 16 has 100 kHz + retry (untested because of loop).
+- Power-off: kernel already powers off (PSCI); comes back because USB present -> LK charger boot, or key held.
+  16 has MT6359 PWRHOLD driver + boot reason log; v8 powerkey waits for release. Owner decision pending: "charger-only"
+  dark mode on USB power-on (recommended yes).
+- Wi-Fi/BT: vendor stack as modules + firmware in 16 initramfs, nothing loaded; test plan wifi-bt.md s10 (scan only).
+- Suspend: plan research/suspend.md (TF-A has SYSTEM_SUSPEND; stage 1 s2idle), in 16, untested.
+- CPU DVFS: 13b (mode=1) waits for the owner.
+- UFS read-only: image 13u (based on 13, no watchdog) untested.
+
+## In flight
+- Agent: image 17 = 16 with l2_slow_pwr default 0 + init v2 + reliable pstore (no compression / fix ecc / fresh console)
+  + analysis of the PPSSPP exit/panic with AArch64 tables (gpu-bringup.md s10). Then test: PSP with legacy_pgtable=0 vs 1.
 
 ## Boot / netroot recipe
-- Busybox console on ACM (tools/acm/acm2.py "<cmd>" <secs>). Then in order:
-  1. `usbnet ecm`;
-  2. on the Mac, once en9 has 10.55.0.2: `cd /Volumes/rp4build/rootfs/v5 && python3 -m http.server 8000 --bind 10.55.0.2`
-     (never bind 0.0.0.0: the root password is known);
-  3. `netroot`;
-  4. Debian login root/rp4pro (tools/acm/acmlogin.py "<cmd>" <secs>).
-- Kiosk autodetects the display card, gles2 if panfrost is up.
-- RetroArch network commands are on UDP 55355 (GET_STATUS, QUIT...).
-- Screenshot: `XDG_RUNTIME_DIR=/run/rp4-kiosk WAYLAND_DISPLAY=wayland-1 grim -s 0.5 /tmp/shot.png`, then base64 over ACM.
-- Audio by hand on image 11 only: tools/audio-diag.sh hp. v5 does it automatically: rp4-audio.service.
-  Set `amixer -c rp4pro cset name=ADDA_DL_GAIN 8000` after RetroArch starts.
-- Home+Start quits RetroArch; Home toggles the menu.
+- ACM helpers refuse to touch the port unless USB product is "RP4 Pro mainline console" (the preloader's port prints
+  READY; writing into it stalls boot - that is what confused the first 15g run).
+- Busybox: `usbnet ecm`; Mac: wait for en9 10.55.0.2, then
+  `cd /Volumes/rp4build/rootfs/v8 && python3 -m http.server 8000 --bind 10.55.0.2` (NEVER 0.0.0.0; check no stale server
+  holds :8000 with `lsof -iTCP:8000 -sTCP:LISTEN` - a stale v5 server once served the wrong rootfs); then `netroot`.
+- Debian login root/rp4pro (acmlogin.py). Kiosk, rp4-audio (DL 8000), watchdog (v7+), pstore save to /root/pstore.
 
 ## How to drive it (no hands)
-- Fastboot from Linux:
-  `sync; echo 1 > /proc/sys/kernel/sysrq; busybox devmem 0x10007024 32 0x40002003; echo b > /proc/sysrq-trigger`.
-  In Debian there is no busybox: use the python mmap of /dev/mem at 0x10007000 +0x24 (see LOG).
+- Fastboot from busybox: `sync; echo 1 > /proc/sys/kernel/sysrq; busybox devmem 0x10007024 32 0x40002003; echo b >
+  /proc/sysrq-trigger`. From Debian: python mmap /dev/mem 0x10007000 +0x24 = 0x40002003, then sysrq b.
   Then `fastboot flash boot_a <img>; fastboot reboot`.
-- Helpers in tools/acm/: acm2.py, acmlogin.py (waits out agetty's terminal probe), acmpush.py <src> <dst>.
-- Recovery:
-  - BROM: owner holds both vol keys while plugging in, then mtkclient `w boot_a <img>` with
-    --preloader ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img (rm dumps/fw167/.state first).
-  - Long press of power clears the fastboot flag.
-  - Back to Android: flash dumps/fw167/magisk_patched-31100_7CY1b.img.
+- No console (bad image): mtkclient in PRELOADER mode works without buttons during the ~2 s preloader window each boot:
+  `cd dumps/fw167 && rm -f .state && <mtkvenv>/bin/mtk w boot_a <img> --preloader
+  ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img` (mtkvenv:
+  /private/tmp/claude-501/-Users-anthony-projects-code-newproject/df1a7158-880d-47ce-9e5f-1fb06eaa37ea/scratchpad/mtkvenv;
+  scratchpad may be wiped - reinstall mtkclient if so). After it the device parks in "MT65xx Preloader"; `mtk reset` fails
+  -> owner power-cycle (unplug USB, hold power, replug).
+- Recovery: BROM (both vol keys + plug) same command. Back to Android: dumps/fw167/magisk_patched-31100_7CY1b.img.
 
-## HUNG since ~23:33 (2026-12-02)
-- Device froze during `glmark2-es2-drm` after stopping the kiosk (LOG 23:33). Console dead, USB still enumerated,
-  no auto-reboot (image 12: LK leaves WDT running but the kernel feeds it; panic=0). Never got the overnight
-  tests or the shutdown. Owner: hold power until it turns off (~10 s+), then boot as usual.
-- First thing after it boots: read /sys/fs/pstore (busybox console: `mount -t pstore pstore /sys/fs/pstore`)
-  BEFORE booting Debian (v5's systemd-pstore deletes records) and before flashing image 14 (ecc change).
-- Do not run glmark2-es2-drm again until understood; use glmark2-es2-wayland inside sway.
-
-## Built, not run (all local, kernel branches never pushed)
-- Image 13 `/Volumes/rp4build/out-rp4pro/boot-rp4pro-13.img` sha256 0f21afd3... (rp4pro-boot13, wt-boot13):
-  12 + touch split read (0006) + touch i2c0 pad drive fix (0007, likely touch root cause) + ADDA_DL_GAIN hold
-  (DT default 8000) + mediatek-drm import fix (swiotlb) + panfrost timeout diagnostics. Flash with fastboot.
-  Ignore boot-rp4pro-13-pre14.img.
-- Rootfs v6 `/Volumes/rp4build/rootfs/v6` (v5 + volume ladder, DL 8000, dma-gpu-diag.sh).
-- Image 13u (13 + UFS read-only as blacklisted modules): load from busybox:
-  `modprobe phy-mtk-ufs && modprobe ufs-mediatek && sh /bin/ufs-ro.sh`; check wp_guard=Y (ufs-bringup.md s4).
-  Wi-Fi: now buildable as modules on rp4pro-wifi15 (handoff-integrator wifi15 queue note).
-- Image 13b (CPU DVFS mode=1, base image 12) sha256 a7e2914c...: owner present only, plan cpufreq-fan.md s4.
-- Image 14 `/Volumes/rp4build/out-rp4pro/boot-rp4pro-14.img` sha256 1601184b... (rp4pro-boot14, wt-boot14,
-  rel 7.3.4-rp4pro-g8fcddddac2ba) = 13 + rp4pro-wdt (watchdog hard reset, lockup/hung-task panic, panic=10,
-  ramoops ecc=16) + cpufreq 0005/0006 (mode=0, logging only). Test plan watchdog-pstore.md s5; read the old
-  image's /sys/fs/pstore BEFORE flashing (ecc change). Fallback 13.
-- Rootfs v7 `/Volumes/rp4build/rootfs/v7` sha256 39193c73... = v6 + RuntimeWatchdogSec=30s/RebootWatchdogSec=2min,
-  pstore Unlink=no, rp4-pstore-save.service (copies /sys/fs/pstore to /root/pstore/<time>/).
-- Image 16 `/Volumes/rp4build/out-rp4pro/boot-rp4pro-16.img` sha256 85e2c724... (rp4pro-boot16, wt-boot16,
-  rel 7.3.4-rp4pro-g05323335b91f) = 14 + gpu15 (AArch64 page tables, wedge guard, L2 slow clock) + touch15 (retry,
-  i2c0 100 kHz) + poweroff (MT6359 PWRHOLD) + wifi15 (Wi-Fi/BT modules + firmware in the initramfs, nothing loaded)
-  + suspend (idle states default-off, wdt stop/restart across sleep, s2idle default). Pair with rootfs v8. Fallback 14.
-- Image 16 BOOT-LOOPS (ACM silent, reset ~25 s). Bisect images (handoff-integrator "image 16 boot loop"), /init v2 (getty
-  first, modules 15 s later, `touch /tmp/hold`, pstore summary in /tmp/pstore-summary.txt): 16n (panfrost l2_slow_pwr=0,
-  top suspect gpu15 37ce05892) 1b1de048..., 16g (no panfrost) 3b8ade70..., 16d (as 16, diag) 7f71711a..., 16s (16 minus
-  suspend branch) f29bb0d6...; all /Volumes/rp4build/out-rp4pro/boot-rp4pro-16?.img. Fallback 14.
-- Rootfs v8 `/Volumes/rp4build/rootfs/v8` sha256 c012d227... = v7 + iw rfkill wireless-regdb wpasupplicant bluez,
-  rp4-powerkey powers off on key RELEASE after the 3 s hold.
-
-## Next session order
-1. Recover the device, save pstore. 2. Flash 13, netroot v6, check touch (touch.md s10/11), audio gain, swiotlb gone.
-3. Flash 14 + netroot v7 (built) so unattended runs self-recover. 4. Overnight-style tests (GPU soak in sway, games, UFS 13u,
-   poweroff behaviour). 5. 13b CPU DVFS with the owner. 6. Power-off-stays-off investigation (MT6359 poweroff).
-
-## Ready, not yet tested
-- UFS read-only (kernel/ufs, research/ufs-bringup.md).
-- Wi-Fi/BT as modules, not autoloaded: branch rp4pro-wifi15 (on 14), kernel/wifi15, tools/wifi-firmware.sh, test plan wifi-bt.md s10.
+## Images (all /Volumes/rp4build/out-rp4pro/, local branches under /Volumes/rp4build/wt-*)
+- 14 (1601184b) = last fully good image: 13 + watchdog/pstore + cpufreq logging. Fallback.
+- 13 (0f21afd3), 13u UFS ro (15ef48be), 13b CPU DVFS mode=1 (a7e2914c, owner present).
+- 15g (47760a54): 14 + gpu15 -> loops (l2_slow_pwr). Don't use.
+- 16 (85e2c724): loops (l2_slow_pwr). 16d/16n/16g/16s bisect images with init v2. 16n = panfrost l2_slow_pwr=0 by default.
+- Rootfs: v8 (c012d227) current = v7 + Wi-Fi/BT tools + powerkey release; v7 watchdog/pstore; v5/v6 older.
 
 ## Later
-- Permanent rootfs on userdata or an SD partition (after UFS).
-- Real suspend.
-- Panel refresh for PAL 50 Hz.
-- ARMSX2 steering mapping + speed settings.
-- ROCKNIX userspace on our kernel. Their fan control must work on our pwmfan hwmon.
-- USB 3.
-- Owner priority: all functions at stock first, then push. OC PARKED: GPU table top is 836 for this MT6891
-  segment; CPU High mode is already 3.0 GHz. PS2 GOAL later (Vulkan via PanVK v9 or Mali blob + libhybris).
-- ROCKNIX discord is following progress.
+- Permanent rootfs (after UFS), panel 50 Hz, ARMSX2 steering/speed, ROCKNIX userspace + fan control on pwmfan, USB 3.
+- Owner priority: all functions at stock first, then push. OC PARKED (GPU top 836 for MT6891; CPU High already 3.0 GHz).
+  PS2 later (Vulkan via PanVK v9 or Mali blob + libhybris). ROCKNIX discord following.
 
 ## Handoffs
-- research/handoff-integrator.md (build recipe, variants, queue), research/handoff-rootfs.md.
+- research/handoff-integrator.md (recipe, variants, queue), handoff-rootfs.md; per-area research/*.md.
 - Agents hand off at ~180k tokens.
