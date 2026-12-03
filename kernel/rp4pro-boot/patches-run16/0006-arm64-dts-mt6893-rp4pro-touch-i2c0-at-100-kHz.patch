@@ -1,0 +1,40 @@
+From 56116efe4289cccd8b4a24de5225a7218dc3a9f0 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 11:02:54 -0500
+Subject: [PATCH 06/17] arm64: dts: mt6893: rp4pro: touch i2c0 at 100 kHz
+
+With the stock pad values (0007) the touch controller ACKs writes, but
+every read still returns a run of zero bits and then 0xff, i.e. no data
+from the chip.  Mainline's 400 kHz timing equals stock's (same 24.96 MHz
+source, same low phase), so the bus has no margin on this board under
+mainline.  Run i2c0 at 100 kHz (the SoC dtsi default); a 28-byte touch
+frame still takes about 3 ms.
+
+research/touch.md section 12.
+---
+ arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index ca0525de3..1fedec3d6 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -642,7 +642,14 @@ pins-reset {
+ 
+ &i2c0 {
+ 	status = "okay";
+-	clock-frequency = <400000>;
++	/*
++	 * Stock runs 400 kHz, but on mainline every read from the touch
++	 * controller returns a few zero bits and then 0xff (no data), and
++	 * writes ACK only now and then: run the bus at 100 kHz (4x the time
++	 * per bit for slow edges and a slow slave).  The touch frame
++	 * (28 bytes) still reads in about 3 ms.
++	 */
++	clock-frequency = <100000>;
+ 	pinctrl-names = "default";
+ 	pinctrl-0 = <&i2c0_pins>;
+ 
+-- 
+2.56.1
+

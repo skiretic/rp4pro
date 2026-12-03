@@ -1,0 +1,52 @@
+From 4e6d03c45a3c88a71e83a62aed603e1a3ecfc628 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 11:04:41 -0500
+Subject: [PATCH 13/17] arm64: dts: mt6893: rp4pro: register the stock idle
+ states with cpuidle-psci, default off
+
+The mt6893.dtsi idle states (copied from stock) are only
+"mediatek,idle-state", so cpuidle-psci never registered them and every CPU
+idled in WFI.  Add "arm,idle-state" and start each one disabled
+(linux,cpuidle-default-off); research/suspend.md has the enable order.
+---
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    | 25 +++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index 77322f9c0..1f98c154e 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -678,5 +678,30 @@ touchscreen@1a {
+ 	};
+ };
+ 
++/* ------------------------------------------------------------ CPU idle / suspend */
++
++/*
++ * The stock idle states (live.dts /cpus/idle-states, same params as mt6893.dtsi)
++ * carry only "mediatek,idle-state", which cpuidle-psci does not match, so until
++ * now every CPU idled in WFI only.  Add "arm,idle-state" so cpuidle-psci
++ * registers them (PSCI CPU_SUSPEND, original power_state format:
++ * bits 25:24 = level, bit 16 = power-down, low 16 = MTK state id;
++ * 0x1 cpu/cluster off, 0x2 mcusys off, 0x100 s2idle -> SPM suspend in TF-A).
++ * TF-A validate_power_state accepts level <= 1 (research/suspend.md S3).
++ *
++ * All six start DISABLED (linux,cpuidle-default-off, local dt_idle_states
++ * patch): this kernel never ran them.  Enable per state at runtime:
++ *   echo 0 > /sys/devices/system/cpu/cpuX/cpuidle/stateN/disable (each X)
++ * state1/2 = cpuoff/clusteroff, state3 = mcusysoff, state4 = s2idle
++ * (state0 = WFI).  s2idle uses the deepest ENABLED state, so the "s2idle"
++ * state must be enabled before `echo freeze > /sys/power/state` to reach SPM.
++ */
++&cpuoff_l { compatible = "mediatek,idle-state", "arm,idle-state"; linux,cpuidle-default-off; };
++&cpuoff_b { compatible = "mediatek,idle-state", "arm,idle-state"; linux,cpuidle-default-off; };
++&clusteroff_l { compatible = "mediatek,idle-state", "arm,idle-state"; linux,cpuidle-default-off; };
++&clusteroff_b { compatible = "mediatek,idle-state", "arm,idle-state"; linux,cpuidle-default-off; };
++&mcusysoff { compatible = "mediatek,idle-state", "arm,idle-state"; linux,cpuidle-default-off; };
++&s2idle { compatible = "mediatek,idle-state", "arm,idle-state"; linux,cpuidle-default-off; };
++
+ /* Wi-Fi / BT (consys + wifi + carve-outs); inert unless rp4pro_wifi.config */
+ #include "mt6893-retroid-rp4pro-wifi.dtsi"
+-- 
+2.56.1
+

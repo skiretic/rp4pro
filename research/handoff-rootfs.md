@@ -33,6 +33,20 @@ Full reference: research/rootfs.md. This file is the short version for the next 
   systemd-pstore.service stays enabled (sysinit). Log /Volumes/rp4build/rootfs/build-v7.log.
   Serve: tools/serve-rootfs.sh /Volumes/rp4build/rootfs/v7. Pairs with kernel image 14 (WATCHDOG_SYSFS,
   ecc=16); harmless on 13.
+- v8 (built in the VM 2026-12-03, not run on the device): /Volumes/rp4build/rootfs/v8/rootfs.squashfs
+  474660864 B, sha256 c012d227fb828a90b128613412a18e9bac2faded123e78e0be5078f0fd519302 (.sha256 next to it).
+  = v7 + packages + overlay: `BASE=v7 IMG_DIR=v8 PKGS_ADD="iw rfkill wireless-regdb wpasupplicant bluez"
+  tools/rootfs-reoverlay.sh` (new PKGS_ADD knob: native arm64 chroot apt-get install, no recommends, policy-rc.d 101,
+  same trim; the rest of v7 is unchanged; base timestamp kept). Installed: iw 6.9-1+b1, rfkill 2.41.5-0+deb13u1,
+  wireless-regdb 2026.09.03-1~deb13u1 (/usr/lib/firmware/regulatory.db via alternatives), wpasupplicant 2:2.10-24,
+  bluez 5.82-1.1 (+ deps). i2c-tools was already in. Packages float with trixie (no SNAPSHOT). Enabled by the
+  debs: wpa_supplicant.service (dbus daemon, no interface) and bluetooth.service (ConditionPathIsDirectory
+  /sys/class/bluetooth, so it only starts once hci exists); neither loads the vendor Wi-Fi/BT modules.
+  Overlay change: rp4-powerkey (see powerkey note below). The same 5 packages are in build-rootfs.sh PKGS for the
+  next full build. Log /Volumes/rp4build/rootfs/build-v8.log ("E: Unlocking the slave ... unlockpt" is dpkg's pty
+  warning in the chroot, harmless). Serve: tools/serve-rootfs.sh /Volumes/rp4build/rootfs/v8. Pairs with image 16
+  (Wi-Fi/BT modules + firmware come from the initramfs via netroot; /lib is the relative symlink usr/lib, so they
+  land in /usr/lib/firmware). Works on 14 too (no Wi-Fi modules there).
 - Committed in the local git repo only. No push.
 
 ## Build commands (Mac; the scripts re-exec themselves as root in OrbStack VM "debian")
@@ -237,3 +251,11 @@ harmless on older images (systemd just finds /dev/watchdog0 already fed by the k
 - Check in the VM build: `systemctl is-enabled systemd-pstore rp4-pstore-save`; on the device
   `systemctl show -p RuntimeWatchdogUSec` = 30s, `cat /sys/class/watchdog/watchdog0/state` = active
   (needs WATCHDOG_SYSFS, image 14).
+
+## Queue note (poweroff agent / integrator, 2026-12-03): rp4-powerkey waits for the key release [DONE in v8]
+usr/local/sbin/rp4-powerkey: holding power 3 s now only ARMS the power-off (log "long press: release the power key
+to power off", the screen is turned back on if it was off, as the cue); `systemctl poweroff` runs on the key RELEASE
+("poweroff (key released after N s)"). If no release event arrives within 15 s (RELEASE_WAIT) it powers off anyway.
+Reason: a power key still held during shutdown can power the device straight back on (poweroff.md P13); the image-16
+kernel driver also waits up to 8 s for the release. Short press (< 1 s) unchanged. Logic checked with a fake evdev
+(press/hold/release and stuck-key paths); not run on the device. Check: `journalctl -u rp4-powerkey`.

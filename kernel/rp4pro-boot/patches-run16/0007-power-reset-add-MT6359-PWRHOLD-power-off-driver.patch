@@ -1,0 +1,234 @@
+From 796fe96c4c0cb6dad39c83e599ccbd1c29dfd4df Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 11:05:08 -0500
+Subject: [PATCH 07/17] power: reset: add MT6359 PWRHOLD power-off driver
+
+Stock RP4 Pro (MT6893) 4.19 kernel powers off from mt6358_power_off(),
+which clears RG_PWRHOLD (PPCCTL0 bit 0, 0xa08) through the PMIC wrapper.
+Do the same from a sys-off handler that runs before the legacy PSCI
+SYSTEM_OFF (kept as fallback). Wait, bounded, for the power key to be
+released first, and log PONSTS/POFFSTS at probe so the reason of an
+unwanted power-on can be read on the next boot.
+
+rp4pro_defconfig: CONFIG_POWER_RESET_MT6359=y.
+---
+ arch/arm64/configs/rp4pro_defconfig   |   1 +
+ drivers/power/reset/Kconfig           |  11 ++
+ drivers/power/reset/Makefile          |   1 +
+ drivers/power/reset/mt6359-poweroff.c | 158 ++++++++++++++++++++++++++
+ 4 files changed, 171 insertions(+)
+ create mode 100644 drivers/power/reset/mt6359-poweroff.c
+
+diff --git a/arch/arm64/configs/rp4pro_defconfig b/arch/arm64/configs/rp4pro_defconfig
+index 20bf13858..8b484bb21 100644
+--- a/arch/arm64/configs/rp4pro_defconfig
++++ b/arch/arm64/configs/rp4pro_defconfig
+@@ -727,6 +727,7 @@ CONFIG_GPIO_AGGREGATOR=m
+ CONFIG_POWER_RESET_GPIO=y
+ CONFIG_POWER_RESET_GPIO_RESTART=y
+ CONFIG_POWER_RESET_MACSMC=m
++CONFIG_POWER_RESET_MT6359=y
+ CONFIG_POWER_RESET_MSM=y
+ CONFIG_POWER_RESET_QCOM_PON=m
+ CONFIG_POWER_RESET_TORADEX_EC=m
+diff --git a/drivers/power/reset/Kconfig b/drivers/power/reset/Kconfig
+index bce996bbe..640465be2 100644
+--- a/drivers/power/reset/Kconfig
++++ b/drivers/power/reset/Kconfig
+@@ -208,6 +208,17 @@ config POWER_RESET_MT6323
+ 
+ 	  Say Y if you have a board where MT6323 could be found.
+ 
++config POWER_RESET_MT6359
++	bool "MediaTek MT6359 power-off driver"
++	depends on MFD_MT6397 && OF
++	help
++	  Power off by clearing the RG_PWRHOLD bit of the MediaTek MT6359
++	  PMIC through the PMIC wrapper, as the vendor kernel does on MT6893
++	  boards. Also logs the PMIC power-on/off status registers at probe.
++
++	  Say Y if you have a board with an MT6359 PMIC that is described by
++	  a mediatek,mt6359-pwrc node.
++
+ config POWER_RESET_QNAP
+ 	bool "QNAP power-off driver"
+ 	depends on PLAT_ORION
+diff --git a/drivers/power/reset/Makefile b/drivers/power/reset/Makefile
+index e31cab4ba..5496c3f0c 100644
+--- a/drivers/power/reset/Makefile
++++ b/drivers/power/reset/Makefile
+@@ -17,6 +17,7 @@ obj-$(CONFIG_POWER_RESET_MCF_RCM) += mcf-rcm-reset.o
+ obj-$(CONFIG_POWER_RESET_MACSMC) += macsmc-reboot.o
+ obj-$(CONFIG_POWER_RESET_MSM) += msm-poweroff.o
+ obj-$(CONFIG_POWER_RESET_MT6323) += mt6323-poweroff.o
++obj-$(CONFIG_POWER_RESET_MT6359) += mt6359-poweroff.o
+ obj-$(CONFIG_POWER_RESET_QCOM_PON) += qcom-pon.o
+ obj-$(CONFIG_POWER_RESET_OCELOT_RESET) += ocelot-reset.o
+ obj-$(CONFIG_POWER_RESET_ODROID_GO_ULTRA_POWEROFF) += odroid-go-ultra-poweroff.o
+diff --git a/drivers/power/reset/mt6359-poweroff.c b/drivers/power/reset/mt6359-poweroff.c
+new file mode 100644
+index 000000000..b35d591a3
+--- /dev/null
++++ b/drivers/power/reset/mt6359-poweroff.c
+@@ -0,0 +1,158 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Power off through the MediaTek MT6359 PMIC power-hold bit.
++ *
++ * Retroid Pocket 4 Pro (MT6893): the stock 4.19 kernel powers off from
++ * mt6358_power_off(), pm_power_off set by mt6358_probe(), which only clears
++ * RG_PWRHOLD (PPCCTL0 bit 0, PMIC address 0xa08) through the PMIC wrapper.
++ * The RTC/BBPU path (mt_power_off) is only installed with the DT property
++ * "apply-lpsd-solution", which the RP4 tree does not have. ATF's PSCI
++ * SYSTEM_OFF clears the same bit (after clearing two smart-reset bits).
++ *
++ * This handler does what the stock kernel does, from the kernel, ahead of the
++ * PSCI fallback, and logs the PMIC power-on/off status registers at probe so
++ * the reason for an unwanted restart (charger, power key) can be read on the
++ * next boot. If the power key is still held it waits, bounded, for its
++ * release: the PMIC powers back on when PWRHOLD drops with the key pressed.
++ */
++
++#include <linux/delay.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/of_platform.h>
++#include <linux/platform_device.h>
++#include <linux/reboot.h>
++#include <linux/regmap.h>
++
++#define MT6359_PONSTS		0x00c	/* power-on reason (preloader log name) */
++#define MT6359_POFFSTS		0x00e	/* power-off reason (preloader log name) */
++#define MT6359_TOPSTATUS	0x02a	/* bit 1: PWRKEY debounced, 0 = pressed */
++#define MT6359_TOPSTATUS_PWRKEY	BIT(1)
++#define MT6359_PPCCTL0		0xa08
++#define MT6359_RG_PWRHOLD	BIT(0)
++#define MT6359_STRUP_A12	0xa12	/* ATF clears bits 9/10 (smart reset) */
++
++#define PWRKEY_WAIT_MS		8000
++
++struct mt6359_pwrc {
++	struct device *dev;
++	struct regmap *regmap;
++};
++
++static bool mt6359_pwrkey_pressed(struct mt6359_pwrc *pwrc)
++{
++	unsigned int val;
++
++	if (regmap_read(pwrc->regmap, MT6359_TOPSTATUS, &val))
++		return false;
++	return !(val & MT6359_TOPSTATUS_PWRKEY);
++}
++
++static int mt6359_do_pwroff(struct sys_off_data *data)
++{
++	struct mt6359_pwrc *pwrc = data->cb_data;
++	unsigned int val = 0;
++	int waited = 0;
++	int ret;
++
++	while (mt6359_pwrkey_pressed(pwrc) && waited < PWRKEY_WAIT_MS) {
++		if (!waited)
++			dev_emerg(pwrc->dev, "power key held, waiting for release\n");
++		mdelay(20);
++		waited += 20;
++	}
++	if (waited)
++		dev_emerg(pwrc->dev, "power key %s after %d ms\n",
++			  mt6359_pwrkey_pressed(pwrc) ? "still held" : "released",
++			  waited);
++
++	dev_emerg(pwrc->dev, "clearing RG_PWRHOLD\n");
++	ret = regmap_update_bits(pwrc->regmap, MT6359_PPCCTL0,
++				 MT6359_RG_PWRHOLD, 0);
++	if (ret)
++		dev_emerg(pwrc->dev, "PWRHOLD write failed: %d\n", ret);
++
++	/* The PMIC cuts the rails within a few ms. Still here: say why. */
++	mdelay(1000);
++
++	regmap_read(pwrc->regmap, MT6359_PPCCTL0, &val);
++	dev_emerg(pwrc->dev, "still powered 1 s after PWRHOLD clear: PPCCTL0=0x%x pwrkey=%d; trying next handler\n",
++		  val, mt6359_pwrkey_pressed(pwrc));
++
++	return NOTIFY_DONE;
++}
++
++static void mt6359_log_status(struct mt6359_pwrc *pwrc)
++{
++	unsigned int pon = 0, poff = 0, ppc = 0, strup = 0, top = 0;
++
++	regmap_read(pwrc->regmap, MT6359_PONSTS, &pon);
++	regmap_read(pwrc->regmap, MT6359_POFFSTS, &poff);
++	regmap_read(pwrc->regmap, MT6359_PPCCTL0, &ppc);
++	regmap_read(pwrc->regmap, MT6359_STRUP_A12, &strup);
++	regmap_read(pwrc->regmap, MT6359_TOPSTATUS, &top);
++	dev_info(pwrc->dev,
++		 "PONSTS=0x%x POFFSTS=0x%x PPCCTL0=0x%x [0xa12]=0x%x TOPSTATUS=0x%x\n",
++		 pon, poff, ppc, strup, top);
++}
++
++static int mt6359_pwrc_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct platform_device *pmic;
++	struct mt6359_pwrc *pwrc;
++	struct device_node *np;
++	int ret;
++
++	pwrc = devm_kzalloc(dev, sizeof(*pwrc), GFP_KERNEL);
++	if (!pwrc)
++		return -ENOMEM;
++	pwrc->dev = dev;
++
++	np = of_parse_phandle(dev->of_node, "mediatek,pwrap-pmic", 0);
++	if (!np)
++		return dev_err_probe(dev, -ENODEV, "no mediatek,pwrap-pmic\n");
++	pmic = of_find_device_by_node(np);
++	of_node_put(np);
++	if (!pmic)
++		return -EPROBE_DEFER;
++	/* The MT6359 MFD uses its parent's (pwrap) regmap, as mt6397-core. */
++	pwrc->regmap = pmic->dev.parent ?
++		       dev_get_regmap(pmic->dev.parent, NULL) : NULL;
++	put_device(&pmic->dev);
++	if (!pwrc->regmap)
++		return -EPROBE_DEFER;
++
++	mt6359_log_status(pwrc);
++
++	/*
++	 * Default priority: registered at probe, so it runs before the legacy
++	 * pm_power_off (PSCI SYSTEM_OFF) that do_kernel_power_off() appends at
++	 * the same priority, which stays as the fallback.
++	 */
++	ret = devm_register_sys_off_handler(dev, SYS_OFF_MODE_POWER_OFF,
++					    SYS_OFF_PRIO_DEFAULT,
++					    mt6359_do_pwroff, pwrc);
++	if (ret)
++		return dev_err_probe(dev, ret, "failed to register power-off handler\n");
++
++	return 0;
++}
++
++static const struct of_device_id mt6359_pwrc_dt_match[] = {
++	{ .compatible = "mediatek,mt6359-pwrc" },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, mt6359_pwrc_dt_match);
++
++static struct platform_driver mt6359_pwrc_driver = {
++	.probe = mt6359_pwrc_probe,
++	.driver = {
++		.name = "mt6359-pwrc",
++		.of_match_table = mt6359_pwrc_dt_match,
++	},
++};
++module_platform_driver(mt6359_pwrc_driver);
++
++MODULE_DESCRIPTION("Power-off driver for the MT6359 PMIC (RG_PWRHOLD)");
++MODULE_LICENSE("GPL");
+-- 
+2.56.1
+

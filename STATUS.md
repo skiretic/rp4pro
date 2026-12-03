@@ -71,6 +71,12 @@
   image's /sys/fs/pstore BEFORE flashing (ecc change). Fallback 13.
 - Rootfs v7 `/Volumes/rp4build/rootfs/v7` sha256 39193c73... = v6 + RuntimeWatchdogSec=30s/RebootWatchdogSec=2min,
   pstore Unlink=no, rp4-pstore-save.service (copies /sys/fs/pstore to /root/pstore/<time>/).
+- Image 16 `/Volumes/rp4build/out-rp4pro/boot-rp4pro-16.img` sha256 85e2c724... (rp4pro-boot16, wt-boot16,
+  rel 7.3.4-rp4pro-g05323335b91f) = 14 + gpu15 (AArch64 page tables, wedge guard, L2 slow clock) + touch15 (retry,
+  i2c0 100 kHz) + poweroff (MT6359 PWRHOLD) + wifi15 (Wi-Fi/BT modules + firmware in the initramfs, nothing loaded)
+  + suspend (idle states default-off, wdt stop/restart across sleep, s2idle default). Pair with rootfs v8. Fallback 14.
+- Rootfs v8 `/Volumes/rp4build/rootfs/v8` sha256 c012d227... = v7 + iw rfkill wireless-regdb wpasupplicant bluez,
+  rp4-powerkey powers off on key RELEASE after the 3 s hold.
 
 ## Next session order
 1. Recover the device, save pstore. 2. Flash 13, netroot v6, check touch (touch.md s10/11), audio gain, swiotlb gone.

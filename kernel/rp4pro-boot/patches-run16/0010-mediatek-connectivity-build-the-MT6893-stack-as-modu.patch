@@ -1,0 +1,336 @@
+From 532cad7dbe651b3373fb4e3304a7adcb48f7ab49 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 11:07:44 -0500
+Subject: [PATCH 10/17] mediatek: connectivity: build the MT6893 stack as
+ modules (rp4pro)
+
+Make MTK_COMBO, MTK_COMBO_WIFI and MTK_COMBO_BT tristate and build each
+directory as obj-$(CONFIG_...), as the stock Android module split
+(connadp, conninfra, connfem, wmt_chrdev_wifi, wlan_drv_gen4m_6893,
+bt_drv_6893).  The built-in-only defines (MTK_WCN_REMOVE_KERNEL_MODULE,
+MTK_WCN_BUILT_IN_DRIVER) are only set for =y, so the modules use their
+own module_init/module_exit and nothing runs or powers connsys at boot.
+=y builds are unchanged.  bt_drv_6893 now follows MTK_COMBO_BT instead
+of MTK_BTIF.
+
+wlan: add an "autopower" parameter (default on, the previous behaviour;
+off = wait for /dev/wmtWifi), and make exitWlan() cancel the deferred
+NVRAM/power-on work and power Wi-Fi off before unregistering.
+
+rp4pro_wifi.config now selects the module build.
+---
+ arch/arm64/configs/rp4pro_wifi.config         | 34 +++++++++--------
+ drivers/misc/mediatek/connectivity/Kconfig    | 38 +++++++++++--------
+ drivers/misc/mediatek/connectivity/Makefile   | 21 ++++++----
+ .../connectivity/bt/mt66xx/btif/Makefile      |  2 +-
+ .../misc/mediatek/connectivity/connadp/Kbuild |  2 +-
+ .../misc/mediatek/connectivity/connfem/Kbuild |  2 +-
+ .../mediatek/connectivity/conninfra/Kbuild    |  5 ++-
+ .../connectivity/wlan_adaptor/Makefile        |  5 ++-
+ .../connectivity/wlan_drv_gen4m/Makefile      | 11 ++----
+ .../wlan_drv_gen4m/os/linux/gl_init.c         | 29 +++++++++++++-
+ 10 files changed, 94 insertions(+), 55 deletions(-)
+
+diff --git a/arch/arm64/configs/rp4pro_wifi.config b/arch/arm64/configs/rp4pro_wifi.config
+index 141fdfa7c..9326d0c2f 100644
+--- a/arch/arm64/configs/rp4pro_wifi.config
++++ b/arch/arm64/configs/rp4pro_wifi.config
+@@ -1,21 +1,23 @@
+-# Retroid Pocket 4 Pro: Wi-Fi + Bluetooth (downstream CONNAC2 SOC3_0 stack).
+-# make rp4pro_defconfig rp4pro_wifi.config
+-# Everything built in: the initramfs carries no modules.  Firmware
+-# (/vendor/firmware soc3_0_*_1a_1*, WIFI_RAM_CODE_soc3_0_1a_1.bin) and the
+-# nvdata items (mediatek/mt6893/WIFI, mediatek/mt6893/BT_Addr) must be in
+-# /lib/firmware early: conninfra pre-cal gives up after about 30 s.
+-CONFIG_MTK_COMBO=y
++# Retroid Pocket 4 Pro: Wi-Fi + Bluetooth (downstream CONNAC2 SOC3_0 stack)
++# as loadable modules.  Add after the image's fragments, e.g.
++#   make rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config
++# Nothing is loaded at boot (no OF modaliases; /init loads none of them), so
++# connsys stays unpowered until the modules are loaded by hand, in order:
++#   connadp conninfra connfem wmt_chrdev_wifi wlan_drv_gen4m_6893
++#   (BT: btif_drv bt_drv_6893)
++# Firmware (/vendor/firmware soc3_0_*_1a_1*, WIFI_RAM_CODE_soc3_0_1a_1.bin)
++# and the nvdata items (mediatek/mt6893/WIFI, mediatek/mt6893/BT_Addr) must
++# be in /lib/firmware BEFORE loading: tools/wifi-firmware.sh in the project.
++# cfg80211/rfkill stay as rp4pro_defconfig has them (built in).
++CONFIG_MTK_COMBO=m
+ CONFIG_MTK_COMBO_CHIP_CONSYS_6893=y
+-CONFIG_MTK_COMBO_WIFI=y
++CONFIG_MTK_COMBO_WIFI=m
+ CONFIG_MTK_CONNSYS_DEDICATED_LOG_PATH=y
+-CONFIG_CFG80211=y
+-CONFIG_MAC80211=y
+-CONFIG_RFKILL=y
+ # Bluetooth over BTIF (bt_drv_6893); BlueZ HID needs uhid.
+-CONFIG_MTK_BTIF=y
+-CONFIG_BT=y
++CONFIG_MTK_BTIF=m
++CONFIG_BT=m
+ CONFIG_BT_BREDR=y
+ CONFIG_BT_LE=y
+-CONFIG_BT_HIDP=y
+-CONFIG_MTK_COMBO_BT=y
+-CONFIG_UHID=y
++CONFIG_BT_HIDP=m
++CONFIG_MTK_COMBO_BT=m
++CONFIG_UHID=m
+diff --git a/drivers/misc/mediatek/connectivity/Kconfig b/drivers/misc/mediatek/connectivity/Kconfig
+index 1cd625de2..70722e92f 100644
+--- a/drivers/misc/mediatek/connectivity/Kconfig
++++ b/drivers/misc/mediatek/connectivity/Kconfig
+@@ -1,26 +1,32 @@
+ # SPDX-License-Identifier: GPL-2.0
+ config MTK_COMBO
+-bool "MediaTek MT6893 connectivity support"
+-help
+-  Enable the downstream MediaTek connectivity stack for MT6893
+-  (CONNAC2X2 SOC3_0) on the chopin mainline port.
++	tristate "MediaTek MT6893 connectivity support"
++	help
++	  Enable the downstream MediaTek connectivity stack for MT6893
++	  (CONNAC2X2 SOC3_0) on the chopin mainline port.
++
++	  Y: built in; conninfra probes at late_initcall and starts the
++	  Wi-Fi driver itself, which powers connsys during boot.
++	  M: loadable modules (connadp, conninfra, connfem, then
++	  wmt_chrdev_wifi and wlan_drv_gen4m_6893, bt_drv_6893).  Nothing
++	  touches connsys until the modules are loaded by hand.
+ 
+ config MTK_COMBO_CHIP_CONSYS_6893
+-bool "MT6893 Consys support"
+-depends on MTK_COMBO
+-default y
++	bool "MT6893 Consys support"
++	depends on MTK_COMBO
++	default y
+ 
+ config MTK_COMBO_WIFI
+-bool "MT6893 Wi-Fi support"
+-depends on MTK_COMBO
+-default y
++	tristate "MT6893 Wi-Fi support"
++	depends on MTK_COMBO && CFG80211
++	default MTK_COMBO
+ 
+ config MTK_COMBO_BT
+-bool "MediaTek MT6893 Bluetooth HCI driver"
+-depends on MTK_COMBO && MTK_BTIF && BT
+-default y
++	tristate "MediaTek MT6893 Bluetooth HCI driver"
++	depends on MTK_COMBO && MTK_BTIF && BT
++	default MTK_COMBO
+ 
+ config MTK_CONNSYS_DEDICATED_LOG_PATH
+-bool "MTK dedicated connsys log path"
+-depends on MTK_COMBO
+-default y
++	bool "MTK dedicated connsys log path"
++	depends on MTK_COMBO
++	default y
+diff --git a/drivers/misc/mediatek/connectivity/Makefile b/drivers/misc/mediatek/connectivity/Makefile
+index c3968bdae..2f292f188 100644
+--- a/drivers/misc/mediatek/connectivity/Makefile
++++ b/drivers/misc/mediatek/connectivity/Makefile
+@@ -1,14 +1,17 @@
+ # SPDX-License-Identifier: GPL-2.0
+ #
+ # MT6893 connectivity stack (downstream CONNAC2X2 SOC3_0 fullmac port).
+-# Built-in only for the chopin mainline bring-up.
++# MTK_COMBO=y: built in (conninfra starts the sub-drivers at late_initcall).
++# MTK_COMBO=m: one module per directory, as the stock Android build
++# (connadp.ko, conninfra.ko, connfem.ko, wmt_chrdev_wifi.ko,
++# wlan_drv_gen4m_6893.ko, bt_drv_6893.ko); each has its own module_init.
+ 
+-obj-y += connadp/
+-obj-y += conninfra/
+-obj-y += connfem/
+-obj-$(CONFIG_MTK_BTIF) += bt/mt66xx/btif/
+-obj-y += wlan_adaptor/
+-obj-y += wlan_drv_gen4m/
++obj-$(CONFIG_MTK_COMBO) += connadp/
++obj-$(CONFIG_MTK_COMBO) += conninfra/
++obj-$(CONFIG_MTK_COMBO) += connfem/
++obj-$(CONFIG_MTK_COMBO_BT) += bt/mt66xx/btif/
++obj-$(CONFIG_MTK_COMBO_WIFI) += wlan_adaptor/
++obj-$(CONFIG_MTK_COMBO_WIFI) += wlan_drv_gen4m/
+ 
+ export CONFIG_MTK_COMBO_WIFI_HIF := axi
+ export CONNAC_VER := 2_0
+@@ -25,4 +28,8 @@ export MODULE_NAME := wlan_drv_gen4m_6893
+ export CONFIG_MTK_CONNSYS_DEDICATED_LOG_PATH := y
+ # Tell the downstream wlan Makefile this is a built-in driver so it does not
+ # define symbols that mainline cfg80211 already provides (e.g. is_world_regdom).
++# Module builds must not set it: it selects the built-in init chain
++# (conninfra -> do_connectivity_driver_init -> mtk_wcn_wlan_gen4_init).
++ifeq ($(CONFIG_MTK_COMBO),y)
+ export KBUILD_SUBDIR_CCFLAGS += MTK_WCN_REMOVE_KERNEL_MODULE
++endif
+diff --git a/drivers/misc/mediatek/connectivity/bt/mt66xx/btif/Makefile b/drivers/misc/mediatek/connectivity/bt/mt66xx/btif/Makefile
+index a270f65a0..b5c158920 100644
+--- a/drivers/misc/mediatek/connectivity/bt/mt66xx/btif/Makefile
++++ b/drivers/misc/mediatek/connectivity/bt/mt66xx/btif/Makefile
+@@ -32,7 +32,7 @@ ccflags-y += -I$(BTIF_SRC)/common/inc
+ ccflags-y += -I$(MODULE_SRC)/include
+ ccflags-y += -I$(MODULE_SRC)/include/btif
+ 
+-obj-$(CONFIG_MTK_BTIF) += bt_drv_$(BT_PLATFORM).o
++obj-$(CONFIG_MTK_COMBO_BT) += bt_drv_$(BT_PLATFORM).o
+ 
+ bt_drv_$(BT_PLATFORM)-y := \
+ btmtk_dbg.o \
+diff --git a/drivers/misc/mediatek/connectivity/connadp/Kbuild b/drivers/misc/mediatek/connectivity/connadp/Kbuild
+index b9339980b..d83bf5f03 100644
+--- a/drivers/misc/mediatek/connectivity/connadp/Kbuild
++++ b/drivers/misc/mediatek/connectivity/connadp/Kbuild
+@@ -5,7 +5,7 @@ ccflags-y += -I$(src)/../compat/include
+ ccflags-y += -I$(srctree)/drivers/mmc/core
+ ccflags-y += -I$(srctree)/
+ 
+-obj-y += connadp.o
++obj-$(CONFIG_MTK_COMBO) += connadp.o
+ connadp-objs := common/connectivity_build_in_adapter.o
+ connadp-objs += common/wmt_build_in_adapter.o
+ connadp-objs += power_throttling/adapter.o
+diff --git a/drivers/misc/mediatek/connectivity/connfem/Kbuild b/drivers/misc/mediatek/connectivity/connfem/Kbuild
+index 9bcfe1e5f..d0a8593bc 100644
+--- a/drivers/misc/mediatek/connectivity/connfem/Kbuild
++++ b/drivers/misc/mediatek/connectivity/connfem/Kbuild
+@@ -40,7 +40,7 @@ ccflags-y += -I$(KO_CODE_PATH)/include
+ # ConnFem Module
+ ###############################################################################
+ MODULE_NAME := connfem
+-obj-y += $(MODULE_NAME).o
++obj-$(CONFIG_MTK_COMBO) += $(MODULE_NAME).o
+ 
+ $(MODULE_NAME)-objs += connfem_module.o
+ $(MODULE_NAME)-objs += connfem_api.o
+diff --git a/drivers/misc/mediatek/connectivity/conninfra/Kbuild b/drivers/misc/mediatek/connectivity/conninfra/Kbuild
+index ac839b777..09092d846 100755
+--- a/drivers/misc/mediatek/connectivity/conninfra/Kbuild
++++ b/drivers/misc/mediatek/connectivity/conninfra/Kbuild
+@@ -21,7 +21,9 @@ ccflags-y += -D MTK_CONNINFRA_CLOCK_BUFFER_API_AVAILABLE=0
+ ccflags-y += -DCONFIG_MTK_CONNSYS_DEDICATED_LOG_PATH
+ # Mainline built-in mode: auto-start all connectivity sub-drivers from
+ # conninfra after the consys platform device has probed.
++ifeq ($(CONFIG_MTK_COMBO),y)
+ ccflags-y += -DMTK_WCN_REMOVE_KERNEL_MODULE
++endif
+ 
+ ccflags-y += -I$(srctree)/drivers/misc/mediatek/include
+ ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat
+@@ -56,8 +58,7 @@ $(warning $(MODULE_NAME) build-in boot.img)
+ obj-y += $(MODULE_NAME).o
+ PATH_TO_CONNINFRA_DRV := $(src)
+ else
+-$(warning $(MODULE_NAME) is kernel module)
+-obj-y += $(MODULE_NAME).o
++obj-$(CONFIG_MTK_COMBO) += $(MODULE_NAME).o
+ PATH_TO_CONNINFRA_DRV := $(KO_CODE_PATH)
+ endif
+ 
+diff --git a/drivers/misc/mediatek/connectivity/wlan_adaptor/Makefile b/drivers/misc/mediatek/connectivity/wlan_adaptor/Makefile
+index 3cc94ac2d..25468a29b 100644
+--- a/drivers/misc/mediatek/connectivity/wlan_adaptor/Makefile
++++ b/drivers/misc/mediatek/connectivity/wlan_adaptor/Makefile
+@@ -15,7 +15,9 @@ MODULE_NAME := wmt_chrdev_wifi
+ KBUILD_MODPOST_FAIL_ON_WARNINGS := y
+ # Mainline built-in mode: WMT WiFi char dev is started by
+ # do_connectivity_driver_init() after conninfra/consys is ready.
++ifeq ($(CONFIG_MTK_COMBO_WIFI),y)
+ ccflags-y += -DMTK_WCN_BUILT_IN_DRIVER
++endif
+ 
+ ccflags-y += \
+     -I$(src)/../compat/include \
+@@ -58,8 +60,7 @@ ifeq ($(CONFIG_WLAN_DRV_BUILD_IN),y)
+ $(warning $(MODULE_NAME) build-in boot.img)
+ obj-y += $(MODULE_NAME).o
+ else
+-$(warning $(MODULE_NAME) is kernel module)
+-obj-y += $(MODULE_NAME).o
++obj-$(CONFIG_MTK_COMBO_WIFI) += $(MODULE_NAME).o
+ endif
+ 
+ # Wi-Fi character device driver
+diff --git a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/Makefile b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/Makefile
+index e57c65f6a..eae8d09c4 100644
+--- a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/Makefile
++++ b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/Makefile
+@@ -587,15 +587,10 @@ obj-$(CONFIG_MTK_COMBO_WIFI) += $(MODULE_NAME).o
+ #obj-y += $(MODULE_NAME).o
+ endif
+ 
+-ifeq ($(CONFIG_WLAN_DRV_BUILD_IN),y)
+-$(warning $(MODULE_NAME) build-in boot.img)
+-obj-y += $(MODULE_NAME).o
+-ccflags-y += -DCONFIG_WLAN_DRV_BUILD_IN=1
+-else
+-$(warning $(MODULE_NAME) is kernel module)
+-obj-y += $(MODULE_NAME).o
++# obj-$(CONFIG_MTK_COMBO_WIFI) above decides y or m.  The old obj-y lines
++# here forced a built-in object; CONFIG_WLAN_DRV_BUILD_IN was never a Kconfig
++# symbol, so it stays 0 (it only gates QA-debug code, BUILD_QA_DBG=0).
+ ccflags-y += -DCONFIG_WLAN_DRV_BUILD_IN=0
+-endif
+ 
+ ifeq ($(CONFIG_MTK_WIFI_PKT_OFLD_SUPPORT), y)
+ ccflags-y += -DCFG_SUPPORT_PKT_OFLD=1
+diff --git a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/gl_init.c b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/gl_init.c
+index bfb96f8a7..cf487930b 100644
+--- a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/gl_init.c
++++ b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/gl_init.c
+@@ -2529,6 +2529,17 @@ extern int mtk_wcn_wlan_func_ctrl(enum xaga_wlan_opid opId);
+ 
+ static struct delayed_work wlan_nvram_defer_work;
+ static struct device *wlan_nvram_dev;
++
++/*
++ * rp4pro: power on as soon as the driver is initialised (the chopin
++ * behaviour).  With autopower=0 the driver only registers; Wi-Fi is powered
++ * by `echo 1 > /dev/wmtWifi` (and off by `echo 0`), as Android's
++ * wlan_assistant does.  Only meaningful for the module build, where loading
++ * the module is already the explicit request.
++ */
++static bool wlan_autopower = true;
++module_param_named(autopower, wlan_autopower, bool, 0444);
++MODULE_PARM_DESC(autopower, "power Wi-Fi on at load (1) or wait for /dev/wmtWifi (0)");
+ #define CHOPIN_NVRAM_RETRY_MS 500
+ /* chopin: 60 x 500ms = 30s.  Long enough for a root filesystem to show up
+  * with the blob, short enough that a system without WiFi firmware stops
+@@ -6085,7 +6096,11 @@ static int initWlan(void)
+ 	 */
+ 	INIT_DELAYED_WORK(&wlan_nvram_defer_work, wlan_nvram_deferred_poweron);
+ 
+-	if (wlanNvramGetState() == NVRAM_STATE_READY) {
++	if (!wlan_autopower) {
++		pr_info("CHOPIN-NVRAM: autopower=0, NVRAM %s; waiting for /dev/wmtWifi\n",
++			wlanNvramGetState() == NVRAM_STATE_READY ?
++			"ready" : "NOT loaded");
++	} else if (wlanNvramGetState() == NVRAM_STATE_READY) {
+ 		/* Blob was available at probe time: power on immediately. */
+ 		pr_info("CHOPIN-NVRAM: ready, powering on WiFi\n");
+ 		wlan_power_on_or_retry();
+@@ -6116,7 +6131,19 @@ static void exitWlan(void)
+ 	uint32_t u4Idx = 0;
+ 	struct GLUE_INFO *prGlueInfo = NULL;
+ 	struct wiphy *wiphy = NULL;
++#endif
+ 
++	/*
++	 * rp4pro (module build): stop the deferred NVRAM/power-on work and
++	 * power Wi-Fi off through the wmt_chrdev_wifi thread (wlanRemove +
++	 * conninfra power-off, the /dev/wmtWifi "0" path) before the bus
++	 * driver and the wiphy go away.  "already off" is harmless.
++	 */
++	cancel_delayed_work_sync(&wlan_nvram_defer_work);
++	pr_info("CHOPIN-NVRAM: exit, powering off WiFi\n");
++	mtk_wcn_wlan_func_ctrl(CHOPIN_WLAN_OPID_FUNC_OFF);
++
++#if CFG_SUPPORT_PERSIST_NETDEV
+ 	wiphy = wlanGetWiphy();
+ 	WIPHY_PRIV(wiphy, prGlueInfo);
+ 
+-- 
+2.56.1
+

@@ -1,0 +1,87 @@
+From b4a6ac94a879cb8127bbb53c1f0e61afe968aa5a Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 11:02:14 -0500
+Subject: [PATCH 01/17] drm/panfrost: mt6893: use AArch64 page tables, legacy
+ format as a switch
+
+Under a PPSSPP load the G77 took translation faults inside BOs the driver
+had mapped, read garbage descriptors and shaders (DATA_INVALID_FAULT,
+INSTR_INVALID_ENC) and faulted on CPU-looking addresses, which points at
+the GPU walking stale or misread page tables.  The vendor kbase r32p1
+that ships on this SoC only knows the AArch64 4K format, and upstream
+moved MT8188/MT8192 (Valhall-JM G57) off the legacy Mali LPAE format
+for the same kind of constant faulting.  Do the same here.
+
+panfrost.legacy_pgtable (0644) selects the old format for DRM files
+opened afterwards, so both formats can be compared without a reboot;
+the format in use is logged when it changes.
+---
+ drivers/gpu/drm/panfrost/panfrost_drv.c |  4 ++++
+ drivers/gpu/drm/panfrost/panfrost_mmu.c | 22 +++++++++++++++++++++-
+ 2 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/panfrost/panfrost_drv.c b/drivers/gpu/drm/panfrost/panfrost_drv.c
+index f3d4f841f..2e1387360 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_drv.c
++++ b/drivers/gpu/drm/panfrost/panfrost_drv.c
+@@ -1148,6 +1148,10 @@ static const struct panfrost_compatible mediatek_mt8188_data = {
+ static const struct panfrost_compatible mediatek_mt6893_data = {
+ 	.num_supplies = 0,
+ 	.num_pm_domains = 0,
++	/* The vendor kbase (r32p1) only drives this G77 with AArch64 page
++	 * tables; the legacy Mali LPAE format faulted under load here as it
++	 * did on MT8188/MT8192. panfrost.legacy_pgtable=1 brings it back. */
++	.gpu_quirks = BIT(GPU_QUIRK_FORCE_AARCH64_PGTABLE),
+ };
+ 
+ static const struct panfrost_compatible mediatek_mt8192_data = {
+diff --git a/drivers/gpu/drm/panfrost/panfrost_mmu.c b/drivers/gpu/drm/panfrost/panfrost_mmu.c
+index 4a3162c3b..cf57c020f 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_mmu.c
++++ b/drivers/gpu/drm/panfrost/panfrost_mmu.c
+@@ -24,6 +24,15 @@
+ #include "panfrost_features.h"
+ #include "panfrost_regs.h"
+ 
++/*
++ * Diagnostic switch (rp4pro): use the legacy Mali LPAE page table format even
++ * on GPUs whose compatible forces AARCH64_4K.  Read when a DRM file opens, so
++ * it can be flipped at runtime and applies to clients started afterwards.
++ */
++static bool panfrost_legacy_pgtable;
++module_param_named(legacy_pgtable, panfrost_legacy_pgtable, bool, 0644);
++MODULE_PARM_DESC(legacy_pgtable, "Use the legacy Mali LPAE page table format for new contexts even where AARCH64_4K is forced (diagnostic)");
++
+ #define mmu_write(dev, reg, data) writel(data, dev->iomem + reg)
+ #define mmu_read(dev, reg) readl(dev->iomem + reg)
+ 
+@@ -783,7 +792,8 @@ struct panfrost_mmu *panfrost_mmu_ctx_create(struct panfrost_device *pfdev)
+ 	enum io_pgtable_fmt fmt;
+ 	int ret;
+ 
+-	if (pfdev->comp->gpu_quirks & BIT(GPU_QUIRK_FORCE_AARCH64_PGTABLE)) {
++	if ((pfdev->comp->gpu_quirks & BIT(GPU_QUIRK_FORCE_AARCH64_PGTABLE)) &&
++	    !READ_ONCE(panfrost_legacy_pgtable)) {
+ 		if (!panfrost_has_hw_feature(pfdev, HW_FEATURE_AARCH64_MMU)) {
+ 			dev_err_once(pfdev->base.dev,
+ 				     "AARCH64_4K page table not supported\n");
+@@ -794,6 +804,16 @@ struct panfrost_mmu *panfrost_mmu_ctx_create(struct panfrost_device *pfdev)
+ 		fmt = ARM_MALI_LPAE;
+ 	}
+ 
++	{
++		static int last_fmt = -1;
++
++		if (READ_ONCE(last_fmt) != fmt) {
++			WRITE_ONCE(last_fmt, fmt);
++			dev_info(pfdev->base.dev, "new contexts use %s page tables\n",
++				 fmt == ARM_64_LPAE_S1 ? "AArch64 4K" : "legacy Mali LPAE");
++		}
++	}
++
+ 	mmu = kzalloc_obj(*mmu);
+ 	if (!mmu)
+ 		return ERR_PTR(-ENOMEM);
+-- 
+2.56.1
+

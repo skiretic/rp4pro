@@ -6,9 +6,12 @@
 # Only for overlay-only changes: new units still need enabling (ENABLE="unit ...").
 # EXTRA_OVERLAY=<dir> (optional) is applied after tools/rootfs-overlay, e.g. the Wi-Fi/BT
 # firmware tree from tools/wifi-firmware.sh (vendor blobs: kept outside this repo).
+# PKGS_ADD="pkg ..." (optional): apt-get install these into the unpacked base before the overlay
+# (native arm64 chroot in the VM, no recommends as in build-rootfs.sh; the rest of the base stays
+# as it was). Keep build-rootfs.sh PKGS in step so a full rebuild has them too.
 set -euo pipefail
 if [ "$(uname -s)" != Linux ]; then
-	exec orb -m debian sudo env BASE="${BASE:-}" IMG_DIR="${IMG_DIR:-}" ENABLE="${ENABLE:-}" EXTRA_OVERLAY="${EXTRA_OVERLAY:-}" \
+	exec orb -m debian sudo env BASE="${BASE:-}" IMG_DIR="${IMG_DIR:-}" ENABLE="${ENABLE:-}" PKGS_ADD="${PKGS_ADD:-}" EXTRA_OVERLAY="${EXTRA_OVERLAY:-}" \
 		bash "$(cd "$(dirname "$0")" && pwd)/$(basename "$0")" "$@"
 fi
 [ "$(id -u)" = 0 ] || exec sudo -E bash "$0" "$@"
@@ -21,6 +24,28 @@ rm -rf "$WORK"; mkdir -p "$WORK" "$IMG_DIR"
 unsquashfs -no-progress -d "$ROOT" "$BASE/rootfs.squashfs" > /dev/null
 # Image timestamp of the base (all files carry it: -all-time).
 SOURCE_DATE_EPOCH=$(stat -c %Y "$ROOT/etc/os-release")
+if [ -n "${PKGS_ADD:-}" ]; then
+	echo "== apt-get install $PKGS_ADD"
+	for m in proc sys dev dev/pts; do mkdir -p "$ROOT/$m"; done
+	mount -t proc proc "$ROOT/proc"; mount -t sysfs sys "$ROOT/sys"
+	mount --bind /dev "$ROOT/dev"; mount --bind /dev/pts "$ROOT/dev/pts"
+	cp -a "$ROOT/etc/resolv.conf" "$WORK/resolv.conf.base" 2>/dev/null || true
+	rm -f "$ROOT/etc/resolv.conf"; cp /etc/resolv.conf "$ROOT/etc/resolv.conf"
+	printf '#!/bin/sh\nexit 101\n' > "$ROOT/usr/sbin/policy-rc.d"; chmod 755 "$ROOT/usr/sbin/policy-rc.d"
+	rc=0
+	chroot "$ROOT" env DEBIAN_FRONTEND=noninteractive LC_ALL=C sh -c "apt-get update -q && \
+		apt-get install -y -q --no-install-recommends $PKGS_ADD" || rc=$?
+	chroot "$ROOT" dpkg-query -W $PKGS_ADD || rc=1
+	chroot "$ROOT" apt-get clean
+	rm -f "$ROOT/usr/sbin/policy-rc.d" "$ROOT/etc/resolv.conf"
+	if [ -e "$WORK/resolv.conf.base" ] || [ -L "$WORK/resolv.conf.base" ]; then cp -a "$WORK/resolv.conf.base" "$ROOT/etc/resolv.conf"; fi
+	umount "$ROOT/dev/pts" "$ROOT/dev" "$ROOT/sys" "$ROOT/proc"
+	[ "$rc" = 0 ] || { echo "package install failed ($rc)"; exit 1; }
+	# same trim as build-rootfs.sh
+	rm -rf "$ROOT"/var/lib/apt/lists/* "$ROOT"/var/cache/apt/*.bin "$ROOT"/var/cache/apt/archives/*.deb \
+		"$ROOT"/var/log/*.log "$ROOT"/var/log/apt/* "$ROOT"/tmp/* "$ROOT"/var/cache/debconf/*-old
+	find "$ROOT" -name __pycache__ -type d -prune -exec rm -rf {} +
+fi
 echo "== overlay files that differ from the base"
 (cd "$OVERLAY" && find . -type f ! -name .DS_Store ! -name '._*' | sort) | while read -r f; do
 	cmp -s "$OVERLAY/$f" "$ROOT/$f" || echo "changed: ${f#.}"

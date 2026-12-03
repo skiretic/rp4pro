@@ -54,6 +54,18 @@ Image 14 is on the local branch `rp4pro-boot14` (worktree /Volumes/rp4build/wt-b
 | 0cb98978b, 692332e93, 4874ccc07 | mtk_wdt boot-enabled mode, toprgu without interrupts, hang-recovery defconfig (panic=10, ramoops.ecc=16) | rp4pro-wdt 4956e7126, 6954cb575, ca7a2abea (CMDLINE conflict resolved by hand, kept both edits) |
 | 8fcddddac | marker firstboot14 | |
 
+Image 16 is on the local branch `rp4pro-boot16` (worktree /Volumes/rp4build/wt-boot16), on rp4pro-boot14 8fcddddac
+(patches kernel/rp4pro-boot/patches-run16, 0001-0017):
+
+| commit | what | origin |
+|---|---|---|
+| b4a6ac94a, 03edb9b59, 66e4cdd21, 37ce05892 | panfrost AArch64 pgtable, wedge guard, fault owner/PTE, L2 slow clock | rp4pro-gpu15 28f92ce4e 0c716dbe1 372468f57 95463f31c |
+| 5bfbc4f01, 56116efe4 | hynitron fw-info retry; i2c0 100 kHz | rp4pro-touch15 ab33926c5 5859c4af7 |
+| 796fe96c4, b6f37c61e | MT6359 PWRHOLD power-off driver; pmic-poweroff node | rp4pro-poweroff 955c883f6 5f4c56780 |
+| 54e92685e, 532cad7db, a4b089463 | Wi-Fi/BT stage, connectivity as modules, modpost fixes | rp4pro-wifi15 820d4e361 f15e8dfe3 445b90718 |
+| c3ee05620, 4e6d03c45, 0614208bf, b922bdccb, 1a9ba03ea | cpuidle default-off, idle states, mtk_wdt stop/restart across sleep, rp4pro card PM, s2idle + PM_DEBUG | rp4pro-suspend 72520be9a 5df7c2752 (dts conflict with the wifi include: kept both, idle-state block then the wifi include at the end) 03e35ead4 60368d105 406a6027a (no CMDLINE conflict: suspend sits on boot14) |
+| 05323335b | marker firstboot16 | |
+
 Branch `rp4pro-boot13u` (wt-boot13u) = rp4pro-boot13 + UFS 7c21cab34, 65c877f2b (rp4pro-ufs 6f304db82, 30f88ea35)
 + 46ceccf9b (rp4pro_ufs_mod.config). rp4pro-boot itself still ends at 67ebb1be5.
 
@@ -82,6 +94,7 @@ LK's FDT in setup_arch().
 | 13 (= 12 + fix13 + dma + touch 0007) | same as 11 | same as 11 | out-rp4pro/obj-13 (build13.sh from wt-boot13, initramfs-13.cpio / list-13.txt; pack13.sh <tag> <obj> <cpio>) |
 | 13u (= 13 + UFS read-only as modules) | + rp4pro_ufs_mod.config | same as 11 | out-rp4pro/obj-13u (build13u.sh from wt-boot13u) |
 | 14 (= 13 + wdt + cpufreq 0005/0006, mode=0) | same as 11 | same as 11 | out-rp4pro/obj-14 (build14.sh from wt-boot14, initramfs-14.cpio / list-14.txt; pack14.sh) |
+| 16 (= 14 + gpu15 + touch15 + poweroff + wifi15 + suspend) | rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config (wifi LAST) | same as 11 | out-rp4pro/obj-16 (build16.sh from wt-boot16, initramfs-16.cpio / list-16.txt, firmware staged in fw-16/; pack16.sh) |
 
 Since 26d903274 the base dts (all variants) carries thermal, fan, MCUPM node and touch; the
 touch driver is =y in rp4pro_defconfig (8b-style builds) and =m with rp4pro_gpu.config.
@@ -214,6 +227,27 @@ recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootl
   Image cmdline panic=10 softlockup_all_cpu_backtrace=1 ... ramoops.ecc=16 rp4pro=firstboot14, no
   mediatek_cpufreq_mcupm.mode= (driver default 0). Pair with rootfs v7. Test plan watchdog-pstore.md s5 + cpufreq-fan.md
   s4 stage B (vsram now read from the MT6359P registers). Read the old image's pstore BEFORE flashing. Fallback 13.
+- 16 untested: /Volumes/rp4build/out-rp4pro/boot-rp4pro-16.img sha256
+  85e2c7241534b9bbe63c0e4a8cbd2d34ea298d60f384af67f8fc63f24a6d597d (26329088 B), rel 7.3.4-rp4pro-g05323335b91f (branch rp4pro-boot16,
+  patches kernel/rp4pro-boot/patches-run16, build16.sh/pack16.sh). Checks: compare_hdr only kernel_size/ramdisk_size/id differ, dtb
+  section IDENTICAL, kernel gzip FLG 0x00; embedded cpio matches initramfs-16.cpio; tree clean (not -dirty); depmod -e empty; all 28
+  modules vermagic g05323335b91f; modpost only the old mtk_logstore mismatch + 3 missing MODULE_DESCRIPTION (connectivity);
+  MTK_COMBO/_WIFI/_BT/BTIF =m, BT=m, CFG80211/RFKILL =y, POWER_RESET_MT6359=y, PM_DEBUG/PM_SLEEP_DEBUG=y. Embedded tree
+  (rp4pro-drm-gpu-audio-board.dtb): mali "mediatek,mt6893-mali" (driver forces AArch64 pgtable; panfrost.ko parms legacy_pgtable,
+  l2_slow_pwr), i2c0 clock-frequency 0x186a0, pmic-poweroff (mediatek,mt6359-pwrc), consys-reserve-memory@8fb00000 (0x450000) +
+  wifi-reserve-memory@bc000000 (0xf20000, size) no-map, consys/wifi okay, toprgu@10007000 without interrupts, 6x
+  linux,cpuidle-default-off. Image cmdline: panic=10 softlockup_all_cpu_backtrace=1 ... ramoops.ecc=16 mem_sleep_default=s2idle
+  rp4pro=firstboot16. Initramfs: list.txt part identical to 14 (same /init: loads panfrost + sound only, NONE of the Wi-Fi/BT
+  modules); modules = 14's closure + connadp conninfra connfem wmt_chrdev_wifi wlan_drv_gen4m_6893 btif_drv bt_drv_6893 bluetooth
+  ecdh_generic ecc kpp (the 7 vendor modules have no alias); /lib/firmware = aw87390_acf.bin + the 11 files of
+  /Volumes/rp4build/wifi-fw/lib/firmware (SHA256SUMS ok; mediatek/mt6893/WIFI + BT_Addr). In Debian: netroot `cp -a
+  /lib/firmware/. /newroot/lib/firmware/`; Debian /lib is the RELATIVE symlink usr/lib, so the files land in
+  /usr/lib/firmware next to regulatory.db (v8) = the kernel loader path /lib/firmware; the drivers use request_firmware with
+  relative names (gl_init.c "mediatek/mt6893/WIFI", btmtk_main.c "mediatek/mt6893/BT_Addr"). bluetooth.ko has the normal
+  net-pf-31 alias (socket autoload of the BT core only; it powers nothing; bluetooth.service is gated on /sys/class/bluetooth).
+  Watchdog: suspend 03e35ead4 + wdt 4956e7126 coexist (stop does not clear WDOG_HW_RUNNING; resume re-runs mtk_wdt_start in the
+  same reset-only mode). Pair with rootfs v8. Test plans: gpu-bringup.md s9 T7-T9, touch.md 12, poweroff.md s4, wifi-bt.md s10,
+  suspend.md s3. Fallback 14.
 - 13u untested: /Volumes/rp4build/out-rp4pro/boot-rp4pro-13u.img sha256
   15ef48be5e3814f188f70c973902e63e9711d0113ce1db91d5a00ab3eac9b1cb, rel 7.3.4-rp4pro-g46ceccf9bbc0 (branch rp4pro-boot13u,
   patches kernel/rp4pro-boot/patches-run13u). = 13 + UFS write guard + DT ufshci/ufs_mphy okay, UFS built as modules
@@ -249,7 +283,7 @@ recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootl
 | Touch | rp4pro-touch | research/touch.md | IN image 9 (module). Next: orientation result -> maybe drop touchscreen-inverted-x |
 | cpufreq + fan | rp4pro-cpufreq | research/cpufreq-fan.md | Fan + trips + read-only MCUPM IN image 9. Next (stage C): image with mediatek_cpufreq_mcupm.mode=1 in the forced cmdline + the cooling maps from 45c5783eb (dropped in cefe37494); owner go needed |
 | UFS | rp4pro-ufs (wt-ufs): 6f304db82, 30f88ea35 | research/ufs-bringup.md | Write guard + read-only; stage 1 allows no writes. The base tree disables ufshci and ufs_mphy, so the branch must flip those |
-| Wi-Fi/BT | rp4pro-wifi15 (wt-wifi15): 820d4e361 f15e8dfe3 445b90718 (supersedes rp4pro-wifi) | research/wifi-bt.md s8-11 | MODULES, not autoloaded; rp4pro_wifi.config; firmware from tools/wifi-firmware.sh |
+| Wi-Fi/BT | rp4pro-wifi15 (wt-wifi15): 820d4e361 f15e8dfe3 445b90718 (supersedes rp4pro-wifi) | research/wifi-bt.md s8-11 | IN image 16 (modules + firmware in initramfs, not autoloaded) |
 | Audio | rp4pro-audio (wt-audio): 23e5483fa aab1353da f0300052d | research/audio.md | IN image 11 (modules + firmware in initramfs) |
 | Display stage B follow-up | rp4pro-display | research/display-bringup.md | After 8a: B2 blank/unblank, B3 vsync; then the panel orientation property |
 | GPU stage 3 | rp4pro-gpu | research/gpu-bringup.md | Mesa (/Volumes/rp4build/mesa-*); OPP/devfreq later |
@@ -390,7 +424,7 @@ BEFORE flashing 14: read /sys/fs/pstore of the old image (ecc=16 discards the ec
 section 5. Rootfs side (RuntimeWatchdogSec, pstore Unlink=no): handoff-rootfs.md wdt queue note.
 Fallback: image 13.
 
-Queue note (touch15 agent, 2026-12-03; for image 15): image 13 touch result analysed (touch.md section 12).
+Queue note (touch15 agent, 2026-12-03; for image 15) [DONE in image 16]: image 13 touch result analysed (touch.md section 12).
 Branch `rp4pro-touch15` (worktree /Volumes/rp4build/wt-touch15) on rp4pro-boot14 8fcddddac, 2 commits, fast-forward:
 - ab33926c5 Input: hynitron_cstxxx: retry firmware info after reset (3 tries), chkcode hex + raw bytes, reset after
   a failed bootloader handshake (kernel/touch/0008). Driver only, touch stays =m.
@@ -402,7 +436,7 @@ Before image 15, the main session can run tools/touch-i2c.py on 13/14 (touch.md 
 Test on 15: `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" + "Hynitron cst3xx Touchscreen".
 Fallback: 14.
 
-Queue note (poweroff agent, 2026-12-03; for the image after 14): MT6359 power-off as stock + boot-reason log.
+Queue note (poweroff agent, 2026-12-03; for the image after 14) [DONE in image 16]: MT6359 power-off as stock + boot-reason log.
 Branch `rp4pro-poweroff` (worktree /Volumes/rp4build/wt-poweroff) on rp4pro-boot14 8fcddddac, 2 commits
 (kernel/poweroff/0001-0002), fast-forward from boot14; research/poweroff.md.
 - 955c883f6 power: reset: add MT6359 PWRHOLD power-off driver (drivers/power/reset/mt6359-poweroff.c,
@@ -418,7 +452,7 @@ the log to tell which. Check build: /Volumes/rp4build/out-poweroff/build.sh (O=o
 initramfs/pack). Check the embedded tree: `dtc -I dtb -O dts .../rp4pro-drm-gpu-audio-board.dtb | grep -A3
 pmic-poweroff`. Test plan: poweroff.md section 4. Fallback: image 14.
 
-Queue note (GPU fault agent, 2026-12-03; for the image after 14): panfrost fixes + diagnostics for the run-13
+Queue note (GPU fault agent, 2026-12-03; for the image after 14) [DONE in image 16]: panfrost fixes + diagnostics for the run-13
 PPSSPP faults/wedge (gpu-bringup.md s9). Branch `rp4pro-gpu15` (worktree /Volumes/rp4build/wt-gpu15) on
 rp4pro-boot14 8fcddddac, 4 commits, fast-forward from boot14, panfrost only (kernel/gpu/0008-0011):
 - 28f92ce4e mt6893 AArch64 page tables by default (stock kbase r32p1 has only this mode; upstream did the same
@@ -433,7 +467,7 @@ Standalone diag image: `orb -m debian bash -c /Volumes/rp4build/out-rp4pro/build
 (obj-15g, modstage-15g, initramfs-15g.cpio; marker stays firstboot14). BUILT: /Volumes/rp4build/out-rp4pro/boot-rp4pro-15g.img sha256 47760a54dea6fcd623db5e4d591083d80a52088d8bb9195e9fa7352cdad628ff, rel 7.3.4-rp4pro-g95463f31c268, embedded cpio matches, compare_hdr pass (dtb section IDENTICAL, FLG 0x00); no new panfrost warnings. Not flashed. Test plan:
 gpu-bringup.md s9 (T1-T6 on 14 without a new kernel, T7-T9 on 15g). Fallback: 14.
 
-Queue note (wifi15 agent, 2026-12-03; for the next image after 14) : Wi-Fi/BT as loadable modules, nothing at boot.
+Queue note (wifi15 agent, 2026-12-03; for the next image after 14) [DONE in image 16] : Wi-Fi/BT as loadable modules, nothing at boot.
 Branch `rp4pro-wifi15` (worktree /Volumes/rp4build/wt-wifi15) = rp4pro-boot14 8fcddddac + 3 commits (kernel/wifi15/0001-0003):
 - 820d4e361 rp4pro-wifi a0db498fe cherry-picked (soc3_0 files for the RP4 firmware ABI, wifi dtsi with the consys/wifi
   carve-outs at 0x8fb00000/0xbc000000, fragment). Conflict at the end of mt6893-retroid-rp4pro.dts: keep 14's block, append
@@ -452,7 +486,7 @@ Check: `modinfo -F alias` empty for all 7; embedded tree has consys-reserve-memo
 iw rfkill wireless-regdb (scan), wpasupplicant, bluez (handoff-rootfs).
 
 
-Queue note (suspend agent, 2026-12-03; for the next image after 14): suspend stage 1 groundwork, research/suspend.md.
+Queue note (suspend agent, 2026-12-03; for the next image after 14) [DONE in image 16]: suspend stage 1 groundwork, research/suspend.md.
 Branch `rp4pro-suspend` (worktree /Volumes/rp4build/wt-suspend) on rp4pro-boot14 8fcddddac, 5 commits, fast-forward
 (copies kernel/suspend/0001-0005):
 - 72520be9a cpuidle: dt_idle_states honours `linux,cpuidle-default-off` (local) -> state registered but disabled.

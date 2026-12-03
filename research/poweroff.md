@@ -59,7 +59,8 @@ charging screen instead); 2) power key still held at PWRHOLD drop (P12, P13); 3)
 Not done (needs an owner decision): a Linux "charger boot" mode. With P10 confirmed, the initramfs could
 read the probe line (PONSTS charger bit without the key bit) and, like stock kpoc_charger, keep the screen
 off and power off when USB is unplugged, or boot fully on a key press. Rootfs side: rp4-powerkey should
-wait for the key release before `systemctl poweroff` (the kernel wait above covers it either way).
+wait for the key release before `systemctl poweroff` (the kernel wait above covers it either way). DONE in rootfs v8 (powers off on
+release, 15 s fallback; handoff-rootfs.md powerkey note). The driver is in image 16.
 
 ## 3. Check build
 

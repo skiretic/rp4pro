@@ -1,0 +1,636 @@
+From 54e92685ea63f78cbb3e0acf3217d96438582c13 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 21:01:30 -0500
+Subject: [PATCH 09/17] rp4pro: Wi-Fi/BT stage (RP4 soc3_0 firmware ABI,
+ carve-outs, rp4pro_wifi.config)
+
+Use the MT6895-Mainline 7.3 soc3_0.c/dbg_soc3_0.c/hal_dmashdl_soc3_0.h:
+the RP4 stock gen4m module and its 2023-07-20 firmware use TX rings
+0/2/4 + 8/10/12 and DMASHDL groups 0/2/4, not chopin's 1/2 + 9/10 and 0/1/2.
+Add consys/wifi carve-outs at the stock addresses and a config fragment.
+---
+ .../mediatek/mt6893-retroid-rp4pro-wifi.dtsi  |  54 +++++
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    |   3 +
+ arch/arm64/configs/rp4pro_wifi.config         |  21 ++
+ .../wlan_drv_gen4m/chips/soc3_0/dbg_soc3_0.c  |   2 +-
+ .../wlan_drv_gen4m/chips/soc3_0/soc3_0.c      | 220 +++++++++++-------
+ .../include/chips/hal_dmashdl_soc3_0.h        |  52 ++---
+ 6 files changed, 239 insertions(+), 113 deletions(-)
+ create mode 100644 arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-wifi.dtsi
+ create mode 100644 arch/arm64/configs/rp4pro_wifi.config
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-wifi.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-wifi.dtsi
+new file mode 100644
+index 000000000..9446c2e49
+--- /dev/null
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-wifi.dtsi
+@@ -0,0 +1,54 @@
++// SPDX-License-Identifier: (GPL-2.0 OR MIT)
++/*
++ * Retroid Pocket 4 Pro: Wi-Fi / Bluetooth (MT6893 CONNAC2 consys + MT6635 A-die).
++ *
++ * Only takes effect with the downstream stack built in
++ * (make rp4pro_defconfig rp4pro_wifi.config).  Without it nothing binds to
++ * consys/wifi/bt/btif and only the two carve-outs below are reserved.
++ *
++ * Carve-outs: the stock 4.19 kernel places both pools dynamically
++ * (alloc-ranges); on fw 1.0.0.167 they landed at consys 0x8fb00000+0x450000
++ * and wifi 0xbc000000+0xf20000 (stock dmesg: EmiPhyBase:0x8fb00000,
++ * pucRsvMemBase 0xbc000000).  Pinned here at the same addresses so the
++ * layout matches stock and nothing else in this tree can move them.
++ *
++ * Power: conninfra is built with MTK_CONNINFRA_CLOCK_BUFFER_API_AVAILABLE=0,
++ * so it writes SPM CONN_PWR_CON (0x10006304) and the CONN bits of the infra
++ * bus protection directly; no genpd and no scpsys power-controller binding
++ * (which this tree keeps unbound to protect LK's display pipe).
++ * Rails: vcn13, vcn18, vcn33_1_bt, vcn33_1_wifi, vcn33_2_wifi (MT6359P);
++ * the supplies come from mt6893.dtsi and have no other consumer on RP4.
++ */
++
++/delete-node/ &wifi_mem;
++
++&reserved_memory {
++	consys_mem: consys-reserve-memory@8fb00000 {
++		compatible = "mediatek,consys-reserve-memory";
++		reg = <0x0 0x8fb00000 0x0 0x450000>;
++		no-map;
++	};
++
++	/*
++	 * "size" is redundant with reg for the reserved-memory core, but the
++	 * gen4m AXI HIF reads it (axiGetRsvMemSizeRsvedByKernel, u64) to size
++	 * its pre-allocated DMA pool; keep both.
++	 */
++	wifi_mem: wifi-reserve-memory@bc000000 {
++		compatible = "shared-dma-pool";
++		reg = <0x0 0xbc000000 0x0 0xf20000>;
++		size = <0x0 0xf20000>;
++		no-map;
++	};
++};
++
++/* mt6893.dtsi points memory-region at chopin's raw phandle 0xed */
++&consys {
++	memory-region = <&consys_mem>;
++	status = "okay";
++};
++
++&wifi {
++	memory-region = <&wifi_mem>;
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index d49cf5778..77322f9c0 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -677,3 +677,6 @@ touchscreen@1a {
+ 		touchscreen-inverted-x;
+ 	};
+ };
++
++/* Wi-Fi / BT (consys + wifi + carve-outs); inert unless rp4pro_wifi.config */
++#include "mt6893-retroid-rp4pro-wifi.dtsi"
+diff --git a/arch/arm64/configs/rp4pro_wifi.config b/arch/arm64/configs/rp4pro_wifi.config
+new file mode 100644
+index 000000000..141fdfa7c
+--- /dev/null
++++ b/arch/arm64/configs/rp4pro_wifi.config
+@@ -0,0 +1,21 @@
++# Retroid Pocket 4 Pro: Wi-Fi + Bluetooth (downstream CONNAC2 SOC3_0 stack).
++# make rp4pro_defconfig rp4pro_wifi.config
++# Everything built in: the initramfs carries no modules.  Firmware
++# (/vendor/firmware soc3_0_*_1a_1*, WIFI_RAM_CODE_soc3_0_1a_1.bin) and the
++# nvdata items (mediatek/mt6893/WIFI, mediatek/mt6893/BT_Addr) must be in
++# /lib/firmware early: conninfra pre-cal gives up after about 30 s.
++CONFIG_MTK_COMBO=y
++CONFIG_MTK_COMBO_CHIP_CONSYS_6893=y
++CONFIG_MTK_COMBO_WIFI=y
++CONFIG_MTK_CONNSYS_DEDICATED_LOG_PATH=y
++CONFIG_CFG80211=y
++CONFIG_MAC80211=y
++CONFIG_RFKILL=y
++# Bluetooth over BTIF (bt_drv_6893); BlueZ HID needs uhid.
++CONFIG_MTK_BTIF=y
++CONFIG_BT=y
++CONFIG_BT_BREDR=y
++CONFIG_BT_LE=y
++CONFIG_BT_HIDP=y
++CONFIG_MTK_COMBO_BT=y
++CONFIG_UHID=y
+diff --git a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/chips/soc3_0/dbg_soc3_0.c b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/chips/soc3_0/dbg_soc3_0.c
+index ea7dccf10..6e74e96ea 100644
+--- a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/chips/soc3_0/dbg_soc3_0.c
++++ b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/chips/soc3_0/dbg_soc3_0.c
+@@ -1457,7 +1457,7 @@ void show_wfdma_glo_info_without_adapter(
+ 	uint32_t idx;
+ 	uint32_t u4hostBaseCrAddr = 0;
+ 	uint32_t u4DmaCfgCrAddr = 0;
+-	union WPDMA_GLO_CFG_STRUCT GloCfgValue;
++	union WPDMA_GLO_CFG_STRUCT GloCfgValue = {0};
+ 
+ 	for (idx = 0; idx < CONNAC2X_MAX_WFDMA_COUNT; idx++) {
+ 
+diff --git a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/chips/soc3_0/soc3_0.c b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/chips/soc3_0/soc3_0.c
+index eeaf7c9df..84d608faf 100644
+--- a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/chips/soc3_0/soc3_0.c
++++ b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/chips/soc3_0/soc3_0.c
+@@ -289,13 +289,13 @@ struct PCIE_CHIP_CR_MAPPING soc3_0_bus2chip_cr_mapping[] = {
+ 
+ struct wfdma_group_info soc3_0_wfmda_host_tx_group[] = {
+ 	{"P1T0:AP DATA0", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING0_CTRL0_ADDR, true},
+-	{"P1T1:AP DATA1", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING1_CTRL0_ADDR, true},
+-	{"P1T2:AP DATA2", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING2_CTRL0_ADDR, true},
++	{"P1T1:AP DATA1", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING2_CTRL0_ADDR, true},
++	{"P1T2:AP DATA2", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING4_CTRL0_ADDR, true},
+ 	{"P1T17:AP CMD", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING17_CTRL0_ADDR, true},
+ 	{"P1T16:FWDL", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING16_CTRL0_ADDR, true},
+ 	{"P1T8:MD DATA0", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING8_CTRL0_ADDR},
+-	{"P1T9:MD DATA1", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING9_CTRL0_ADDR},
+-	{"P1T10:MD DATA2", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING10_CTRL0_ADDR},
++	{"P1T9:MD DATA1", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING10_CTRL0_ADDR},
++	{"P1T10:MD DATA2", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING12_CTRL0_ADDR},
+ 	{"P1T18:MD CMD", WF_WFDMA_HOST_DMA1_WPDMA_TX_RING18_CTRL0_ADDR},
+ };
+ 
+@@ -442,53 +442,33 @@ static void soc3_0asicConnac2xInterruptSettings(
+ 	IN u_int8_t enable)
+ {
+ 	union soc3_0_WPDMA_INT_MASK IntMask;
+-	ASSERT(prAdapter);
++	uint32_t u4Addr0 = 0, u4Addr1 = 0;
+ 
+ 	if (enable) {
+-		IntMask.word = 0;
+-
+-		IntMask.field_wfdma0_ena.wfdma0_rx_done_0 = 1;
+-		IntMask.field_wfdma0_ena.wfdma0_rx_done_1 = 1;
+-		IntMask.field_wfdma0_ena.wfdma0_rx_done_2 = 1;
+-		IntMask.field_wfdma0_ena.wfdma0_rx_done_3 = 1;
+-		HAL_MCR_WR(prAdapter,
+-			WF_WFDMA_HOST_DMA0_HOST_INT_ENA_SET_ADDR, IntMask.word);
+-
+-		IntMask.word = 0;
+-
+-		IntMask.field_wfdma1_ena.wfdma1_tx_done_0 = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_tx_done_1 = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_tx_done_2 = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_tx_done_16 = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_tx_done_17 = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_tx_coherent = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_rx_done_0 = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_mcu2host_sw_int_en = 1;
+-		HAL_MCR_WR(prAdapter,
+-			WF_WFDMA_HOST_DMA1_HOST_INT_ENA_SET_ADDR, IntMask.word);
++		u4Addr0 = WF_WFDMA_HOST_DMA0_HOST_INT_ENA_SET_ADDR;
++		u4Addr1 = WF_WFDMA_HOST_DMA1_HOST_INT_ENA_SET_ADDR;
+ 	} else {
+-
+-		IntMask.word = 0;
+-		IntMask.field_wfdma0_ena.wfdma0_rx_done_0 = 1;
+-		IntMask.field_wfdma0_ena.wfdma0_rx_done_1 = 1;
+-		IntMask.field_wfdma0_ena.wfdma0_rx_done_2 = 1;
+-		IntMask.field_wfdma0_ena.wfdma0_rx_done_3 = 1;
+-		HAL_MCR_WR(prAdapter,
+-			WF_WFDMA_HOST_DMA0_HOST_INT_ENA_CLR_ADDR, IntMask.word);
+-
+-		IntMask.word = 0;
+-		IntMask.field_wfdma1_ena.wfdma1_tx_done_0 = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_tx_done_1 = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_tx_done_2 = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_tx_done_16 = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_tx_done_17 = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_tx_coherent = 0;
+-		IntMask.field_wfdma1_ena.wfdma1_rx_done_0 = 1;
+-		IntMask.field_wfdma1_ena.wfdma1_mcu2host_sw_int_en = 1;
+-		HAL_MCR_WR(prAdapter,
+-			WF_WFDMA_HOST_DMA1_HOST_INT_ENA_CLR_ADDR, IntMask.word);
+-	}
+-
++		u4Addr0 = WF_WFDMA_HOST_DMA0_HOST_INT_ENA_CLR_ADDR;
++		u4Addr1 = WF_WFDMA_HOST_DMA1_HOST_INT_ENA_CLR_ADDR;
++	}
++
++	IntMask.word = 0;
++	IntMask.field_wfdma0_ena.wfdma0_rx_done_0 = 1;
++	IntMask.field_wfdma0_ena.wfdma0_rx_done_1 = 1;
++	IntMask.field_wfdma0_ena.wfdma0_rx_done_2 = 1;
++	IntMask.field_wfdma0_ena.wfdma0_rx_done_3 = 1;
++	HAL_MCR_WR(prAdapter, u4Addr0, IntMask.word);
++
++	IntMask.word = 0;
++	IntMask.field_wfdma1_ena.wfdma1_tx_done_0 = 1;
++	IntMask.field_wfdma1_ena.wfdma1_tx_done_2 = 1;
++	IntMask.field_wfdma1_ena.wfdma1_tx_done_4 = 1;
++	IntMask.field_wfdma1_ena.wfdma1_tx_done_16 = 1;
++	IntMask.field_wfdma1_ena.wfdma1_tx_done_17 = 1;
++	IntMask.field_wfdma1_ena.wfdma1_tx_coherent = 1;
++	IntMask.field_wfdma1_ena.wfdma1_rx_done_0 = 1;
++	IntMask.field_wfdma1_ena.wfdma1_mcu2host_sw_int_en = 1;
++	HAL_MCR_WR(prAdapter, u4Addr1, IntMask.word);
+ }
+ 
+ static void soc3_0asicConnac2xWfdmaControl(
+@@ -584,14 +564,41 @@ void soc3_0ReadExtIntStatus(
+ 	uint32_t ap_write_value = 0;
+ 	struct GL_HIF_INFO *prHifInfo = &prAdapter->prGlueInfo->rHifInfo;
+ 	struct BUS_INFO *prBusInfo = prAdapter->chip_info->bus_info;
++	uint32_t u4ExtTxDonBits =
++		CONNAC2X_EXT_WFDMA1_TX_DONE_INT0 |
++		CONNAC2X_EXT_WFDMA1_TX_DONE_INT1 |
++		CONNAC2X_EXT_WFDMA1_TX_DONE_INT2 |
++		CONNAC2X_EXT_WFDMA1_TX_DONE_INT3 |
++		CONNAC2X_EXT_WFDMA1_TX_DONE_INT4 |
++		CONNAC2X_EXT_WFDMA1_TX_DONE_INT5 |
++		CONNAC2X_EXT_WFDMA1_TX_DONE_INT6 |
++		CONNAC2X_EXT_WFDMA1_TX_DONE_INT16 |
++		CONNAC2X_EXT_WFDMA1_TX_DONE_INT17;
+ 
+ 	*pu4IntStatus = 0;
+ 
+ 	HAL_MCR_RD(prAdapter,
+-		CONNAC2X_WPDMA_EXT_INT_STA(
+-			prBusInfo->host_ext_conn_hif_wrap_base),
+-		&u4RegValue);
++		WF_WFDMA_HOST_DMA1_HOST_INT_STA_ADDR, &u4RegValue);
++
++	if (HAL_IS_CONNAC2X_EXT_TX_DONE_INTR(
++		    u4RegValue, prBusInfo->host_int_txdone_bits)) {
++		*pu4IntStatus |= WHISR_TX_DONE_INT;
++		ap_write_value |=
++			(u4RegValue & prBusInfo->host_int_txdone_bits);
++	}
++
++	/* clear interrupt */
++	HAL_MCR_WR(prAdapter,
++		WF_WFDMA_HOST_DMA1_HOST_INT_STA_ADDR, ap_write_value);
++
++	prHifInfo->u4IntStatus = u4RegValue;
++
++	HAL_MCR_RD(prAdapter,
++		   CONNAC2X_WPDMA_EXT_INT_STA(
++			   prBusInfo->host_ext_conn_hif_wrap_base),
++		   &u4RegValue);
+ 
++	ap_write_value = 0;
+ 	if (HAL_IS_CONNAC2X_EXT_RX_DONE_INTR(u4RegValue,
+ 		prBusInfo->host_int_rxdone_bits)) {
+ 		*pu4IntStatus |= WHISR_RX0_DONE_INT;
+@@ -599,11 +606,9 @@ void soc3_0ReadExtIntStatus(
+ 			prBusInfo->host_int_rxdone_bits);
+ 	}
+ 
+-	if (HAL_IS_CONNAC2X_EXT_TX_DONE_INTR(u4RegValue,
+-		prBusInfo->host_int_txdone_bits)) {
+-		ap_write_value |= (u4RegValue &
+-			prBusInfo->host_int_txdone_bits);
++	if (HAL_IS_CONNAC2X_EXT_TX_DONE_INTR(u4RegValue, u4ExtTxDonBits)) {
+ 		*pu4IntStatus |= WHISR_TX_DONE_INT;
++		ap_write_value |= (u4RegValue & u4ExtTxDonBits);
+ 	}
+ 
+ 	if (u4RegValue & CONNAC2X_EXT_WFDMA1_TX_COHERENT_INT) {
+@@ -612,22 +617,21 @@ void soc3_0ReadExtIntStatus(
+ 			(u4RegValue & CONNAC2X_EXT_WFDMA1_TX_COHERENT_INT);
+ 	}
+ 
+-	if (prHifInfo->ulIntFlag & HIF_FLAG_SW_WFDMA_INT)
+-		*pu4IntStatus |= WHISR_TX_DONE_INT;
+-
+ 	if (u4RegValue & CONNAC_MCU_SW_INT) {
+ 		*pu4IntStatus |= WHISR_D2H_SW_INT;
+ 		ap_write_value |= (u4RegValue & CONNAC_MCU_SW_INT);
+ 	}
+ 
+-	prHifInfo->u4IntStatus = u4RegValue;
+-
+ 	/* clear interrupt */
+ 	HAL_MCR_WR(prAdapter,
+-		CONNAC2X_WPDMA_EXT_INT_STA(
+-			prBusInfo->host_ext_conn_hif_wrap_base),
+-		ap_write_value);
++		   CONNAC2X_WPDMA_EXT_INT_STA(
++			   prBusInfo->host_ext_conn_hif_wrap_base),
++		   ap_write_value);
++
++	prHifInfo->u4IntStatus1 = u4RegValue;
+ 
++	if (prHifInfo->ulIntFlag & HIF_FLAG_SW_WFDMA_INT)
++		*pu4IntStatus |= WHISR_TX_DONE_INT;
+ }
+ 
+ void soc3_0asicConnac2xProcessTxInterrupt(IN struct ADAPTER *prAdapter)
+@@ -647,7 +651,7 @@ void soc3_0asicConnac2xProcessTxInterrupt(IN struct ADAPTER *prAdapter)
+ 	}
+ 
+ 	rIntrStatus = (union WPDMA_INT_STA_STRUCT)prHifInfo->u4IntStatus;
+-	if (rIntrStatus.field_conn2x_ext.wfdma1_tx_done_16)
++	if (rIntrStatus.field_conn2x_single.wfdma0_tx_done_16)
+ 		halWpdmaProcessCmdDmaDone(prAdapter->prGlueInfo,
+ #if CFG_TRI_TX_RING
+ 			TX_RING_FWDL_IDX_5);
+@@ -655,7 +659,7 @@ void soc3_0asicConnac2xProcessTxInterrupt(IN struct ADAPTER *prAdapter)
+ 			TX_RING_FWDL_IDX_4);
+ #endif
+ 
+-	if (rIntrStatus.field_conn2x_ext.wfdma1_tx_done_17)
++	if (rIntrStatus.field_conn2x_single.wfdma0_tx_done_17)
+ 		halWpdmaProcessCmdDmaDone(prAdapter->prGlueInfo,
+ #if CFG_TRI_TX_RING
+ 			TX_RING_CMD_IDX_4);
+@@ -663,21 +667,21 @@ void soc3_0asicConnac2xProcessTxInterrupt(IN struct ADAPTER *prAdapter)
+ 			TX_RING_CMD_IDX_3);
+ #endif
+ 
+-	if (rIntrStatus.field_conn2x_ext.wfdma1_tx_done_0) {
++	if (rIntrStatus.field_conn2x_single.wfdma0_tx_done_0) {
+ 		halWpdmaProcessDataDmaDone(prAdapter->prGlueInfo,
+ 			TX_RING_DATA0_IDX_0);
+ 
+ 		kalSetTxEvent2Hif(prAdapter->prGlueInfo);
+ 	}
+ 
+-	if (rIntrStatus.field_conn2x_ext.wfdma1_tx_done_1) {
++	if (rIntrStatus.field_conn2x_single.wfdma0_tx_done_2) {
+ 		halWpdmaProcessDataDmaDone(prAdapter->prGlueInfo,
+ 			TX_RING_DATA1_IDX_1);
+ 
+ 		kalSetTxEvent2Hif(prAdapter->prGlueInfo);
+ 	}
+ 
+-	if (rIntrStatus.field_conn2x_ext.wfdma1_tx_done_2) {
++	if (rIntrStatus.field_conn2x_single.wfdma0_tx_done_4) {
+ 		halWpdmaProcessDataDmaDone(prAdapter->prGlueInfo,
+ 			TX_RING_DATA2_IDX_2);
+ 
+@@ -692,7 +696,7 @@ void soc3_0asicConnac2xProcessRxInterrupt(
+ 	struct GL_HIF_INFO *prHifInfo = &prAdapter->prGlueInfo->rHifInfo;
+ 	union WPDMA_INT_STA_STRUCT rIntrStatus;
+ 
+-	rIntrStatus = (union WPDMA_INT_STA_STRUCT)prHifInfo->u4IntStatus;
++	rIntrStatus = (union WPDMA_INT_STA_STRUCT)prHifInfo->u4IntStatus1;
+ 	if (rIntrStatus.field_conn2x_ext.wfdma1_rx_done_0 ||
+ 		(prAdapter->u4NoMoreRfb & BIT(RX_RING_EVT_IDX_1)))
+ 		halRxReceiveRFBs(prAdapter, RX_RING_EVT_IDX_1, FALSE);
+@@ -720,7 +724,7 @@ void soc3_0ProcessAbnormalInterrupt(struct ADAPTER *prAdapter)
+ 	union WPDMA_INT_STA_STRUCT rIntrStatus;
+ 
+ 	rIntrStatus = (union WPDMA_INT_STA_STRUCT)prHifInfo->u4IntStatus;
+-	if (rIntrStatus.field_conn2x_ext.wfdma1_tx_coherent) {
++	if (rIntrStatus.field_conn2x_single.wfdma0_tx_coherent) {
+ 		DBGLOG(HAL, ERROR, "wfdma1 tx coherent, trigger SER\n");
+ 		halProcessAbnormalInterrupt(prAdapter);
+ 	}
+@@ -742,10 +746,53 @@ static void soc3_0SetMDRXRingPriorityInterrupt(struct ADAPTER *prAdapter)
+ 		WF_WFDMA_HOST_DMA1_WPDMA_INT_RX_PRI_SEL_ADDR, val);
+ }
+ 
++#define TX_DATA_RING_MAX_NUM 3
++static void soc3_0EnableTxDataRingPrefetch(
++	struct GLUE_INFO *prGlueInfo, uint32_t u4Port)
++{
++	struct ADAPTER *prAdapter = prGlueInfo->prAdapter;
++	struct GL_HIF_INFO *prHifInfo = &prGlueInfo->rHifInfo;
++	uint32_t u4Val = 0, u4Addr = 0;
++
++	if (u4Port >= TX_DATA_RING_MAX_NUM ||
++	    prHifInfo->fgTxRingPrefetchEn[u4Port])
++		return;
++
++	prHifInfo->fgTxRingPrefetchEn[u4Port] = TRUE;
++	u4Addr = WF_WFDMA_HOST_DMA1_WPDMA_TX_RING0_EXT_CTRL_ADDR +
++		u4Port * 2 * 0x4;
++	u4Val = prHifInfo->u4TxRingPrefetchDefaultVal +
++		u4Port * 2 * 0x00400000;
++
++	HAL_MCR_WR(prAdapter, u4Addr, u4Val);
++	/* boundary */
++	HAL_MCR_WR(prAdapter, u4Addr + 0x4, u4Val + 0x00400000);
++}
++
++static void soc3_0ResetTxDataRingPrefetch(struct GLUE_INFO *prGlueInfo)
++{
++	struct ADAPTER *prAdapter = prGlueInfo->prAdapter;
++	struct GL_HIF_INFO *prHifInfo = &prGlueInfo->rHifInfo;
++	uint32_t u4Val = 0, u4Addr = 0, u4Idx;
++
++	u4Addr = WF_WFDMA_HOST_DMA1_WPDMA_TX_RING0_EXT_CTRL_ADDR;
++	u4Val = prHifInfo->u4TxRingPrefetchDefaultVal;
++	for (u4Idx = 0; u4Idx < TX_DATA_RING_MAX_NUM; u4Idx++) {
++		prHifInfo->fgTxRingPrefetchEn[u4Idx] = FALSE;
++		HAL_MCR_WR(prAdapter, u4Addr, u4Val);
++		u4Addr += 0x4;
++
++		/* boundary */
++		HAL_MCR_WR(prAdapter, u4Addr, u4Val + 0x00400000);
++		u4Addr += 0x4;
++	}
++}
++
+ void soc3_0asicConnac2xWfdmaManualPrefetch(
+ 	struct GLUE_INFO *prGlueInfo)
+ {
+ 	struct ADAPTER *prAdapter = prGlueInfo->prAdapter;
++	struct GL_HIF_INFO *prHifInfo = &prGlueInfo->rHifInfo;
+ 	u_int32_t val = 0;
+ 	uint32_t u4WrVal = 0x00000004, u4Addr = 0;
+ 
+@@ -778,15 +825,17 @@ void soc3_0asicConnac2xWfdmaManualPrefetch(
+ 	}
+ 
+ 	/* Tx ring */
++	prHifInfo->u4TxRingPrefetchDefaultVal = u4WrVal;
+ 	for (u4Addr = WF_WFDMA_HOST_DMA1_WPDMA_TX_RING0_EXT_CTRL_ADDR;
+-	     u4Addr <= WF_WFDMA_HOST_DMA1_WPDMA_TX_RING3_EXT_CTRL_ADDR;
++	     u4Addr <= WF_WFDMA_HOST_DMA1_WPDMA_TX_RING5_EXT_CTRL_ADDR;
+ 	     u4Addr += 0x4) {
+ 		HAL_MCR_WR(prAdapter, u4Addr, u4WrVal);
+ 		u4WrVal += 0x00400000;
+ 	}
++	soc3_0ResetTxDataRingPrefetch(prGlueInfo);
+ 
+ 	for (u4Addr = WF_WFDMA_HOST_DMA1_WPDMA_TX_RING8_EXT_CTRL_ADDR;
+-	     u4Addr <= WF_WFDMA_HOST_DMA1_WPDMA_TX_RING11_EXT_CTRL_ADDR;
++	     u4Addr <= WF_WFDMA_HOST_DMA1_WPDMA_TX_RING13_EXT_CTRL_ADDR;
+ 	     u4Addr += 0x4) {
+ 		HAL_MCR_WR(prAdapter, u4Addr, u4WrVal);
+ 		u4WrVal += 0x00400000;
+@@ -858,15 +907,13 @@ struct BUS_INFO soc3_0_bus_info = {
+ 	.host_int_status_addr =
+ 		CONNAC2X_WPDMA_EXT_INT_STA(CONNAC2X_HOST_EXT_CONN_HIF_WRAP),
+ 
+-	.host_int_txdone_bits = (CONNAC2X_EXT_WFDMA1_TX_DONE_INT0
+-				| CONNAC2X_EXT_WFDMA1_TX_DONE_INT1
+-				| CONNAC2X_EXT_WFDMA1_TX_DONE_INT2
+-				| CONNAC2X_EXT_WFDMA1_TX_DONE_INT3
+-				| CONNAC2X_EXT_WFDMA1_TX_DONE_INT4
+-				| CONNAC2X_EXT_WFDMA1_TX_DONE_INT5
+-				| CONNAC2X_EXT_WFDMA1_TX_DONE_INT6
+-				| CONNAC2X_EXT_WFDMA1_TX_DONE_INT16
+-				| CONNAC2X_EXT_WFDMA1_TX_DONE_INT17),
++	.host_int_txdone_bits =
++		(CONNAC2X_WFDMA_TX_DONE_INT0 | CONNAC2X_WFDMA_TX_DONE_INT1 |
++		CONNAC2X_WFDMA_TX_DONE_INT2 | CONNAC2X_WFDMA_TX_DONE_INT3 |
++		CONNAC2X_WFDMA_TX_DONE_INT4 | CONNAC2X_WFDMA_TX_DONE_INT5 |
++		CONNAC2X_WFDMA_TX_DONE_INT6 | CONNAC2X_WFDMA_TX_DONE_INT16 |
++		CONNAC2X_WFDMA_TX_DONE_INT17),
++
+ 	.host_int_rxdone_bits = (CONNAC2X_EXT_WFDMA1_RX_DONE_INT0
+ 				| CONNAC2X_EXT_WFDMA0_RX_DONE_INT0
+ 				| CONNAC2X_EXT_WFDMA0_RX_DONE_INT1
+@@ -917,8 +964,7 @@ struct BUS_INFO soc3_0_bus_info = {
+ 	.tx_ring_fwdl_idx = CONNAC2X_FWDL_TX_RING_IDX,
+ 	.tx_ring_cmd_idx = CONNAC2X_CMD_TX_RING_IDX,
+ 	.tx_ring0_data_idx = 0,
+-	.tx_ring1_data_idx = 1,
+-	.tx_ring2_data_idx = 2,
++	.tx_ring1_data_idx = 2,
+ 	.fw_own_clear_addr = CONNAC2X_BN0_IRQ_STAT_ADDR,
+ 	.fw_own_clear_bit = PCIE_LPCR_FW_CLR_OWN,
+ 	.fgCheckDriverOwnInt = FALSE,
+@@ -966,6 +1012,9 @@ struct BUS_INFO soc3_0_bus_info = {
+ 	.setRxRingHwAddr = soc3_0SetRxRingHwAddr,
+ 	.wfdmaAllocRxRing = soc3_0WfdmaAllocRxRing,
+ 
++	.enableTxDataRingPrefetch = soc3_0EnableTxDataRingPrefetch,
++	.resetTxDataRingPrefetch = soc3_0ResetTxDataRingPrefetch,
++
+ 	.rSwWfdmaInfo = {
+ 		.rOps = {
+ 			.init = halSwWfdmaInit,
+@@ -2769,7 +2818,7 @@ soc3_0_kalFirmwareImageMapping(
+ 	struct mt66xx_chip_info *prChipInfo =
+ 			prGlueInfo->prAdapter->chip_info;
+ 	/* uint32_t chip_id = prChipInfo->chip_id; */
+-	const char *aucFlavor;
++	const char *aucFlavor = kalGetFwFlavor();
+ 
+ 	DEBUGFUNC("kalFirmwareImageMapping");
+ 
+@@ -2779,7 +2828,6 @@ soc3_0_kalFirmwareImageMapping(
+ 
+ 	*ppvMapFileBuf = NULL;
+ 	*pu4FileLength = 0;
+-	aucFlavor = kalGetFwFlavor();
+ 
+ 	do {
+ 		/* <0.0> Get FW name prefix table */
+@@ -2914,7 +2962,7 @@ uint32_t soc3_0_wlanImageSectionDownloadStage(
+ 	u_int8_t fgIsNotDownload = FALSE;
+ 	uint32_t u4Status = WLAN_STATUS_SUCCESS;
+ 	struct mt66xx_chip_info *prChipInfo = prAdapter->chip_info;
+-	struct patch_dl_target target;
++	struct patch_dl_target target = {0};
+ 	struct PATCH_FORMAT_T *prPatchHeader;
+ 	struct ROM_EMI_HEADER *prRomEmiHeader;
+ 	struct FWDL_OPS_T *prFwDlOps;
+diff --git a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/include/chips/hal_dmashdl_soc3_0.h b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/include/chips/hal_dmashdl_soc3_0.h
+index 78601f4cd..e24c1ba6c 100644
+--- a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/include/chips/hal_dmashdl_soc3_0.h
++++ b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/include/chips/hal_dmashdl_soc3_0.h
+@@ -36,10 +36,10 @@
+ #define MT6885_DMASHDL_PKT_PLE_MAX_PAGE                (0x1)
+ #define MT6885_DMASHDL_PKT_PSE_MAX_PAGE                (0x0)
+ #define MT6885_DMASHDL_GROUP_0_REFILL_EN               (1)
+-#define MT6885_DMASHDL_GROUP_1_REFILL_EN               (1)
++#define MT6885_DMASHDL_GROUP_1_REFILL_EN               (0)
+ #define MT6885_DMASHDL_GROUP_2_REFILL_EN               (1)
+ #define MT6885_DMASHDL_GROUP_3_REFILL_EN               (0)
+-#define MT6885_DMASHDL_GROUP_4_REFILL_EN               (0)
++#define MT6885_DMASHDL_GROUP_4_REFILL_EN               (1)
+ #define MT6885_DMASHDL_GROUP_5_REFILL_EN               (0)
+ #define MT6885_DMASHDL_GROUP_6_REFILL_EN               (0)
+ #define MT6885_DMASHDL_GROUP_7_REFILL_EN               (0)
+@@ -52,10 +52,10 @@
+ #define MT6885_DMASHDL_GROUP_14_REFILL_EN              (0)
+ #define MT6885_DMASHDL_GROUP_15_REFILL_EN              (0)
+ #define MT6885_DMASHDL_GROUP_0_MAX_QUOTA               (0x15D)
+-#define MT6885_DMASHDL_GROUP_1_MAX_QUOTA               (0x15D)
++#define MT6885_DMASHDL_GROUP_1_MAX_QUOTA               (0x0)
+ #define MT6885_DMASHDL_GROUP_2_MAX_QUOTA               (0x15D)
+ #define MT6885_DMASHDL_GROUP_3_MAX_QUOTA               (0x0)
+-#define MT6885_DMASHDL_GROUP_4_MAX_QUOTA               (0x0)
++#define MT6885_DMASHDL_GROUP_4_MAX_QUOTA               (0x15D)
+ #define MT6885_DMASHDL_GROUP_5_MAX_QUOTA               (0x0)
+ #define MT6885_DMASHDL_GROUP_6_MAX_QUOTA               (0x0)
+ #define MT6885_DMASHDL_GROUP_7_MAX_QUOTA               (0x0)
+@@ -68,10 +68,10 @@
+ #define MT6885_DMASHDL_GROUP_14_MAX_QUOTA              (0x0)
+ #define MT6885_DMASHDL_GROUP_15_MAX_QUOTA              (0x0)
+ #define MT6885_DMASHDL_GROUP_0_MIN_QUOTA               (0x10)
+-#define MT6885_DMASHDL_GROUP_1_MIN_QUOTA               (0x10)
++#define MT6885_DMASHDL_GROUP_1_MIN_QUOTA               (0x0)
+ #define MT6885_DMASHDL_GROUP_2_MIN_QUOTA               (0x10)
+ #define MT6885_DMASHDL_GROUP_3_MIN_QUOTA               (0x0)
+-#define MT6885_DMASHDL_GROUP_4_MIN_QUOTA               (0x0)
++#define MT6885_DMASHDL_GROUP_4_MIN_QUOTA               (0x10)
+ #define MT6885_DMASHDL_GROUP_5_MIN_QUOTA               (0x0)
+ #define MT6885_DMASHDL_GROUP_6_MIN_QUOTA               (0x0)
+ #define MT6885_DMASHDL_GROUP_7_MIN_QUOTA               (0x0)
+@@ -86,35 +86,35 @@
+ #define MT6885_DMASHDL_QUEUE_0_TO_GROUP                (0x0)   /* LMAC AC00 */
+ #define MT6885_DMASHDL_QUEUE_1_TO_GROUP                (0x0)   /* LMAC AC01 */
+ #define MT6885_DMASHDL_QUEUE_2_TO_GROUP                (0x0)   /* LMAC AC02 */
+-#define MT6885_DMASHDL_QUEUE_3_TO_GROUP                (0x2)   /* LMAC AC03 */
+-#define MT6885_DMASHDL_QUEUE_4_TO_GROUP                (0x1)   /* LMAC AC10 */
+-#define MT6885_DMASHDL_QUEUE_5_TO_GROUP                (0x1)   /* LMAC AC11 */
+-#define MT6885_DMASHDL_QUEUE_6_TO_GROUP                (0x1)   /* LMAC AC12 */
++#define MT6885_DMASHDL_QUEUE_3_TO_GROUP                (0x0)   /* LMAC AC03 */
++#define MT6885_DMASHDL_QUEUE_4_TO_GROUP                (0x2)   /* LMAC AC10 */
++#define MT6885_DMASHDL_QUEUE_5_TO_GROUP                (0x2)   /* LMAC AC11 */
++#define MT6885_DMASHDL_QUEUE_6_TO_GROUP                (0x2)   /* LMAC AC12 */
+ #define MT6885_DMASHDL_QUEUE_7_TO_GROUP                (0x2)   /* LMAC AC13 */
+ #define MT6885_DMASHDL_QUEUE_8_TO_GROUP                (0x0)   /* LMAC AC20 */
+ #define MT6885_DMASHDL_QUEUE_9_TO_GROUP                (0x0)   /* LMAC AC21 */
+ #define MT6885_DMASHDL_QUEUE_10_TO_GROUP               (0x0)   /* LMAC AC22 */
+-#define MT6885_DMASHDL_QUEUE_11_TO_GROUP               (0x2)   /* LMAC AC23 */
+-#define MT6885_DMASHDL_QUEUE_12_TO_GROUP               (0x1)   /* LMAC AC30 */
+-#define MT6885_DMASHDL_QUEUE_13_TO_GROUP               (0x1)   /* LMAC AC31 */
+-#define MT6885_DMASHDL_QUEUE_14_TO_GROUP               (0x1)   /* LMAC AC32 */
++#define MT6885_DMASHDL_QUEUE_11_TO_GROUP               (0x0)   /* LMAC AC23 */
++#define MT6885_DMASHDL_QUEUE_12_TO_GROUP               (0x2)   /* LMAC AC30 */
++#define MT6885_DMASHDL_QUEUE_13_TO_GROUP               (0x2)   /* LMAC AC31 */
++#define MT6885_DMASHDL_QUEUE_14_TO_GROUP               (0x2)   /* LMAC AC32 */
+ #define MT6885_DMASHDL_QUEUE_15_TO_GROUP               (0x2)   /* LMAC AC33 */
+ #define MT6885_DMASHDL_QUEUE_16_TO_GROUP               (0x0)   /* ALTX */
+ #define MT6885_DMASHDL_QUEUE_17_TO_GROUP               (0x0)   /* BMC */
+ #define MT6885_DMASHDL_QUEUE_18_TO_GROUP               (0x0)   /* BCN */
+-#define MT6885_DMASHDL_QUEUE_19_TO_GROUP               (0x1)   /* HW Reserved */
+-#define MT6885_DMASHDL_QUEUE_20_TO_GROUP               (0x1)   /* HW Reserved */
+-#define MT6885_DMASHDL_QUEUE_21_TO_GROUP               (0x1)   /* HW Reserved */
+-#define MT6885_DMASHDL_QUEUE_22_TO_GROUP               (0x1)   /* HW Reserved */
+-#define MT6885_DMASHDL_QUEUE_23_TO_GROUP               (0x1)   /* HW Reserved */
++#define MT6885_DMASHDL_QUEUE_19_TO_GROUP               (0x2)   /* HW Reserved */
++#define MT6885_DMASHDL_QUEUE_20_TO_GROUP               (0x2)   /* HW Reserved */
++#define MT6885_DMASHDL_QUEUE_21_TO_GROUP               (0x2)   /* HW Reserved */
++#define MT6885_DMASHDL_QUEUE_22_TO_GROUP               (0x2)   /* HW Reserved */
++#define MT6885_DMASHDL_QUEUE_23_TO_GROUP               (0x2)   /* HW Reserved */
+ #define MT6885_DMASHDL_QUEUE_24_TO_GROUP               (0x0)   /* NAF */
+ #define MT6885_DMASHDL_QUEUE_25_TO_GROUP               (0x0)   /* NBCN */
+ #define MT6885_DMASHDL_QUEUE_26_TO_GROUP               (0x0)   /* FIXFID */
+-#define MT6885_DMASHDL_QUEUE_27_TO_GROUP               (0x1)   /* Reserved */
+-#define MT6885_DMASHDL_QUEUE_28_TO_GROUP               (0x1)   /* Reserved */
+-#define MT6885_DMASHDL_QUEUE_29_TO_GROUP               (0x1)   /* Reserved */
+-#define MT6885_DMASHDL_QUEUE_30_TO_GROUP               (0x1)   /* Reserved */
+-#define MT6885_DMASHDL_QUEUE_31_TO_GROUP               (0x1)   /* Reserved */
++#define MT6885_DMASHDL_QUEUE_27_TO_GROUP               (0x2)   /* Reserved */
++#define MT6885_DMASHDL_QUEUE_28_TO_GROUP               (0x2)   /* Reserved */
++#define MT6885_DMASHDL_QUEUE_29_TO_GROUP               (0x2)   /* Reserved */
++#define MT6885_DMASHDL_QUEUE_30_TO_GROUP               (0x2)   /* Reserved */
++#define MT6885_DMASHDL_QUEUE_31_TO_GROUP               (0x2)   /* Reserved */
+ #define MT6885_DMASHDL_PRIORITY0_GROUP                 (0x0)
+ #define MT6885_DMASHDL_PRIORITY1_GROUP                 (0x1)
+ #define MT6885_DMASHDL_PRIORITY2_GROUP                 (0x2)
+@@ -133,8 +133,8 @@
+ #define MT6885_DMASHDL_PRIORITY15_GROUP                (0xF)
+ /* 3 rings are used */
+ #define MT6885_DMASHDL_HIF_ACK_CNT_TH                  (0x3)
+-/* Ring 0/1/2 are used */
+-#define MT6885_DMASHDL_HIF_GUP_ACT_MAP                 (0x0007)
++/* Ring 0/2/4 are used */
++#define MT6885_DMASHDL_HIF_GUP_ACT_MAP                 (0x0015)
+ 
+ #endif /* defined(_HIF_PCIE) || defined(_HIF_AXI) */
+ 
+-- 
+2.56.1
+

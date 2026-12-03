@@ -85,6 +85,8 @@ PKGS=(
 	retroarch retroarch-assets libretro-core-info
 	libretro-nestopia libretro-bsnes-mercury-performance libretro-mgba
 	libretro-gambatte libretro-beetle-wswan libretro-beetle-vb libretro-desmume
+	# Wi-Fi / BT userland (kernel image 16+: modules loaded by hand, research/wifi-bt.md s10)
+	iw rfkill wireless-regdb wpasupplicant bluez
 	# power key daemon
 	python3-minimal python3-evdev
 	# runtime deps of built cores (flycast: OpenMP; armsx2: libcurl)

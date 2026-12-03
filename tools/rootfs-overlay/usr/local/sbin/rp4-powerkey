@@ -3,7 +3,10 @@
 
 Short press (< 1 s): toggle screen-off: backlight 0 (previous value kept),
 SIGSTOP retroarch + sway. Press again: restore backlight, SIGCONT.
-Hold 3 s: systemctl poweroff.
+Hold 3 s: armed (screen comes back on as the cue); systemctl poweroff runs when
+the key is RELEASED, so the PMIC does not see a held power key during shutdown
+(a held key can power the device straight back on, research/poweroff.md P13).
+If no release arrives within RELEASE_WAIT s after arming, power off anyway.
 Grabs the PMIC key device so RetroArch never sees KEY_POWER (logind ignores it too).
 """
 import glob, os, select, signal, subprocess, sys, time
@@ -12,6 +15,7 @@ from evdev import ecodes as e
 
 LONG = 3.0
 SHORT = 1.0
+RELEASE_WAIT = 15.0
 PROCS = ("retroarch", "sway")
 
 
@@ -119,7 +123,7 @@ def main():
         log("grab failed: %s (continuing)" % x)
     scr = Screen()
     down_at = None
-    fired = False
+    armed_at = None  # long press reached; poweroff on release
 
     def term(*_):
         if scr.off:
@@ -127,30 +131,42 @@ def main():
         sys.exit(0)
     signal.signal(signal.SIGTERM, term)
 
+    def poweroff(why):
+        log("poweroff (%s)" % why)
+        subprocess.run(["systemctl", "poweroff"])
+
     while True:
         timeout = None
-        if down_at is not None and not fired:
+        if armed_at is not None:
+            timeout = max(0.0, armed_at + RELEASE_WAIT - time.monotonic())
+        elif down_at is not None:
             timeout = max(0.0, down_at + LONG - time.monotonic())
         r, _, _ = select.select([dev.fd], [], [], timeout)
         if not r:
-            fired = True
-            log("long press: poweroff")
-            if scr.off:
-                scr.on()
-            subprocess.run(["systemctl", "poweroff"])
+            if armed_at is not None:
+                armed_at = None
+                down_at = None
+                poweroff("no key release %.0f s after the long press" % RELEASE_WAIT)
+            elif down_at is not None:
+                armed_at = time.monotonic()
+                log("long press: release the power key to power off")
+                if scr.off:
+                    scr.on()
             continue
         for ev in dev.read():
             if ev.type != e.EV_KEY or ev.code != e.KEY_POWER:
                 continue
             if ev.value == 1:
-                down_at = time.monotonic()
-                fired = False
+                if armed_at is None:
+                    down_at = time.monotonic()
             elif ev.value == 0 and down_at is not None:
                 held = time.monotonic() - down_at
                 down_at = None
-                if not fired and held < SHORT:
+                if armed_at is not None:
+                    armed_at = None
+                    poweroff("key released after %.1f s" % held)
+                elif held < SHORT:
                     scr.toggle()
-
 
 if __name__ == "__main__":
     sys.exit(main())

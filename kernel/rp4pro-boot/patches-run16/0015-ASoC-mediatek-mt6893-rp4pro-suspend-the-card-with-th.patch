@@ -1,0 +1,28 @@
+From b922bdccb7166920a826b685c9c91c43c44b050a Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 11:04:41 -0500
+Subject: [PATCH 15/17] ASoC: mediatek: mt6893-rp4pro: suspend the card with
+ the system
+
+Use snd_soc_pm_ops like the mt8195/mt8173 machine drivers so open PCMs and
+DAPM are suspended and resumed with the system.
+---
+ sound/soc/mediatek/mt8192/mt6893-rp4pro.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/sound/soc/mediatek/mt8192/mt6893-rp4pro.c b/sound/soc/mediatek/mt8192/mt6893-rp4pro.c
+index b57048ac9..bd88d89a0 100644
+--- a/sound/soc/mediatek/mt8192/mt6893-rp4pro.c
++++ b/sound/soc/mediatek/mt8192/mt6893-rp4pro.c
+@@ -337,6 +337,8 @@ static struct platform_driver rp4pro_driver = {
+ 	.driver = {
+ 		.name = DRIVER_NAME,
+ 		.of_match_table = rp4pro_dt_match,
++		/* suspend/resume open PCMs and DAPM with the system, as mt8192-mt6359 */
++		.pm = &snd_soc_pm_ops,
+ 	},
+ };
+ module_platform_driver(rp4pro_driver);
+-- 
+2.56.1
+
