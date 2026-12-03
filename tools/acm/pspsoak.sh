@@ -4,8 +4,17 @@ export XDG_RUNTIME_DIR=/run/rp4-kiosk SWAYSOCK=/run/rp4-kiosk/$(ls /run/rp4-kios
 mount /dev/mmcblk0p1 /mnt/sd -o ro 2>/dev/null
 printf 'ppsspp_internal_resolution = "960x544"\n' > /tmp/psp.opt
 printf 'core_options_path = "/tmp/psp.opt"\nglobal_core_options = "true"\n' > /tmp/psp.cfg
-L=/root/pspsoak.log; echo "start $(date) l2_slow_pwr=$(cat /sys/module/panfrost/parameters/l2_slow_pwr) legacy=$(cat /sys/module/panfrost/parameters/legacy_pgtable)" > $L
-swaymsg exec "retroarch --verbose --log-file=/run/ra-psp.log --appendconfig '/etc/rp4pro/retroarch-wayland.cfg|/tmp/psp.cfg' -L /usr/lib/aarch64-linux-gnu/libretro/ppsspp_libretro.so '/mnt/sd/Roms/PSP/0712 - Grand Theft Auto - Vice City Stories (USA) (v1.03).iso'"
+L=/root/pspsoak.log; echo "start $(date) l2_slow_pwr=$(cat /sys/module/panfrost/parameters/l2_slow_pwr) legacy=$(cat /sys/module/panfrost/parameters/legacy_pgtable) ptw_uncached=$(cat /sys/module/panfrost/parameters/ptw_uncached 2>/dev/null) rpm=$(cat /sys/bus/platform/devices/13000000.mali/power/control)" > $L
+# image 17 / gpu-bringup s10: keep RetroArch's stderr (Mesa messages) and its exit status (128+N = signal N),
+# and have the kernel print fatal signals; both reach dmesg / the live klog port.
+echo 1 > /proc/sys/kernel/print-fatal-signals
+cat > /tmp/ra-psp.sh <<'RA'
+#!/bin/sh
+retroarch --verbose --log-file=/run/ra-psp.log --appendconfig '/etc/rp4pro/retroarch-wayland.cfg|/tmp/psp.cfg' -L /usr/lib/aarch64-linux-gnu/libretro/ppsspp_libretro.so '/mnt/sd/Roms/PSP/0712 - Grand Theft Auto - Vice City Stories (USA) (v1.03).iso' > /run/ra-psp.stderr 2>&1
+echo "rp4pro-test: retroarch (psp) exit $? at $(cut -d' ' -f1 /proc/uptime); stderr in /run/ra-psp.stderr" > /dev/kmsg
+RA
+chmod 755 /tmp/ra-psp.sh
+swaymsg exec /tmp/ra-psp.sh
 sleep 20
 K=$(pgrep -o retroarch); P=$(pgrep -n retroarch)
 swaymsg "[pid=$K] move scratchpad" >/dev/null; swaymsg "[pid=$K] scratchpad show" >/dev/null

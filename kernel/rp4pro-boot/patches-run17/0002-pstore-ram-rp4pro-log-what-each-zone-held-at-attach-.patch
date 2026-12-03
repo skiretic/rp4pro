@@ -1,0 +1,62 @@
+From f54c50af8eb9364ef4cd0e8b9947ced5ba8302a6 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 14:13:36 -0500
+Subject: [PATCH 2/4] pstore/ram: rp4pro: log what each zone held at attach
+ time
+
+The console record of the rp4pro survived several later boots unchanged
+while their own console output never showed up in it.  Print, per zone,
+whether ramoops found an existing, empty, invalid or missing buffer (with
+size and start) and where it attached, so a boot log shows which zones
+carried data over the reset and which were zapped.
+---
+ fs/pstore/ram_core.c | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/fs/pstore/ram_core.c b/fs/pstore/ram_core.c
+index b4ec8009b..3c6eff89f 100644
+--- a/fs/pstore/ram_core.c
++++ b/fs/pstore/ram_core.c
+@@ -539,23 +539,23 @@ static int persistent_ram_post_init(struct persistent_ram_zone *prz, u32 sig,
+ 
+ 	if (prz->buffer->sig == sig) {
+ 		if (buffer_size(prz) == 0 && buffer_start(prz) == 0) {
+-			pr_debug("found existing empty buffer\n");
++			pr_info("%s: found existing empty buffer\n", prz->label);
+ 			return 0;
+ 		}
+ 
+ 		if (buffer_size(prz) > prz->buffer_size ||
+ 		    buffer_start(prz) > buffer_size(prz)) {
+-			pr_info("found existing invalid buffer, size %zu, start %zu\n",
+-				buffer_size(prz), buffer_start(prz));
++			pr_info("%s: found existing invalid buffer, size %zu, start %zu\n",
++				prz->label, buffer_size(prz), buffer_start(prz));
+ 			zap = true;
+ 		} else {
+-			pr_debug("found existing buffer, size %zu, start %zu\n",
+-				 buffer_size(prz), buffer_start(prz));
++			pr_info("%s: found existing buffer, size %zu, start %zu\n",
++				prz->label, buffer_size(prz), buffer_start(prz));
+ 			persistent_ram_save_old(prz);
+ 		}
+ 	} else {
+-		pr_debug("no valid data in buffer (sig = 0x%08x)\n",
+-			 prz->buffer->sig);
++		pr_info("%s: no valid data in buffer (sig = 0x%08x)\n",
++			prz->label, prz->buffer->sig);
+ 		prz->buffer->sig = sig;
+ 		zap = true;
+ 	}
+@@ -629,7 +629,7 @@ struct persistent_ram_zone *persistent_ram_new(phys_addr_t start, size_t size,
+ 	if (ret)
+ 		goto err;
+ 
+-	pr_debug("attached %s 0x%zx@0x%llx: %zu header, %zu data, %zu ecc (%d/%d)\n",
++	pr_info("attached %s 0x%zx@0x%llx: %zu header, %zu data, %zu ecc (%d/%d)\n",
+ 		prz->label, prz->size, (unsigned long long)prz->paddr,
+ 		sizeof(*prz->buffer), prz->buffer_size,
+ 		prz->size - sizeof(*prz->buffer) - prz->buffer_size,
+-- 
+2.56.1
+

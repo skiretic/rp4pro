@@ -4,7 +4,7 @@ if b'RP4 Pro mainline console' not in subprocess.run(['ioreg','-p','IOUSB','-l',
     sys.exit('rp4pro Linux console not on USB (preloader/fastboot/off): not touching the port')
 src,dst=sys.argv[1],sys.argv[2]
 data=open(src,'rb').read()
-fd=os.open(glob.glob('/dev/cu.usbmodem*')[0],os.O_RDWR|os.O_NOCTTY)
+fd=os.open(sorted(glob.glob('/dev/cu.usbmodem*'))[0],os.O_RDWR|os.O_NOCTTY)
 a=termios.tcgetattr(fd); a[0]=0;a[1]=0;a[3]=0; a[2]|=termios.CLOCAL|termios.CREAD; termios.tcsetattr(fd,termios.TCSANOW,a)
 def drain(t):
     out=b''; end=time.time()+t

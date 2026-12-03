@@ -475,3 +475,74 @@ On image 15g (flash only after the owner's go-ahead; fallback 14):
   MFG regs), then combine with T2/T3 toggles on 15g to find the remaining factor (H3/H4/H6).
 
 Commands to read the switches: `grep . /sys/module/panfrost/parameters/*`.
+
+## 10. Image 16d: PPSSPP exits silently with AArch64 page tables; image 17 and the A/B plan
+
+Written 2026-12-03, no device commands. Inputs: LOG 16d entries, captures/run16d-*, watchdog-pstore.md s7,
+panfrost in rp4pro-boot16/17 (drivers/gpu/drm/panfrost), drivers/iommu/io-pgtable-arm.c.
+
+### What is established and what is not
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| G59 | OBS | gpu15 37ce05892 (l2_slow_pwr=1) freezes the SoC at probe; l2_slow_pwr=0 probes and runs sway + RetroArch menu with 0 faults, "new contexts use AArch64 4K page tables" | LOG 16d |
+| G60 | OBS | GTA VCS (PPSSPP core, 960x544) exits twice during the intro FMV with no kernel line (no panfrost, segfault, OOM); the RetroArch log just stops. Image 13 (legacy format, otherwise older tree) played the same intro and reached gameplay at 53 fps | LOG 16d, LOG image 13 |
+| G61 | DER | The "Panic#1" record read after the third run is the stale image-14 `sysrq c` record (watchdog-pstore.md W21-W23); no 16d boot ever reached pstore. So the third run's reset cause (panic, lockup/hung-task panic, or hard freeze + hardware watchdog) is UNKNOWN, and nothing so far shows the kernel or the GPU misbehaving in 16d | watchdog-pstore.md s7 |
+| G62 | OBS | The AArch64 setup matches upstream MT8188/MT8192 and the stock kbase choices: ARM_64_LPAE_S1, ias = va_bits 48 (MMU_FEATURES 0x2830), oas = pa_bits 40, pgsize 4K/2M, TRANSCFG = ADRMODE_AARCH64_4K + INA_BITS(7) + PTW_MEMATTR_WB + PTW_RA (no PTW shareability, non-coherent), MEMATTR from the io-pgtable MAIR via mair_to_memattr(). Every BO is mapped with IOMMU_CACHE (panfrost_mmu.c:489, 711), so data uses the MAIR "cache" index -> INNER_OUTER_WB + explicit R/W allocate + SH_MIDGARD_INNER; PTEs carry SH_IS, AF, nG, AP_UNPRIV. No obvious value differs from what stock programs (G51) | panfrost_mmu.c:39-78, 242-263, 838-850 |
+| G63 | DER | IO_PGTABLE_QUIRK_ARM_MTK_EXT/ARM_MTK_TTBR_EXT do not apply: they are for the MediaTek M4U (v7s / 35-bit TTBR), not for the Mali MMU, which takes a standard 40-bit TTBR. DRAM tops out below 2^34 | io-pgtable-arm.c, mt6893 memory map |
+| G64 | OBS | Both formats share io-pgtable-arm: unmap frees a fully cleared table page at once (tlb_flush_walk is a no-op in panfrost), the GPU-side FLUSH_PT comes after the whole unmap, and is skipped when the GPU is runtime-suspended (resume does a soft reset, which drops TLBs and L2) | panfrost_mmu.c:400-436, 515-570; panfrost_device.c:857-883 |
+| G65 | DER | The format changes how a STALE or GARBAGE walk ends: in the legacy Mali format most random words are not valid entries -> translation fault (run 13: faults "inside mapped BOs", G45); in AArch64 every word with bits[1:0]=0b11 is a valid table/page -> the GPU silently reads/writes the wrong physical page, no MMU fault. A silent process crash and later kernel corruption is exactly what that would look like. So "0 faults" in 16d is not proof that the run-13 problem is gone | G41-G50, ARM VMSAv8 descriptor format |
+| G66 | INF | GPU2017-1336 is unmitigated again with l2_slow_pwr=0 (L2 powered off/on at every 50 ms autosuspend, at full clock). In AArch64 mode the page-table walker reads PTEs through the GPU L2 (PTW_MEMATTR_WB + RA), so an L2 corrupted by a bad power transition can now feed the walker as well as the data path | G54, G55, panfrost_mmu.c:256 |
+
+### Hypotheses for the silent exit (ranked)
+
+1. **Userspace exit we have not looked at (H10a).** RetroArch was started via sway/kiosk: Mesa writes errors to
+   stderr (BO allocation failure, "panfrost_batch_submit failed", an abort()), PPSSPP installs its own SIGSEGV handler
+   (fastmem) and a crash inside it can end without the kernel's "unhandled signal" line; abort() never prints in the
+   kernel; v8 has no core dumps (Debian coredump conf, no systemd-coredump) and no oomd/earlyoom. Cheapest to settle:
+   print-fatal-signals + stderr + exit status (T10.1).
+2. **Silent stray GPU accesses with AArch64 tables (H10b, G65).** Same root cause as run 13 (the GPU walking
+   stale or garbage translations), now invisible. Discriminator: legacy_pgtable=1 on the same image brings back
+   translation faults and gameplay at ~53 fps (run-13 behaviour) instead of silent exits.
+3. **GPU2017-1336 without a workaround (H10c, G66).** Discriminator: runtime PM off (`power/control=on`, stock WA1:
+   L2 never powers down) with AArch64 tables.
+4. **PTW through the L2 (H10d).** Image 17 adds `panfrost.ptw_uncached` (new contexts walk tables Non-cacheable,
+   no read-allocate): if exits stop with it, the walker was reading stale/corrupt L2 lines.
+5. **DVFS/voltage (H3/H4 of s9)** unchanged; pin the clock as in s9 T3/T4 only after 1-4.
+6. **Lockup detectors turning a GPU stall into a panic (H10e).** 14+ panic on hung task (120 s), soft lockup (20 s)
+   and hard lockup. A stuck panfrost wait or wait_ready() spin (G49) would now reboot instead of hanging; relax them
+   during the A/B so the warning text reaches the live log.
+
+### Image 17 (rp4pro-boot17, see handoff-integrator.md queue note)
+
+Image `/Volumes/rp4build/out-rp4pro/boot-rp4pro-17.img` sha256 ed57c67f57b90bf8ddd7bffd4dd1c89ea7d317dd94a7b109a83e6bd89bb435ca (rel 7.3.4-rp4pro-g47f34af16111). 5c8305558 l2_slow_pwr default 0 (param kept, 0644); 47f34af16 ptw_uncached switch; f54c50af8 + ed6593b80 pstore
+(plain-text 64 KiB crash records, attach log); /init v3 (v2 shell first + pstore tools + `usbnet ecmlog` live log).
+Switches, all 0644, all apply to DRM files opened afterwards except l2_slow_pwr (next power transition):
+`/sys/module/panfrost/parameters/{legacy_pgtable,ptw_uncached,l2_slow_pwr}`. Do NOT set l2_slow_pwr=1.
+
+### Test plan (main session; one variant per boot; GTA VCS intro FMV is the trigger, 2 tries each)
+
+Setup each boot (busybox console): `touch /tmp/hold` inside 15 s; `rp4-pstore-check mark` (watchdog-pstore.md s7);
+`usbnet ecmlog`, start `python3 tools/acm/acmklog.py research/captures/run17/klog-<variant>.txt` on the Mac, then
+`rp4-modules`, set the variant's switches, `netroot`. In Debian (acmlogin.py), before the kiosk starts RetroArch:
+- restart the log pump: `setsid sh -c 'while :; do cat /dev/kmsg > /dev/ttyGS1; sleep 2; done' </dev/null >/dev/null 2>&1 &`
+- `echo 1 > /proc/sys/kernel/print-fatal-signals` (fatal signals with registers in dmesg -> live log)
+- `echo 0 > /proc/sys/kernel/hung_task_panic; echo 0 > /proc/sys/kernel/softlockup_panic` (warnings instead of a
+  reboot; hard lockups still panic, the HW watchdog still resets a dead kernel)
+- start the game with tools/acm/pspsoak.sh (pushed to the device; now launches RetroArch through /tmp/ra-psp.sh,
+  which keeps stderr in /run/ra-psp.stderr and writes "rp4pro-test: retroarch (psp) exit N" to kmsg, N = 128+signal;
+  it also sets print-fatal-signals and logs the panfrost switches in /root/pspsoak.log)
+- after an exit: `journalctl -b -p warning --no-pager | tail -50`, `journalctl -b -u rp4-kiosk --no-pager | tail -50`,
+  `tail -50 /run/ra-psp.stderr /run/ra-psp.log`, `dmesg | grep -aE 'panfrost|potentially unexpected fatal signal|rp4pro-test'`.
+
+| T | switches (Debian, before RetroArch starts) | expect if... |
+|---|---|---|
+| T10.1 | none (AArch64, PTW WB, runtime PM on) = 16d repro | exit code / fatal-signal line / Mesa stderr names the failing layer (H10a). Exit 0 or a Mesa message = userspace path; SIGSEGV/SIGBUS with a PC in ppsspp_libretro.so or libgallium = memory corruption candidate |
+| T10.2 | `echo 1 > /sys/module/panfrost/parameters/legacy_pgtable`, then `systemctl restart rp4-kiosk` | H10b: intro plays and game reaches gameplay, faults return after minutes as in run 13 |
+| T10.3 | `echo on > /sys/bus/platform/devices/13000000.mali/power/control` (AArch64) | H10c: clean = L2 power cycling matters; then also try T10.3 + legacy_pgtable=1 for 15 min in-game (run-13 fault test with WA1) |
+| T10.4 | `echo 1 > /sys/module/panfrost/parameters/ptw_uncached`, restart the kiosk (AArch64) | H10d: clean = walker/L2 path; expect lower GPU performance |
+| T10.5 | if T10.2-T10.4 all still exit: `PAN_MESA_DEBUG=sync` in RetroArch's environment | a GPU fault then aborts with the job named (s9 T5) |
+
+Stop rule: after any panfrost fault, wedge line or device reset, reboot before the next variant and read the
+next boot's /tmp/pstore-summary.txt (now plain text) plus the klog file. Record per run: variant, time to exit,
+exit status, last 20 klog lines.

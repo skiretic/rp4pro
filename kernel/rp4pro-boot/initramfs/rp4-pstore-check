@@ -1,0 +1,66 @@
+#!/bin/sh
+# rp4-pstore-check [mark]  (image 17, busybox stage)
+# Shows the LIVE ramoops zone headers (sig, start, size) read straight from
+# DRAM through /dev/mem (busybox devmem, uncached), so one boot can show
+# whether its pstore writes land in the region at all.
+#   rp4-pstore-check        headers of dmesg zone 0, console, pmsg
+#   rp4-pstore-check mark   writes a unique marker to /dev/kmsg and /dev/pmsg0,
+#                           re-reads the headers and dumps the console bytes
+#                           just before the new write position (the marker
+#                           must be there).  The marker is also printed and
+#                           kept in /tmp/pstore-mark.txt: after the next reset,
+#                           grep for it in /tmp/pstore-prev/*.
+# Layout (fs/pstore/ram.c): dmesg zones first (dump area split evenly), then
+# console, pmsg, ftrace.  struct persistent_ram_buffer: sig +0, start +4,
+# size +8, data +12.
+p() { sed -n "s/.*ramoops\.$1=\([0-9xa-fA-F]*\).*/\1/p" /proc/cmdline; }
+MA=$(p mem_address); MS=$(p mem_size); RS=$(p record_size)
+CS=$(p console_size); FS=$(p ftrace_size); PS=$(p pmsg_size)
+[ -n "$MA" ] && [ -n "$MS" ] && [ -n "$RS" ] || { echo "no ramoops.* params in /proc/cmdline"; exit 1; }
+CS=${CS:-0}; FS=${FS:-0}; PS=${PS:-0}
+DUMP=$((MS - CS - FS - PS)); N=$((DUMP / RS)); Z=$((DUMP / N))
+CON=$((MA + DUMP)); PM=$((CON + CS))
+hx() { printf '0x%x' $1; }
+hdr() {
+	s=$(devmem $(hx $2) 32); st=$(devmem $(hx $(($2 + 4))) 32); sz=$(devmem $(hx $(($2 + 8))) 32)
+	echo "$1 @$(hx $2): sig $s start $((st)) size $((sz))"
+}
+show() {
+	echo "ramoops $(hx $MA)+$(hx $MS): $N dmesg zones of $(hx $Z), console $(hx $CON), pmsg $(hx $PM)"
+	hdr dmesg0 $MA
+	hdr console $CON
+	hdr pmsg $PM
+}
+# ascii of [a, a+n) (n multiple of 4), non-printables as '.'
+dumpa() {
+	a=$1; e=$(($1 + $2)); out=""
+	while [ $a -lt $e ]; do
+		v=$(($(devmem $(hx $a) 32)))
+		for k in 0 1 2 3; do
+			b=$(((v >> (8 * k)) & 255))
+			if [ $b -ge 32 ] && [ $b -lt 127 ]; then out="$out$(printf "\\$(printf %03o $b)")"; else out="$out."; fi
+		done
+		a=$((a + 4))
+	done
+	echo "$out"
+}
+show
+[ "$1" = mark ] || exit 0
+M="rp4mark-$(cut -c1-8 /proc/sys/kernel/random/uuid)-$(cut -d' ' -f1 /proc/uptime)"
+echo "$M" > /tmp/pstore-mark.txt
+echo "rp4pro-init: $M" > /dev/kmsg
+echo "rp4pro-init: $M" > /dev/pmsg0 2>/dev/null
+sleep 1
+echo "--- after writing marker $M"
+show
+st=$(($(devmem $(hx $((CON + 4))) 32)))
+from=$((st - 128)); [ $from -lt 0 ] && from=0
+from=$((from & ~3))
+echo "--- console data [$from, $st) from DRAM:"
+dumpa $((CON + 12 + from)) $(((st - from + 3) & ~3))
+st=$(($(devmem $(hx $((PM + 4))) 32)))
+from=$((st - 64)); [ $from -lt 0 ] && from=0
+from=$((from & ~3))
+echo "--- pmsg data [$from, $st) from DRAM:"
+dumpa $((PM + 12 + from)) $(((st - from + 3) & ~3))
+echo "marker: $M (saved in /tmp/pstore-mark.txt; after the next reset: grep -a $M /tmp/pstore-prev/*)"

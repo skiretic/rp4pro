@@ -545,3 +545,21 @@ order on the device: 16d first if a read of the 16 pstore is wanted (the first 1
 console-ramoops in /tmp/pstore-summary.txt, if DRAM survived the flash path), else 16n. Fallback 14. Note: v2 /init loads
 modules 15 s after the console instead of before it; netroot right away may start before panfrost is loaded (wait for
 "rp4pro-init: ... modules: done" in dmesg, or run rp4-modules first). Auto-netroot (SD flag) still loads them first.
+
+### Image 17 (queue note 2026-12-03, l2/pstore/ptw agent; built, NOT flashed, nothing pushed)
+Branch rp4pro-boot17 (worktree /Volumes/rp4build/wt-boot17) = rp4pro-boot16 05323335b + 4 commits
+(kernel/rp4pro-boot/patches-run17): 5c8305558 panfrost l2_slow_pwr default 0 (param kept; =1 froze the SoC at probe),
+f54c50af8 pstore/ram attach state per zone at pr_info, ed6593b80 cmdline `pstore.compress=none`,
+`ramoops.record_size=0x10000`, marker firstboot17, 47f34af16 panfrost `ptw_uncached` switch (0644, default 0).
+Build: `orb -m debian bash -c /Volumes/rp4build/out-rp4pro/build17.sh` (obj-17 = the renamed obj-15g, disk was at 3.7 GiB
+free), pack: `cd /Volumes/rp4build/out-rp4pro && orb -m debian bash -c './pack16.sh 17 obj-17 initramfs-17.cpio'`.
+Image: `/Volumes/rp4build/out-rp4pro/boot-rp4pro-17.img` sha256 ed57c67f57b90bf8ddd7bffd4dd1c89ea7d317dd94a7b109a83e6bd89bb435ca (rel 7.3.4-rp4pro-g47f34af16111).
+initramfs = list.txt with /init = initramfs-src/init.v3 (v2 shell-first + boot id, pstore attach lines/markers/plain-text
+crash summary), /bin/usbnet = usbnet.v17 (`usbnet ecmlog`: ECM + second ACM port ttyGS1 streaming /dev/kmsg; default
+`usbnet`/`usbnet ecm` unchanged), /bin/rp4-pstore-check; same modules (rebuilt for this release) + Wi-Fi/BT firmware as 16.
+No /etc/rp4-bisect (v3 defaults: VARIANT=17, MOD_DELAY=15, panfrost with no extra args). Copies: kernel/rp4pro-boot/
+initramfs/{init.v3,usbnet.v17,rp4-pstore-check}, build17.sh, rp4pro_defconfig. Host: tools/acm/*.py now pick
+sorted(cu.usbmodem*)[0] (the shell); tools/acm/acmklog.py reads the highest one (log port).
+Checks: compare_hdr vs stock boot_a: only kernel_size, ramdisk_size, id differ; dtb section IDENTICAL; gzip FLG 0x00. Embedded cpio matches initramfs-17.cpio; /init, /bin/usbnet, /bin/rp4-pstore-check byte-identical to the v3 sources (busybox sh -n ok); depmod -e clean; all vermagic g47f34af16111; panfrost.ko has parm ptw_uncached + l2_slow_pwr "default off"; Image carries rp4pro=firstboot17, pstore.compress=none, record_size 0x10000; wifi-fw SHA256SUMS ok.
+Test order: watchdog-pstore.md s7 "Test plan B" steps 1-5 (pstore persistence, busybox only) then gpu-bringup.md s10 (T10.1-T10.5). Pair with
+rootfs v8. Fallback 16d (with `modprobe panfrost l2_slow_pwr=0`) or 14.

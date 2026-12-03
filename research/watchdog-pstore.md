@@ -102,3 +102,56 @@ hang is in console-ramoops (written synchronously by printk); panics also leave 
 - DDR-reserve mode (dbgtop@1000d000) would stop the bit flips and let LK's full mrdump work; needs the
   DBGTOP register sequence from vendor source (not ported).
 - A real IRQs-off hang test (needs a test module) and the HW-WDT boot reason in expdb.
+
+## 7. Image 16d: stale and corrupt pstore records; image 17 changes (2026-12-03, offline)
+
+Inputs: captures/run16d-pstore-summary.txt (16d boot, uptime 104 s), run16d-psp-*.txt (boot after the
+PPSSPP reset), run16d-prev-console-tail.txt, init v1/v2 sources, fs/pstore in the 7.3.4 tree. No device
+commands.
+
+| # | tag | finding | source |
+|---|---|---|---|
+| W19 | OBS | The console-ramoops-0 seen in every 16d boot is text written by **/init v1** ("pstore (previous boot): ..." without v2's "(summary: ...)" suffix; v1's gamepad test; panfrost probe freeze at 7.55 s) = an image-16 loop boot. No 16d boot (init v2 writes kmsg marks, a 2 s heartbeat and an rp4-diag dump to pmsg) ever shows up in a later boot's records | run16d-psp-console-tail.txt, init vs init.v2 |
+| W20 | OBS | pmsg-ramoops-0 existed after the 16 loop ("console-ramoops-0 dmesg-ramoops-0.enc.z pmsg-ramoops-0") but is absent in every 16d listing, although v2 writes pmsg at every boot | same |
+| W21 | OBS | The same `dmesg-ramoops-0.enc.z`, 2156 bytes, mtime "Apr 13 2026", "ECC: 6 Corrected bytes, 4 unrecoverable blocks", was already listed by the 16d boot captured at uptime 104 s, and the 16 loop boot listed a dmesg-ramoops-0.enc.z too | run16d-pstore-summary.txt, console text |
+| W22 | DER | So the "Panic#1" record is NOT from the PPSSPP reset. Its readable start is Debian/systemd early-boot lines at 68.6 s, which fits the image-14 + v7 `sysrq c` test (LOG, 11:05: Debian booted, then the forced panic). "Apr 13 2026" vs Dec 2026 = "1776..." vs "1796..." in the header's epoch seconds: a flipped digit, the header itself is damaged | W21, LOG.md |
+| W23 | DER | Since the image-16 loop, NOTHING a boot writes to the ramoops region (console, pmsg, dmesg dumps) is seen by the next boot; the old content stays and slowly decays (14: readable; 16 loop: already .enc.z). The reset cause of the third PPSSPP run is therefore unknown (panic or hardware-watchdog freeze) | W19-W22 |
+| W24 | UNK | Where the writes go: (a) they never reach DRAM in the running boot (EMI MPU write-protect of 0x48090000 set by LK/ATF/GZ on some boot path, mapping problem) or (b) they reach DRAM but a reset/boot path puts older content back (LK/kedump/expdb restore, DRAM init) or wipes only the headers. Writes did persist on 12/13 (run 13 hang2 console tail) and the 16 loop | |
+| W25 | OBS | Compression makes a damaged record useless: pstore compresses dump records with deflate (CONFIG_PSTORE_COMPRESS=y, ~6.8 KB of text into a 4 KB record); one ECC-unrecoverable 255-byte block breaks the stream for everything after it. Uncompressed, the damage stays local | fs/pstore/platform.c:204-349 |
+| W26 | OBS | `pstore.compress=none` is honoured by allocate_buf_for_compression() (no big_oops_buf, records written as text, header 'D'); old compressed records then stay .enc.z | platform.c:210-213, 583-600 |
+
+Image 17 (rp4pro-boot17) for B:
+- f54c50af8 pstore/ram: the attach state of every zone is printed at boot (pr_debug -> pr_info):
+  "ramoops: ramoops:console: found existing buffer, size N, start M" / "found existing empty buffer" /
+  "no valid data in buffer (sig = ...)" / "found existing invalid buffer" + "attached ... 0x..@0x..".
+  One boot log then tells whether the previous boot's writes were there (size/start moved) or not.
+- ed6593b80 cmdline: `pstore.compress=none`, `ramoops.record_size=0x10000` (8 dmesg records of 0x11e00 in the same
+  0x8f000 dump area; Part1 holds the last ~64 KiB of the log). Region, console 256 KiB, pmsg 64 KiB, ftrace 4 KiB, ecc=16
+  unchanged. The old .enc.z record is kept as is.
+- initramfs: /bin/rp4-pstore-check reads the live zone headers (sig/start/size) of dmesg0 (0x48090000), console
+  (0x4811f000) and pmsg (0x4815f000) from DRAM with busybox devmem (uncached /dev/mem map; STRICT_DEVMEM allows it,
+  the region is no-map). `rp4-pstore-check mark` writes a unique "rp4mark-<id>-<uptime>" to kmsg and pmsg, re-reads the
+  headers (start must advance) and prints the console/pmsg bytes just before the write position from DRAM (the marker
+  must be there). /init v3 prints the boot id in its first mark, and the summary greps the previous records for boot ids
+  and markers, prints the attach lines, and for each dmesg record the panic/oops lines and the last 30 lines.
+- Live kernel log over USB: `usbnet ecmlog` = ECM + a second ACM port (acm.gs1 -> /dev/ttyGS1) with
+  `cat /dev/kmsg > /dev/ttyGS1` respawned; on the Mac tools/acm/acmklog.py reads the highest-sorted cu.usbmodem* (the
+  shell tools now take the lowest-sorted one, sorted()[0]). The pump dies at netroot (busybox init kills all processes);
+  in Debian restart it from the ACM shell:
+  `setsid sh -c 'while :; do cat /dev/kmsg > /dev/ttyGS1; sleep 2; done' </dev/null >/dev/null 2>&1 &`.
+  If the host does not configure the 3-function gadget in 30 s, usbnet falls back to ACM only (as before).
+
+Test plan B (image 17, busybox console, before Debian):
+1. `dmesg | grep -a ramoops` -> attach lines; note console/pmsg "size, start". `cat /tmp/pstore-summary.txt`.
+2. `rp4-pstore-check mark` -> start advances and the marker text shows in the console and pmsg dumps = writes reach
+   DRAM in this boot (W24 a excluded). If the headers do not move or the bytes do not show the marker: W24 a (writes
+   lost before DRAM) -> next: check EMI MPU, try `ramoops.mem_type=1` (Device mapping).
+3. Warm reset: `echo 1 > /proc/sys/kernel/sysrq; echo b > /proc/sysrq-trigger`. Next boot: summary "boot ids / markers"
+   must list the marker, console-ramoops-0 must end with this boot's lines, and the attach line for console must show
+   the size/start that step 2 printed. If not: the PSCI/RGU reset path or LK puts old content back (W24 b).
+4. Repeat 2 then `echo c > /proc/sysrq-trigger` (panic=10 -> reset): next boot must have a plain-text dmesg-ramoops-0
+   with "sysrq triggered crash" and the marker in the console record.
+5. Repeat 2 then the hardware watchdog path: `echo 1 > /dev/watchdog` (reset after ~31 s; LK exception/kedump path,
+   W11/W12). Next boot: same checks. A difference between 3/4 and 5 localises the loss to the exception path.
+6. Only then run the PPSSPP test (gpu-bringup.md s10) with `usbnet ecmlog` + acmklog.py running, so the log up to the
+   death is on the Mac whatever pstore does.
