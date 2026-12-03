@@ -36,14 +36,14 @@
 - CPU DVFS: 13b refused: vsram1 750 mV outside 850..1120 check. Agent (cpufreq20).
 - PONSTS/POFFSTS read 0x0 on every boot type (readout useless; power-off itself fine).
 - Heartbeat "rp4pro-init: hb N" scrolls on the panel in busybox stage (fixed in init v5 / image 19).
-- UFS (13u never tested; being rebased on 18), fuel gauge, headphone jack switching, vibration, LED, USB host,
+- UFS (18u built, untested), fuel gauge, headphone jack switching, vibration, LED, USB host,
   DP alt mode, deep sleep, permanent rootfs, ROCKNIX.
 
 ## In flight (background agents, all offline, nothing pushed)
 - gpu20: GPU DVFS path vs stock gpufreq (voltages, vsram_gpu, PLL switch, FHCTL), caps 553/675/755 plan.
 - cpufreq20: vsram1 limit vs stock, safe start for MCUPM DVFS.
 - wifi20: 5 GHz DFS association failure, live command list.
-- ufs20: UFS read-only on rp4pro-boot18 (image 18u, module, write paths blocked).
+- ufs20: image 18u BUILT (916a56db..., = 18 + UFS ro modules, guard LOCKED), not flashed. Test: ufs-bringup.md s7.3 (owner go to flash).
 - misc20: fuel gauge, headphone jack, vibration, LED (image 18m).
 - ROCKNIX: research/rocknix.md, port prep plan.
 
