@@ -44,12 +44,10 @@ fi
 #   180: u' = 1 - u, v' = 1 - v   -> -1 0 1 0 -1 1
 #   normal: identity.  (Matrix rows: u' = a u + b v + c, v' = d u + e v + f.)
 touch_matrix() {
-	case "$SWAY_TRANSFORM" in
-	90) echo "0 1 0 -1 0 1" ;;
-	270) echo "0 -1 1 1 0 0" ;;
-	180) echo "-1 0 1 0 -1 1" ;;
-	*) echo "1 0 0 0 1 0" ;;
-	esac
+	# Verified on device 2026-12-03: with map_to_output, sway/wlroots already rotates touch with the
+	# output transform, so the panel-native coordinates need no extra matrix (a 90-degree matrix on top
+	# double-rotated). Identity for every SWAY_TRANSFORM.
+	echo "1 0 0 0 1 0"
 }
 
 # Return: 0 user quit, 1 died after running, 2 failed to start.
