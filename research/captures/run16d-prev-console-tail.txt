@@ -1,0 +1,59 @@
+tail -c 6000 /tmp/pstore-prev/console-ramoops-0
+ rp4pro-init: [    1.714342] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:55:plane-4] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.894551] rp4pro-init: [    1.714441] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:57:plane-5] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.899542] rp4pro-init: [    1.714539] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:59:plane-6] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.904700] rp4pro-init: [    1.714636] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:61:plane-7] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.909907] rp4pro-init: [    1.714733] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:63:plane-8] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.915076] rp4pro-init: [    1.714829] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:65:plane-9] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.920250] rp4pro-init: [    1.714925] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:67:plane-10] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.925452] rp4pro-init: [    1.715060] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:69:plane-11] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.929299] rp4pro-init: [    1.715670] [drm] Initialized mediatek 0.0.0 for mediatek-drm.7.auto on minor 1
+[    1.932003] rp4pro-init: [    1.723804] mediatek-drm mediatek-drm.7.auto: [drm] fb0: mediatekdrmfb frame buffer device
+[    1.935790] rp4pro-init: [    1.808280] mmc0: host does not support reading read-only switch, assuming write-enable
+[    1.939401] rp4pro-init: [    1.812891] mmc0: Host Software Queue enabled
+[    1.941826] rp4pro-init: [    1.812907] mmc0: new high speed SDXC card at address aaaa
+[    1.944211] rp4pro-init: [    1.813610] mmcblk0: mmc0:aaaa SD128 119 GiB
+[    1.946468] rp4pro-init: [    1.816430]  mmcblk0: p1
+[    1.954845] rp4pro-init: [    1.817717] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiot
+[    1.962444] rp4pro-init: [    1.840569] rp4pro-init: pstore (previous boot): console-ramoops-0 dmesg-ramoops-0.enc.z pmsg-ramoops-0
+[    1.965590] rp4pro-init: --- /proc/bus/input/devices ---
+[    1.970295] rp4pro-init: N: Name="mtk-pmic-keys"
+[    1.972368] rp4pro-init: H: Handlers=kbd event0
+[    1.974285] rp4pro-init: N: Name="mtk-kpd"
+[    1.976256] rp4pro-init: H: Handlers=kbd event1
+[    1.978160] rp4pro-init: N: Name="Retroid Pocket Controller"
+[    1.980032] rp4pro-init: H: Handlers=kbd event2
+[    1.983432] rp4pro-init: gamepad on /dev/input/event2 - press buttons / move sticks (5 s)
+[    2.760468] mtk-logstore: [mtk-fb] cleared LK overlay buffer 0x7e7a0000 (4002000 bytes)
+[    4.249341] retroid-pocket-gamepad serial0-0: left stick center (0,0) -> (-63,-14)
+[    4.250528] retroid-pocket-gamepad serial0-0: right stick center (0,0) -> (26,-10)
+[    6.455583] random: crng init done
+[    7.022032] rp4pro-init: gamepad: 432 bytes of events (18 input_event records)
+[    7.025474] rp4pro-init: 00000000  b2 23 ec db 00 00 00 00  c0 1e 04 00 00 00 00 00  |.#..............|
+[    7.027732] rp4pro-init: 00000010  03 00 05 00 0c 00 00 00  b2 23 ec db 00 00 00 00  |.........#......|
+[    7.029958] rp4pro-init: 00000020  c0 1e 04 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+[    7.032184] rp4pro-init: 00000030  b2 23 ec db 00 00 00 00  f8 3d 04 00 00 00 00 00  |.#.......=......|
+[    7.034444] rp4pro-init: 00000040  03 00 05 00 17 00 00 00  b2 23 ec db 00 00 00 00  |.........#......|
+[    7.036788] rp4pro-init: 00000050  f8 3d 04 00 00 00 00 00  00 00 00 00 00 00 00 00  |.=..............|
+[    7.039169] rp4pro-init: 00000060  b2 23 ec db 00 00 00 00  94 7c 04 00 00 00 00 00  |.#.......|......|
+[    7.041606] rp4pro-init: 00000070  03 00 05 00 11 00 00 00  b2 23 ec db 00 00 00 00  |.........#......|
+[    7.047950] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[    7.050052] rp4pro-init: usb: ACM gadget bound to 11201000.usb (host: /dev/ttyACM0 or cu.usbmodem*)
+[    7.052260] rp4pro-init: shell: tty1 (no keyboard on the device) and ttyGS0 over USB
+[    7.054182] rp4pro-init: back to Android: 'reboot' in a shell, or hold power ~10 s
+[    7.056138] rp4pro-init: ==================================================
+[    7.096970] rp4pro-init: sd: /dev/mmcblk0p1 mounted read-only on /mnt/sd (/dev/mmcblk0p1          119.1G    104.2G     14.8G  88% /mnt/sd)
+[    7.105808] panfrost 13000000.mali: GPU rails before: vgpu on 750000 uV, vsram on 750000 uV
+[    7.107241] panfrost 13000000.mali: GPU rails on: vgpu 750000 uV, vsram 750000 uV
+[    7.528956] panfrost 13000000.mali: using only 1st core group (0 cores from 0)
+[    7.530279] panfrost 13000000.mali: clock rate = 349999848
+[    7.531632] panfrost 13000000.mali: bus_clock rate = 349999848
+[    7.533087] panfrost 13000000.mali: chopin MFG AXI/CG configured
+[    7.535933] panfrost 13000000.mali: GPU DVFS: vgpu 600000 uV, vsram 750000 uV
+[    7.546320] panfrost 13000000.mali: mali-g77 id 0x9080 major 0x0 minor 0x1 status 0x1
+[    7.547528] panfrost 13000000.mali: features: 00000000,000019f7, issues: 00000003,80000400
+[    7.548683] panfrost 13000000.mali: Features: L2:0x07120206 Shader:0x00000000 Tiler:0x00000809 Mem:0x301 MMU:0x00002830 AS:0xff JS:0x7
+[    7.550898] panfrost 13000000.mali: shader_present=0x660067 l2_present=0x1
+
+ECC: No errors detected
+rp4pro# [6n

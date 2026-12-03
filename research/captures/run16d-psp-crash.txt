@@ -1,0 +1,8 @@
+ls /tmp/pstore-prev; zcat /tmp/pstore-prev/dmesg-ramoops-0.enc.z 2>/dev/
+null | head -c 100 >/dev/null; for f in /tmp/pstore-prev/dmesg-ramoops-*; do ech
+o == $f; done; grep -a -E 'panic|Oops|lockup|hung|Internal error|pc :|lr :|Call 
+trace|panfrost|Unable' /tmp/pstore-prev/dmesg-ramoops-0* 2>/dev/null | head -40 
+| cut -c1-190
+console-ramoops-0      dmesg-ramoops-0.enc.z
+== /tmp/pstore-prev/dmesg-ramoops-0.enc.z
+rp4pro# [6n

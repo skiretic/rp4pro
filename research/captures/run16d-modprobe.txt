@@ -1,0 +1,3 @@
+dmesg -n 8; (modprobe panfrost; echo MODPROBE_RC=$?) & sleep 12; dmesg |
+ grep -iE 'panfrost|mali|lockup|rcu|watchdog' | tail -30 | cut -c1-200; cat /pro
+c/uptime
