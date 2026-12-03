@@ -6,7 +6,7 @@
 - Rootfs v9 (/Volumes/rp4build/rootfs/v9, sha256 9c112874...): Wi-Fi/BT auto (rp4-wireless), networkd wlan0,
   wpa_supplicant@wlan0, sway with libinput. Tmpfs overlay: Wi-Fi network must be re-added after each netroot
   (wpa_passphrase >> /etc/wpa_supplicant/wpa_supplicant-wlan0.conf, or SD /mnt/sd/rp4pro/wifi.conf).
-- No http server running (stopped for the owner's restart). Kernel branches LOCAL ONLY (origin is PUBLIC).
+- No http server running. USB cable currently unplugged (owner charging their phone); device on battery. Kernel branches LOCAL ONLY (origin is PUBLIC).
 
 ## Verified working (image 18 + v9 unless noted)
 - Display, GPU panfrost (AArch64 page tables), sway + RetroArch kiosk, audio (incl. rp4-modules fix), gamepad, keys,
