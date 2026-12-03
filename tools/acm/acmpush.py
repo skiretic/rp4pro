@@ -1,4 +1,7 @@
 import os,sys,termios,time,select,glob,base64,hashlib
+import subprocess
+if b'RP4 Pro mainline console' not in subprocess.run(['ioreg','-p','IOUSB','-l','-w0'],capture_output=True).stdout:
+    sys.exit('rp4pro Linux console not on USB (preloader/fastboot/off): not touching the port')
 src,dst=sys.argv[1],sys.argv[2]
 data=open(src,'rb').read()
 fd=os.open(glob.glob('/dev/cu.usbmodem*')[0],os.O_RDWR|os.O_NOCTTY)

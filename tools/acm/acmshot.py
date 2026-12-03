@@ -1,4 +1,7 @@
 # Usage: acmshot.py out.png  -- grim screenshot of the kiosk sway over ACM (logged-in shell assumed)
+import subprocess
+if b'RP4 Pro mainline console' not in subprocess.run(['ioreg','-p','IOUSB','-l','-w0'],capture_output=True).stdout:
+    sys.exit('rp4pro Linux console not on USB (preloader/fastboot/off): not touching the port')
 import os,sys,termios,time,select,glob,base64,re
 fd=os.open(glob.glob('/dev/cu.usbmodem*')[0],os.O_RDWR|os.O_NOCTTY)
 a=termios.tcgetattr(fd); a[0]=0;a[1]=0;a[3]=0; a[2]|=termios.CLOCAL|termios.CREAD; termios.tcsetattr(fd,termios.TCSANOW,a)
