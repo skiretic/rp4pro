@@ -22,6 +22,11 @@
   on workspace 9), acmklog.py live kernel log over `usbnet ecmlog`.
 
 ## Open
+- Gamepad: owner reports left/right reversed on the stick in GTA VCS (PSP). Kernel left stick is correct (right =
+  +ABS_X up to 1283/1400), so look at PPSSPP/RetroArch mapping. Right stick not yet checked (test was ambiguous).
+- Audio (owner ask 2026-12-03): volume curve so the lowest step is muted and the top step is loud but below speaker
+  distortion (set a dB cap on the amp/codec path); add a mixer (PipeWire, as ROCKNIX) so a second RetroArch can play
+  sound (test PSP instance got "Failed to initialize audio driver" while the kiosk RetroArch was running).
 - GPU: PSP faults at devfreq ramp 350->836 MHz (~2 min in game) -> wedge. V1 power/control=on: no help.
   V3 max_freq=350: 0 faults 11+ min. Workaround cap goes into v10. Root cause: agent (gpu20, clock/voltage vs stock).
 - 5 GHz: owner AP on ch52 (DFS) seen -49 dBm, wpa_supplicant sees it but never associates. Agent (wifi20).
