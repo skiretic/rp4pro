@@ -1,0 +1,95 @@
+#!/bin/sh
+# rp4-ufs-ro: image 18u, busybox stage only.  Loads the UFS host read-only.
+#   rp4-ufs-ro          load (checks the lock first), then show the disks
+#   rp4-ufs-ro status   lock parameters, disks, ro flags
+#   rp4-ufs-ro parts    one line per partition: dev label start size ro (512-byte units)
+#   rp4-ufs-ro dev L    print /dev/<part> for GPT label L (exactly one match, else fail)
+#   rp4-ufs-ro off      unload (rmmod in reverse order)
+# The modules live in /lib/ufs-ro (not /lib/modules: no modalias, nothing can
+# autoload them; netroot does not copy them into Debian).  research/ufs-bringup.md.
+D=/lib/ufs-ro
+ORDER=$D/order
+
+say() { echo "rp4-ufs-ro: $*"; echo "rp4-ufs-ro: $*" > /dev/kmsg 2>/dev/null; }
+
+param() { cat /sys/module/ufshcd_core/parameters/$1 2>/dev/null; }
+
+lock_ok() {
+	[ "$(param wp_guard)" = Y ] && [ "$(param conservative_pm)" = Y ] &&
+	[ "$(param wp_lun)" = -1 ] && [ "$(param wp_first_lba)" = 0 ] &&
+	[ "$(param wp_last_lba)" = 0 ]
+}
+
+disks() {
+	for d in /sys/block/sd*; do
+		[ -e "$d" ] || continue
+		n=${d##*/}
+		hctl=$(basename "$(readlink -f $d/device)")
+		echo "$n hctl=$hctl ro=$(cat $d/ro) size512=$(cat $d/size) model=$(cat $d/device/model 2>/dev/null | tr -d ' ')"
+	done
+}
+
+parts() {
+	for p in /sys/class/block/sd*; do
+		[ -e "$p/partition" ] || continue
+		n=${p##*/}
+		l=$(sed -n 's/^PARTNAME=//p' $p/uevent)
+		echo "$n $l start=$(cat $p/start) size=$(cat $p/size) ro=$(cat $p/ro)"
+	done
+}
+
+case "$1" in
+status)
+	echo "wp_guard=$(param wp_guard) conservative_pm=$(param conservative_pm) wp_lun=$(param wp_lun) window=$(param wp_first_lba)..$(param wp_last_lba)"
+	lock_ok && echo "lock: OK" || echo "lock: NOT OK"
+	disks
+	exit 0 ;;
+parts)
+	parts
+	exit 0 ;;
+dev)
+	[ -n "$2" ] || { echo "usage: rp4-ufs-ro dev <label>"; exit 2; }
+	m=$(parts | awk -v l="$2" '$2 == l {print $1}')
+	[ "$(echo "$m" | grep -c .)" = 1 ] || { echo "label $2: matches '$m'" >&2; exit 1; }
+	echo /dev/$m
+	exit 0 ;;
+off)
+	for m in $(sed '1!G;h;$!d' $ORDER); do
+		n=$(echo $m | tr - _)
+		[ -d /sys/module/$n ] && { rmmod $n || say "rmmod $n failed"; }
+	done
+	exit 0 ;;
+"") ;;
+*)
+	echo "usage: rp4-ufs-ro [status|parts|dev <label>|off]"; exit 2 ;;
+esac
+
+[ -s $ORDER ] || { say "no $ORDER"; exit 1; }
+[ -d /sys/module/ufshcd_core ] && { say "ufshcd_core already loaded; use status/off"; exit 1; }
+head -n 1 $ORDER | grep -qx ufshcd-core || { say "order file must start with ufshcd-core"; exit 1; }
+
+for m in $(cat $ORDER); do
+	if [ "$m" = ufs-mediatek ]; then
+		# lock check before anything can touch the host
+		if ! lock_ok; then
+			say "LOCK NOT OK ($(param wp_guard)/$(param conservative_pm)/$(param wp_lun)); unloading, host NOT started"
+			$0 off
+			exit 1
+		fi
+		say "lock OK: wp_guard=Y conservative_pm=Y wp_lun=-1 window 0..0"
+		# third fence: block-layer ro sweep (now + every 0.2 s for 30 s)
+		. /bin/ufs-ro.sh
+	fi
+	say "insmod $m"
+	insmod $D/$m.ko || { say "insmod $m failed"; exit 1; }
+done
+
+i=0
+while [ $i -lt 40 ] && ! ls /sys/block/ | grep -q '^sd'; do usleep 250000; i=$((i + 1)); done
+sleep 2
+say "disks:"
+disks
+bad=$(for d in /sys/block/sd*; do [ -e $d ] && [ "$(cat $d/ro)" != 1 ] && echo ${d##*/}; done)
+[ -n "$bad" ] && say "WARNING: not read-only at disk level: $bad (STOP the test)"
+dmesg | grep -E 'write guard|ro lock|Write Protect|refusing' | tail -n 20
+exit 0

@@ -272,3 +272,15 @@ Newest last. Record anything that changes device state.
   VM-only). Checks: build exit 0 (no new warnings), new params in modinfo/vmlinux, vermagic all g936c8018fadd,
   embedded cpio matches, dtb rails max 800000. Test plan W1-W9 in s12 (W1 defaults, W2 clk_switch=0 control with
   clk_trace proof, caps 553/675/755, postdiv/park/vgpu A/Bs, pinned 836).
+- 2026-12-03 UFS agent (no device commands, nothing pushed): UFS read-only bring-up ported from 13u to image 18. Local
+  branch rp4pro-ufs20 (wt-ufs20) = rp4pro-boot18 + 13u commits (26676b403 guard, 8cda09ba4 DT, 04868df33) + f728fd1c6
+  SCSI_UFS_RP4PRO_RO_LOCK (guard/conservative_pm forced at load, no write window; WP bit set in MODE SENSE -> sd
+  set_disk_ro, EROFS on write open, WCE off; SYNCHRONIZE CACHE refused; system suspend refused while bound) + 2baa8f4cd
+  fragment (UFS =m, firstboot18u, blacklist of all 4 UFS modules). Write-path review of 13u: module params were
+  overridable at insmod, SYNC was allowed, no block-layer ro without the userspace sweep, suspend ran untested UFS
+  PM; query writes all pass one check (only fDeviceInit/fBackgroundOpsEn/wExceptionEventControl allowed); DME peer
+  sets are link-volatile. Details ufs-bringup.md s7.1. UFS modules ship in /lib/ufs-ro (no modalias), loaded only by
+  new /bin/rp4-ufs-ro (kernel/ufs/rp4-ufs-ro). build18u.sh + pack16.sh 18u -> /Volumes/rp4build/out-rp4pro/
+  boot-rp4pro-18u.img sha256 916a56db01fd7d0f0b017e789d09eefb1c7a2b9ca05a137e8e70b4860c676b72 (rel g2baa8f4cdf7f).
+  Checks pass (header vs stock, dtb section identical, depmod -e clean incl. UFS, 32 vermagic, initramfs = 18's
+  byte-identical + UFS additions, embedded DTB). Test plan ufs-bringup.md s7.3, rootfs-on-userdata plan s7.4.

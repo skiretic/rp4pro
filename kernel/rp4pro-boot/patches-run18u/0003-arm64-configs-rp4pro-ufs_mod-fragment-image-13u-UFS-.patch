@@ -1,0 +1,35 @@
+From 04868df33be2a7469557e9ff9a5056c7aa9a0f63 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 23:39:30 -0500
+Subject: [PATCH 3/5] arm64: configs: rp4pro: ufs_mod fragment (image 13u: UFS
+ as modules, not autoloaded)
+
+---
+ arch/arm64/configs/rp4pro_ufs_mod.config | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+ create mode 100644 arch/arm64/configs/rp4pro_ufs_mod.config
+
+diff --git a/arch/arm64/configs/rp4pro_ufs_mod.config b/arch/arm64/configs/rp4pro_ufs_mod.config
+new file mode 100644
+index 000000000..ee7aab587
+--- /dev/null
++++ b/arch/arm64/configs/rp4pro_ufs_mod.config
+@@ -0,0 +1,15 @@
++# Retroid Pocket 4 Pro image 13u: UFS host (read-only, write guard) as MODULES.
++# make rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_ufs_mod.config
++# The DT enables ufshci + ufs_mphy (rp4pro-ufs), but nothing binds at boot:
++# busybox /init loads no modules, and Debian udev skips the blacklisted aliases.
++# Load by hand (explicit names ignore modprobe.blacklist):
++#   modprobe phy-mtk-ufs && modprobe ufs-mediatek
++CONFIG_SCSI_UFSHCD=m
++CONFIG_SCSI_UFSHCD_PLATFORM=m
++CONFIG_SCSI_UFS_MEDIATEK=m
++CONFIG_PHY_MTK_UFS=m
++CONFIG_SCSI_UFS_HISI=m
++CONFIG_SCSI_UFS_EXYNOS=m
++CONFIG_SCSI_UFS_ROCKCHIP=m
++# Same as rp4pro_defconfig except the marker and the udev blacklist.
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot13u modprobe.blacklist=ufs_mediatek,phy_mtk_ufs rp4pro.netroot=0"
+-- 
+2.56.1
+

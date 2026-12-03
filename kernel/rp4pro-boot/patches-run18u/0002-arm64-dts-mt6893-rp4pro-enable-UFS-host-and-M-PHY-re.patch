@@ -1,0 +1,110 @@
+From 8cda09ba4dd7a9a92d98ded443c70e377b797f1b Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 20:38:40 -0500
+Subject: [PATCH 2/5] arm64: dts: mt6893: rp4pro: enable UFS host and M-PHY
+ read-only
+
+vcc = MT6359P VEMC (node ldo_vemc_1, as the P regulator table names it),
+VEMC and VUFS always-on, mediatek,ufs-disable-ah8, vendor-only
+properties dropped, ufs_mphy enabled. rp4pro_defconfig: SCSI_UFS_BSG
+and SCSI_UFS_CRYPTO off.
+---
+ .../mt6893-retroid-rp4pro-disabled.dtsi       |  6 +--
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    | 48 +++++++++++++++++--
+ arch/arm64/configs/rp4pro_defconfig           |  4 +-
+ 3 files changed, 50 insertions(+), 8 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-disabled.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-disabled.dtsi
+index 0637a3591..a418745b2 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-disabled.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-disabled.dtsi
+@@ -85,8 +85,8 @@
+ &i2c12 { status = "disabled"; };
+ &i2c13 { status = "disabled"; };
+ 
+-/* UFS PHY (UFS off); SCPSYS power domains: no consumer needs them, and
++/* SCPSYS power domains: no consumer needs them, and
+  * leaving the controller unbound means no SPM power register is written,
+- * so the display domain stays exactly as LK set it */
+-&{/ufs_mphy@11fa0000} { status = "disabled"; };
++ * so the display domain stays exactly as LK set it.  (The UFS PHY is
++ * enabled in the board file now, rp4pro-ufs.) */
+ &{/syscon@10006000/power-controller} { status = "disabled"; };
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index d9abc2411..cc579b589 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -524,10 +524,52 @@ &msdc1 {
+ 
+ /* ------------------------------------------------------ disabled for now */
+ 
+-/* storage: not needed for an initramfs boot; RP4 UFS vcc wiring differs */
++/*
++ * UFS (research/ufs-bringup.md).  SK hynix HN8T05DEHKX073, UFS 3.1 class.
++ * Stock fw 167 (OBS): ufshci vcc-supply = MT6359 VEMC (live.dts:6378 ->
++ * phandle 0x76 = ldo_vemc, live.dts:598-604); no vccq/vccq2 supply ("Unable
++ * to find vccq-supply ... assuming enabled", dmesg.txt), VUFS 1.8 V LDO and
++ * the 1.2 V ext_buck_vufs12 (i2c6 @0x56) stay as LK left them.  LUN 0/1 =
++ * 4 MiB boot LUs (sda/sdb, preloader), LUN 2 = main LU (sdc, GPT).
++ *
++ * The PMIC is an MT6359P (HWCID 0x5930, dmesg.txt), so the mainline driver
++ * takes its VEMC from node "ldo_vemc_1"; the dtsi's "ldo_vemc" node never
++ * binds.  VEMC and VUFS are marked always-on: the host never switches the
++ * UFS rails off (mediatek,ufs-broken-vcc keeps vcc on as well), and no
++ * voltage is requested (min != max, no apply).
++ *
++ * Writes and power features are fenced in the UFS core (ufshcd_core.wp_guard
++ * and conservative_pm, both on by default).  Auto-hibern8 is also switched
++ * off here, the vendor way.  freq-table-hz stays all-zero: the driver never
++ * changes ufs_sel.
++ */
++&regulators {
++	mt_pmic_vemc_1_ldo_reg: ldo_vemc_1 {
++		regulator-name = "vemc";
++		regulator-min-microvolt = <2500000>;
++		regulator-max-microvolt = <3300000>;
++		regulator-always-on;
++	};
++};
++
++&mt_pmic_vufs_ldo_reg {
++	regulator-always-on;
++};
++
+ &ufshci {
+-	status = "disabled";
+-	/delete-property/ vcc-supply;
++	status = "okay";
++	vcc-supply = <&mt_pmic_vemc_1_ldo_reg>;
++	mediatek,ufs-disable-ah8;
++	/delete-property/ mediatek,auto-hibern8-timer;
++	/delete-property/ mediatek,rpm-enable;
++	/delete-property/ mediatek,rpm-autosuspend-delay;
++	/delete-property/ mediatek,rpm-level;
++	/delete-property/ mediatek,spm-level;
++	/delete-property/ vcc-fixed-regulator;
++};
++
++&{/ufs_mphy@11fa0000} {
++	status = "okay";
+ };
+ 
+ &mmc0 {
+diff --git a/arch/arm64/configs/rp4pro_defconfig b/arch/arm64/configs/rp4pro_defconfig
+index 31a343f70..a1df6d2cd 100644
+--- a/arch/arm64/configs/rp4pro_defconfig
++++ b/arch/arm64/configs/rp4pro_defconfig
+@@ -1299,8 +1299,8 @@ CONFIG_MMC_SDHCI_XENON=y
+ CONFIG_MMC_SDHCI_AM654=y
+ CONFIG_MMC_OWL=y
+ CONFIG_SCSI_UFSHCD=y
+-CONFIG_SCSI_UFS_BSG=y
+-CONFIG_SCSI_UFS_CRYPTO=y
++# CONFIG_SCSI_UFS_BSG is not set
++# CONFIG_SCSI_UFS_CRYPTO is not set
+ CONFIG_SCSI_UFSHCD_PLATFORM=y
+ CONFIG_SCSI_UFS_CDNS_PLATFORM=m
+ CONFIG_SCSI_UFS_QCOM=m
+-- 
+2.56.1
+

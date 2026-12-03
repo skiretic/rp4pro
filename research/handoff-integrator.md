@@ -608,3 +608,21 @@ repo sources (busybox sh -n ok); depmod -e clean; all 28 vermagic ge676afe66d59;
 wifi-fw SHA256SUMS ok; Image cmdline rp4pro=firstboot19, ramoops.mem_address=0x200000000, pstore.compress=none; dtb has
 rp4pro-ramoops@200000000. Build warnings: only the pre-existing panfrost_device.c regulator_enable unused-result ones.
 Pair with rootfs v10 (handoff-rootfs.md). Tests: research/test-19-v10.md. Fallback 18 (+v9), 17, 14.
+
+### Image 18u (queue note 2026-12-03, UFS agent; built, NOT flashed, nothing pushed)
+Branch rp4pro-ufs20 (worktree /Volumes/rp4build/wt-ufs20) = rp4pro-boot18 8730b00ab + 26676b403, 8cda09ba4, 04868df33
+(13u UFS commits) + f728fd1c6 (SCSI_UFS_RP4PRO_RO_LOCK: guard forced on, no write window, WP reported in MODE SENSE so
+sd sets the disks ro, SYNCHRONIZE CACHE refused, system suspend refused while bound) + 2baa8f4cd (rp4pro_ufs_mod.config
+for 18u: UFS =m, lock =y, BSG/crypto/hwmon/RPMB/sg off, image 18 cmdline + rp4pro=firstboot18u +
+modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core). Patches kernel/rp4pro-boot/patches-run18u.
+Config: rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_ufs_mod.config (ufs last).
+Build: `orb -m debian bash -c /Volumes/rp4build/out-rp4pro/build18u.sh` (obj-ufs20), pack:
+`cd /Volumes/rp4build/out-rp4pro && orb -m debian bash -c './pack16.sh 18u obj-ufs20 initramfs-18u.cpio'`.
+Image: `/Volumes/rp4build/out-rp4pro/boot-rp4pro-18u.img` sha256 916a56db01fd7d0f0b017e789d09eefb1c7a2b9ca05a137e8e70b4860c676b72
+(26480640 B, rel 7.3.4-rp4pro-g2baa8f4cdf7f). initramfs = image 18's entries byte-identical (init v4 etc., same 28
+modules rebuilt) + /lib/ufs-ro/{order,4 .ko} (outside /lib/modules: no modalias, netroot never copies them) +
+/bin/ufs-ro.sh + /bin/rp4-ufs-ro. Checks as image 18 (all pass; list in ufs-bringup.md s7.2).
+Without `rp4-ufs-ro` it behaves as image 18 (only built-in difference: VEMC/VUFS regulator-always-on in the DT).
+Test: research/ufs-bringup.md s7.3 (busybox stage, read-only, no netroot before step 5). Fallback 18.
+For image 19+: to carry UFS, cherry-pick the five commits and add the build18u.sh initramfs block (ufs-ro dir +
+scripts); keep the ufs fragment LAST (it sets CONFIG_CMDLINE, so re-base its cmdline on the new defconfig's).

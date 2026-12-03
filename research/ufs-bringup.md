@@ -234,3 +234,162 @@ Pass criteria, in order. Stop at the first failure and pull dmesg/ramoops.
 - INF: the bActiveICCLevel write is refused, and the core treats that as non-fatal (the
   ufshcd_set_active_icc_lvl return is void). Check in stage 1.
 - The patch is not for upstream. It is a bring-up fence for this device only.
+
+## 7. Image 18u (2026-12-03): the read-only bring-up ported to image 18, locked
+
+Image 13u was never run, and it lacks everything since image 13 (watchdog, pstore at
+0x200000000, init v4). Image 18u = image 18 + the 13u UFS commits + a lock commit. UFS stays a
+set of modules that nothing loads; image 18 behavior is unchanged until `rp4-ufs-ro` runs.
+
+Kernel branch rp4pro-ufs20 (worktree /Volumes/rp4build/wt-ufs20, local only, origin PUBLIC:
+never push) on rp4pro-boot18 8730b00ab. Patches: kernel/rp4pro-boot/patches-run18u/0001-0005.
+
+| commit | what |
+|---|---|
+| 26676b403 | 13u 7c21cab34: write guard + conservative PM + "LU n" log line |
+| 8cda09ba4 | 13u 65c877f2b: DT ufshci/ufs_mphy okay, VEMC (ldo_vemc_1) + VUFS always-on, ah8 off; BSG/crypto off |
+| 04868df33 | 13u 46ceccf9b: rp4pro_ufs_mod.config (superseded by 2baa8f4cd) |
+| f728fd1c6 | new: SCSI_UFS_RP4PRO_RO_LOCK (see 7.1) |
+| 2baa8f4cd | new: fragment for 18u: UFS =m, RO_LOCK=y, BSG/crypto/hwmon/fault-injection/RPMB/sg off, image 18 cmdline + `rp4pro=firstboot18u modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core` |
+
+### 7.1 Write-path review of the 13u patches, and what 18u changes
+
+Sources: wt-ufs20 drivers/ufs/core/ufshcd.c, ufs-sysfs.c, ufs-txeq.c, ufs-rpmb.c,
+drivers/ufs/host/ufs-mediatek.c, drivers/scsi/sd.c, block/. All OBS (code) unless tagged.
+
+| path | 13u | 18u |
+|---|---|---|
+| Guard parameters | 0444 module params. As a module, `insmod ufshcd-core wp_guard=0` or a cmdline `ufshcd_core.wp_lun=...` would have opened it | RO_LOCK forces wp_guard=1, conservative_pm=1, wp_lun=-1, window 0..0 in module init, logs "rp4pro ro lock: write guard locked on" (and a warning if anything tried to set them). No write window can exist in this build |
+| SCSI data writes (WRITE 6/10/12/16, WRITE SAME, WRITE AND VERIFY), UNMAP, FORMAT UNIT, WRITE BUFFER (firmware), SECURITY PROTOCOL OUT (RPMB, OPAL), MODE SELECT, vendor opcodes | refused at queuecommand, DATA PROTECT/27h, never reach the controller | same, on every LUN incl. the boot LUs and W-LUNs |
+| SYNCHRONIZE CACHE | allowed (13u: "adds no data") | refused (10 and 16) except on the window LU, i.e. refused everywhere. sd never sends one anyway (next row) |
+| Block layer | userspace sweep only (ufs-ro.sh `blockdev --setro`) | the host sets the WP bit in every MODE SENSE header of an LU without a window (after DMA unmap, on the returned data). sd_read_write_protect_flag then calls set_disk_ro() ("Write Protect is on"), sd_open refuses write opens with EROFS (sd.c:1645), and sd clears WCE on WP disks (sd.c:3243): no cache flush at all. A disk-level ro flag cannot be cleared by BLKROSET (`blockdev --setrw`). The ufs-ro.sh sweep stays as a third layer |
+| Note | | bio_check_ro() only warns on a write bio to a ro bdev; it does not fail it. So the host guard remains the real fence for kernel-internal writers; ro at disk level stops userspace at open() |
+| Query writes | allowed: SET fDeviceInit, SET/CLEAR fBackgroundOpsEn, WRITE wExceptionEventControl (all volatile per JEDEC, INF). Everything else -EPERM | unchanged. Every query sender (ufshcd_query_flag/attr/attr_qword/descriptor, sysfs, debugfs, txeq, HID defrag) goes through ufshcd_exec_dev_cmd, where the check sits |
+| Writes refused at probe (expected log) | | `refused query opcode 0x04 idn 0x03` (bActiveICCLevel, up to 3 retries, non-fatal); maybe `opcode 0x04 idn 0x0c` (bMaxNumOfRTT, only if the device cap differs from the host's). bRefClkFreq is never attempted (no ref clock in DT). Timestamp/RTC/TX-EQ are UFS 4.0+ only (spec 3.1 here, INF) |
+| WriteBooster, clock gating/scaling, auto-BKOPS-on-suspend, runtime autosuspend, auto-hibern8, crypto, deep sleep, temp notif | caps masked by conservative_pm | same (forced) |
+| Raw UPIU (ufs-bsg), advanced RPMB | guarded; BSG off | same; RPMB subsystem (ufs-rpmb.c) off, and it would need SECURITY PROTOCOL OUT anyway |
+| sg / SG_IO | CHR_DEV_SG off; SG_IO on /dev/sdX and /dev/bsg still ends at the host guard | same |
+| DME peer sets (PA_TACTIVATE quirk, ufs-mediatek PA_ minimums, ufs-txeq) | not guarded | not guarded: UniPro link attributes, volatile (reset at power cycle, INF); they change no stored data |
+| START STOP UNIT | allowed | allowed: power condition only; the core uses it at shutdown (powerdown via the device W-LUN), as Android does |
+| System suspend | would run the untested UFS low-power path (SSU sleep, hibern8, vendor rail and M-PHY code) | refused with -EBUSY ("rp4pro ro lock: refusing system suspend while UFS is bound") while the host is bound. `rp4-ufs-ro off` first if a sleep test is wanted |
+| Autoload | modules in /lib/modules (OF modalias) + cmdline blacklist for 2 of them | the four UFS modules live in /lib/ufs-ro in the initramfs, outside /lib/modules: no modules.alias entry exists anywhere. netroot copies only /lib/modules, so Debian never has them. Blacklist kept for all four as a backstop |
+| Partition tables, fsck, automount, TRIM | | the kernel only reads GPT. Nothing mounts or fscks UFS: Debian cannot see it (no modules), busybox /init does not touch sd*. BLKDISCARD needs a write open (EROFS). UNMAP refused at the host |
+| Boot LUs (LUN 0/1, preloader) | refused like everything else; the stage 2 window can never name a boot LU (bBootLunID check) | same; in 18u no window exists at all |
+| Rails | VEMC/VUFS always-on (DT, built-in regulator, applies at boot) | same. INF: both are on when the kernel starts (LK loaded the boot image from UFS; stock refuses to switch VUFS off), so always-on writes nothing. This is the only UFS-related change that is active without loading a module |
+
+### 7.2 Image
+
+/Volumes/rp4build/out-rp4pro/boot-rp4pro-18u.img, 26480640 bytes (12930 x 2048),
+sha256 916a56db01fd7d0f0b017e789d09eefb1c7a2b9ca05a137e8e70b4860c676b72, rel 7.3.4-rp4pro-g2baa8f4cdf7f.
+Checks (OBS): compare_hdr vs dumps/fw167/boot_a.bin: only kernel_size, ramdisk_size, id differ, dtb section
+IDENTICAL, gzip FLG 0x00; config vs obj-18: only UFS lines, cmdline, and QCOM_INLINE_CRYPTO_ENGINE (follows
+UFS crypto off); depmod -e clean for the 28 /lib/modules modules and for the 4 UFS modules on top; all 32
+vermagic g2baa8f4cdf7f; embedded cpio = initramfs-18u.cpio; initramfs-18u vs initramfs-18: every non-module
+entry byte-identical, same 28 module names, only additions are /lib/ufs-ro/* and the two scripts (= repo
+kernel/ufs); embedded DTB: ufshci okay + ufs-disable-ah8 + vendor rpm/spm/ah8 props gone, ufs_mphy okay,
+vemc (ldo_vemc_1) and vufs always-on, rp4pro-ramoops@200000000 present; vmlinux cmdline carries
+firstboot18u + the 4-module blacklist. Build: `orb -m debian bash -c
+/Volumes/rp4build/out-rp4pro/build18u.sh` (fresh obj-ufs20), pack: `cd /Volumes/rp4build/out-rp4pro && orb -m
+debian bash -c './pack16.sh 18u obj-ufs20 initramfs-18u.cpio'`. Copies: kernel/rp4pro-boot/build18u.sh,
+kernel/ufs/rp4-ufs-ro.
+
+initramfs = image 18's (same /init v4, usbnet, rp4-pstore-check, firmware, same module set rebuilt for this
+release) + /lib/ufs-ro/{order, ufshcd-core.ko, ufshcd-pltfrm.ko, phy-mtk-ufs.ko, ufs-mediatek.ko} +
+/bin/ufs-ro.sh + /bin/rp4-ufs-ro.
+
+`rp4-ufs-ro` (busybox stage): insmod ufshcd-core, ufshcd-pltfrm, phy-mtk-ufs; checks the lock parameters
+(else unloads and stops before the host module); starts the ufs-ro.sh sweep; insmod ufs-mediatek; waits for
+sd*, prints each disk with H:C:T:L, ro, size and a warning if any disk is not ro. Subcommands: `status`,
+`parts` (dev, GPT label, start, size, ro), `dev <label>` (one /dev path or failure), `off` (rmmod in reverse).
+
+### 7.3 Device test plan, stage 1 (read-only). Owner go-ahead needed for the flash
+
+The only device write is `fastboot flash boot_a boot-rp4pro-18u.img` (or mtkclient as in STATUS). Image 18u
+without `rp4-ufs-ro` = image 18, so it can stay as the daily image. Work in the busybox shell (ACM); do
+not netroot before step 5. Stop at the first failure, save dmesg (`dmesg > /tmp/u.txt`, copy over ACM),
+and run `rp4-ufs-ro off` or reboot. Fallback 18.
+
+0. Baseline: `grep -o 'firstboot18u.*ufshcd_core' /proc/cmdline`; `ls /sys/module | grep -i ufs` (empty);
+   `ls /sys/block` (no sd*); `cat /lib/ufs-ro/order`.
+1. Load: `rp4-ufs-ro`. Expect:
+   - "rp4pro ro lock: write guard locked on, no write window"; "lock OK";
+   - "write guard on LOCKED (lun -1 lba 0..0), conservative pm on";
+   - only the expected query refusals (7.1), NO "refused opcode" (SCSI) line at all;
+   - three SKhynix Direct-Access LUs, "LU n: enable e boot_lun_id b write_protect w" lines (record which
+     LUNs have boot_lun_id != 0: INF LUN 0/1), power mode HS-G4 x2;
+   - every sd disk: "Write Protect is on", "Write cache: disabled";
+   - no disk printed with "WARNING: not read-only".
+   If probe defers/fails: `cat /sys/kernel/debug/devices_deferred`, dmesg, `rp4-ufs-ro off`.
+2. Read-only at every layer:
+   - `rp4-ufs-ro status`: wp_guard=Y conservative_pm=Y wp_lun=-1 window=0..0, "lock: OK";
+   - `cat /sys/block/sd*/ro` all 1; `rp4-ufs-ro parts | grep -v 'ro=1'` empty; `blockdev --getro /dev/sdX` 1;
+   - `cat /sys/block/sd*/queue/write_cache` = "write through";
+   - host PM: `cat /sys/bus/platform/devices/11270000.ufshci/power/runtime_status` active,
+     `.../auto_hibern8` 0, `.../device_descriptor/specification_version` (expect 0x0310);
+   - rails: `grep -iE 'vemc|vufs' /sys/kernel/debug/regulator/regulator_summary` (record VEMC voltage);
+   - open-for-write refusal (sends nothing to the device; owner OK first): `sh -c ': 1<>/dev/sdX'` on each
+     disk must fail ("Read-only file system"); dmesg must not gain a "refused" line.
+3. GPT read: `rp4-ufs-ro parts`. Expect on the main LU 60 partitions with the labels and sizes of
+   dumps/fw167-adb/partitions.txt (sdc1 misc ... sdc58 userdata, sdc59 mrdump, sdc60 flashinfo; size column
+   there is bytes, here 512-byte sectors). Checks: boot_a size 131072, userdata size 234438592. The boot LUs
+   have size 8192 and no partitions. Record the main LU's name, LUN, and userdata start (stage 2 needs it).
+4. Read-only checksums (`d() { rp4-ufs-ro dev $1; }`):
+   - boot_a = the flashed 18u: `dd if=$(d boot_a) bs=2048 count=<img bytes/2048> 2>/dev/null | sha256sum`
+     must equal the 18u image sha256 (count=12930; must give 916a56db...; the partition is 64 MiB, only the image's length is compared);
+   - whole partitions vs dumps/fw167-adb/sha256-device.txt: `sha256sum $(d boot_b) $(d dtbo_a) $(d lk_a)
+     $(d lk_b) $(d vbmeta_a) $(d tee_a) $(d scp_a) $(d sspm_a) $(d gz_a)`:
+
+     | partition | sha256 |
+     |---|---|
+     | boot_b | d037b665fb38932f56e18f62d50d2659f0869fdd5c9d226b78e4efe313d867f8 |
+     | dtbo_a | 61bbda18e44be426f016abf9c7282f6c5055075823be72eca2db6eec845198e1 |
+     | lk_a | d64e7ffd6e69ed0ad66c2aea567187aa807b90b2552d18a6cd60ce794b3085e3 |
+     | lk_b | fc901039c9047a59c0450d997ed1a6d2e984d2ac6dd272387a745cae0a9da124 |
+     | vbmeta_a | 0113155a9b0b2e0d752dfb6bac729d5d9e7a8b2001ca8ab4d71b3e7f31c1f027 |
+     | tee_a | d37800643cbed5f20ea419e83a17c809973df88c5829d83d5d5e460a80c5b466 |
+     | scp_a | 0e332848feaaa55097e39932aa75b6abbf9f6d49d0e91bd0fb68c9db33b44027 |
+     | sspm_a | 720d041c34ccf5f586d0f03c0ab92103eaa5b17cc1117eb447966b4c789a698d |
+     | gz_a | ce4d8ac0107f42652434dbd3888edf8dfc9e9900d3f31e23ace4b9c5163b25c8 |
+     | boot LU (stock sda, whole 4 MiB) | 3ab1f2a252069e6f358b12d8b93dbfeba4587620125a89bdee5f62af43dbff4a |
+     | boot LU (stock sdb, whole 4 MiB) | 0915203ca06d091eb910d2bb33ea21f2cd706a8760e6505452fedb873ae47088 |
+
+     Boot LUs: `sha256sum /dev/sdX` for the two 8192-sector disks; match either value (Linux names may
+     differ). Do not compare partitions written since the dumps (boot_a, expdb, nvdata, metadata, misc,
+     para, seccfg, frp, userdata, ...).
+   - read stability: `time dd if=$(d super) of=/dev/null bs=1M count=1024` (1 GiB, record MB/s), then
+     re-hash lk_a: same value.
+   - afterwards `dmesg | grep -c 'refused opcode'` = 0 (nothing tried to write).
+5. Optional: netroot into Debian with UFS still bound (Debian has no UFS modules or helpers; the ro flags
+   are kernel state). Check `lsblk -o NAME,RO,SIZE,PARTLABEL` (all RO 1) and that nothing mounted sd*
+   (`grep sd /proc/mounts` empty; udisks2 is not in v9, INF). Do NOT try a suspend: it is refused by design.
+6. `rp4-ufs-ro off` (exercises the remove path; record whether it returns cleanly), then reboot to fastboot
+   as usual. Shutdown/reboot with UFS bound sends START STOP UNIT (allowed) and no cache flush.
+
+Pass = 1-4 as expected. Then stage 1 is done on today's base, and the numbers for stage 2 are known.
+
+### 7.4 Toward a permanent rootfs (plan only, nothing built)
+
+Owner decision (LOG.md:86): userdata may be wiped for Debian as long as Android stays recoverable. userdata
+(sdc58, ~111.8 GiB) is the only large spare area: everything else is small (mrdump/flashinfo 16 MiB, otp 48
+MiB, the slot-b firmware partitions) or holds Android/boot (super 6 GiB, slots). No GPT change is needed or
+wanted; the boot LUs and every other partition stay untouched.
+
+1. Preconditions: stage 1 PASS on two boots; recorded main LUN, userdata start/size (4096-byte LBAs = 512-byte
+   values / 8), whether the LU write_protect fields are 0.
+2. Filesystem from the Mac, not from Linux (owner go-ahead; wipes Android data): `fastboot erase userdata`
+   then `fastboot flash userdata rootfs-ext4.simg` (sparse ext4 built in the VM from the v9+ squashfs;
+   research/rootfs.md). INF: Android afterwards needs a factory reset (metadata keys vs a foreign userdata).
+3. Kernel "18w" (later image number): keep the lock, but compile the window in (new Kconfig
+   SCSI_UFS_RP4PRO_WINDOW_LUN/FIRST/LAST, not cmdline or insmod options), so only userdata on the main LU can
+   take WRITE(10/16) and SYNCHRONIZE CACHE; every other LU keeps WP in MODE SENSE. Since WP is per LU, the
+   main LU becomes rw at disk level: ufs-ro.sh with UFS_RW_PARTLABEL=userdata sets every other partition ro,
+   and the host guard still refuses writes outside the window. UNMAP stays refused (no discard, no fstrim)
+   until the guard checks UNMAP ranges. System suspend stays refused until the UFS sleep path is tested on
+   its own.
+4. initramfs: `rp4-ufs-ro` + check that userdata's start/size equal the stage-1 numbers (else no mount,
+   fall back to netroot), `e2fsck -n` (read-only check) and refuse to mount if dirty, then
+   `mount -t ext4 -o rw,nodiscard,errors=remount-ro`, switch_root. Netroot remains the fallback (SD flag).
+5. After clean boots: journal replay/`e2fsck -p` by policy, then one PM feature at a time (runtime PM,
+   auto-hibern8, WriteBooster) with the guard still on.
+6. Android recovery path stays: boot_b untouched stock, boot_a restore = dumps/fw167/magisk_patched image,
+   `fastboot -w` to reformat userdata for Android.
