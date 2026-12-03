@@ -1,4 +1,13 @@
-# STATUS (current state only) - 2026-12-03 ~14:30, session 2 compaction
+# STATUS (current state only)
+
+## 2026-12-03 late (newest, read first)
+- Device: boot_a = image 18 (pstore at 0x200000000 FIXED), rootfs v9 (Wi-Fi/BT auto, networkd wlan0). Owner powered it off (power-off without USB PASSES) and will press power + replug.
+- Verified today: touch (accurate in RetroArch with RA_INPUT=wayland + no matrix), Wi-Fi 2.4 GHz connect + internet, BT scan, crash logs survive reboot/panic, audio via rp4-modules.
+- GPU: PSP faults at the 350->836 devfreq ramp (~2 min in game); V1 power/control=on did NOT help; V3 max_freq=350 = 0 faults 11+ min. Image 17g (gpu patches 0012-0016) built on 17, not tested; rebase onto 18.
+- 5 GHz: country US confirmed; owner AP on ch52 (DFS) seen -49 dBm; wpa_supplicant has not associated yet (wifi19 module built, untested).
+- Next with owner: read PONSTS after key boot; sleep test (suspend.md); 13b CPU DVFS. Then build image 19 + v10 (see LOG).
+- Serve v9: cd /Volumes/rp4build/rootfs/v9 && python3 -m http.server 8000 --bind 10.55.0.2 (after usbnet). Live klog: tools/acm/acmklog.py research/captures/run18/klog.txt
+ - 2026-12-03 ~14:30, session 2 compaction
 
 ## Device now
 - boot_a = **boot-rp4pro-16d.img** (sha256 7f71711a..., rp4pro-boot16 kernel g05323335b91f, init v2: busybox shell FIRST,
