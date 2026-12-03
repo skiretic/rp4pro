@@ -225,3 +225,11 @@ Newest last. Record anything that changes device state.
   joined it on ch 52 under stock (WPA2-PSK CCMP, AKM 2, PMF 0). Intermittent visibility = passive DFS + gen4m
   Full2Partial (partial scans for 60 s after a full scan) + 7 s scan cache while connected. Fix = second network block
   with the 5 GHz SSID/passphrase (priority 5); live sequence s14.1 (prints SAME/DIFFERENT, no SSIDs). README.wireless note.
+- 2026-12-03 rocknix agent (research only; no device commands, nothing pushed or posted): read public
+  ROCKNIX/distribution `next` @0f613da + release 20261202 notes. No MediaTek/Dimensity device, PR or fork
+  exists. Findings + prep plan in research/rocknix.md: LibreELEC-style PROJECT=ROCKNIX DEVICE=<SoC>; Qualcomm
+  handhelds boot via OpenABL + BLS from a FAT "ROCKNIX" partition (SYSTEM squashfs) + ext4 "STORAGE"; our path =
+  boot image v2 on boot_a with the ROCKNIX KERNEL (initramfs built in) + our DTB and `boot=LABEL=ROCKNIX
+  disk=LABEL=STORAGE`. Fan: ROCKNIX fancontrol rewrites the 6 active trips of the ONE zone bound to cdev
+  "pwm-fan" (DT trips are RW in 7.3.4) -> rework our 4-zone x 3-trip binding. Gaps: Mesa 26.2.4 G77 patch,
+  GPU top OPP, CPU DVFS, fuel gauge, jack, NM+iwd + `iw reg set` vs gen4m, SD rw, boot_a update.sh.
