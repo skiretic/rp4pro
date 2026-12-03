@@ -221,3 +221,19 @@ pinctrl GPIO204/205 SCL0/SDA0 pull-up, EINT21 pull-up. Keep touch =m. Before bui
 session can run the read-only diagnostic in research/touch.md section 9 on image 10. Look for: boot
 log vtp enabled 2.8 V; `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" + input
 "Hynitron cst3xx Touchscreen". Still -6 -> run the section 9 diagnostic (valid after a failure now).
+
+Queue note (GPU DVFS agent, 2026-12-02; for image 12, after image 11 audio): GPU DVFS 350-836 MHz.
+Branch `rp4pro-gpu-dvfs` (wt-gpu), on bd4a4e5a9: cherry-pick, in order, 2022b654a (panfrost:
+MT6893 OPP config with VGPU+VSRAM, vendor order/settle, mfgpll park/relock as config_clks;
+core_clk_rate knob -EBUSY with DT rails) and dec7950dc (rp4pro-gpu.dtsi: 11-step OPP table,
+7_vbuck1 range 600-750 mV instead of fixed 600, mali operating-points-v2 + #cooling-cells,
+gpu0/gpu1 zones: fan 50/60/70 C, passive 85 C -> GPU devfreq, hot 95, critical 110).
+Copies: kernel/gpu/0005-*, 0006-*. `git merge-tree --merge-base=bd4a4e5a9 0dc7b4b4e dec7950dc`
+is clean (image 11 touches no GPU file; its drm-gpu-audio tree includes drm-gpu.dts -> gpu.dtsi).
+No config change (devfreq/OPP/thermal options already =y, G32). panfrost.ko changes: rebuild the
+modules after the commit (release hash) as in build11.sh; bump the marker to firstboot12.
+Check the embedded tree: `dtc -I dtb -O dts .../rp4pro-drm-gpu-audio-board.dtb | grep -A3
+opp-836000000` and 7_vbuck1 min 600000 / max 750000. Max is 836, not 886: the stock kernel caps
+this MT6891-SKU unit at 836 (research/gpu-bringup.md G26). Test recipe: gpu-bringup.md section 7
+(per-step pinned soak + thermals). Fallback if the GPU misbehaves: pin
+`/sys/class/devfreq/13000000.mali/max_freq` to 350000000 (= image 10/11 behaviour, 600 mV).

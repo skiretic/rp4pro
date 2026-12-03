@@ -29,7 +29,7 @@ Stock kernel config: MACH_MT6893=y, MTK_PLATFORM="mt6885" (research/stock-kernel
 | G13 | DER | vgpu11 is VCORE (575 mV = lowest DVFSRC vcore OPP, dmesg.txt:1474), not a GPU rail. The chopin panfrost path that enables "vgpu11" by name does nothing for the RP4 GPU | G12 |
 | G14 | OBS | GPU SRAM rail = vsram_others (G7). No other GPU rail in the stock tree | live.dts:3355-3364 |
 | G15 | OBS | gpufreq: "efuse_id: 0x10, segment_id: 1", "Preloader init freq is 349900" | dmesg.txt:4417-4418 |
-| G16 | EXT | Vendor GPU OPP table segment 1, OPP 40 = 350000 kHz, vgpu 55000 (550 mV), vsram 75000 (750 mV), postdiv 8. Segment 2 has 600 mV at 350 MHz. vsram = 750 mV for every vgpu <= 750 mV; rule -100 mV <= vsram - vgpu <= +300 mV. Buck order: on = vgpu then vsram, off = vsram then vgpu | TALIH include/mt6893/mtk_gpufreq_internal_plat.h:32-63, 343-384, 387-428; mt6893/mtk_gpufreq_plat.c:798-822 |
+| G16 | EXT | (Correction 2026-12-02: "segment_id 1" is the MT6891 SKU, not the table; see G26/G28.) Vendor GPU OPP table segment 1, OPP 40 = 350000 kHz, vgpu 55000 (550 mV), vsram 75000 (750 mV), postdiv 8. Segment 2 has 600 mV at 350 MHz. vsram = 750 mV for every vgpu <= 750 mV; rule -100 mV <= vsram - vgpu <= +300 mV. Buck order: on = vgpu then vsram, off = vsram then vgpu | TALIH include/mt6893/mtk_gpufreq_internal_plat.h:32-63, 343-384, 387-428; mt6893/mtk_gpufreq_plat.c:798-822 |
 | G17 | OBS | Stock mali: interrupts GPU 0x16a, MMU 0x16b, JOB 0x16c (+ EVENT 0x16d, PWR 0x16e); "GPU identified as 0x0 arch 9.0.8 r0p1" | live.dts mali@13000000; dmesg.txt:4431 |
 | G18 | DER | Mainline AP channel = stock: spmi-mtk-pmif mt6893 data has soc_chan 2 -> SWINF2 (ACC 0xc80); vendor driver uses SWINF0 + 0x40 * ap_swinf_no(2) = 0xc80 | drivers/spmi/spmi-mtk-pmif.c:155-175, 806; TALIH mtk-pmif.c:621-972 |
 | G19 | EXT | On chopin (same SoC, this 7.3.4 tree) SPMI probes, MT6315@6/@7 bind and report correct voltages (PR #5). Older chopin notes saw SWINF_WFVLDCLR timeouts before that fix | github.com/MT6891-Mainline/linux/pull/5; docs chopin/linux/archive/GPU-HANDOFF.md |
@@ -124,7 +124,7 @@ test tools mesa-utils, kmscube, glmark2-es2-drm, glmark2-es2-wayland, weston.
 | R9 | Reading MFG registers with MFG off hangs the bus: e.g. debugfs clk_summary queries the mfgcfg_bg3d gate (0x13fbf000) | Stage 1: no clk_summary; read only clk_rate of mfg_sel/mfgpll |
 | R10 | No KMS driver for the panel yet: simplefb has no DRM; simpledrm is not a Mesa kmsro target, so on-screen GL may fall back to kms_swrast | Stage 3 starts headless (render node); on-screen via simpledrm + MESA_LOADER_DRIVER_OVERRIDE=kmsro is a test, not a claim (UNK) |
 | R11 | Mesa tree built against trixie libs; a rootfs from another suite breaks it | Rootfs is trixie (same as the VM) |
-| R12 | 350 MHz only (no devfreq/voltage scaling): ~40% of 886 MHz | Later: OPP table + chopin's mfg_sel park/relock + mali-supply voltage via OPP |
+| R12 | 350 MHz only (no devfreq/voltage scaling): ~40% of 886 MHz | Done on rp4pro-gpu-dvfs, 350-836 MHz: section 7 |
 
 ## 5. Staged test plan (each stage = owner's go-ahead first; flashing per device-safety rules)
 
@@ -193,3 +193,137 @@ ninja -C /Volumes/rp4build/mesa-build && DESTDIR=/Volumes/rp4build/mesa-out ninj
 ```
 The boot image itself (mkbootimg, initramfs) is the first-boot agent's recipe
 (research/first-boot.md); this branch only changes Image.gz (embedded DTB) and modules.
+
+## 7. DVFS (branch rp4pro-gpu-dvfs, for image 12)
+
+Written 2026-12-02. No device commands. Worktree /Volumes/rp4build/wt-gpu, branch
+`rp4pro-gpu-dvfs` from rp4pro-boot bd4a4e5a9 (image 10: panfrost fixed 350 MHz, 7_vbuck1
+600 mV, vsram_others 750 mV). Patches: kernel/gpu/0005 (panfrost), 0006 (DT).
+Owner decision 2026-12-02: no overclock work; cap at the stock maximum.
+
+### Findings
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| G25 | OBS | Stock fw 167 kernel holds two 41-entry GPU tables {kHz, vgpu 10 uV, vsram 10 uV, postdiv enum, aging 10 uV} at kernel.img 0x18682b0 and 0x18685e4, identical to the vendor g_opp_table_segment_1 / _2. They differ only at idx 25-40 (654-350 MHz), where table 2 is 6.25-50 mV higher (350 MHz: 550 vs 600 mV). vsram = 750 mV up to 836 MHz, = vgpu above | boot_a.bin kernel, python dump; TALIH mtk_gpufreq_internal_plat.h:343-428 |
+| G26 | OBS | "segment_id: 1" (G15) is MT6891_SEGMENT, the SoC SKU from spare efuse 0x10, NOT the OPP table. The stock kernel caps that SKU at OPP 8 = **836 MHz**: __mt_gpufreq_init_table stores (segment_id == 1) and sets g_segment_max_opp_idx = 8 (kernel.img 0x61fa54-0x61fbac: `cmp w8,1` ... `mov w8,8; csel w3,w8,wzr,ne; str w3,[..0x418]`); requests are shifted by it (target = request + 8) | stock kernel disasm (r2); TALIH mtk_gpufreq_plat.c:3111-3118, 616 |
+| G27 | DER | So stock High mode ("custom_boost_gpu_freq 0", P1/perf-modes) runs this unit at 836 MHz, not 886 (INF: GED's index goes through mt_gpufreq_target's +8 shift, so the Normal/Performance floors may also sit 8 steps lower; UNK). 886 MHz (idx 0-7) is the MT6893 SKU's range and was never run by stock on this unit | G26 |
+| G28 | EXT | Table choice = efuse FAB_INFO4[1:0] (== 2 -> table 2, else table 1); never logged on this unit (UNK) | TALIH mtk_gpufreq_plat.c:1826-1838 |
+| G29 | EXT | Aging: with g_aging_enable (1 at vendor init) stock runs vgpu = table - aging (6.25 mV <= 512 MHz, 12.5 mV 532-705, 18.75 mV >= 715), vsram re-derived; then PTPOD/EEM rewrites the table at runtime (mostly down, can raise at low temperature) | TALIH mtk_gpufreq_plat.c:1242-1265, 3698 |
+| G30 | EXT | Vendor clock switch: mfg_sel -> sub parent, write MFGPLL_CON1 (bit31 PCW_CHG, [26:24] postdiv, [21:0] pcw), udelay 20, mfg_sel -> mfgpll; postdiv /8 for 350-370, /4 for 390-886. Voltage order: rising vsram then vgpu, falling vgpu then vsram; settle delta/12.5 mV/us (rising) or delta/5 mV/us (falling) + 9 us | TALIH mtk_gpufreq_plat.c:2640-2700, 2719-2760, 2877-2893 |
+| G31 | DER | Mainline clk-pll (mfgpll at 0x268, pcw/postdiv at 0x26c, 22-bit pcw, 8 integer bits, fmin 1500 MHz) picks the smallest postdiv with VCO >= 1500: /8 for 350, /4 for 390-715, /2 for 755-836 (VCO 1510-1672 MHz). Vendor uses /4 there; its own POSDIV_4_MIN_FREQ 375 MHz implies VCO >= 1500 MHz is in spec. Rates: 349999847, 390000000, ... 835999816 Hz | clk-mt6893-apmixedsys.c:16-35, 73; clk-pll.c mtk_pll_calc_values |
+| G32 | OBS | All needed options are already in the image 10/11 config: PM_DEVFREQ, DEVFREQ_GOV_SIMPLE_ONDEMAND, DEVFREQ_THERMAL, PM_OPP, ENERGY_MODEL, THERMAL_GOV_STEP_WISE (default) | out-rp4pro/obj-drm-gpu/.config |
+
+### OPP table (mt6893-retroid-rp4pro-gpu.dtsi)
+
+Voltage = stock signoff value, the higher of the two tables (G28 unknown). Margin vs stock:
+stock asks table - aging (G29) before PTPOD, so these sit +6.25 / +12.5 / +18.75 mV above it; PTPOD
+is not run here, so a unit whose PTPOD would RAISE a step (cold) has only that aging margin.
+350 MHz keeps image 10's proven 600 mV.
+
+| MHz | stock idx | vgpu mV | vsram mV | postdiv (mainline) | note |
+|---|---|---|---|---|---|
+| 350 | 40 | 600 | 750 | 8 | boot clock (preloader 349.9) |
+| 390 | 38 | 606.25 | 750 | 4 | |
+| 451 | 35 | 618.75 | 750 | 4 | |
+| 492 | 33 | 625 | 750 | 4 | stock Normal floor |
+| 553 | 30 | 631.25 | 750 | 4 | |
+| 614 | 27 | 643.75 | 750 | 4 | |
+| 675 | 24 | 650 | 750 | 4 | stock Performance floor, signoff |
+| 715 | 20 | 675 | 750 | 4 | |
+| 755 | 16 | 700 | 750 | 2 | |
+| 795 | 12 | 725 | 750 | 2 | |
+| 836 | 8 | 750 | 750 | 2 | signoff; stock max for this SKU (G26) |
+
+Rails: 7_vbuck1 regulator range 600-750 mV (floor = boot OPP, so the rail is never under the
+350 MHz voltage when panfrost enables it; ceiling = top OPP, nothing can go higher).
+vsram_others fixed 750 mV (every OPP has 750), vsram - vgpu = 0..150 mV.
+
+### Driver (0005)
+
+- panfrost_devfreq.c: on MT6893 with mali-supply + sram-supply + operating-points-v2,
+  devm_pm_opp_set_config() with both supplies, config_regulators = vendor order/settle (G30) and
+  a -100..+300 mV check per OPP, config_clks = chopin park/relock (mfg_sel -> clk26m, set mfgpll,
+  mfg_sel -> mfgpll; skipped if mfgpll already within 1 MHz). OPP core order: voltage before the
+  clock going up, after it going down. Governor simple_ondemand (panfrost default, 50 ms poll,
+  upthreshold 45, downdifferential 5). devfreq cooling device registered as on other SoCs.
+- Why not regulator-coupled: the two rails sit on different PMICs (MT6315 SPMI, MT6359 PWRAP);
+  the mediatek coupler only matches mt8183/8186/8192/8195, and vsram is constant here anyway.
+- panfrost_device.c: chopin_gpu_set_rate -> panfrost_mt6893_set_rate (exported); the
+  core_clk_rate knob now returns -EBUSY when mali-supply is in DT or devfreq runs (before, it
+  could set up to 900 MHz with the voltage fixed).
+- Chopin (no mali-supply) unchanged.
+
+### Thermal (0006)
+
+gpu0-thermal / gpu1-thermal (LVTS AP GPU0/GPU1, empty in mt6893.dtsi): fan active trips
+50/60/70 C (same as big-core zones), passive 85 C -> `&mali` devfreq cooling (step_wise, one
+OPP per 250 ms poll), hot 95 C, critical 110 C (orderly poweroff). mali has #cooling-cells = 2.
+
+### Risks
+
+| ID | Risk | Mitigation |
+|---|---|---|
+| R13 | A step is unstable on this unit without PTPOD (only the aging margin) | Per-step pinned soak below; on failure raise that row by 12.5 mV (stay <= 750 at 836, or raise the buck max too) |
+| R14 | Park to 26 MHz while jobs run | Same path as vendor (vendor parks on univpll_d3); stall is ~20-50 us per switch |
+| R15 | /2 postdiv at 755-836 differs from vendor /4 (G31) | VCO 1510-1672 within vendor's >=1500 MHz; watch the 755+ steps first; fallback: per-PLL fmin in clk-mt6893-apmixedsys |
+| R16 | mfgpll relock with mfg_sel unprepared parent -> PLL power-cycle | clk core re-prepares mfgpll on the switch back; same as chopin knob path |
+| R17 | Passive cooling never reached in practice (fan holds < 85 C) | Fine; recipe reads both zones and the cdev state |
+
+### On-device test recipe (owner go-ahead first; flashing per device-safety rules)
+
+Focus: stability per step (sustained load) and thermals at the top step. Over the ACM/SSH shell:
+
+```sh
+modprobe panfrost                                    # image 11+ /init already does this
+dmesg | grep -iE "panfrost|GPU DVFS|GPU rails|OPP|devfreq"
+# expect "GPU DVFS: vgpu 600000 uV, vsram 750000 uV", no "OPP not supported" for 350-836
+D=/sys/class/devfreq/13000000.mali
+cat $D/available_frequencies $D/governor $D/cur_freq     # 11 rates, simple_ondemand, 350000000
+cat /sys/kernel/debug/clk/mfgpll/clk_rate /sys/kernel/debug/clk/mfg_sel/clk_rate   # NOT clk_summary (R9)
+for z in /sys/class/thermal/thermal_zone*; do echo $z $(cat $z/type); done | grep -E "gpu|cpu-big0"
+for c in /sys/class/thermal/cooling_device*; do echo $c $(cat $c/type) $(cat $c/cur_state)/$(cat $c/max_state); done
+# GPU cdev type "devfreq-13000000.mali" (0 = no limit, 10 = 350 MHz); fan "pwm-fan" 0..3
+```
+
+Logger (run in a second shell, writes /tmp/gpu-soak.log):
+```sh
+GZ0=$(grep -l gpu0-thermal /sys/class/thermal/thermal_zone*/type | xargs dirname)
+GZ1=$(grep -l gpu1-thermal /sys/class/thermal/thermal_zone*/type | xargs dirname)
+CD=$(grep -l devfreq-13000000.mali /sys/class/thermal/cooling_device*/type | xargs dirname)
+FAN=$(grep -l pwm-fan /sys/class/thermal/cooling_device*/type | xargs dirname)
+V=$(grep -l 7_vbuck1 /sys/class/regulator/*/name | xargs dirname)
+while :; do echo "$(date +%T) f=$(cat $D/cur_freq) gpu0=$(cat $GZ0/temp) gpu1=$(cat $GZ1/temp) \
+cdev=$(cat $CD/cur_state) fan=$(cat $FAN/cur_state) vgpu=$(cat $V/microvolts)"; sleep 5; done | tee /tmp/gpu-soak.log
+```
+
+Per step (ascending; pin = min and max equal; going up write max first, going down min first):
+```sh
+. /opt/mesa-g77/env.sh
+for F in 350000000 390000000 451000000 492000000 553000000 614000000 675000000 \
+         715000000 755000000 795000000 836000000; do
+  echo $F > $D/max_freq; echo $F > $D/min_freq
+  sleep 1; echo "== $F cur=$(cat $D/cur_freq) mfgpll=$(cat /sys/kernel/debug/clk/mfgpll/clk_rate) \
+vgpu=$(cat $V/microvolts)"
+  glmark2-es2-drm --off-screen 2>&1 | grep -E "Score|error"           # full run, score per step
+  timeout 600 glmark2-es2-drm --off-screen --run-forever -b terrain >/dev/null 2>&1   # 10 min soak
+  dmesg | grep -iE "job timeout|mmu fault|gpu fault|panfrost.*(error|reset)" && break
+done
+```
+Then at 836 MHz: 30 min of the heaviest real load (RetroArch GLES core, e.g. flycast/ppsspp, or
+glmark2 terrain), watching the logger. Release: `echo 350000000 > $D/min_freq; echo 836000000 >
+$D/max_freq` and check $D/trans_stat moves both ways under a game and idles at 350.
+
+Record per step: glmark2 score, vgpu uV (= table), mfgpll rate, max gpu0/gpu1 temp, fan state.
+Pass: no job timeouts/MMU faults/hangs, display alive, scores rising with clock, vgpu matching the
+table. At 836: temps settle below the 85 C passive trip with the fan at state 2-3, or the
+passive trip engages (cdev > 0, cur_freq drops) and holds the zone near 85 C without reaching
+95 C. Stop/back off: any fault at a step -> keep max_freq one step below and note it; a hang ->
+reboot, next image raises that row +12.5 mV. Stock-mode mapping on mainline (min_freq): Normal
+492 MHz, Performance 675 MHz, High 836 MHz (G26/G27).
+
+### Later: above 836 MHz (parked by owner)
+
+Stock MT6893-SKU rows 848-886 MHz need vgpu 762.5-800 mV and vsram = vgpu: add the rows and
+raise 7_vbuck1 and vsram_others regulator-max-microvolt (buck hardware ceiling 1.19375 V, vendor
+VGPU_MAX_VOLT; vsram_others 1.29375 V); not done, new ground for this SKU (G26).

@@ -155,6 +155,9 @@ GPU (Mali-G77 MC9; OBS: GPU segment_id 1 from efuse 0x10, dmesg.txt:4417). OBS: 
 tables in the kernel image (struct of 5 u32: kHz, vgpu 10uV, vsram 10uV, postdiv, aging) at
 kernel.img offsets 0x18682b0 and 0x18685e4; same freqs, slightly different low-end voltages.
 UNK which table / whether segment 1 caps the top OPP; INF: working index == this table index.
+Correction 2026-12-02 (gpu-bringup.md G26-G28, stock kernel disasm): segment_id 1 = MT6891 SKU and
+caps the GPU at idx 8 = 836 MHz (request idx + 8), so High mode runs 836 MHz on this unit, not 886;
+the table is chosen by efuse FAB_INFO4 (UNK here).
 
 | GPU idx | MHz | | GPU idx | MHz |
 |---|---|---|---|---|
@@ -203,7 +206,7 @@ driver; values below are what to write once they exist. All kHz.
 |---|---|---|---|---|---|
 | Normal (0) | 1350000 / 2000000 | 1335000 / 2600000 | 1370000 / 3000000 | 492000000 Hz | no request |
 | Performance (1) | 1725000 / 1725000 | 2507000 / 2507000 | 3000000 / 3000000 | 675000000 Hz | max (pin) |
-| High (2) | 2000000 / 2000000 | 2600000 / 2600000 | 3000000 / 3000000 | 886000000 Hz | max (pin) |
+| High (2) | 2000000 / 2000000 | 2600000 / 2600000 | 3000000 / 3000000 | 836000000 Hz (SKU cap, G26) | max (pin) |
 | Screen off | 500000 / max | 437000 / max | 659000 / max | 492000000 Hz | no request |
 
 - DER: Normal-mode floors come from retro_min "6 10 11"; its real effect is UNK (sec. 3.4), so
