@@ -63,6 +63,10 @@ on MT6891-Mainline.
 | P1 | OBS | Perf modes: SystemUI tile -> persist.vendor.debug.mode; root pservice applies via echo. 0 Normal: CPU floors ~1.35 GHz, GPU floor 492 MHz. 1 Performance: CPU fixed 1725/2507/3000, GPU floor 675, dvfsrc OPP0. 2 High: CPU fixed 2000/2600/3000, GPU floor 886, dvfsrc OPP0 | research/perf-modes.md |
 | P2 | OBS | Prop unset -> pservice defaults to mode 1; snapshot shows PPM fixed 2/1/0 (Performance) | research/perf-modes.md, dmesg.txt:13554 |
 | P3 | OBS | Fan tied to mode: High=SPORT, Performance=QUIET unless SMART, Normal=off | FanTile.java:56-89 |
+| B1 | OBS | Battery sysfs: charge_full 5000000 (nominal const), charge_full_design 500000 (bogus, 10x off), cycle_count 50, health "Good", temp 250 | adb /sys/class/power_supply/battery, 2026-12-02 |
+| B2 | OBS | MT6359 gauge (fuelgauged, closed daemon): Qmax 5080 mAh x4 (profile), aging 10000 (=100%), ag[0..] all 0 -> aging never learned; bat_cycle 50 | dmesg MTK_BH lines |
+| B3 | INF | Battery temp is fixed at 25.0 C in every gauge line (T:[25 V 25 C 25]) -> no NTC wired or fixed-temp config; no real temp-based charge protection | dmesg MTK_BH |
+| B4 | DER | Real health not readable from stock; would need own coulomb counting (full discharge->charge via CAR) | B1-B2 |
 | M1 | INF | MT6891-Mainline 7.3.4 covers SoC basics, keys, MT6360 charger/Type-C, USB gadget, Wi-Fi/BT, GPU (350 MHz fixed), display engine. Gaps: panel init, fan PWM, fuel gauge/SGM41513, fusb304/DP, USB host, suspend | research/mainline-gap.md |
 | M2 | INF | Boot: keep stock dtb section (LK applies dtbo, refuses otherwise); kernel uses built-in DT; gzip Image, bootopt=64S3,32N2,64N2; simple-framebuffer @0x7e3b0000 750x1334 (stride UNK) | research/mainline-gap.md |
 | C15 | OBS | Triggers inverted: rest ~1780-1810, fully pressed ~376 (R2) / ~538 (L2). Sticks ~ -1310..+1310, rest within ~60 of 0 | research/captures/padtest-20261202-183504.json, rscom-10s.bin |

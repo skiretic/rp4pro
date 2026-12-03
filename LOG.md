@@ -67,3 +67,4 @@ Newest last. Record anything that changes device state.
 - First-boot image built (agent): /Volumes/rp4build/out-rp4pro/boot-rp4pro.img, kernel branch rp4pro-boot 353d8674d (local only). Header re-checked vs stock boot_a: only sizes/id differ. Docs research/first-boot.md, sources kernel/rp4pro-boot/.
 - 19:04 fastboot boot boot-rp4pro.img (RAM only, owner go).
 - Run 1 result: device rebooted to stock, nothing on screen (owner). bootreason lk_crash. Captured ramoops (old session only) + expdb -> research/captures/firstboot1/ (expdb .img not in git). Analysis delegated to first-boot agent.
+- Read battery sysfs + gauge dmesg (read-only) -> FINDINGS B1-B4.
