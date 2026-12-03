@@ -40,6 +40,7 @@
 - GPU onscreen via mediatek-drm (sway gles2, RetroArch GL rotated), GPU DVFS 350->886 MHz,
   GLES cores (mupen64plus-next, flycast, ppsspp), Mesa default in rootfs, gamepad->keyboard mapper.
 - Permanent rootfs on userdata (ext4 sparse via fastboot) after UFS stage 1. SD partition also OK.
+- ROCKNIX target: their fan/cooling-profile control must work on our pwmfan hwmon (verify their script + sysfs paths). ROCKNIX discord following progress.
 - LATER: USB 3, real suspend, ROCKNIX userspace on our kernel, Halium alt path, PanVK v9 (no Vulkan now).
 
 ## Handoffs
