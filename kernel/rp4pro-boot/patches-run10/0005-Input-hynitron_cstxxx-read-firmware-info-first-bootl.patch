@@ -1,0 +1,120 @@
+From bd4a4e5a962d9d996c7d45427f7767d1937dc299 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 21:32:22 -0500
+Subject: [PATCH 5/5] Input: hynitron_cstxxx - read firmware info first,
+ bootloader only as fallback
+
+The probe entered the bootloader (reset, A0 01 AA, expect 0xac at A002)
+before talking to the firmware and failed with -ENODEV if the handshake
+did not answer 0xac.  The vendor hyn_ts driver does the opposite: after
+reset (20 ms low, 60 ms wait) it reads the firmware info (D1 01, D1FC
+check code, D208 version) and runs the bootloader detection only when
+that fails, to decide on a firmware update.  It also expects 0x55
+instead of 0xac from some cst3xx parts.
+
+Follow the vendor order: firmware info first; on failure check the
+bootloader (accepting 0xac or 0x55), then retry the firmware info.
+Report the last I2C error and value when the bootloader check fails,
+and log the firmware version.
+
+On the Retroid Pocket 4 Pro (chip type 0x94, fw 0x1000003) the old
+order failed with "unable to enter bootloader mode" while the stock
+kernel never enters the bootloader on that board.
+---
+ drivers/input/touchscreen/hynitron_cstxxx.c | 47 +++++++++++++++------
+ 1 file changed, 35 insertions(+), 12 deletions(-)
+
+diff --git a/drivers/input/touchscreen/hynitron_cstxxx.c b/drivers/input/touchscreen/hynitron_cstxxx.c
+index e1d7bf282..602e87828 100644
+--- a/drivers/input/touchscreen/hynitron_cstxxx.c
++++ b/drivers/input/touchscreen/hynitron_cstxxx.c
+@@ -56,6 +56,7 @@ struct hynitron_ts_data {
+ #define CST3XX_BOOTLDR_PROG_CMD			0xaa01a0
+ #define CST3XX_BOOTLDR_PROG_CHK_REG		0x02a0
+ #define CST3XX_BOOTLDR_CHK_VAL			0xac
++#define CST3XX_BOOTLDR_CHK_VAL_ALT		0x55
+ 
+ #define CST3XX_TOUCH_DATA_PART_REG		0x00d0
+ #define CST3XX_TOUCH_DATA_FULL_REG		0x07d0
+@@ -193,6 +194,8 @@ static int cst3xx_firmware_info(struct i2c_client *client)
+ 		return -ENODEV;
+ 	}
+ 
++	dev_info(&client->dev, "cst3xx firmware version 0x%08x\n", tmp);
++
+ 	/*
+ 	 * Tests suggest cmd required to exit reading firmware regs.
+ 	 */
+@@ -208,7 +211,7 @@ static int cst3xx_firmware_info(struct i2c_client *client)
+ 
+ static int cst3xx_bootloader_enter(struct i2c_client *client)
+ {
+-	int err;
++	int err = 0;
+ 	u8 retry;
+ 	u32 tmp = 0;
+ 	unsigned char buf[3];
+@@ -231,13 +234,20 @@ static int cst3xx_bootloader_enter(struct i2c_client *client)
+ 			continue;
+ 
+ 		tmp = get_unaligned(buf);
+-		if (tmp == CST3XX_BOOTLDR_CHK_VAL)
++		/*
++		 * The vendor driver expects 0xac from some cst3xx parts and
++		 * 0x55 from others; accept both.
++		 */
++		if (tmp == CST3XX_BOOTLDR_CHK_VAL ||
++		    tmp == CST3XX_BOOTLDR_CHK_VAL_ALT)
+ 			break;
+ 	}
+ 
+-	if (tmp != CST3XX_BOOTLDR_CHK_VAL) {
+-		dev_err(&client->dev, "%s unable to enter bootloader mode\n",
+-			__func__);
++	if (tmp != CST3XX_BOOTLDR_CHK_VAL &&
++	    tmp != CST3XX_BOOTLDR_CHK_VAL_ALT) {
++		dev_err(&client->dev,
++			"%s unable to enter bootloader mode (last err %d, val 0x%02x)\n",
++			__func__, err, tmp);
+ 		return -ENODEV;
+ 	}
+ 
+@@ -455,15 +465,28 @@ static int hyn_probe(struct i2c_client *client)
+ 
+ 	hyn_reset_proc(client, 60);
+ 
+-	err = ts_data->chip->bootloader_enter(client);
+-	if (err < 0)
+-		return err;
++	/*
++	 * Like the vendor driver, talk to the running firmware first and
++	 * only probe the bootloader when that fails (the vendor driver
++	 * does that to decide on a firmware update, which this driver does
++	 * not do).  Some parts with valid firmware do not answer the
++	 * bootloader handshake the way the cst340 does.
++	 */
++	err = ts_data->chip->firmware_info(client);
++	if (err < 0) {
++		dev_warn(&client->dev,
++			 "firmware info failed (%d), checking bootloader\n", err);
+ 
+-	err = ts_data->chip->init_input(client);
+-	if (err < 0)
+-		return err;
++		err = ts_data->chip->bootloader_enter(client);
++		if (err < 0)
++			return err;
+ 
+-	err = ts_data->chip->firmware_info(client);
++		err = ts_data->chip->firmware_info(client);
++		if (err < 0)
++			return err;
++	}
++
++	err = ts_data->chip->init_input(client);
+ 	if (err < 0)
+ 		return err;
+ 
+-- 
+2.56.1
+

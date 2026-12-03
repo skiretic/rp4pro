@@ -1,6 +1,6 @@
 # Handoff: rp4pro-boot integrator (boot images for the Retroid Pocket 4 Pro)
 
-Written 2026-12-02 by the first-boot/integrator agent; updated 2026-12-02 after image 9 (second integrator). Read
+Written 2026-12-02 by the first-boot/integrator agent; updated 2026-12-02 after images 9 and 10 (second integrator). Read
 `research/first-boot.md` (runs 1-8) for the full history. Everything below is local only:
 nothing was pushed, and the kernel tree's origin is the PUBLIC MT6891-Mainline/linux, so never
 push it. Commit with
@@ -8,7 +8,7 @@ push it. Commit with
 
 ## 1. Branch state
 
-Tree /Volumes/rp4build/mt6891-linux, branch `rp4pro-boot` (no upstream configured), HEAD 26d903274.
+Tree /Volumes/rp4build/mt6891-linux, branch `rp4pro-boot` (no upstream configured), HEAD bd4a4e5a9.
 
 | commit | what | origin |
 |---|---|---|
@@ -27,6 +27,9 @@ Tree /Volumes/rp4build/mt6891-linux, branch `rp4pro-boot` (no upstream configure
 | cefe37494 | MCUPM cpufreq node + defconfig, WITHOUT the cpufreq cooling maps | rp4pro-cpufreq 45c5783eb, trimmed (maps need mode=1) |
 | a41f3f03a, b71fe045e, be19716ad | hynitron driver vdd/ack, cst340 binding, i2c0 touch node | rp4pro-touch b43ae7750, 433cdcb85, 6ede1bc45 (dts conflict: kept both include blocks) |
 | 26d903274 | image 9: marker firstboot9; rp4pro_gpu.config builds hynitron_cstxxx =m | |
+| d11f83786, 231dcab7a, 3dc2d9b34 | 8a fix: panel survives DSI host unregister, v2 DSI defer/late aperture/cmdq, drm tree aliases + no secure GCE | rp4pro-display a553a990e, 2ca837e51, 123de2daf |
+| 938553080 | image 10 tree: GPU overrides moved to mt6893-retroid-rp4pro-gpu.dtsi; mt6893-retroid-rp4pro-drm-gpu.dts; Kconfig _DRM_GPU; rp4pro_drm_gpu.config; marker firstboot10 | |
+| bd4a4e5a9 | hynitron probe: firmware info first, bootloader only as fallback | rp4pro-touch 491ab0124 |
 
 Not taken from rp4pro-gpu: 9b3a3639d itself (it edits the base DTS; the 8c tree carries the same
 content at 600 mV instead of 550 mV). Worktrees /Volumes/rp4build/wt-* belong to other agents:
@@ -47,12 +50,13 @@ LK's FDT in setup_arch().
 | 8c (GPU stage 2) | rp4pro_defconfig rp4pro_gpu.config | rp4pro-gpu-board.dtb | out-rp4pro/obj-gpu |
 | 8a (display stage B) | rp4pro_defconfig rp4pro_drm.config | rp4pro-drm-board.dtb | out-rp4pro/obj-drm |
 | 9 (= 8c + fan/thermal + cpufreq read-only + touch) | rp4pro_defconfig rp4pro_gpu.config | rp4pro-gpu-board.dtb | out-rp4pro/obj-gpu |
+| 10 (= 9 + display stage B) | rp4pro_defconfig rp4pro_drm_gpu.config | rp4pro-drm-gpu-board.dtb | out-rp4pro/obj-drm-gpu (build10.sh) |
 
 Since 26d903274 the base dts (all variants) carries thermal, fan, MCUPM node and touch; the
 touch driver is =y in rp4pro_defconfig (8b-style builds) and =m with rp4pro_gpu.config.
 
-Note: _DRM and _GPU are mutually exclusive (Kconfig). A stage-B + GPU image needs a tree that
-includes both overrides.
+Note: _DRM, _GPU and _DRM_GPU are mutually exclusive (Kconfig). _DRM_GPU embeds the DRM tree +
+mt6893-retroid-rp4pro-gpu.dtsi; edit GPU overrides in that dtsi only.
 
 ## 3. Build and pack (exact)
 
@@ -144,7 +148,13 @@ recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootl
   1f4a7f73829454039ce48d116c527fac399a3bfa6a36094400457e0e5e2aabc0 (plan: first-boot.md Run 9).
   pwm-fan starts at full speed at probe until step_wise sets the level. Bus numbering may shift
   with i2c0 enabled (MT6360 lookup by *-0034 is name-based; check batt).
-- 8a/8b untested at handoff. Images in /Volumes/rp4build/out-rp4pro/, sha256 (full in first-boot.md Run 8):
+- 9 ran (coordinator): fan PWM states 1/2/3 = pwm 77/140/255 audible, trips OK, batt OK on i2c-1;
+  touch probe failed "cst3xx_bootloader_enter unable to enter bootloader mode" (vtp 1.8->2.8 V) ->
+  fixed in bd4a4e5a9 (untested).
+- 10 untested: /Volumes/rp4build/out-rp4pro/boot-rp4pro-10.img sha256
+  5864d26c9bc77999be75dcbe9cbea4a52fae219049f38d846699d947dd64ba03 (plan: first-boot.md Run 10).
+  DRM binds during initcalls: a hang blocks ACM; fallback 9.
+- 8a ran and failed (see Run 8a in first-boot.md / LOG); fixed in 10. 8b untested. Images in /Volumes/rp4build/out-rp4pro/, sha256 (full in first-boot.md Run 8):
   8a ee565e26e4063c0a075ba3b9488cd2c408858a7052315bd1f2c4b21e1ab2a524,
   8b 64ec28aaaf5a749339bf9911f2fc8783374bdb604372715aa34bb2f1dea3a353,
   8c 85718e54d74aa7f0ff13529f55404f8a2a9c625990d40bdc8cade0d6e329caa5.
@@ -174,14 +184,14 @@ recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootl
 Merging more than one fragment needs a combined embedded tree (the Kconfig choices are
 exclusive): add a new board dts that includes the base and each stage's overrides.
 
-Queue note (display agent, 2026-12-02): image 8a2 = run 8a fix. Cherry-pick from rp4pro-display, in
+Queue note (display agent, 2026-12-02; DONE in image 10, commits d11f83786 231dcab7a 3dc2d9b34): image 8a2 = run 8a fix. Cherry-pick from rp4pro-display, in
 order: a553a990e (panel), 2ca837e51 (v2 DSI probe/aperture/cmdq), 123de2daf (drm tree aliases + no
 secure GCE). They apply cleanly on rp4pro-boot 26d903274 (merge-tree check, no checkout touched).
 Build as 8a: rp4pro_defconfig rp4pro_drm.config (MT6893_EMBEDDED_DTB_RP4PRO_DRM); bump the marker.
 Only the DRM tree changes; 8b/8c/9 trees are untouched. Check the embedded dtb has aliases ovl0/ovl3/..
 and gce_mbox_sec disabled. What to look for: research/display-bringup.md section 8 (end).
 
-Queue note (touch agent, 2026-12-02): run 9 touch fix. Apply rp4pro-touch 491ab0124
+Queue note (touch agent, 2026-12-02; DONE in image 10, bd4a4e5a9): run 9 touch fix. Apply rp4pro-touch 491ab0124
 (kernel/touch/0004-Input-hynitron_cstxxx-read-firmware-info-first-bootl.patch) on top of the
 image 9 tree (0001-0003 are already in 26d903274; driver-only change, no DT/config change).
 Probe now reads firmware info first and enters the bootloader only as a fallback (stock order).

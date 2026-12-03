@@ -654,3 +654,54 @@ Stop rules: hang or SError at boot (no ACM) -> reflash 8c. Any zone at idle read
 fall back to 8c for daily use. mcupm rails 0/garbage -> record only (driver wrote nothing).
 modprobe hynitron hangs or i2c0 errors flood dmesg -> `rmmod hynitron_cstxxx`, report.
 Fallback = 8c (85718e54...), then 8b.
+
+## Run 10 plan: boot-rp4pro-10.img (kernel bd4a4e5a9, cmdline marker rp4pro=firstboot10)
+
+Image: /Volumes/rp4build/out-rp4pro/boot-rp4pro-10.img, 19595264 bytes, sha256
+5864d26c9bc77999be75dcbe9cbea4a52fae219049f38d846699d947dd64ba03. Release
+7.3.4-rp4pro-gbd4a4e5a962d. Config rp4pro_defconfig + rp4pro_drm_gpu.config, embedded tree
+rp4pro-drm-gpu-board.dtb (= mt6893-retroid-rp4pro-drm.dts + mt6893-retroid-rp4pro-gpu.dtsi).
+Header vs stock: only kernel_size, ramdisk_size, id differ; dtb section IDENTICAL; gzip FLG 0.
+Modules (vermagic 7.3.4-rp4pro-gbd4a4e5a962d SMP preempt mod_unload aarch64, all undefined
+symbols exported by vmlinux/gpu-sched): gpu-sched, panfrost, hynitron_cstxxx. Script build10.sh.
+
+Contents = image 9 + rp4pro-display a553a990e/2ca837e51/123de2daf (8a fix, display-bringup.md
+section 8) + 938553080 (combined tree, Kconfig MT6893_EMBEDDED_DTB_RP4PRO_DRM_GPU) +
+rp4pro-touch 491ab0124 (probe reads firmware info first, bootloader only as fallback; touch stays =m).
+Embedded tree checked: display aliases (ovl3 = OVL0_2L ...), both gce-sec nodes disabled, panel
+on dsi0, mali okay (vgpu 600 mV, vsram_others 750 mV), simple-framebuffer at 0x7e3b0000 still
+present (v2 removes it in bind), pwm-fan, thermal trips, cpufreq@11bc00 (read-only), touch@1a.
+fan-status, fan-test, gpu-test, batt, rp4-shot unchanged.
+
+Risk: mediatek_v2 binds during initcalls, before /init; a hang there also blocks the ACM shell.
+Fallback = 9 (or 8c).
+
+Test (ACM shell):
+1. `cat /proc/cmdline | grep -o firstboot10; uname -r`.
+   `dmesg | grep -iE "mediatek-drm|mtk_drm|mtk_dsi|dsi|panel|adopt|bound|cmdq|gce|simple|Console:" | head -80`.
+   Pass: bind during initcalls (< ~3 s), panel "adopted" once, both OVLs bound, no WARN/Oops,
+   simpledrm removed only after bind, "Console: switching to colour frame buffer device".
+2. DRM: `ls -l /dev/dri; for c in /sys/class/drm/card*; do echo $c $(basename $(readlink
+   $c/device/driver) 2>/dev/null); done`; `cat /sys/class/drm/card*-*/status
+   /sys/class/drm/card*-*/modes` -> DSI-1 connected, 750x1334.
+   `cat /sys/class/graphics/fb0/name` -> mediatekdrmfb (not simpledrm); fbcon text visible,
+   landscape (fbcon=rotate:1). `rp4-shot` for the record.
+3. Blank/unblank: `echo 1 > /sys/class/graphics/fb0/blank; sleep 2; echo 0 >
+   /sys/class/graphics/fb0/blank` -> panel off then back with text. Backlight:
+   `echo 40 > /sys/class/backlight/*/brightness`, then 255.
+4. GPU: `gpu-test` -> panfrost probes Mali-G77 MC9; /dev/dri now also has the panfrost card +
+   renderD128. Note which cardN is mediatek and which is panfrost.
+5. Onscreen (netroot Debian; stop any fbcon-writing job first): `kmscube -D /dev/dri/cardM`
+   (M = the mediatek card; mesa kmsro pairs it with panfrost), then
+   `glmark2-es2-drm` (both 10-20 s). Pass: animated cube / scenes on the panel, glmark2 score
+   printed. If kmsro fails ("failed to create gbm"/no renderer), record the error and run
+   `glmark2-es2-drm --off-screen` for comparison with 8c's 1853.
+6. Regression: `fan-status` (trips, pwm-fan), `fan-test` audible, `batt` sane.
+7. Touch: `modprobe hynitron_cstxxx; dmesg | tail -20` -> "cst3xx firmware version 0x01000003",
+   no bootloader error; `cat /proc/bus/input/devices` shows "Hynitron cst3xx Touchscreen";
+   `hexdump -C /dev/input/eventK | head` while touching (evtest in netroot).
+
+Stop rules: no ACM after boot (hang in DRM bind) -> hard power off, BROM/fastboot back to 9, read
+pstore. WARN/Oops in mtk_dsi/panel -> capture dmesg, back to 9. Panel black but shell alive ->
+capture dmesg + /sys/class/drm, try step 3 unblank once, then back to 9. GPU hang in step 4/5 ->
+power off, report (8c proved panfrost alone). Touch modprobe failure -> rmmod, report only.
