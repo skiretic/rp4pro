@@ -81,7 +81,7 @@ on MT6891-Mainline.
 | M12 | OBS | Run 6: simpledrm up (card0, fb0 simpledrmdrmfb, 8 tux, landscape), SD ro at /mnt/sd (104G used), ACM gadget bound+pullup but Mac did NOT enumerate after fastboot->Linux reboot (also run 5); cable replug fixed it (udc state configured). `usbnet ecm` -> Mac en9 gets 10.55.0.2 via udhcpd automatically, ping 10.55.0.1 0.4 ms, ACM stays up | research/captures/run5/screen-run6.jpg; ACM shell |
 | M13 | OBS | Debian 13 rootfs (375 MB squashfs) netbooted into RAM over USB ECM at ~37 MB/s; systemd, getty on ttyGS0, sway (transform 90) + RetroArch 1.20 software GL on simpledrm, upright landscape (owner) | ACM session 2026-12-02 |
 | M14 | OBS | Run 7: pwm-backlight on disp_pwm works (40/0/255 visibly dim/off/full, owner). SPMI 10027000 up, MT6315 usid 7 = spmi 0-07, 7_vbuck1 reads 750 mV enabled; MFG0-6 PWR_CON 0x1112 (off); CPU rails untouched. USB re-pulse: Mac enumerated without replug (after ~1 drop) | ACM shell 2026-12-02 |
-| M15 | OBS | Charging under mainline (no charger driver): MT6360 i2c0 0x34 HW defaults CHG_EN=1, AICR 500 mA, ICHG 500 mA, VOREG 4.35 V, MIVR 4.5 V, CHG_STAT=progress. Set AICR 1500 / ICHG 1500 by i2cset (0x13=0x72, 0x17=0x38): held after 60 s (no charger WDT reset). Battery V via MT6359 auxadc iio in_resistance0 "bat_adc" raw*6300/32768 mV (~4270 mV while charging). Mac "power allocation 1.25 W" = gadget bMaxPower (250 mA), not a limit on Type-C current (INF) | ACM shell 2026-12-02 |
+| M15 | OBS | Charging under mainline (no charger driver): MT6360 (Linux i2c-0 = hardware i2c5 bus; i2c0 HW bus is disabled) 0x34 HW defaults CHG_EN=1, AICR 500 mA, ICHG 500 mA, VOREG 4.35 V, MIVR 4.5 V, CHG_STAT=progress. Set AICR 1500 / ICHG 1500 by i2cset (0x13=0x72, 0x17=0x38): held after 60 s (no charger WDT reset). Battery V via MT6359 auxadc iio in_resistance0 "bat_adc" raw*6300/32768 mV (~4270 mV while charging). Mac "power allocation 1.25 W" = gadget bMaxPower (250 mA), not a limit on Type-C current (INF) | ACM shell 2026-12-02 |
 | C15 | OBS | Triggers inverted: rest ~1780-1810, fully pressed ~376 (R2) / ~538 (L2). Sticks ~ -1310..+1310, rest within ~60 of 0 | research/captures/padtest-20261202-183504.json, rscom-10s.bin |
 | C16 | OBS | MCU also sends cmd 0x01 len 1 payload 00 (~1/s while host app paused, 45 in 38 s) and cmd 0x01 len 2 "06 16" once. Input frame gap median 16 ms this run (8 ms earlier) | padtest-20261202-183504.bin |
 | H1 | OBS | Panel nt36672a + rt4801 bias, video mode 750x1334@60, DSI0; bias ocp2131 i2c6 0x3e; backlight disp_pwm0 | device-snapshot/SUMMARY.md |
@@ -120,6 +120,15 @@ on MT6891-Mainline.
 | G7 | OBS | GPU vgpu = MT6315 usid 7 vbuck1, GPU SRAM = MT6359 vsram_others; both off while the GPU idles | live.dts gpufreq, dmesg.txt:4415-4416, regulators.txt |
 | G13 | DER | MT6359 vgpu11 (575 mV) is VCORE, not a GPU rail | regulators.txt, live.dts apusys/mmdvfs vcore-supply |
 | G15 | OBS | GPU efuse segment 1, preloader GPU freq 349900 kHz; vendor seg-1 350 MHz OPP = vgpu 550 mV / vsram 750 mV (EXT) | dmesg.txt:4417-4418 |
+
+## Audio (details: research/audio.md A1-A18)
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| A4 | OBS | Speaker amps: 2x Awinic chip id 0x76 (= AW87390, DER) on i2c7 0x58/0x5a, analog input, no GPIOs; tuning vendor/firmware/aw87xxx_acf.bin | live.dts:7150-7185, dmesg.txt:3870-3900 |
+| A8 | DER | No smart PA / no I2S amp: speaker_amp@6-0034 is MTK's probe stub, stock reports mtk_spk_type 0 | dmesg.txt:3936 |
+| A10 | DER | Speaker = AFE -> MTKAIF ch3 -> MT6359 DAC_3RD -> LINEOUT L (mono) -> both AW87390; headphones = MT6359 HPL/HPR; jack = MT6359 ACCDET EINT0 | vendor audio_device.xml, live.dts:7860 |
+| A19 | OBS | Fork reuses the mt8192 AFE for mt6893; mainline mt6359-accdet never bound (name mismatch, fixed on rp4pro-audio); vendor ACF loads in mainline aw87390 after dropping profile 11 (tools/aw87390-acf.py) | research/audio.md section 2-3 |
 
 ## External research
 
