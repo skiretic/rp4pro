@@ -1,0 +1,26 @@
+From 44369bc8c1d8d1cd27c2cd676a472880a970d480 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 23:22:09 -0500
+Subject: [PATCH 7/7] arm64: configs: rp4pro: mcupm_dvfs fragment (image 13b,
+ DVFS mode=1)
+
+Forced cmdline with mediatek_cpufreq_mcupm.mode=1 and marker
+firstboot13b, applied after rp4pro_drm_gpu_audio.config.
+---
+ arch/arm64/configs/rp4pro_mcupm_dvfs.config | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 arch/arm64/configs/rp4pro_mcupm_dvfs.config
+
+diff --git a/arch/arm64/configs/rp4pro_mcupm_dvfs.config b/arch/arm64/configs/rp4pro_mcupm_dvfs.config
+new file mode 100644
+index 000000000..8ec980b8b
+--- /dev/null
++++ b/arch/arm64/configs/rp4pro_mcupm_dvfs.config
+@@ -0,0 +1,4 @@
++# Image 13b: image 12 (rp4pro_defconfig + rp4pro_drm_gpu_audio.config) plus
++# CPU DVFS through MCUPM started at boot (research/cpufreq-fan.md stage C).
++# Apply last.  The cmdline is forced, so mode=1 needs its own build.
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot13b mediatek_cpufreq_mcupm.mode=1 rp4pro.netroot=0"
+-- 
+2.56.1
+

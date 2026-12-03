@@ -297,3 +297,14 @@ What to look for on 13: `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0
 "Hynitron cst3xx Touchscreen" (then touch.md section 5 steps 3-6). Audio: `amixer -c rp4pro cget
 name=ADDA_DL_GAIN` = 8000 at boot and still 8000 after a stream; set 4000, play again, still 4000.
 Rootfs: v6 overlay (pending build) sets 8000 too and steps it with the volume keys (handoff-rootfs.md).
+
+Queue note (cpufreq stage C agent, 2026-12-03): CPU DVFS image 13b, owner-present test only.
+Branch `rp4pro-cpufreq-c` (worktree /Volumes/rp4build/wt-cpufreqc) on rp4pro-boot 67ebb1be5:
+587979db8 driver rework (MT6359P vsram registers fixed, vendor-limit checks, alive ping, stale-bit
+clear, slowest-OPP request before on-marks, CSRAM read-back, mbox1 IRQ for MCUPM notifications,
+"firmware at OPP 15" check, on/off marks), 717132b20 dtsi (mbox0 reg, mbox1 GIC SPI 179, cpufreq
+cooling maps), 44369bc8c rp4pro_mcupm_dvfs.config (forced cmdline mode=1, marker firstboot13b).
+Copies kernel/cpufreq/0005-0007. Built by out-rp4pro/build13b.sh (O=obj-13b, initramfs-13b.cpio,
+list-13b.txt; same initramfs content as 12): boot-rp4pro-13b.img sha256
+a7e2914cf837803c634648c2825945dd52a738774a32908b855a32f23055b3a9 (checks in cpufreq-fan.md section 5). Test: cpufreq-fan.md section 4 stage C. Fallback 12. For the next integrated image
+take 0005 + 0006 only (mode=0 stays read-only but prints correct vsram); add 0007 only for a DVFS image.

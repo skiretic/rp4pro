@@ -127,32 +127,72 @@ pwm-fan exposes hwmon `pwm1` (0..255) and the thermal cooling device `pwm-fan`.
   (scratch kernel.img 0x188aac0).
 
 ### Driver: drivers/cpufreq/mediatek-cpufreq-mcupm.c ("mediatek,mt6893-cpufreq-mcupm")
-- DT: mt6893-retroid-rp4pro-cpufreq.dtsi: node cpufreq@11bc00 with reg csram (0x11bc00, 0x1400),
-  mbox (0x1031fd80, 0xa0), mbox-regs (0x10300000, 0x200); phandles to MT6315 usid 7 (SPMI) and
-  MT6359 (PWRAP); mediatek,cpu-level = <0>.
-- Probe, always: map, log CSRAM header and per-cluster cur/req index, debugfs
-  /sys/kernel/debug/mtk-mcupm-cpufreq/csram (whole 5 KiB, read-only), read the four CPU rails
-  READ-ONLY: MT6315 usid 6 ELR0 (vproc1, L+B), usid 7 ELR4 (vproc2, LL+CCI) via raw
-  spmi_ext_register_readl on an unregistered spmi_device; MT6359 VSRAM_PROC1/2 ELR (0x1b40/0x1b42)
-  via the PWRAP regmap. No regulator device is created; no PMIC register is written.
-- `mediatek_cpufreq_mcupm.mode=0` (default): stops here.
-- `mode=1`: refuses unless rails are inside vendor limits; then repeats the stock order:
-  guards + clear CSRAM data area + PPM full range; table FY_26G26G + CCI map; IPI 0
-  INIT_PTBL; IPI 10 INIT_VOLT x4 (LL, L, B, CCI with their rail's vproc/vsram); IPI 1 DVFS_INIT
-  (level 0); SCHED_DIS = 1; then registers cpufreq driver "mtk-mcupm": policy0 = cpu0-3 (LL), policy4 = cpu4-6
-  (L), policy7 = cpu7 (B), 16 OPPs each, fast switch (one MMIO write of the OPP index to
-  +0x37c + 4*cluster), `get` = current index at +0x354, cluster marked on at policy init,
-  CPUFREQ_IS_COOLING_DEV (cpufreq cooling devices for the thermal maps).
-- Each IPI waits up to 2 s for the ack bit; any failure aborts before cpufreq registers. The
-  ack words are logged.
-- Thermal: the dtsi adds cpu7 to the existing cpu-big0..3 passive trips (82/90/96 C; chopin
-  only throttled cpu4) and a 90 C passive trip with cpu0 cooling on the little zones.
-- defconfig: ARM_MEDIATEK_CPUFREQ (direct PLL/regulator driver) off,
-  ARM_MEDIATEK_CPUFREQ_MCUPM on.
+Rework 2026-12-03 (stage C, branch rp4pro-cpufreq-c, kernel/cpufreq/0005-0006) after run 12 (M25):
+- OBS (expdb preloader log, all boots): "[PART] part: mcupm_a img: tinysys-mcupm", "[BLDR] MCUPM part.
+  load & reset finished"; mblock MCUPM-reserved 0x7f500000/1 MiB. The PRELOADER loads and starts the
+  MCUPM firmware; the board tree reserves 0x7f500000 (mt6893-retroid-rp4pro.dts). So the firmware should
+  be running under mainline; CSRAM garbage (M25) is expected: the stock KERNEL writes it
+  (cpuhvfs_pre_module_init, fs_initcall), not LK.
+- EXT (UP01-Kernel kernel-4.19, read 2026-12-03): mcupm/mt6893/mcupm_ipi_table.h: 5 mailboxes x 40
+  slots, CH_S_PLATFORM = mbox 0 pin 0, CH_S_CPU_DVFS = mbox 1 pin 1, send slot 0, answer slot 20
+  (+0x50); doorbell/status registers shared (mcupm_driver.c probes mbox 1-4 with mbox 0's
+  set/clr/send/recv registers), bit = 1 << pin (mtk_rpmsg_mbox.c mtk_mbox_send, mtk-mbox.c
+  mtk_mbox_polling). Messages are raw words, no header (mtk_mbox_write). CPU DVFS answer pin is a
+  MESSAGE pin: after DVFS_INIT MCUPM also posts log notifications on it (stock Ripi_cpu_dvfs_thread).
+  Stock ignores the ack payload (ack_data never filled). Stock order: fs_initcall debug repo + table +
+  INIT_PTBL(0); late_initcall probe: INIT_VOLT x4 (j = LL, L, B, CCI; regulator_get_voltage / 10),
+  DVFS_INIT(level), SCHED_DIS = 1; cluster on-mark (CCON 0x43434f4e) at cpufreq policy init, off-mark
+  (CCOF 0x43434f46) when the last CPU of a cluster goes down. Alive query: platform cmd 0xDEAD, answer
+  word != 0 (mcupm_alive_show). Table FY_26G26G and CCI_26G26G in the driver compared value by value
+  with mach/mt6893/mtk_cpufreq_opp_pv_table.h: identical (256 / 512 values).
+- OBS/DER (vsram ~0.5 V in run 12): BUG. The board PMIC is MT6359P (live.dts "mediatek,mt6359p-regulator").
+  MT6359P moved VSRAM_PROC1/2 ELR to 0x1b44/0x1b46 (mainline mt6359p/registers.h); 0x1b40/0x1b42 are
+  MT6359 (non-P) addresses, so the driver read another register. Mapping (stock live.dts dvfsp
+  proc1/proc2-supply + vendor mt_cpufreq_regulator_map): vproc1 = MT6315 usid 6 vbuck1 (L+B), vproc2 =
+  MT6315 usid 7 vbuck3 (LL+CCI), vsram1 = MT6359P ldo_vsram_proc1, vsram2 = ldo_vsram_proc2 (both
+  500-1293.75 mV, 6.25 mV steps). The vproc mapping was right.
+- DT: reg csram (0x11bc00, 0x1400), mbox0 (0x1031fce0, 0xa0), mbox (0x1031fd80, 0xa0), mbox-regs
+  (0x10300000, 0x200); interrupt mbox1 = GIC SPI 179 level (live.dts mcupm interrupts 0xb3); MT6315
+  usid 7 (SPMI) and MT6359P (PWRAP) phandles; mediatek,cpu-level = <0>; cpufreq cooling maps (cpu7 on
+  the cpu-big passive trips, 90 C passive trip with cpu0 on the little zones), bound only when the
+  driver registers.
+- Probe, always: map, log CSRAM header, per-cluster cur/req idx and the mailbox send/recv status;
+  debugfs mtk-mcupm-cpufreq/csram (5 KiB) and /notify; read the rails READ-ONLY: MT6315 ELR0/ELR4 over
+  raw SPMI; MT6359P HWCID (0x8, >= 0x5930 -> P layout), VSRAM RG (ELR) and DA (selector the LDO runs
+  at, VOSEL1 bits 14:8) over the PWRAP regmap. No regulator device, no PMIC write.
+- mode=0 (default): stops there.
+- mode=1, in order, each step aborts with "MCUPM DVFS not started; CPUs stay at the boot loader's
+  clocks" (nothing sent to the DVFS channel yet or the firmware not yet started):
+  1. limits (vendor platform.h): vproc 600..1120 mV, vsram (DA and RG) 850..1120 mV, vproc <= vsram <=
+     vproc + 250 mV per rail; every OPP of the table 600..1120 mV and descending.
+  2. liveness: stale answer bits cleared; platform alive query 0xDEAD on mbox 0, 2 s, answer != 0.
+  3. CSRAM as stock (guards, clear data area, PPM full range, table + CCI map) plus one deviation:
+     requested OPP (+0x37c) = 15 (slowest) per cluster, because the cleared area would request OPP 0
+     (fastest) the moment a cluster is marked on. Read back the guards + table.
+  4. IPI 0 INIT_PTBL, IPI 10 INIT_VOLT x4 (vproc / vsram DA per rail, 10 uV), table re-checked.
+  5. IPI 1 DVFS_INIT (level 0) = point of no return; SCHED_DIS = 1; table re-checked. A failure from
+     here marks the clusters off (CCOF) and registers no cpufreq ("state of the firmware unknown").
+  6. request mbox1 IRQ (consumes the MCUPM log notifications: read 4 words, clear; /notify count).
+  7. clusters marked on; each must report current OPP (+0x354) = 15 within 500 ms (proves the
+     firmware obeys a request); else marked off, no cpufreq.
+  8. cpufreq "mtk-mcupm": policy0 = cpu0-3 (LL), policy4 = cpu4-6 (L), policy7 = cpu7 (B), 16 OPPs,
+     fast switch (OPP index -> +0x37c + 4*cluster), get = +0x354, online/offline = on/off marks,
+     CPUFREQ_IS_COOLING_DEV.
+  Every IPI: send pin must be free (2 s), answer bit within 2 s, answer words logged.
+- mode=2: as 1 without step 2 (if the firmware only answers 0xDEAD after the stock PLT_INIT
+  handshake, which we do not send; PLT_INIT needs the mcupm_share DRAM block).
+- defconfig: ARM_MEDIATEK_CPUFREQ (direct PLL/regulator driver) off, ARM_MEDIATEK_CPUFREQ_MCUPM on.
+  Image 13b adds arch/arm64/configs/rp4pro_mcupm_dvfs.config (forced cmdline + mode=1, marker
+  firstboot13b).
 
 ### Risks / UNK
-- UNK: whether LK leaves the MCUPM firmware in a state that accepts INIT_PTBL again (stock
-  kernel does it once per boot; so do we, so INF fine).
+- DER: the preloader starts MCUPM; no stock kernel ran before us, so INIT_PTBL is the first one
+  this firmware instance sees (as on stock).
+- UNK: whether the firmware needs the stock PLT_INIT (platform channel, mcupm_share DRAM address)
+  before it serves the DVFS channel. If the alive query or INIT_PTBL is unanswered: mode=2 test,
+  then PLT_INIT as a next step.
+- UNK: whether the mbox1 IRQ line follows the shared recv status bit 1 only (assumed; the handler
+  returns IRQ_NONE otherwise).
 - UNK: semantics of the ack payload; the driver only requires the ack bit.
 - UNK: IPI_INIT_VOLT_SETTING number assumes the firmware matches the stock MSSV=y build (OBS
   config). If the firmware numbering differs, command 10 could be another command (MSSV set: 3
@@ -199,17 +239,37 @@ Stage A, fan + thermal kernel (mode=0 default, cpufreq not started):
 Stage B, cpufreq read-only (same kernel, mode=0): dmesg "mtk-mcupm-cpufreq": rail readings
    (expect vproc 0.6-1.05 V, vsram 0.85-1.12 V), CSRAM guard/cur idx lines; save
    `cat /sys/kernel/debug/mtk-mcupm-cpufreq/csram`. Stop if rails read 0 or garbage.
-Stage C, start DVFS (cmdline `mediatek_cpufreq_mcupm.mode=1`, kernel CMDLINE is forced: rebuild
-   with it, or a separate image): dmesg ipi 0/10/1 acks and "MCUPM CPU DVFS running";
-   `cpupower frequency-info` / scaling_cur_freq per policy; `cat
-   /sys/kernel/debug/mtk-mcupm-cpufreq/csram` cur idx follows requests; set min=max at a low
-   OPP then a high one and time a CPU-bound loop (`openssl speed` or `sha256sum` of 1 GB) to
-   confirm the clock really changes; then stock modes via set_mode; watch temps.
-   If an IPI times out the driver aborts before cpufreq registers (CPUs stay as LK left them).
+Stage B result (run 12): CSRAM garbage (expected, M25); vsram read wrong register (fixed, 0005).
+Stage C, image 13b (= 12 + kernel/cpufreq 0005-0007, mode=1 forced; owner present, fallback 12):
+1. Boot; first thing over ACM: `dmesg | grep -i mcupm`. Expect in order: "pmic hwcid 0x59xx
+   (MT6359P)", rails with vsram1/2 0.85-1.12 V and vsram >= vproc, "mbox before start", "MCUPM
+   alive query: answer <nonzero>", "ipi 0 ...", 4x "ipi 10 ...", "ipi 1 ...", three "cluster N:
+   firmware at OPP 15", "MCUPM CPU DVFS running".
+   - "outside vendor limits" or "alive query" failure -> nothing was started, CPUs as LK left them:
+     save the dmesg lines, `cat /sys/kernel/debug/mtk-mcupm-cpufreq/csram > /tmp/csram.txt`, report.
+     If only the alive query failed: next image with mode=2.
+   - "after DVFS_INIT" / "not running; clusters marked off" -> firmware state unknown: save dmesg +
+     csram, watch temps (`fan-status`), reboot to 12.
+2. `cat /sys/devices/system/cpu/cpufreq/policy{0,4,7}/scaling_cur_freq` and
+   `/sys/kernel/debug/mtk-mcupm-cpufreq/notify` (count rises = IRQ path works).
+3. Speed check per cluster: pin min=max low (policy0 500000) then high (2000000), time
+   `taskset -c 0 sh -c 'dd if=/dev/zero bs=1M count=2000 | sha256sum'`; expect ~4x faster at the
+   high OPP; csram +0x354 (cur idx) follows. Same for policy4 (437000 / 2600000, taskset -c 4) and
+   policy7 (659000 / 2600000, taskset -c 7).
+4. Stock modes via set_mode (section 3); Normal first, then High under `stress-ng --cpu 8` or a
+   PS2 game for 5 min watching cpu-big/little temps and fan (passive trips 82/90/96 C).
+5. Hotplug: `echo 0 > /sys/devices/system/cpu/cpu7/online`, then 1: no errors, policy7 back.
 
 ## 5. Branch state
-rp4pro-cpufreq on rp4pro-boot 11f83dfe5: 3b39f08ef thermal trips, 341905951 fan, 3b60485a6 MCUPM
-cpufreq driver, 45c5783eb cpufreq DT + defconfig. `make O=/Volumes/rp4build/out-cpufreq
-rp4pro_defconfig; make -j11 Image.gz` in VM "debian" (no CROSS_COMPILE): exit 0, no new
-warnings (2026-12-02). Patches 0001-0004 in kernel/cpufreq/. The board tree is the one
-embedded by CONFIG_MT6893_EMBEDDED_DTB_RP4PRO (arch/arm64/kernel/rp4pro-board.dts).
+rp4pro-cpufreq-c (worktree /Volumes/rp4build/wt-cpufreqc) on rp4pro-boot 67ebb1be5 (image 12):
+587979db8 driver rework, 717132b20 dtsi (mbox0, mbox1 IRQ, cooling maps), 44369bc8c
+rp4pro_mcupm_dvfs.config. Copies kernel/cpufreq/0005-0007; build script
+kernel/rp4pro-boot/build13b.sh (= /Volumes/rp4build/out-rp4pro/build13b.sh, O=obj-13b).
+Built 2026-12-03: /Volumes/rp4build/out-rp4pro/boot-rp4pro-13b.img sha256
+a7e2914cf837803c634648c2825945dd52a738774a32908b855a32f23055b3a9, release 7.3.4-rp4pro-g44369bc8c1d8;
+compare_hdr: only sizes/id differ, dtb section IDENTICAL, gzip FLG 0; embedded cpio matches;
+depmod -e clean; embedded tree has cpufreq@11bc00 (mbox0, irq 179) + cooling maps; Image cmdline
+carries firstboot13b mediatek_cpufreq_mcupm.mode=1. Untested on device.
+For a mode=0 image (any later integrated image) take 0005 + 0006 only; 0007 is the mode=1 fragment.
+Older: rp4pro-cpufreq on rp4pro-boot 11f83dfe5: 3b39f08ef thermal trips, 341905951 fan, 3b60485a6 MCUPM
+cpufreq driver, 45c5783eb cpufreq DT + defconfig (0001-0004).
