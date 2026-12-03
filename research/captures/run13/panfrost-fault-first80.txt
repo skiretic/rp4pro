@@ -1,0 +1,82 @@
+dmesg | grep -iE 'panfrost|devfreq|thermal' | head -80 | cut -c1-260
+[?2004l[    0.091887] thermal_sys: Registered thermal governor 'step_wise'
+[    0.091895] thermal_sys: Registered thermal governor 'power_allocator'
+[    1.048501] mtk-lvts-thermal 1100b000.lvts: Loaded LVTS calibration from /chosen/atag,devinfo (words=220, gt=60)
+[    1.051413] mtk-lvts-thermal 1100b000.lvts: golden temp=60
+[    1.054505] thermal_sys: No trip points found for lvts@1100b000 id=0
+[    1.060548] thermal_sys: No trip points found for lvts@1100b000 id=1
+[    1.076440] thermal_sys: No trip points found for lvts@1100b000 id=4
+[    1.082598] thermal_sys: No trip points found for lvts@1100b000 id=5
+[    1.089017] thermal_sys: No trip points found for lvts@1100b000 id=6
+[    1.094253] thermal_sys: No trip points found for lvts@1100b000 id=7
+[    1.099940] thermal_sys: No trip points found for lvts@1100b000 id=8
+[    1.106079] mtk-lvts-thermal 11278000.lvts: Loaded LVTS calibration from /chosen/atag,devinfo (words=220, gt=60)
+[    1.109456] mtk-lvts-thermal 11278000.lvts: golden temp=60
+[    6.842133] panfrost 13000000.mali: GPU rails before: vgpu on 750000 uV, vsram on 750000 uV
+[    6.843480] panfrost 13000000.mali: GPU rails on: vgpu 750000 uV, vsram 750000 uV
+[    7.265202] panfrost 13000000.mali: using only 1st core group (0 cores from 0)
+[    7.266173] panfrost 13000000.mali: clock rate = 349999848
+[    7.267153] panfrost 13000000.mali: bus_clock rate = 349999848
+[    7.268151] panfrost 13000000.mali: chopin MFG AXI/CG configured
+[    7.270274] panfrost 13000000.mali: GPU DVFS: vgpu 600000 uV, vsram 750000 uV
+[    7.276535] panfrost 13000000.mali: mali-g77 id 0x9080 major 0x0 minor 0x1 status 0x1
+[    7.277370] panfrost 13000000.mali: features: 00000000,000019f7, issues: 00000003,80000400
+[    7.278177] panfrost 13000000.mali: Features: L2:0x07120206 Shader:0x00000000 Tiler:0x00000809 Mem:0x301 MMU:0x00002830 AS:0xff JS:0x7
+[    7.279744] panfrost 13000000.mali: shader_present=0x660067 l2_present=0x1
+[    7.281181] panfrost 13000000.mali: [drm] Using Transparent Hugepage
+[    7.282165] [drm] Initialized panfrost 1.6.0 for 13000000.mali on minor 0
+[    7.287221] rp4pro-init: gpu: modprobe panfrost rc=0 (card0 card1 renderD128 )
+[  493.440275] panfrost 13000000.mali: gpu sched timeout, js=0, config=0x7302, status=0x8, head=0x108d6100, tail=0x108d6100, js_state=0x0, int_rawstat=0x0, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x108d6100, sched_job=00000000073614c5
+[  493.440318] panfrost 13000000.mali: timeout state: gpu_status=0x9 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=2 as_status=0x0 as_faultstatus=0x660003c2 clk=835999817 rpm_usage=2
+[  493.522305] panfrost 13000000.mali: Panfrost Dump: BO 439 (heap, 134217728 bytes) has no sgt, not dumped
+[  493.532472] panfrost 13000000.mali: gpu soft reset timed out, attempting hard reset
+[  493.532585] panfrost 13000000.mali: js fault, js=1, status=DATA_INVALID_FAULT, head=0x10150400, tail=0x10150400
+[  493.532784] panfrost 13000000.mali: matching BO is not heap type (GPU VA = 135df000)
+[  493.532865] WARNING: drivers/gpu/drm/panfrost/panfrost_mmu.c:605 at panfrost_mmu_irq_handler_thread+0x518/0x80c [panfrost], CPU#0: irq/317-panfros/206
+[  493.538358] Modules linked in: hynitron_cstxxx mt6893_rp4pro snd_soc_aw87390 snd_soc_aw88395_lib mt6359_accdet snd_soc_mt6359 snd_soc_mt8192_afe snd_soc_mtk_common snd_soc_core snd_compress snd_pcm_dmaengine snd_pcm snd_timer snd soundcore panfrost gpu_sche
+[  493.543981] pc : panfrost_mmu_irq_handler_thread+0x518/0x80c [panfrost]
+[  493.544836] lr : panfrost_mmu_irq_handler_thread+0x518/0x80c [panfrost]
+[  493.555605]  panfrost_mmu_irq_handler_thread+0x518/0x80c [panfrost] (P)
+[  493.558946] panfrost 13000000.mali: Unhandled Page fault in AS0 at VA 0x00000000135F0000
+[  494.080273] panfrost 13000000.mali: gpu sched timeout, js=0, config=0x7300, status=0x8, head=0x121f3780, tail=0x121f3780, js_state=0x0, int_rawstat=0x0, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x121f3780, sched_job=000000008fcaab68
+[  494.080302] panfrost 13000000.mali: timeout state: gpu_status=0x19 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x1 as=0 as_status=0x0 as_faultstatus=0xa6002c2 clk=835999817 rpm_usage=2
+[  494.080591] panfrost 13000000.mali: Unhandled Page fault in AS0 at VA 0x0000000900000000
+[  494.080648] panfrost 13000000.mali: js fault, js=1, status=DATA_INVALID_FAULT, head=0x131ea380, tail=0x131ea380
+[  494.592280] panfrost 13000000.mali: gpu sched timeout, js=0, config=0x7b00, status=0x8, head=0x131eb280, tail=0x131eb280, js_state=0x0, int_rawstat=0x0, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x131eb280, sched_job=000000008e7b12a4
+[  494.592316] panfrost 13000000.mali: timeout state: gpu_status=0x19 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x1 as=0 as_status=0x0 as_faultstatus=0xa003c3 clk=835999817 rpm_usage=2
+[  494.592457] panfrost 13000000.mali: js fault, js=1, status=INSTR_INVALID_ENC, head=0xba9f780, tail=0xba9f780
+[  494.592577] panfrost 13000000.mali: matching BO is not heap type (GPU VA = 10200000)
+[  494.592657] WARNING: drivers/gpu/drm/panfrost/panfrost_mmu.c:605 at panfrost_mmu_irq_handler_thread+0x518/0x80c [panfrost], CPU#0: irq/317-panfros/206
+[  494.602427] Modules linked in: hynitron_cstxxx mt6893_rp4pro snd_soc_aw87390 snd_soc_aw88395_lib mt6359_accdet snd_soc_mt6359 snd_soc_mt8192_afe snd_soc_mtk_common snd_soc_core snd_compress snd_pcm_dmaengine snd_pcm snd_timer snd soundcore panfrost gpu_sche
+[  494.608631] pc : panfrost_mmu_irq_handler_thread+0x518/0x80c [panfrost]
+[  494.609485] lr : panfrost_mmu_irq_handler_thread+0x518/0x80c [panfrost]
+[  494.620254]  panfrost_mmu_irq_handler_thread+0x518/0x80c [panfrost] (P)
+[  494.623593] panfrost 13000000.mali: Unhandled Page fault in AS0 at VA 0x000000001048A420
+[  494.623641] panfrost 13000000.mali: js fault, js=0, status=JOB_BUS_FAULT, head=0x153c3d80, tail=0x153c3d80
+[  494.623667] panfrost 13000000.mali: js fault, js=1, status=INSTR_INVALID_ENC, head=0xb9df380, tail=0xb9df380
+[  495.136274] panfrost 13000000.mali: gpu sched timeout, js=1, config=0x7b01, status=0x51, head=0xb9df380, tail=0xb9df380, js_state=0x0, int_rawstat=0x0, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x108e2400, sched_job=0000000000cbe5f0
+[  495.136306] panfrost 13000000.mali: timeout state: gpu_status=0x0 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0xa6002c0 clk=835999817 rpm_usage=3
+[  495.136433] panfrost 13000000.mali: Unhandled Page fault in AS0 at VA 0x0000FFFFD3807200
+[  495.136489] panfrost 13000000.mali: js fault, js=0, status=JOB_BUS_FAULT, head=0xb9dfb00, tail=0xb9dfb00
+[  495.648269] panfrost 13000000.mali: gpu sched timeout, js=0, config=0x7300, status=0x48, head=0xb9dfb00, tail=0xb9dfb00, js_state=0x0, int_rawstat=0x0, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x108e2b80, sched_job=00000000324851de
+[  495.648298] panfrost 13000000.mali: timeout state: gpu_status=0x10 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x1 as=1 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=2
+[  495.648685] panfrost 13000000.mali: Unhandled Page fault in AS0 at VA 0x0000000900000000
+[  495.648738] panfrost 13000000.mali: js fault, js=1, status=DATA_INVALID_FAULT, head=0xdf38380, tail=0xdf38380
+[  495.655434] panfrost 13000000.mali: js fault, js=1, status=INSTR_INVALID_ENC, head=0xa5e0380, tail=0xa5e0380
+[  495.655480] panfrost 13000000.mali: js fault, js=1, status=IMPRECISE_FAULT, head=0x1222b380, tail=0x1222b380
+[  495.655582] panfrost 13000000.mali: matching BO is not heap type (GPU VA = 10a00000)
+[  495.655663] WARNING: drivers/gpu/drm/panfrost/panfrost_mmu.c:605 at panfrost_mmu_irq_handler_thread+0x518/0x80c [panfrost], CPU#0: irq/317-panfros/206
+[  495.669515] Modules linked in: hynitron_cstxxx mt6893_rp4pro snd_soc_aw87390 snd_soc_aw88395_lib mt6359_accdet snd_soc_mt6359 snd_soc_mt8192_afe snd_soc_mtk_common snd_soc_core snd_compress snd_pcm_dmaengine snd_pcm snd_timer snd soundcore panfrost gpu_sche
+[  495.675724] pc : panfrost_mmu_irq_handler_thread+0x518/0x80c [panfrost]
+[  495.676579] lr : panfrost_mmu_irq_handler_thread+0x518/0x80c [panfrost]
+[  495.687348]  panfrost_mmu_irq_handler_thread+0x518/0x80c [panfrost] (P)
+[  495.690704] panfrost 13000000.mali: Unhandled Page fault in AS0 at VA 0x0000000010C12300
+[  495.690751] panfrost 13000000.mali: Unhandled Page fault in AS1 at VA 0x00000000419F5A00
+[  495.690806] panfrost 13000000.mali: js fault, js=0, status=JOB_BUS_FAULT, head=0xa5e0b00, tail=0xa5e0b00
+[  496.192276] panfrost 13000000.mali: gpu sched timeout, js=0, config=0x7301, status=0x48, head=0xa5e0b00, tail=0xa5e0b00, js_state=0x0, int_rawstat=0x0, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x131ef300, sched_job=00000000c21e05d3
+[  496.192303] panfrost 13000000.mali: timeout state: gpu_status=0x10 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x2 as=0 as_status=0x0 as_faultstatus=0x2aa003c3 clk=835999817 rpm_usage=2
+[  496.192425] panfrost 13000000.mali: js fault, js=1, status=INSTR_INVALID_ENC, head=0xba9fa80, tail=0xba9fa80
+[  496.192832] panfrost 13000000.mali: Unhandled Page fault in AS0 at VA 0x00000000462C8600
+[  496.192885] panfrost 13000000.mali: js fault, js=0, status=JOB_BUS_FAULT, head=0xbaa0100, tail=0xbaa0100
+[  496.704261] panfrost 13000000.mali: gpu sched timeout, js=1, config=0x7b00, status=0x51, head=0xba9fa80, tail=0xba9fa80, js_state=0x0, int_rawstat=0x0, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0xb718380, sched_job=00000000b735da29
+[?2004hroot@rp4pro:~# 
