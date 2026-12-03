@@ -237,3 +237,15 @@ Fix (branch rp4pro-fix13 in /Volumes/rp4build/wt-fix13, on rp4pro-boot 67ebb1be5
 Check on image 13: `amixer -c rp4pro cget name=ADDA_DL_GAIN` = 8000 before and after playing a file;
 `amixer -c rp4pro cset name=ADDA_DL_GAIN 4000`, play twice, still 4000. Register check (read-only):
 AFE regmap debugfs offset 0x10c bits 31:16 = 0x1f40 (8000) while playing.
+
+## 8. Jack switching status (misc20, 2026-12-03)
+
+Kernel side complete since stage 1: ACCDET binds (caps 0x7d), input "rp4pro Headset Jack", DAPM jack
+pins switch Headphones on / Speakers off on plug. misc20 (kernel/misc20/0002) only pins the stock
+EINT mode (`mediatek,eint-detect-mode = <4>`, stock e_det_m=0x4, mdet_en=0; = driver default), which
+closes the "stock values UNK" gap in section 5 for the detect mode (eint-level-pol / trig-mode stay
+driver defaults; stock logs do not print them). Not yet observed on device: plug events, buttons.
+Userspace (tools/misc20/overlay): rp4-jack (separate speaker/headphone volumes, re-asserts pin
+switches; fixes rp4-audio-defaults forcing 'Speakers Switch' on with a headset plugged at boot) and a
+UCM profile for PipeWire. Tests J0-J4 and details: research/misc-hw.md s3, s6.
+

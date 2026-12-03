@@ -89,6 +89,8 @@ plus a few Retroid nodes in the base (mid_docking, ocp2131, aw87xxx).
 - OBS: the populated chip is SGM41513. The kernel log has "[sgm41513]zqb charge enable state" (expdb @133083772).
 - OBS: fuel gauge is the MT6359 internal gauge ("mediatek,mt6359_gauge", battery profile tables) (dt0:6904-6961).
   No discrete gauge appears in the DT.
+- 2026-12-03 misc20 (research/misc-hw.md): capacity on mainline = rp4pro-adc-battery (MT6359 BATADC +
+  stock OCV table from bat_gm30, MT6360 CHG_STAT/FOD_STAT read only), image 18m, untested on device.
 
 ### 1.5 Display path, panel, backlight
 - OBS (from the LK log): the panel is LK driver "fc11339_wuxga_7", 750x1334, DSI video mode
@@ -176,10 +178,16 @@ plus a few Retroid nodes in the base (mid_docking, ocp2131, aw87xxx).
 ### 1.14 Vibration motor
 - OBS: "regulator-vibrator", vib-supply = MT6359 VIBR LDO (phandle 0x13, 1.2-3.3 V) (dt0:602-609, 1976-1982).
   The dtbo also has the legacy "mediatek,vibrator" in odm (dtbo:97-103).
+- 2026-12-03 misc20: mainline regulator-haptic on VIBR, 1.2-3.3 V (stock strength range), image 18m
+  (research/misc-hw.md s4), untested.
 
 ### 1.15 LEDs
 - OBS: MT6360 rgbled with 4 channels (dt0:6615-6619). The odm led@0..5 are placeholders (led_mode 0).
   led@6 lcd-backlight has led_mode 5 (dtbo:41-95). UNK: whether an RGB/charge LED is wired.
+- 2026-12-03 misc20: the stock kernel does not build its MT6360 RGB LED driver (CONFIG_MT6360_PMU_RGBLED
+  not set; stock /sys/class/leds = lcd-backlight + vibrator), so stock Android never drives the sinks;
+  ISINK1 stays in hardware charge-indicator mode. Mainline node: ISINK2/3 software LEDs, ISINK1
+  disabled until the device shows where an LED is (misc-hw.md s5, tests L0-L3).
 
 ### 1.16 Other
 - OBS: IR TX PWM GPIO127 (dtbo:426-463; GPIO127 is also the SGM chg-en, dtbo:351). Cameras, NFC and fingerprint
@@ -240,7 +248,7 @@ URL form: https://github.com/MT6891-Mainline/linux/blob/48783d25aae2/<path>.
 | MT6315 x3 | SPMI | OBS: spmi-mtk-pmif.c:874 "mediatek,mt6893-spmi"; mt6315-regulator.c | OBS: mt6873-spmi + mt6315-regulator upstream | check slave ids 3/6/7 against chopin |
 | MT6360 | i2c5 | OBS: chopin dts:2928-2980 (mfd, charger, adc, tcpc); CONFIG_REGULATOR_MT6360=y; IRQs GPIO24/25 match the RP4 dtbo | OBS: upstream | node can be copied nearly verbatim |
 | Secondary charger SGM41513 | i2c3@0x1a | MISSING (no sgm4151x/41513 match) | MISSING. Upstream has sgm41542_charger.c ("sgmicro,sgm41542") and bq256xx (bq25600/25601). INF: SGM41513 is register-similar to bq25601; confirm against the datasheet | can be left off for first boot (MT6360 charges alone) |
-| Fuel gauge | MT6359 gauge | MISSING (chopin uses BQ27Z561 + chopin_adc_battery.c) | MISSING | INF: use drivers/power/supply/chopin_adc_battery.c-style voltage estimate from MT6360 ADC, or port the MT6359 gauge |
+| Fuel gauge | MT6359 gauge | MISSING (chopin uses BQ27Z561 + chopin_adc_battery.c) | MISSING | done as a voltage estimate: rp4pro-adc-battery (MT6359 BATADC + stock OCV table, MT6360 status read only), branch rp4pro-misc20, untested (misc-hw.md) |
 | UFS | ufshci@11270000 | OBS: mt6893.dtsi:3136 "mediatek,mt6893-ufshci","mediatek,mt8183-ufshci" + ufsphy; rootfs on UFS LUN2 works (M6891-docs 01-boot.md:30-32) | OBS: ufs-mediatek (mt8183/mt8195) | same SoC; check the vcc regulator (RP4 vcc-supply differs from chopin ufs_fixed_vcc) |
 | microSD | mmc1 | PARTIAL: mtk-sd.c in tree; chopin has no SD node; mt6893.dtsi mmc0 uses "mediatek,mt6885-mmc" (no driver match) | OBS: mtk-sd "mediatek,mt6779-mmc" | new node: mmc1 + MT6360 LDO3/LDO5 + cd GPIO23 (INF works) |
 | UART | uart0/1 | OBS: 8250_mtk "mediatek,mt6577-uart", mt6893.dtsi:3034-3050 | OBS: upstream | none |
@@ -260,15 +268,15 @@ URL form: https://github.com/MT6891-Mainline/linux/blob/48783d25aae2/<path>.
 | Audio codec MT6359 + AFE | | OBS: sound/soc/mediatek/mt8192/mt6893-mt6359.c, codecs/mt6359.c, mt6359-accdet.c | PARTIAL: mt6359 codec + accdet upstream; no mt6893 AFE upstream | machine driver needs RP4 amp topology |
 | Speaker PA aw87xxx x2 | i2c7 | MISSING as "awinic,aw87xxx_pa" | PARTIAL: aw87390.c upstream (and in tree) | INF: fits if the parts are AW87390; confirm the chip ID |
 | speaker_amp @6-0034 | i2c6 | MISSING | UNK until the chip is identified (aw883xx -> aw88395/aw88399/aw88166 family upstream) | identify the chip first |
-| Headset ACCDET | MT6359 | OBS: mt6359-accdet in tree | OBS: upstream | wire up the jack |
+| Headset ACCDET | MT6359 | OBS: mt6359-accdet in tree | OBS: upstream | wired (audio patch 0001/0002): binds, "rp4pro Headset Jack" created; plug/unplug switching not yet observed on device (misc-hw.md J0-J4) |
 | Wi-Fi/BT CONNAC2 | consys | OBS: drivers/misc/mediatek/connectivity/{conninfra,wlan_drv_gen4m,bt/mt66xx}, conninfra/platform/mt6893; works (06-wireless.md) | MISSING upstream | reuse; needs RP4 nvdata WIFI/BT files |
 | USB device | mtu3 + tphy | OBS: gadget works (12-usb.md:3-6); chopin dts:2334 tphy | OBS: mtu3 + tphy upstream | reuse; host mode broken on chopin too |
 | USB host/OTG | | BROKEN: "port enable fails" (12-usb.md:20-27) | - | shared gap |
 | Type-C TCPC | MT6360 | OBS: tcpci_mt6360, /sys/class/typec/port0 works | OBS | reuse |
 | SS mux fusb304 / redriver ptn36241g | GPIO only | MISSING | MISSING (ptn36502 is a different, I2C part; gpio-sbu-mux is SBU only) | needs a small GPIO typec-mux/retimer driver for flip + DP |
 | DP alt mode / dp_tx | dp_tx@14800000 | PARTIAL: mediatek_v2/mtk_dp.c in tree, mt6893.dtsi:4754; chopin has no DP, so untested | MISSING | later-stage work |
-| Vibration | MT6359 VIBR LDO | not used by chopin (it has aw8697 haptics) | OBS: regulator-haptic.c ("regulator-haptic") | INF: works once the MT6359 VIBR regulator is exposed |
-| LEDs | MT6360 rgbled | OBS: leds-mt6360 in tree | OBS: upstream | optional |
+| Vibration | MT6359 VIBR LDO | not used by chopin (it has aw8697 haptics) | OBS: regulator-haptic.c ("regulator-haptic") | node added (rp4pro-misc20, 1.2-3.3 V), untested |
+| LEDs | MT6360 rgbled | OBS: leds-mt6360 in tree | OBS: upstream | node added (ISINK2/3; ISINK1 disabled to keep the hw charge light), UNK which sink is wired |
 | SCP | scp@10700000 | PARTIAL: chopin loads SCP firmware; sensor channel not working (07-sensors.md) | PARTIAL: mtk_scp for mt8183/8192/8195 only | matters only if the gamepad sits behind the SCP |
 | Gamepad MCU | INF uart1 | MISSING (no RP4-specific code) | MISSING | BLOCKER for usable controls: reverse the protocol (librsinput) and write a serdev/serio input driver or a userspace daemon |
 | Retroid GPIO/audio glue (rsgpio, retrostation/hdmi.c, mid_custom) | | MISSING | MISSING | reimplement as gpio-hog / regulator-fixed / proper drivers as needed |

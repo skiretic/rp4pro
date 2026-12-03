@@ -1,0 +1,42 @@
+From fa9577cb9a7acc963b9b7e9bbf382779acf2c72f Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 17:10:42 -0500
+Subject: [PATCH 2/5] arm64: dts: mt6893: rp4pro: pin the stock ACCDET EINT
+ mode
+
+The jack path is complete since audio stage 1: ACCDET binds (caps 0x7d:
+PMIC EINT0, GPIO trigger, three keys), the card creates "rp4pro
+Headset Jack" (SW_HEADPHONE_INSERT/SW_MICROPHONE_INSERT, KEY_PLAYPAUSE /
+VOLUMEDOWN / VOLUMEUP) and the jack pins switch DAPM: "Headphones" on
+plug, "Speakers" (the two AW87390 on the shared HP buffer) off.
+
+The one stock value the tree left to a driver default was the EINT
+detection mode.  Stock mt_accdet_probe logs e_det_m=0x4 (EINT HW mode),
+mdet_en=0 and e_e_res=0 (dmesg.txt:1690-1692); mode 4 is the mainline
+default too, so this changes nothing today, it only keeps us on the
+stock mode if that default moves.
+---
+ .../boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi     | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
+index 46221573d..d48145a93 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
+@@ -67,6 +67,13 @@ mt6359codec: audio-codec {
+ 	mediatek,pwm-deb-setting = <0x500 0x500 0x1 0x1f0 0x800 0x800 0x20
+ 				    0x44 0x4 0x1 0x5 0x3 0x3 0x5 0xe>;
+ 	mediatek,eint-num = <0>;
++	/*
++	 * Stock mt_accdet_probe (dmesg.txt:1690-1692): e_det_m=0x4 (EINT HW
++	 * mode), mdet_en=0 (no moisture detection), e_e_res=0 (internal
++	 * resistor).  Mode 4 is also the driver default; spelled out so a
++	 * driver default change cannot silently move us off the stock mode.
++	 */
++	mediatek,eint-detect-mode = <4>;
+ 	mediatek,eint-use-ext-res = <0>;
+ 	mediatek,key-mode = <0>;
+ 	mediatek,three-key-thr = <0 80 220 400>;
+-- 
+2.56.1
+

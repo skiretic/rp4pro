@@ -284,3 +284,15 @@ Newest last. Record anything that changes device state.
   boot-rp4pro-18u.img sha256 916a56db01fd7d0f0b017e789d09eefb1c7a2b9ca05a137e8e70b4860c676b72 (rel g2baa8f4cdf7f).
   Checks pass (header vs stock, dtb section identical, depmod -e clean incl. UFS, 32 vermagic, initramfs = 18's
   byte-identical + UFS additions, embedded DTB). Test plan ufs-bringup.md s7.3, rootfs-on-userdata plan s7.4.
+- 2026-12-03 misc20 agent (no device commands, nothing pushed): battery %, jack, vibrator, LEDs (research/misc-hw.md,
+  MH1-MH16). Branch rp4pro-misc20 (wt-misc20, on rp4pro-boot18 8730b00ab): 173804f44 rp4pro-adc-battery (new driver,
+  MT6359 BATADC + stock bat_gm30 OCV table in DT, MT6360 CHG_STAT/FOD_STAT read only -> "battery" + "rp4pro-usb";
+  mainline MT6360 charger cell left off because its probe writes charger regs), fa9577cb9 ACCDET eint-detect-mode 4
+  (stock; jack path itself already complete), 629e67dce regulator-haptic on MT6359 VIBR 1.2-3.3 V, 10bdde26a MT6360
+  led-controller (ISINK2/3 software LEDs; ISINK1 disabled to keep the hw charge light; stock never built its RGB LED
+  driver), 9db95970b marker firstboot18m; config fragment rp4pro_misc.config (all =m). Patches kernel/misc20/0001-0005,
+  build kernel/misc20/build18m.sh (obj-misc20) + pack16.sh 18m -> /Volumes/rp4build/out-rp4pro/boot-rp4pro-18m.img
+  sha256 8e12c0ef262e20fb5a1583ba4723c0bb0ca3321ad735e9405db6628cf9a764a0 (rel g9db95970b631), checks pass.
+  Userspace staging tools/misc20/ (rp4-jack daemon + service, UCM rp4pro, rp4-rumble.py, rp4-led-probe.sh), NOT merged
+  into tools/rootfs-overlay (v10 in progress). Device test plan B0-B4, J0-J4, V0-V3, L0-L3 in misc-hw.md s6.
+  Docs: mainline-gap.md 1.4/1.14/1.15/s2 rows, audio.md s8.
