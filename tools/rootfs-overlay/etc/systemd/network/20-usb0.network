@@ -7,9 +7,13 @@ RequiredForOnline=no
 
 [Network]
 Address=10.55.0.1/24
-# Only useful if the Mac shares internet / NATs this link.
-Gateway=10.55.0.2
 LinkLocalAddressing=no
 IPv6AcceptRA=no
 ConfigureWithoutCarrier=yes
 KeepConfiguration=yes
+
+# Default route via the Mac (only useful if it shares internet / NATs this link).
+# Metric 2048: a DHCP default route on wlan0 (metric 600) wins when Wi-Fi is up.
+[Route]
+Gateway=10.55.0.2
+Metric=2048

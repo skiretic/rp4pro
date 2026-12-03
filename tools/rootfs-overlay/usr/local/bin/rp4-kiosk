@@ -4,7 +4,7 @@
 # Exit 0 = user quit RetroArch -> unit stops, OnSuccess starts getty@tty1 (console).
 # Exit 1 = RetroArch/sway died after running a while -> Restart=on-failure.
 # A mode that dies within ok_runtime seconds is marked bad; the next mode is tried.
-MODE=auto SWAY_TRANSFORM=90 KMS_ROTATION=1
+MODE=auto SWAY_TRANSFORM=90 KMS_ROTATION=1 SWAY_LIBINPUT=1 RA_INPUT=udev
 [ -r /etc/rp4pro/kiosk.conf ] && . /etc/rp4pro/kiosk.conf
 export HOME=/root
 export XDG_RUNTIME_DIR=/run/rp4-kiosk
@@ -34,15 +34,39 @@ if [ -e /dev/dri/renderD128 ] && [ -r /opt/mesa-g77/env.sh ] && [ "$drv" != simp
 	RENDERER=gles2
 fi
 
+# libinput calibration matrix for the touchscreen under sway output transform T.
+# The cst3xx reports panel-native portrait coordinates (x 0..749 across the short
+# side, y 0..1333 along the long side; measured on image 17 with transform 90:
+# landscape top-left -> (734,56), bottom-right -> (15,1319)).  With normalized
+# device coords (u,v) and screen coords (u',v') in the rotated output:
+#   90:  u' = v,     v' = 1 - u   -> 0 1 0 -1 0 1
+#   270: u' = 1 - v, v' = u       -> 0 -1 1 1 0 0
+#   180: u' = 1 - u, v' = 1 - v   -> -1 0 1 0 -1 1
+#   normal: identity.  (Matrix rows: u' = a u + b v + c, v' = d u + e v + f.)
+touch_matrix() {
+	case "$SWAY_TRANSFORM" in
+	90) echo "0 1 0 -1 0 1" ;;
+	270) echo "0 -1 1 1 0 0" ;;
+	180) echo "-1 0 1 0 -1 1" ;;
+	*) echo "1 0 0 0 1 0" ;;
+	esac
+}
+
 # Return: 0 user quit, 1 died after running, 2 failed to start.
 run_sway() {
 	[ -e "$CARD" ] || { log "no $CARD"; return 2; }
-	sed "s/@TRANSFORM@/$SWAY_TRANSFORM/" /etc/rp4pro/sway.config.in > "$XDG_RUNTIME_DIR/sway.config"
+	sed -e "s/@TRANSFORM@/$SWAY_TRANSFORM/" -e "s/@TOUCH_MATRIX@/$(touch_matrix)/" \
+		/etc/rp4pro/sway.config.in > "$XDG_RUNTIME_DIR/sway.config"
+	BACKENDS=drm
+	[ "$SWAY_LIBINPUT" = 1 ] && BACKENDS=drm,libinput
+	ra_in=udev
+	[ "$RA_INPUT" = wayland ] && [ "$SWAY_LIBINPUT" = 1 ] && ra_in=wayland
+	echo "input_driver = \"$ra_in\"" > "$XDG_RUNTIME_DIR/retroarch-input.cfg"
 	rm -f "$XDG_RUNTIME_DIR/retroarch.rc"
-	log "starting sway ($RENDERER on $CARD, transform $SWAY_TRANSFORM)"
+	log "starting sway ($RENDERER on $CARD, transform $SWAY_TRANSFORM, backends $BACKENDS, retroarch input $ra_in)"
 	t0=$(date +%s)
 	( [ $RENDERER = gles2 ] && . /opt/mesa-g77/env.sh
-	WLR_RENDERER=$RENDERER WLR_BACKENDS=drm WLR_DRM_DEVICES=$CARD \
+	WLR_RENDERER=$RENDERER WLR_BACKENDS=$BACKENDS WLR_DRM_DEVICES=$CARD \
 	WLR_LIBINPUT_NO_DEVICES=1 LIBSEAT_BACKEND=seatd \
 		exec sway -c "$XDG_RUNTIME_DIR/sway.config" > /run/rp4-sway.log 2>&1 )
 	rc=$?; dt=$(( $(date +%s) - t0 ))

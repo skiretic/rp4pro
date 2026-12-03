@@ -1,0 +1,131 @@
+#!/bin/sh
+# rp4-wireless start|wifi-off|status|dhcp  (rootfs v9, rp4-wireless.service runs "start")
+# Vendor MT6893 connsys stack (modules from the boot image, copied in by netroot):
+#   conninfra -> connfem -> wmt_chrdev_wifi -> wlan_drv_gen4m_6893 autopower=0,
+#   echo 1 > /dev/wmtWifi (power on + firmware) -> wlan0 (+ wlan1 p2p0 ap0),
+#   then btif_drv -> bt_drv_6893 -> hci0.
+# This is the sequence that worked by hand on image 17 (2026-12-03).
+# Kill switch: /etc/rp4pro/no-wireless or /mnt/sd/rp4pro/no-wireless (nothing is loaded).
+# Settings: /etc/rp4pro/wireless.conf (COUNTRY, WIFI, BT, POWERSAVE).
+# Never fatal: every failure is logged (journal + kmsg) and the script exits 0.
+# Country: the gen4m driver reads Country from /lib/firmware/wifi.cfg at Wi-Fi on
+# (wlanCfgSetCountryCode); after wlan0 appears this checks /proc/net/wlan/country
+# and writes COUNTRY there if the driver reports something else.  Do NOT use
+# `iw reg set`: the driver keeps its own regulatory state and a user hint after the
+# driver hint is an invalid transition there (WARN).
+COUNTRY=US WIFI=1 BT=1 POWERSAVE=off
+[ -r /etc/rp4pro/wireless.conf ] && . /etc/rp4pro/wireless.conf
+
+log() { echo "rp4-wireless: $*"; echo "rp4-wireless: $*" > /dev/kmsg 2>/dev/null; }
+
+step() {
+	log "modprobe $*"
+	timeout 60 modprobe "$@" || { log "FAILED: modprobe $* (rc $?)"; return 1; }
+}
+
+waitfor() { # path seconds
+	i=0
+	while [ ! -e "$1" ] && [ $i -lt $(($2 * 2)) ]; do sleep 0.5; i=$((i + 1)); done
+	[ -e "$1" ]
+}
+
+# alpha2 "US" -> the driver's u32 (little endian): 'U' | 'S' << 8 = 21333
+cc_num() { printf '%d' "$(( $(printf '%d' "'$(echo "$1" | cut -c1)") + ($(printf '%d' "'$(echo "$1" | cut -c2)") << 8) ))"; }
+
+country() {
+	P=/proc/net/wlan/country
+	[ -e $P ] || { log "no $P (driver not up?)"; return 1; }
+	want=$(cc_num "$COUNTRY")
+	have=$(sed -n 's/.*Country Code: *//p' $P)
+	if [ "$have" = "$want" ]; then
+		log "country $COUNTRY already set by the driver (wifi.cfg)"
+		return 0
+	fi
+	log "driver country '$have' (want $COUNTRY = $want): writing $COUNTRY to $P"
+	printf '%s' "$COUNTRY" > $P || log "FAILED: write $COUNTRY to $P"
+	log "driver country now '$(sed -n 's/.*Country Code: *//p' $P)'"
+}
+
+wifi_on() {
+	step conninfra || return 1
+	step connfem || return 1
+	step wmt_chrdev_wifi || return 1
+	step wlan_drv_gen4m_6893 autopower=0 || return 1
+	waitfor /dev/wmtWifi 10 || { log "FAILED: no /dev/wmtWifi"; return 1; }
+	log "power on: echo 1 > /dev/wmtWifi"
+	timeout 60 sh -c 'echo 1 > /dev/wmtWifi' || log "echo 1 > /dev/wmtWifi returned $?"
+	if ! waitfor /sys/class/net/wlan0 30; then
+		log "FAILED: no wlan0 after 30 s"
+		return 1
+	fi
+	log "wlan0 up: $(ls /sys/class/net | tr '\n' ' ')"
+	country
+	if [ "$POWERSAVE" = off ]; then
+		iw dev wlan0 set power_save off 2>/dev/null && log "wlan0 power_save off" \
+			|| log "iw power_save off failed (ignored)"
+	fi
+	# wpa_supplicant@wlan0 is started by udev (62-rp4-wireless.rules) when wlan0 appears.
+	return 0
+}
+
+bt_on() {
+	step btif_drv || return 1
+	step bt_drv_6893 || return 1
+	if waitfor /sys/class/bluetooth/hci0 15; then
+		log "hci0 present; starting bluetooth.service"
+		systemctl --no-block start bluetooth.service
+	else
+		log "FAILED: no hci0 after 15 s"
+		return 1
+	fi
+}
+
+case "$1" in
+start)
+	if [ -e /etc/rp4pro/no-wireless ] || [ -e /mnt/sd/rp4pro/no-wireless ]; then
+		log "kill switch present (/etc/rp4pro/no-wireless or /mnt/sd/rp4pro/no-wireless): nothing loaded"
+		exit 0
+	fi
+	# Kernel cfg80211 tried regulatory.db from the initramfs at boot (absent) and
+	# keeps that failure; reload it from the rootfs now that it is there
+	# (upstream-signed db, see the rootfs build).  Before the Wi-Fi driver exists,
+	# so the reload cannot reset its channels.  Informational only.
+	iw reg reload 2>/dev/null && log "regulatory.db reloaded" || log "iw reg reload failed (ignored)"
+	if [ "$WIFI" = 1 ]; then
+		wifi_on || log "Wi-Fi not brought up (see above)"
+	else
+		log "WIFI=$WIFI in wireless.conf: Wi-Fi skipped"
+	fi
+	if [ "$BT" = 1 ]; then
+		bt_on || log "Bluetooth not brought up (see above)"
+	else
+		log "BT=$BT in wireless.conf: Bluetooth skipped"
+	fi
+	exit 0
+	;;
+wifi-off)
+	# Radio off without unloading (rmmod of the vendor stack is untested: reboot instead).
+	systemctl stop wpa_supplicant@wlan0.service 2>/dev/null
+	ip link set wlan0 down 2>/dev/null
+	[ -e /dev/wmtWifi ] && echo 0 > /dev/wmtWifi && log "Wi-Fi powered off (echo 0 > /dev/wmtWifi)"
+	exit 0
+	;;
+dhcp)
+	# Fallback if systemd-networkd does not manage wlan0: busybox udhcpc in the
+	# foreground until Ctrl-C (default route metric 600, as networkd would use).
+	exec busybox udhcpc -f -i wlan0 -s /usr/local/lib/rp4pro/udhcpc.script
+	;;
+status)
+	lsmod | grep -E '^(conninfra|connfem|wmt_chrdev_wifi|wlan_drv_gen4m_6893|btif_drv|bt_drv_6893|connadp) '
+	ls /sys/class/net /sys/class/bluetooth 2>/dev/null
+	cat /proc/net/wlan/country 2>/dev/null
+	iw dev 2>/dev/null
+	networkctl status wlan0 --no-pager 2>/dev/null | head -n 20
+	systemctl --no-pager status wpa_supplicant@wlan0.service bluetooth.service 2>/dev/null | grep -E '●|Active:'
+	exit 0
+	;;
+*)
+	echo "usage: rp4-wireless start|wifi-off|status|dhcp"
+	exit 1
+	;;
+esac

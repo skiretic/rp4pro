@@ -1,0 +1,17 @@
+# Vendor Wi-Fi station (rp4-wireless.service + wpa_supplicant@wlan0).
+# DHCP default route metric 600 < usb0's 2048: Wi-Fi is the default route when
+# connected; usb0's 10.55.0.0/24 stays reachable (connected route on usb0).
+[Match]
+Name=wlan0
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+DHCP=ipv4
+LinkLocalAddressing=no
+IPv6AcceptRA=no
+
+[DHCPv4]
+RouteMetric=600
+UseDNS=no

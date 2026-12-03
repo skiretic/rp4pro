@@ -1,0 +1,38 @@
+Wi-Fi / Bluetooth (rootfs v9)
+
+Boot: rp4-wireless.service loads the vendor stack (conninfra, connfem, wmt_chrdev_wifi,
+wlan_drv_gen4m_6893 autopower=0, echo 1 > /dev/wmtWifi; btif_drv, bt_drv_6893).
+  journalctl -u rp4-wireless        what happened
+  rp4-wireless status               modules, interfaces, country, networkd/wpa state
+  touch /etc/rp4pro/no-wireless     kill switch (or /mnt/sd/rp4pro/no-wireless on the card)
+  rp4-wireless wifi-off             radio off without unloading (reboot to get it back)
+Settings: /etc/rp4pro/wireless.conf (COUNTRY, WIFI, BT, POWERSAVE).
+
+Country: /lib/firmware/wifi.cfg ("Country US") is read by the driver at Wi-Fi power-on.
+  cat /proc/net/wlan/country        21333 = US ('U' | 'S' << 8)
+  printf US > /proc/net/wlan/country   set it at runtime
+Do not use `iw reg set` and do not put country= in wpa_supplicant configs: the vendor
+driver keeps its own regulatory state and rejects a user hint after its own (WARN).
+
+Adding a network (wpa_supplicant@wlan0 runs once wlan0 exists):
+  wpa_passphrase 'MySSID' >> /etc/wpa_supplicant/wpa_supplicant-wlan0.conf
+     (type the passphrase on stdin; then delete the '#psk=' plain-text line it writes)
+  systemctl restart wpa_supplicant@wlan0
+or interactively:
+  wpa_cli -i wlan0 add_network            -> N
+  wpa_cli -i wlan0 set_network N ssid '"MySSID"'
+  wpa_cli -i wlan0 set_network N psk '"passphrase"'
+  wpa_cli -i wlan0 enable_network N
+  wpa_cli -i wlan0 save_config            (update_config=1)
+With netroot the root filesystem lives in RAM: /etc changes are lost at reboot.
+Persistent list: /mnt/sd/rp4pro/wifi.conf on the SD card (read-only, network={...}
+blocks as written by wpa_passphrase); wpa_supplicant reads it with -I at start. If it does
+not parse, the restart runs without it (/run/rp4-wpa-nosd).
+
+Addresses: systemd-networkd, /etc/systemd/network/30-wlan0.network (DHCP, route metric
+600); usb0 keeps 10.55.0.1/24 and its default route via 10.55.0.2 has metric 2048, so
+Wi-Fi is the default route when connected.  networkctl status wlan0.
+Fallback if networkd leaves wlan0 unmanaged: rp4-wireless dhcp (busybox udhcpc, foreground).
+
+Scan: iw dev wlan0 scan | grep -E 'SSID|freq'     5 GHz: expect channels above 5240 (US).
+Bluetooth: bluetoothctl (show, scan on, pair, connect); bluetooth.service starts once hci0 exists.

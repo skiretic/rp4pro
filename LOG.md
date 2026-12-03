@@ -180,3 +180,16 @@ Newest last. Record anything that changes device state.
   - TOUCH WORKS on 17 (100 kHz): cst3xx fw 0x01000003, input3; corners raw (734,56) top-left / (15,1319) bottom-right landscape = panel-native portrait coords.
   - WIFI WORKS: conninfra (A-die 6635) -> pre-cal ok -> /dev/wmtWifi 1 -> fw ret=0 -> wlan0. Scan 7 BSS; WPA2 connect to owner AP 2.4 GHz -39 dBm; udhcpc lease; ping gw 0.7 ms, internet 18 ms, 0 loss. networkd leaves wlan0 unmanaged. 5 GHz: only ch44 seen, regdomain stays 00 (iw reg set US ignored; vendor driver country code needed). Owner is in the US.
   - BT WORKS: btif_drv + bt_drv_6893 -> hci0 98:FC:84:C9:89:A0 UP, LE/BR scan finds devices.
+- 2026-12-03 image 18 + rootfs v9 agent (no device commands, nothing pushed): image 18 on new local branch rp4pro-boot18
+  (wt-boot18) = rp4pro-boot17p + 8730b00ab marker firstboot18; init v4 (= repo init.v3 with the prog() fix, VARIANT 18),
+  repo rp4-pstore-check; build18.sh (fresh obj-18) + pack16.sh 18 -> /Volumes/rp4build/out-rp4pro/boot-rp4pro-18.img
+  sha256 9b9f18c60cf115a66b417b51025b34e8a902b253c2d0576fcfc100186904220a (rel g8730b00ab852). Checks pass (header vs stock,
+  dtb section identical, depmod -e clean, 28 vermagic, cpio = sources, cmdline ramoops 0x200000000, dtb carve-out).
+  Rootfs v9 = v8 + overlay (reoverlay CHROOT_CMD knob): /Volumes/rp4build/rootfs/v9/rootfs.squashfs sha256
+  9c1128749e783def5995eeafcb58cfe62e62b034b8a564becf396c981957c8a1. Findings: `iw reg set US` was dead because cfg80211
+  (built in) failed regulatory.db from the initramfs at 1.5 s and never retries, AND Debian's db is benh-signed (kernel
+  trusts only sforshee/wens; upstream db verified with wens); the gen4m driver uses its own local regdomain DB anyway and
+  takes the country from wifi.cfg `Country` or /proc/net/wlan/country (wifi-bt.md s12). networkd "unmanaged" cause not
+  determinable offline (WB8); v9 ships a minimal 30-wlan0.network + ID_NET_MANAGED_BY + `rp4-wireless dhcp` fallback.
+  Sway ran with WLR_BACKENDS=drm only (no input devices): v9 adds libinput + touch calibration (touch.md s13).
+  Test checklist research/test-18-v9.md. v8 and its :8000 server untouched.

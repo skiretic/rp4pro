@@ -47,6 +47,36 @@ Full reference: research/rootfs.md. This file is the short version for the next 
   warning in the chroot, harmless). Serve: tools/serve-rootfs.sh /Volumes/rp4build/rootfs/v8. Pairs with image 16
   (Wi-Fi/BT modules + firmware come from the initramfs via netroot; /lib is the relative symlink usr/lib, so they
   land in /usr/lib/firmware). Works on 14 too (no Wi-Fi modules there).
+- v9 (built in the VM 2026-12-03, not run on the device): /Volumes/rp4build/rootfs/v9/rootfs.squashfs
+  474664960 B, sha256 9c1128749e783def5995eeafcb58cfe62e62b034b8a564becf396c981957c8a1 (.sha256 next to it).
+  = v8 + overlay + 1 unit + 1 alternative: `BASE=v8 IMG_DIR=v9 ENABLE=rp4-wireless.service
+  CHROOT_CMD="update-alternatives --set regulatory.db /lib/firmware/regulatory.db-upstream" tools/rootfs-reoverlay.sh`
+  (new CHROOT_CMD knob; no package changes: iw, wireless-regdb, wpasupplicant, bluez, busybox udhcpc already in v8).
+  Log /Volumes/rp4build/rootfs/build-v9.log. v8 untouched (c012d227...). Pairs with image 18 (or 17: same modules).
+  What changed (test list: research/test-18-v9.md):
+  - Wi-Fi/BT at boot: rp4-wireless.service (oneshot, never fatal) -> usr/local/sbin/rp4-wireless start: iw reg reload,
+    modprobe conninfra, connfem, wmt_chrdev_wifi, wlan_drv_gen4m_6893 autopower=0, echo 1 > /dev/wmtWifi, wait wlan0,
+    country check/fix via /proc/net/wlan/country, iw power_save off; btif_drv, bt_drv_6893, wait hci0, start
+    bluetooth.service. Kill switch /etc/rp4pro/no-wireless (unit condition + script) or /mnt/sd/rp4pro/no-wireless.
+    Settings etc/rp4pro/wireless.conf (COUNTRY=US WIFI=1 BT=1 POWERSAVE=off). Doc etc/rp4pro/README.wireless.
+  - Country: usr/lib/firmware/wifi.cfg "Country US" (our text config; the driver reads it at Wi-Fi on, see
+    wifi-bt.md s12). regulatory.db alternative -> upstream (wens-signed, verified against the kernel's built-in key;
+    Debian's benh-signed db is rejected: "failed to load regulatory.db" path).
+  - wpa_supplicant@wlan0 started by udev (etc/udev/rules.d/62-rp4-wireless.rules, also ID_NET_MANAGED_BY) with a
+    drop-in -> usr/local/sbin/rp4-wpa-start (adds -I /mnt/sd/rp4pro/wifi.conf if readable; dropped after a failed
+    start via /run/rp4-wpa-nosd). etc/wpa_supplicant/wpa_supplicant-wlan0.conf = ctrl_interface + update_config=1
+    (0600, no networks).
+  - networkd: etc/systemd/network/30-wlan0.network (Name=wlan0, DHCP=ipv4, RouteMetric=600, RequiredForOnline=no);
+    20-usb0.network default route moved to [Route] Gateway=10.55.0.2 Metric=2048 (was Gateway= in [Network],
+    metric 0). Fallback `rp4-wireless dhcp` (busybox udhcpc + usr/local/lib/rp4pro/udhcpc.script, metric 600).
+  - Touch: etc/modules-load.d/rp4pro.conf hynitron_cstxxx; etc/udev/rules.d/63-rp4-touch.rules
+    LIBINPUT_CALIBRATION_MATRIX "0 1 0 -1 0 1"; sway.config.in `input type:touch map_to_output DSI-1` +
+    `calibration_matrix @TOUCH_MATRIX@` (rp4-kiosk touch_matrix() per SWAY_TRANSFORM); rp4-kiosk now starts sway
+    with WLR_BACKENDS=drm,libinput (kiosk.conf SWAY_LIBINPUT=1; 0 = old drm-only) - before v9 sway had NO input
+    devices. RetroArch input under sway: kiosk.conf RA_INPUT=udev (default, unchanged) | wayland (touch calibrated,
+    keys via sway to the focused window), written to $XDG_RUNTIME_DIR/retroarch-input.cfg and appended by
+    rp4-sway-session.
+  build-rootfs.sh (next full build) enables rp4-wireless.service and sets the regulatory.db alternative too.
 - Committed in the local git repo only. No push.
 
 ## Build commands (Mac; the scripts re-exec themselves as root in OrbStack VM "debian")

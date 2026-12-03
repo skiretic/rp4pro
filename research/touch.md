@@ -406,3 +406,21 @@ chkcode bytes for each of the 3 tries; run 12.1 (`info` now runs at 100 kHz) and
 /Volumes/rp4build/out-touch15/build.sh in the OrbStack VM: exit 0; W=1 hynitron_cstxxx.o has no warnings; the embedded
 drm-gpu-audio tree has `clock-frequency = <0x186a0>` in i2c0 (log run.log, i2c0.txt there). Commits ab33926c5 (0008),
 5859c4af7 (0009) on rp4pro-touch15. Not pushed (kernel origin is PUBLIC).
+
+## 13. Image 17: touch works; orientation mapping for sway (rootfs v9, 2026-12-03)
+
+Image 17 (100 kHz + retry): cst3xx probes at boot, fw 0x01000003, input "Hynitron cst3xx Touchscreen" (event3).
+Raw corners with the kiosk in landscape (sway `output * transform 90`): screen top-left -> (734,56), bottom-right
+-> (15,1319). Range x 0..749, y 0..1333 = panel-native portrait pixels (DSI 750x1334), i.e. raw = native.
+
+Math: libinput's calibration matrix [a b c; d e f] maps normalized device coords (u,v) = (x/749, y/1333) to
+normalized screen coords: u' = a u + b v + c, v' = d u + e v + f. Under transform 90 the landscape screen's x runs
+along native +y and its y along native -x: top-left (u,v) = (0.98,0.04) must give (0,0), bottom-right (0.02,0.99)
+must give (1,1) -> u' = v, v' = 1 - u -> `0 1 0 -1 0 1` (check: (0.98,0.04) -> (0.04,0.02); (0.02,0.99) ->
+(0.99,0.98)). Other transforms: 270 = 90 + 180 flip -> `0 -1 1 1 0 0`; 180 -> `-1 0 1 0 -1 1`; normal = identity.
+wlroots does not rotate touch with the output transform, so the matrix is needed with map_to_output.
+v9: sway.config `input type:touch map_to_output DSI-1` + `calibration_matrix` from rp4-kiosk touch_matrix()
+(per SWAY_TRANSFORM), udev LIBINPUT_CALIBRATION_MATRIX for the default 90 (63-rp4-touch.rules; sway's setting
+overrides it), hynitron_cstxxx in modules-load.d. Before v9 sway ran with WLR_BACKENDS=drm only (no input devices
+at all); v9 adds libinput (kiosk.conf SWAY_LIBINPUT). RetroArch uses its own udev input (raw, unrotated touch)
+unless kiosk.conf RA_INPUT=wayland. Unverified on device: all of v9's touch path (research/test-18-v9.md B10-B11).

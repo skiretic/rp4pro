@@ -1,0 +1,18 @@
+[Unit]
+Description=RP4 Pro Wi-Fi/Bluetooth bring-up (vendor MT6893 connsys modules)
+Documentation=file:/usr/local/sbin/rp4-wireless
+# Kill switch: touch /etc/rp4pro/no-wireless (or /mnt/sd/rp4pro/no-wireless, checked by the script).
+ConditionPathExists=!/etc/rp4pro/no-wireless
+After=systemd-udev-trigger.service systemd-modules-load.service local-fs.target mnt-sd.mount
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Never fatal: the script logs failures and exits 0; '-' covers anything else.
+ExecStart=-/usr/local/sbin/rp4-wireless start
+TimeoutStartSec=150
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

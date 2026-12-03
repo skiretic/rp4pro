@@ -1,5 +1,5 @@
 #!/bin/sh
 # Run by sway (see sway.config.in): RetroArch, record its exit code, then end sway.
-/usr/local/bin/rp4-retroarch --appendconfig /etc/rp4pro/retroarch-wayland.cfg
+/usr/local/bin/rp4-retroarch --appendconfig "/etc/rp4pro/retroarch-wayland.cfg|$XDG_RUNTIME_DIR/retroarch-input.cfg"
 echo $? > "$XDG_RUNTIME_DIR/retroarch.rc"
 swaymsg exit

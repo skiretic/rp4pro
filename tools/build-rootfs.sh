@@ -237,7 +237,9 @@ echo 'LANG=C.UTF-8' > /etc/default/locale
 : > /etc/machine-id
 systemctl enable systemd-networkd.service dropbear.service seatd.service \
 	rp4-kiosk.service rp4-growfs.service rp4-powerkey.service rp4-volkeys.service \
-	serial-getty@ttyGS0.service
+	rp4-wireless.service serial-getty@ttyGS0.service
+# cfg80211 only trusts the upstream (sforshee/wens) regulatory.db signature, not Debian's.
+update-alternatives --set regulatory.db /lib/firmware/regulatory.db-upstream
 systemctl disable systemd-networkd-wait-online.service 2>/dev/null || true
 systemctl mask systemd-networkd-wait-online.service systemd-firstboot.service \
 	apt-daily.timer apt-daily-upgrade.timer e2scrub_all.timer e2scrub_reap.service \

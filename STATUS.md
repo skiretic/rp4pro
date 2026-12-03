@@ -36,18 +36,21 @@
     decays (watchdog-pstore.md s7, W19-W24). CAUSE FOUND (s8): LK restores the 16-loop kedump snapshot from expdb over
     0x48090000 on every boot until the expdb header is erased. Fix: mtkclient read + clean expdb (tools/expdb-kedump.py,
     test plan C) and/or image 17p (rp4pro-boot17p, ramoops moved to 0x200000000; not built: disk 3 GiB).
-- Touch: pads + 400 kHz clock match stock, chip still NACKs/returns junk; 16 has 100 kHz + retry (untested because of loop).
+- Touch: WORKS on 17 (100 kHz); raw = panel-native portrait; sway had no libinput backend before v9 (touch.md s13).
 - Power-off: kernel already powers off (PSCI); comes back because USB present -> LK charger boot, or key held.
   16 has MT6359 PWRHOLD driver + boot reason log; v8 powerkey waits for release. Owner decision pending: "charger-only"
   dark mode on USB power-on (recommended yes).
-- Wi-Fi/BT: vendor stack as modules + firmware in 16 initramfs, nothing loaded; test plan wifi-bt.md s10 (scan only).
+- Wi-Fi/BT: work by hand on 17 (2.4 GHz connect, BT scan). Country stuck at 00 (cause: cfg80211 regdb load failed
+  at boot + vendor driver's own local regdomain; wifi-bt.md s12) and networkd left wlan0 unmanaged: both addressed in
+  v9, untested.
 - Suspend: plan research/suspend.md (TF-A has SYSTEM_SUSPEND; stage 1 s2idle), in 16, untested.
 - CPU DVFS: 13b (mode=1) waits for the owner.
 - UFS read-only: image 13u (based on 13, no watchdog) untested.
 
 ## In flight
-- Image 17 BUILT, not flashed (see Images). Next: flash, run watchdog-pstore.md s7 test plan B (pstore persistence,
-  busybox only), then gpu-bringup.md s10 T10.1-T10.5 (PSP silent exit A/B) with `usbnet ecmlog` + acmklog.py.
+- Image 18 + rootfs v9 BUILT (2026-12-03), not flashed: research/test-18-v9.md (pstore marker on 0x200000000,
+  Wi-Fi autoload + US country + 5 GHz scan/connect, networkd wlan0, BT, touch in sway/RetroArch). Then gpu-bringup.md
+  s10 (single-instance PSP soak).
 
 ## Boot / netroot recipe
 - ACM helpers refuse to touch the port unless USB product is "RP4 Pro mainline console" (the preloader's port prints
@@ -77,7 +80,14 @@
 - 17 (ed57c67f, rp4pro-boot17 g47f34af16111): 16 + l2_slow_pwr default 0 + panfrost.ptw_uncached + plain-text 64 KiB
   pstore records + ramoops attach log + init v3 (shell first, rp4-pstore-check, `usbnet ecmlog` live kernel log on a 2nd
   ACM port read by tools/acm/acmklog.py). Queue note handoff-integrator.md "Image 17". Fallback 16d/14.
-- Rootfs: v8 (c012d227) current = v7 + Wi-Fi/BT tools + powerkey release; v7 watchdog/pstore; v5/v6 older.
+- 18 (9b9f18c6, rp4pro-boot18 g8730b00ab852): 17p = 17 + ramoops carve-out at 0x200000000 (out of LK's expdb
+  restore window) + init v4 (v3 + prog() fix) + repo rp4-pstore-check. BUILT, not flashed. Pair with v9.
+  Tests: research/test-18-v9.md. Queue note handoff-integrator.md "Image 18".
+- Rootfs: v9 (9c112874) BUILT, not run = v8 + Wi-Fi/BT at boot (rp4-wireless.service, kill switch
+  /etc/rp4pro/no-wireless), Country US via /lib/firmware/wifi.cfg + /proc/net/wlan/country check, upstream
+  regulatory.db, wpa_supplicant@wlan0 (no networks; SD /mnt/sd/rp4pro/wifi.conf optional), networkd DHCP on wlan0
+  (metric 600, usb0 default 2048), bluetooth after hci0, touch in sway (libinput backend + calibration 0 1 0 -1 0 1).
+  v8 (c012d227) = v7 + Wi-Fi/BT tools + powerkey release (served now); v7 watchdog/pstore; v5/v6 older.
 
 ## Later
 - Permanent rootfs (after UFS), panel 50 Hz, ARMSX2 steering/speed, ROCKNIX userspace + fan control on pwmfan, USB 3.

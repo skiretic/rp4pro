@@ -563,3 +563,24 @@ sorted(cu.usbmodem*)[0] (the shell); tools/acm/acmklog.py reads the highest one 
 Checks: compare_hdr vs stock boot_a: only kernel_size, ramdisk_size, id differ; dtb section IDENTICAL; gzip FLG 0x00. Embedded cpio matches initramfs-17.cpio; /init, /bin/usbnet, /bin/rp4-pstore-check byte-identical to the v3 sources (busybox sh -n ok); depmod -e clean; all vermagic g47f34af16111; panfrost.ko has parm ptw_uncached + l2_slow_pwr "default off"; Image carries rp4pro=firstboot17, pstore.compress=none, record_size 0x10000; wifi-fw SHA256SUMS ok.
 Test order: watchdog-pstore.md s7 "Test plan B" steps 1-5 (pstore persistence, busybox only) then gpu-bringup.md s10 (T10.1-T10.5). Pair with
 rootfs v8. Fallback 16d (with `modprobe panfrost l2_slow_pwr=0`) or 14.
+
+### Image 18 (queue note 2026-12-03; built, NOT flashed, nothing pushed)
+Branch rp4pro-boot18 (worktree /Volumes/rp4build/wt-boot18) = rp4pro-boot17p 804da40ab (75c0306e0 ramoops carve-out
+rp4pro-ramoops@200000000, 804da40ab cmdline ramoops.mem_address=0x200000000) + 8730b00ab marker firstboot18
+(kernel/rp4pro-boot/patches-run18). Nothing else in the kernel.
+Build: `orb -m debian bash -c /Volumes/rp4build/out-rp4pro/build18.sh` (fresh obj-18, full build), pack:
+`cd /Volumes/rp4build/out-rp4pro && orb -m debian bash -c './pack16.sh 18 obj-18 initramfs-18.cpio'`.
+Image: `/Volumes/rp4build/out-rp4pro/boot-rp4pro-18.img` sha256 9b9f18c60cf115a66b417b51025b34e8a902b253c2d0576fcfc100186904220a
+(26339328 B, rel 7.3.4-rp4pro-g8730b00ab852).
+initramfs: /init = kernel/rp4pro-boot/initramfs/init.v4 (= repo init.v3 with the prog() fix, VARIANT=18, "init v4"
+marks; module stage unchanged: panfrost + sound after 15 s, /tmp/hold skips), /bin/usbnet = usbnet.v17 (unchanged,
+ecmlog), /bin/rp4-pstore-check = repo version (17p: also prints the LK window headers lk-dmesg0/lk-console), copied
+to initramfs-src/rp4-pstore-check.18 (17's copy left intact). Modules/firmware: same file list as 17 (28 .ko,
+12 firmware files incl. Wi-Fi/BT vendor blobs, not in git).
+Checks: compare_hdr vs dumps/fw167/boot_a.bin: only kernel_size, ramdisk_size, id differ; dtb section IDENTICAL;
+gzip FLG 0x00. Embedded cpio matches initramfs-18.cpio; /init, /bin/usbnet, /bin/rp4-pstore-check byte-identical to
+the repo sources (busybox sh -n ok); depmod -e clean; all 28 vermagic g8730b00ab852; 7 Wi-Fi/BT modules, no
+aliases; wifi-fw SHA256SUMS ok; Image cmdline has ramoops.mem_address=0x200000000, pstore.compress=none,
+rp4pro=firstboot18; built dtb has rp4pro-ramoops@200000000 (1 MiB, no-map).
+Pair with rootfs v9 (handoff-rootfs.md). Test list: research/test-18-v9.md (A: pstore marker on the new region,
+B: Wi-Fi/BT/country/5 GHz/networkd/touch). Fallback 17 (+v8), 16d, 14.

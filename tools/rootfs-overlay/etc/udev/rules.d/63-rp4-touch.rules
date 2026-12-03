@@ -1,0 +1,6 @@
+# Hynitron cst3xx touchscreen: libinput default calibration for the shipped kiosk
+# orientation (sway output transform 90, landscape).  The panel reports native
+# portrait coordinates; this maps them to the rotated screen:
+#   u' = v, v' = 1 - u  (normalized device coords, see rp4-kiosk touch_matrix()).
+# sway's `input type:touch calibration_matrix` (generated per SWAY_TRANSFORM) overrides it.
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Hynitron cst3xx Touchscreen", ENV{LIBINPUT_CALIBRATION_MATRIX}="0 1 0 -1 0 1"

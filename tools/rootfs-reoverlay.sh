@@ -9,9 +9,11 @@
 # PKGS_ADD="pkg ..." (optional): apt-get install these into the unpacked base before the overlay
 # (native arm64 chroot in the VM, no recommends as in build-rootfs.sh; the rest of the base stays
 # as it was). Keep build-rootfs.sh PKGS in step so a full rebuild has them too.
+# CHROOT_CMD="..." (optional): sh -c in the tree after the overlay + ENABLE (no mounts; for
+# update-alternatives and similar). Keep build-rootfs.sh in step.
 set -euo pipefail
 if [ "$(uname -s)" != Linux ]; then
-	exec orb -m debian sudo env BASE="${BASE:-}" IMG_DIR="${IMG_DIR:-}" ENABLE="${ENABLE:-}" PKGS_ADD="${PKGS_ADD:-}" EXTRA_OVERLAY="${EXTRA_OVERLAY:-}" \
+	exec orb -m debian sudo env BASE="${BASE:-}" IMG_DIR="${IMG_DIR:-}" ENABLE="${ENABLE:-}" CHROOT_CMD="${CHROOT_CMD:-}" PKGS_ADD="${PKGS_ADD:-}" EXTRA_OVERLAY="${EXTRA_OVERLAY:-}" \
 		bash "$(cd "$(dirname "$0")" && pwd)/$(basename "$0")" "$@"
 fi
 [ "$(id -u)" = 0 ] || exec sudo -E bash "$0" "$@"
@@ -60,6 +62,10 @@ if [ -n "${EXTRA_OVERLAY:-}" ]; then
 		| tar -C "$ROOT" --no-overwrite-dir -xpf -
 fi
 for u in $ENABLE; do chroot "$ROOT" systemctl enable "$u"; done
+if [ -n "${CHROOT_CMD:-}" ]; then
+	echo "== chroot: $CHROOT_CMD"
+	chroot "$ROOT" /bin/sh -ec "$CHROOT_CMD"
+fi
 chmod 700 "$ROOT/root"
 find "$ROOT" -newermt "@$SOURCE_DATE_EPOCH" -print0 | xargs -0r touch --no-dereference --date="@$SOURCE_DATE_EPOCH"
 SQ="$IMG_DIR/rootfs.squashfs"

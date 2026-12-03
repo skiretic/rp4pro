@@ -1,0 +1,19 @@
+#!/bin/sh
+# rp4-wpa-start IFACE: wpa_supplicant for IFACE (wpa_supplicant@IFACE.service, rp4pro drop-in).
+# Main config /etc/wpa_supplicant/wpa_supplicant-IFACE.conf (ctrl_interface +
+# update_config=1; add networks with wpa_cli or wpa_passphrase >> conf).
+# Optional extra network list from the SD card, read-only (wpa_supplicant -I):
+# /mnt/sd/rp4pro/wifi.conf with network={...} blocks.  If wpa_supplicant fails
+# while it is in use, the unit's ExecStopPost creates /run/rp4-wpa-nosd and the
+# restart runs without it (rm /run/rp4-wpa-nosd to try again).
+IF=${1:-wlan0}
+C=/etc/wpa_supplicant/wpa_supplicant-$IF.conf
+SD=/mnt/sd/rp4pro/wifi.conf
+rm -f /run/rp4-wpa-sd-used
+if [ -r "$SD" ] && [ ! -e /run/rp4-wpa-nosd ]; then
+	echo "rp4-wpa-start: adding networks from $SD (read-only)"
+	touch /run/rp4-wpa-sd-used
+	exec /usr/sbin/wpa_supplicant -c"$C" -i"$IF" -Dnl80211 -I"$SD"
+fi
+[ -e /run/rp4-wpa-nosd ] && echo "rp4-wpa-start: $SD skipped (/run/rp4-wpa-nosd)"
+exec /usr/sbin/wpa_supplicant -c"$C" -i"$IF" -Dnl80211

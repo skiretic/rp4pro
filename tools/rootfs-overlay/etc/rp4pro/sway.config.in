@@ -1,5 +1,10 @@
-# Generated into $XDG_RUNTIME_DIR by rp4-kiosk (@TRANSFORM@ substituted).
+# Generated into $XDG_RUNTIME_DIR by rp4-kiosk (@TRANSFORM@, @TOUCH_MATRIX@ substituted).
 output * transform @TRANSFORM@
+# Touchscreen (Hynitron cst3xx, panel-native portrait coordinates): map it to the
+# panel and rotate it like the output (rp4-kiosk derives the matrix from the transform).
+# Needs sway's libinput backend (rp4-kiosk SWAY_LIBINPUT=1, the default).
+input type:touch map_to_output DSI-1
+input type:touch calibration_matrix @TOUCH_MATRIX@
 xwayland disable
 output * bg #000000 solid_color
 default_border none

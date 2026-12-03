@@ -362,3 +362,29 @@ Not done / next:
 4. If the image is built with MTK_COMBO=y somewhere: rebuild-check the =y path first.
 5. Unknowns to watch: pre-cal at wlan load (chopin failed it at boot); rmmod path (new);
    rfkill vs connsys power; conninfra.cfg left out.
+
+## 12. Image 17 result, country code and boot integration (rootfs v9, 2026-12-03, offline)
+
+Device result on image 17 + v8 (by hand, LOG 2026-12-03): the sec. 10 sequence works (pre-cal ok, fw ret=0,
+wlan0/wlan1/p2p0/ap0, WPA2 2.4 GHz connect, udhcpc lease; BT hci0 + scan). Open: regdomain stuck at 00 (5 GHz only
+5220 MHz seen, owner's 5 GHz AP invisible; `iw reg set US` no effect), networkd left wlan0 unmanaged.
+
+| # | tag | finding | source |
+|---|---|---|---|
+| WB1 | OBS | cfg80211 is built in (CONFIG_CFG80211=y, REQUIRE_SIGNED_REGDB, USE_KERNEL_REGDB_KEYS: sforshee + wens). At 1.55 s it requests regulatory.db from the initramfs (absent): "Direct firmware load for regulatory.db failed with error -2", "failed to load regulatory.db" -> regdb = ERR_PTR(-ENODATA) | run17/klog-T10.1.txt; net/wireless/reg.c regdb_fw_cb |
+| WB2 | OBS | query_regdb_file() never retries once regdb is set (`if (regdb) return query_regdb()` -> PTR_ERR), so every later user hint (`iw reg set US`) finds no rules and is dropped before any wiphy notifier runs. Only NL80211_CMD_RELOAD_REGDB (`iw reg reload`, reg_reload_regdb) reloads | net/wireless/reg.c:971-1075 |
+| WB3 | OBS | Debian's default alternative is regulatory.db-debian signed by CN=benh@debian.org: does NOT verify against the kernel's keys; regulatory.db.p7s-upstream (CN=wens) verifies (`openssl cms -verify` with wens.hex as signer cert: "CMS Verification successful"). So even a reload with v8's default db would fail | v8 /usr/lib/firmware, net/wireless/certs/wens.hex |
+| WB4 | OBS | The vendor driver does not use cfg80211's db anyway: CFG_SUPPORT_SINGLE_SKU=1 + SINGLE_SKU_LOCAL_DB=1 -> wiphy REGULATORY_CUSTOM_REG with its own rules (mgmt/reg_rule.c has "US"), CORE hints ignored, own state machine (INIT/WW_CORE/COUNTRY_USER/COUNTRY_DRIVER). Default = WW | include/config.h:1313; gl_cfg80211.c mtk_reg_notify, cfg80211_regd_set_wiphy; rlm_domain.c rlmDomainResetCtrlInfo |
+| WB5 | OBS | Driver-side country setters: (a) wifi.cfg key `Country` (request_firmware "wifi.cfg" in wlanGetConfig at wlanOnPreAdapterStart; applied by wlanCfgSetCountryCode in wlanOnWhenProbeSuccess -> rlmDomainOidSetCountry -> local DB -> mtk_reg_notify(SET_BY_DRIVER) -> mtk_apply_custom_regulatory + channel parse + rlmDomainSendCmd to fw; non-single-SKU fw path: u2CountryCode + rlmDomainSendCmd + wlanUpdateChannelTable); (b) /proc/net/wlan/country write -> wlanoidSetCountryCode (same paths); (c) user hint via cfg80211 (blocked by WB2). Read: /proc/net/wlan/country "Current Country Code: %d" (u32 LE alpha2: US = 0x5355 = 21333) | common/wlan_lib.c:8611, os/linux/gl_init.c:4515/4885, os/linux/gl_proc.c:933-999, common/wlan_oid.c:12228 |
+| WB6 | OBS | wifi.cfg format: one `Key Value` per line, space/tab/comma separators, `#` comments, buffer 2048 B, < 4000 chars; the cfg entries are also sent to fw as customer cfg (wlanFeatureToFw); stock has no wifi.cfg (fw tree sec. 3) | wlan_lib.c wlanCfgFindNextToken, wlanCfgParse (EASY_DEBUG variant), WLAN_CFG_FILE_BUF_SIZE |
+| WB7 | INF | Mixing is refused: after the DRIVER hint (wifi.cfg/proc) a USER hint (`iw reg set`, wpa_supplicant country=) is an invalid transition (rlmDomainStateTransition) -> "Transit to invalid state" + WARN_ON. So: never use `iw reg set` / `country=` with this driver | rlm_domain.c:7153-7210, gl_cfg80211.c:6068-6077 |
+| WB8 | UNK | networkd "unmanaged" cause on v8: systemd 257 only enters unmanaged for no matching .network, Unmanaged=yes, or udev ID_NET_MANAGED_BY != io.systemd.Network (networkd-link.c:1290-1374, 1711-1717); no v8 rule sets ID_NET_MANAGED_BY, networkd.conf is default, not test mode. The /run file used on the device was not captured. v9 ships a minimal Name=wlan0 file + udev ID_NET_MANAGED_BY=io.systemd.Network; test-18-v9.md B6 has the debug capture if it recurs | systemd v257 sources |
+
+Chosen (rootfs v9, handoff-rootfs.md): /lib/firmware/wifi.cfg `Country US` (persistent, applied by the driver at
+every Wi-Fi power-on, before wpa_supplicant), rp4-wireless reads /proc/net/wlan/country after wlan0 appears and writes
+COUNTRY there only if it differs (fallback b); regulatory.db alternative -> upstream + `iw reg reload` before the
+driver loads (cfg80211 consistency only; a reload after the wiphy exists would run restore_regulatory_settings over
+the custom channels, so it is done first). Unverified on device: whether the fw reports single SKU (path a1 vs a2),
+whether US opens ch 149-165 and the owner's AP, wifi.cfg customer-cfg side effects in fw.
+Boot integration: rp4-wireless.service (sec. 10 sequence, kill switch, never fatal), wpa_supplicant@wlan0 via udev,
+networkd 30-wlan0.network (metric 600; usb0 default route metric 2048), bluetooth.service after hci0.
