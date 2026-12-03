@@ -64,3 +64,4 @@ Newest last. Record anything that changes device state.
 - Started first-boot image build (agent).
 - Installed tio (Mac). Opened kernel tree in VSCodium. Started perf-modes RE agent. Device left in fastboot for first boot test.
 - Perf-modes RE (agent, offline) -> research/perf-modes.md; decompiled SystemUI/pservice/rp3launcher in decompiled/ (gitignored). Logged SD slot (H10-H11), perf modes (P1-P3).
+- First-boot image built (agent): /Volumes/rp4build/out-rp4pro/boot-rp4pro.img, kernel branch rp4pro-boot 353d8674d (local only). Header re-checked vs stock boot_a: only sizes/id differ. Docs research/first-boot.md, sources kernel/rp4pro-boot/.

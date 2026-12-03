@@ -1,0 +1,218 @@
+# RP4 Pro mainline first boot: what was built and why
+
+Date: 2026-12-02. Built in the OrbStack Debian VM. No device was touched (no adb,
+fastboot or mtk command was run). Tags as in the other reports: OBS = seen in a
+file (path:line / byte offset), DER = computed, INF = inference (with the check
+that confirms it), UNK = open.
+
+## 1. Outputs
+
+| What | Path |
+|---|---|
+| Boot image (header v2) | /Volumes/rp4build/out-rp4pro/boot-rp4pro.img (17995776 bytes, sha256 5468db16...cff52a) |
+| Kernel (gzip, FLG=0, no FNAME) | /Volumes/rp4build/out-rp4pro/Image.gz (16762143 bytes; Image 45619712) |
+| Board DTB (also embedded in the Image) | /Volumes/rp4build/out-rp4pro/mt6893-retroid-rp4pro.dtb (158002 bytes) |
+| Initramfs | /Volumes/rp4build/out-rp4pro/initramfs.cpio.gz (1017938 bytes; also built into the Image) |
+| Build tree | /Volumes/rp4build/out-rp4pro/obj (O= build dir) |
+| Text copies | /Volumes/external2/rp4pro/kernel/rp4pro-boot/ (DTS, disabled.dtsi, defconfig, initramfs init + list, format-patch of the commit, python tools) |
+
+Boot it (RAM only, nothing is flashed):
+
+    fastboot boot /Volumes/rp4build/out-rp4pro/boot-rp4pro.img
+
+## 2. Branch and commits
+
+Kernel tree /Volumes/rp4build/mt6891-linux, origin = MT6891-Mainline/linux (PUBLIC, not ours).
+Nothing was pushed. Branch rp4pro-boot has no upstream configured (git branch --unset-upstream).
+
+| Commit | What |
+|---|---|
+| 48783d25a | origin 7.3.4-mt6893-xiaomi-chopin (shallow fetch, depth 1) |
+| fa130c307 | cherry-pick of e1a2d9096 "Input: add Retroid Pocket 4 Pro gamepad driver (UART MCU)" |
+| 353d8674d | "arm64: mt6893: Retroid Pocket 4 Pro first-boot board tree and defconfig" |
+
+Committer: skiretic <skiretic@users.noreply.github.com>.
+
+## 3. Embedded-DTB hook (task 2): exactly what changed
+
+The M6891 tree replaces LK's FDT in setup_arch() with a tree linked into the Image
+(arch/arm64/kernel/setup.c, block after setup_machine_fdt(); OBS). setup.c is unchanged.
+
+- arch/arm64/Kconfig.platforms: new choice "MT6893 board tree embedded in the kernel
+  image": MT6893_EMBEDDED_DTB_CHOPIN (default) / MT6893_EMBEDDED_DTB_RP4PRO.
+  chopin_defconfig does not mention it, so chopin keeps building its own tree.
+- arch/arm64/kernel/chopin-dtb.S: `.incbin` picks rp4pro-board.dtb under
+  `#ifdef CONFIG_MT6893_EMBEDDED_DTB_RP4PRO`, else chopin-board.dtb. Symbol names
+  (_binary_chopin_board_dtb_start/end) are kept, so setup.c needs no change.
+- arch/arm64/kernel/Makefile: `board-dtb-$(CONFIG_...)` selects which dtb is a target
+  and a dependency of chopin-dtb.o.
+- arch/arm64/kernel/rp4pro-board.dts (new): `#include "../boot/dts/mediatek/mt6893-retroid-rp4pro.dts"`.
+- arch/arm64/boot/dts/mediatek/Makefile: also builds mt6893-retroid-rp4pro.dtb.
+- OBS: the built embedded dtb (obj/arch/arm64/kernel/rp4pro-board.dtb) is byte-identical to
+  the standalone mt6893-retroid-rp4pro.dtb (cmp).
+- Not tested: a chopin build after this change (the choice default keeps it on chopin; INF).
+
+Two chopin-only bring-up aids had to follow the board (they write fixed physical addresses):
+
+- arch/arm64/kernel/head.S: the pre-MMU "K00..K03" stripes painted 0x78e0c000 / 0x77a20000
+  (chopin framebuffers; plain System RAM on the RP4). With RP4PRO they paint 0x7eb90000
+  (green) and 0x7e3b0000 (red) with a 3072-byte stride. The log_store tag writes
+  (0x7ffbf000 ring, SRAM header 0x11df00) are unchanged: OBS same addresses on the RP4
+  (live.dts mblock-5-log_store 0x7ffbf000; LK /chosen log_store = <0xdf1100 ...> = 0x0011df00 LE).
+- drivers/misc/mtk-logstore-console.c: same retarget (FB_CAND0 0x7eb90000, FB_CAND1 0x7e3b0000,
+  stride 3072, region = mblock-18-framebuffer 0x7e3b0000+0xc4e000, mirror size 3072*1334).
+  The driver's existing 2 s mirror copies CAND0 into CAND1, so fbcon is visible whichever
+  buffer LK leaves scanning. Its "[mtk-fb]" lines read the OVL/RDMA address registers at
+  boot, which answers the live-buffer question in the log.
+
+## 4. Board DTS decisions (task 1)
+
+File: arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts (+ -disabled.dtsi).
+Base: mt6893.dtsi from the 7.3.4 branch. The dtsi is not standalone (OBS: compiling it alone
+fails on 12 labels: gic, clk26m, clk12m, extcon_usb, mmc_fixed_*, mt6360_pmu,
+mt_pmic_vmch_ldo_reg, u2port, ufs_fixed_vcc, vusb33, wifi_mem). The board file supplies
+gic/clocks/vusb33/tphy+u2port/wifi_mem (copied from chopin with chopin's phandle values),
+and drops the other references with /delete-property/ on nodes it disables.
+
+| Item | Decision | Source |
+|---|---|---|
+| model/compatible | "Retroid Pocket 4 Pro"; "retroid,rp4pro", "mediatek,mt6893" | task |
+| /memory | reg <0 0x40000000 2 0> (8 GiB). Informational: setup_machine_fdt() already took /memory from LK's tree before the swap | OBS live.dts:1357-1359; OBS expdb "orig_dram num: 0x2" (gap 1.1); OBS setup.c comment + fdt.c |
+| initrd | NOT in /chosen: a second early_init_dt_scan_chosen() would overwrite LK's linux,initrd-* (chopin's DTS hardcodes stale values) | OBS drivers/of/fdt.c:806-834; OBS live.dts chosen has initrd-start 0x51100000 |
+| reserved-memory | every fixed-address LK mblock region of the live stock tree, no-map exactly as LK set it | OBS live.dts:3454-3693 |
+| framebuffer region | mblock-18 0x7e3b0000+0xc4e000 made no-map (needed: arm64 refuses ioremap of mapped RAM) | OBS live.dts; chopin-usb.dtsi comment (simplefb -12 failure on chopin) |
+| extra LK regions | logo_db 0x7d3b0000+0x1000000 and display-others_logo_fb 0x7cfc0000+0x3f0000 reserved no-map | OBS expdb mblock_reserve-R lines; OBS proc_iomem.txt hole 0x7d3b0000-0x7e3affff |
+| dynamic pools | omitted (ssmr cma, ion, consys, wifi, gps, sspm/mcupm/adsp/scp share, dummy reads) | DER: every unexplained /proc/iomem hole matches one of their sizes (scp 0x320000 @0x8f000000, consys 0x450000 @0x8fb00000, sspm+mcupm 0xb10000 @0x9eff0000, wifi 0xf20000 @0xbc000000, gps 0x100000 @0xbdf00000, ion 0xc000 @0xbff74000) |
+| ramoops | LK's pstore region 0x48090000+0xe0000 stays no-map; ramoops attached from the cmdline with the STOCK layout (mem 0xe0000, record 0x1000, console 0x40000, ftrace 0x1000, pmsg 0x10000, ecc 0) so stock Android can parse it after a warm reboot. No collision: aee_debug_kinfo ends at 0x48090000, minirdump starts at 0x48170000 | OBS dmesg.txt:38,190 ("attached 0xe0000@0x48090000, ecc: 0/0"); stock 4.19 defaults record/ftrace = 4096 (INF from 4.19 ramoops.c) |
+| simple-framebuffer | reg 0x7eb90000 size 0x3e9000, 750x1334, stride 3072, "a8r8g8b8" | OBS expdb: every fastboot session logs "mt_disp_update: 0x7eb90000" and OVL "module 1 layer 0 addr=0x7eb90000 pitch=3072 fmt=eBGRA8888" (@133693454.., @133669022); normal boots switch to 0x7e3b0000 at mt_disp_show_boot_logo (@132195266, @132937328) |
+| why not 0x7e3b0000 (task said so) | the image is started with "fastboot boot", i.e. from fastboot mode; no log of a fastboot-boot exists, so which buffer is live at handoff is UNK. The logstore mirror covers 0x7e3b0000 too (2 s lag) | INF; confirm with the stripe colour or the [mtk-fb] lines |
+| alpha | OVL layers have aen=1, alpha=255 (per-pixel alpha on BGRA). simplefb sets alpha 0xff in its palette, so fbcon pixels are opaque | OBS expdb OVL lines; OBS drivers/video/fbdev/simplefb.c:62-66 |
+| top layer | OVL module 0 layer 1 (0x7e7a0000, pitch 3000) is also enabled in every session; INF it is transparent, since LK's fastboot text in 0x7eb90000 is visible | OBS expdb; INF |
+| keys | no gpio-keys: RP4 uses the same MTK keypad as chopin (kp@10010000, map 0x73/0x72, sw-pwrkey 0x74) plus MT6359 PWRKEY; both are in the dtsi and kept | OBS live.dts:8701-8719 vs mt6893.dtsi:2343; gap 1.7 |
+| uart0 | enabled, ttyS0 921600 (stock console); pads UNK | OBS proc_cmdline.txt |
+| uart1 + gamepad | &apuart1 okay, child `gamepad { compatible = "retroid,rp4pro-gamepad"; power-gpios = <&pio 22 GPIO_ACTIVE_HIGH>; }`; pins left as LK muxed them | OBS controller-re.md D2-D5, D8; panel-nt36672a.md 2 |
+| USB | chopin's approach unchanged: mtu3 usb@11201000 dr_mode otg + usb-role-switch, default peripheral, no vbus-supply, high-speed; tphy u2port with force-session-valid. Only change: phys = <&u2port PHY_TYPE_USB2> (the dtsi spells 3 as "&mt6360_pmu") | OBS mt6893.dtsi:6208-6261; chopin dts:2334-2355 |
+| disabled | UFS, mmc0, msdc1, wifi, SPMI (MT6315 CPU/GPU rails: slave ids not checked), SVS, CCI, all spi0-7 and i2c0-13 (no RP4 children yet), UFS PHY, SCPSYS power-controller (so no SPM power register is written), and the whole display/SMI/M4U/GCE/disp_pwm/mali block | -disabled.dtsi; list from tools/fdt_bindable.py |
+| still bound | clocks (topckgen/infracfg_ao/apmixed/...), pinctrl, toprgu watchdog (kept so a running LK watchdog is serviced; INF), pwrap + MT6359 (keys, RTC, accdet, auxadc), keypad, LVTS thermal, uart0/1, mtu3+xhci, tphy, simplefb, log_store | OBS bindable3.txt in out-rp4pro |
+
+## 5. Defconfig decisions (task 3)
+
+arch/arm64/configs/rp4pro_defconfig = chopin_defconfig edited in place + an appended RP4 block.
+
+- On: MT6893_EMBEDDED_DTB_RP4PRO, FB_SIMPLE, FRAMEBUFFER_CONSOLE (+ROTATION), VT, FONTS
+  (8x16, SUN12x22, TER16x32), PSTORE/PSTORE_RAM/PSTORE_CONSOLE/PSTORE_PMSG, SERIAL_DEV_BUS +
+  SERIAL_DEV_CTRL_TTYPORT, INPUT_JOYSTICK + JOYSTICK_RETROID_POCKET=y, USB_MTU3(+DUAL_ROLE),
+  USB_ROLE_SWITCH, USB_CONFIGFS=y (was m) + ACM + LIBCOMPOSITE, DEVTMPFS(+MOUNT),
+  BLK_DEV_INITRD, INITRAMFS_SOURCE (fallback copy of the initramfs inside the Image),
+  MTK_LOGSTORE_CONSOLE (kept from chopin), LOCALVERSION "-rp4pro".
+- Off: DRM_MEDIATEK/_V2 (+DP/HDMI), DRM_PANEL_K10A, DRM_SIMPLEDRM, MTK_MMSYS, MTK_MML,
+  MTK_IOMMU, (MTK_SMI then drops out), MTK_COMBO Wi-Fi, NT36xxx touch, WL2866D, FB_EFI,
+  HIBERNATION. Reason: nothing may reprogram or power down LK's display pipe.
+- CONFIG_CMDLINE (CMDLINE_FORCE=y; LK's cmdline is ignored, LK still reads bootopt from the header):
+
+      console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000
+      clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0
+      iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on
+      fbcon=rotate:0 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init
+      pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000
+      ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000
+      ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot1
+
+  earlycon has no baud on purpose: the 8250 early code then keeps LK's 921600 divisor instead
+  of recomputing it with a guessed uartclk (INF). tty0 is last, so /dev/console = the panel.
+  panic=0 keeps a panic on screen. SUN12x22 gives 62x60 characters (8x16 would be ~1.2 mm tall).
+
+## 6. Initramfs (task 4)
+
+Static Debian busybox 1.37.0 (busybox-static 1:1.37.0-6+b9) + /init, packed with the kernel's
+gen_init_cpio (includes /dev/console, /dev/null, /dev/tty1 nodes), gzip -9 -n.
+/init: mounts proc/sys/devtmpfs/devpts/configfs/pstore/debugfs/tmpfs; prints to tty1 and
+/dev/kmsg a banner, uname -a, /proc/cmdline, /proc/fb, MemTotal, online CPUs, pstore
+contents of the previous boot, key dmesg lines ([mtk-fb], simplefb, ramoops, gamepad, mtu3,
+udc), the N:/H: lines of /proc/bus/input/devices, then 5 s of raw events from the
+"Retroid Pocket Controller" event node (byte count + hexdump). Waits up to 10 s for a UDC,
+builds a configfs ACM gadget (1d6b:0104, serial "rp4pro-firstboot"), copies its report to
+/dev/pmsg0, writes an inittab and execs busybox init: shell on tty1 and a shell on ttyGS0
+(respawned). If the exec fails, it loops forever (PID 1 never exits).
+
+## 7. Header comparison (task 5)
+
+tools/compare_hdr.py stock = dumps/fw167/boot_a.bin, new = boot-rp4pro.img:
+
+| Field | Result |
+|---|---|
+| kernel_addr 0x40080000, ramdisk_addr 0x51100000, second_size 0, second_addr 0, tags_addr 0x47c80000, page_size 2048, header_version 2, os_version 12.0.0 / patch 2023-08 (raw 0x18000178), name "", cmdline "bootopt=64S3,32N2,64N2 buildvariant=userdebug", recovery_dtbo 0/0, header_size 1660, dtb_size 210272, dtb_addr 0x47c80000 | same |
+| dtb section bytes | IDENTICAL (copied from stock; DT-table container, 1 entry) |
+| kernel_size | differs (stock 11691309, new 16762143) - expected |
+| ramdisk_size | differs (stock 15306441, new 1017938) - expected |
+| id (SHA1 over the payloads) | differs - expected, follows the payloads |
+| kernel payload | gzip, FLG byte 0x00 (no FNAME), as LK requires |
+
+unpack_bootimg (Debian mkbootimg 34.0.5) reads the new image back with the same values.
+mkbootimg flags: --header_version 2 --base 0 --kernel_offset 0x40080000 --ramdisk_offset
+0x51100000 --second_offset 0 --tags_offset 0x47c80000 --dtb_offset 0x47c80000 --pagesize 2048
+--os_version 12.0.0 --os_patch_level 2023-08 --dtb <stock dtb section>.
+
+Image placement: header image_size 0x2c50000 -> ends at 0x42cd0000, below LK's FDT at
+0x47c80000 (DER).
+
+## 8. Expected on-screen behaviour
+
+1. Fastboot screen, then LK jumps (no new LK logo expected from "fastboot boot"; INF).
+2. Within a second: coloured stripes at the top of the panel, one 16-line band per early boot
+   stage (head.S K00-K03, then setup.c breadcrumbs). Green = 0x7eb90000 is live, red =
+   0x7e3b0000 is live. A solid blue top band = stuck in __enable_mmu.
+3. fbcon takes over (penguin logo row, then kernel log, SUN12x22 font). If the live buffer is
+   0x7e3b0000 the text appears through the mirror, refreshed every 2 s.
+4. The banner, input devices, 5 s gamepad window ("press buttons"), USB gadget status, then a
+   shell prompt "rp4pro#" on tty1 (no keyboard on the device; use the USB shell).
+5. Host side: a CDC ACM port appears (Linux /dev/ttyACM0, macOS /dev/cu.usbmodem*); open it at
+   any baud for a root shell.
+
+## 9. Recovery
+
+"fastboot boot" only loads the image into RAM; no partition is written. Any reboot returns
+to stock Android: `reboot` in a shell (USB or tty1), or hold power ~10 s (PMIC reset).
+Stock boot_a, dtbo_a and vbmeta are untouched.
+
+## 10. If the screen stays at the LK/fastboot picture or goes black
+
+Read-back order (all from rooted stock Android after the next boot, read-only):
+
+1. Warm reboot is best (`reboot` from the USB shell, or a kernel panic -> panic=0 waits, so
+   then hold power). Pstore survives a warm reset; a long power-press is a PMIC reset that may
+   or may not keep DRAM (UNK).
+2. Boot stock Android, then as root:
+   `ls -l /sys/fs/pstore/` and `cat /sys/fs/pstore/console-ramoops-0` (our kernel log, same
+   layout as stock), `cat /sys/fs/pstore/pmsg-ramoops-0` (the init report), dmesg-ramoops-*
+   (panic records). Stock attaches ramoops at the same address with the same sizes (OBS
+   dmesg.txt:190), so it should parse our records. Copy them off before the next boot.
+3. If pstore is empty (death before ramoops probes): the log_store ring. MT6891's
+   mtk-logstore-console mirrors every printk into 0x7ffbf000 (+0x800 low window, +0x20000 high
+   window) and head.S drops "K00".."K03" tags there; LK relays the ring into the expdb
+   partition on the next boot. Dump expdb as root (`dd if=/dev/block/by-name/expdb
+   of=/sdcard/expdb.img`) and search it for "K00", "[BC " and "rp4pro".
+4. Stripe reading without any log: no stripes at all = died before head.S (LK refused the image
+   or decompression failed; check the LK log in expdb for "decompress kernel image fail" or
+   "dtb_overlay fail"); stripes but no text = fbcon not on the live buffer or simplefb failed
+   (look for "[mtk-fb]" and "simple-framebuffer" in the logs); blue band = MMU enable stuck.
+5. Screen goes black after the stripes: something powered the display down. Look in the log for
+   a driver touching disp/SMI/power domains, and for pd_ignore_unused/clk_ignore_unused in
+   the printed command line.
+
+## 11. Open risks
+
+- Live buffer at handoff from "fastboot boot": 0x7eb90000 (INF) vs 0x7e3b0000; mirrored both
+  ways round, stripe colour tells. Stride 3072 is OBS for both buffers; 3000 belongs to
+  0x7e7a0000 (top layer, INF transparent).
+- Memory map: reserved list = live LK tree; dynamic vendor pools left to the allocator.
+  If LK's own logo/aux buffers outside mblock-18 are read by a still-running block, pages
+  could be reused (INF low; logo_db/others are reserved anyway).
+- LK dtbo application: boot.img keeps the stock DT-table dtb section byte for byte, so LK
+  should apply dtbo_a as on every stock boot (OBS chopin behaviour, BOOT-CHAIN.md). If LK
+  prints "dtb_overlay fail" the image is refused before the kernel runs.
+- earlycon/ttyS0 output is unobservable (UART0 pads UNK).
+- MT6359 regulators and LVTS thermal are bound; CPU DVFS is not (SPMI off), so CPUs stay at
+  LK's OPP and the fan is not driven: keep the session short.
+- The gamepad driver power-cycles the MCU (GPIO22 requested low, then high) at probe.
+- head.S still writes the log_store SRAM header at 0x11df00 as on chopin (same SoC, INF safe).
