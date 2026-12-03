@@ -189,3 +189,37 @@ Expected in 8a2 dmesg (INF until run): mediatek-drm bind during initcalls (< 2 s
 "Console: switching to colour frame buffer device" on mediatekdrmfb; /dev/dri/card0, fb0,
 `cat /sys/class/drm/card0-DSI-1/modes` = 750x1334. UNK: v2 behaviour on the first commit (R5 path
 re-mux, R10 rate) - bind was never reached before.
+
+## 9. Run 12: "swiotlb buffer is full" from mediatek-drm (M23)
+
+Written 2026-12-02, no device commands. Worktree /Volumes/rp4build/wt-dma, branch `rp4pro-dma`
+on rp4pro-boot 67ebb1be5 (image 12). Patch: kernel/display/0008.
+
+| # | Tag | Finding | Source |
+|---|---|---|---|
+| S1 | OBS | Forced cmdline has `swiotlb=0` (since the first-boot defconfig 353d8674d) and `iommu.passthrough=1`; CONFIG_MTK_IOMMU is off | rp4pro_defconfig:90; obj-drm-gpu-audio/.config |
+| S2 | DER | `swiotlb=0` -> default_nslabs 0, rounded up to IO_TLB_SEGSIZE x nareas = 128 x 8 = 1024 slots (2 MiB) = the logged "total 1024". One bounce is capped at 128 slots (256 KiB), so a 2 MiB segment can NEVER be bounced, whatever the pool size | kernel/dma/swiotlb.c:252-286, 130-139; include/linux/swiotlb.h:25,31 |
+| S3 | OBS | The logging device is mediatek-drm.7.auto = drm->dev, the platform device mmsys creates (no OF node, default 32-bit mask). v2 uses drm_gem_prime_import, so PRIME attachments are made on drm->dev; allocations and scanout use private->dma_dev (OVL) | v2/mtk_drm_drv.c:4653-4671, 4985 |
+| S4 | OBS | DRAM is 8 GiB at 0x4000_0000-0x2_3fff_ffff (LK /memory) | mt6893-retroid-rp4pro.dts:80-84 |
+| S5 | DER | So every imported page above 4 GiB fails dma_capable() on drm->dev and goes to swiotlb_map(); 2 MiB segments (panfrost shmem pages that happen to be contiguous) fail -> "swiotlb buffer is full", the import fails. The ~4-5 s period is the dev_warn_ratelimited window, not the event rate (INF: likely every direct-scanout attempt) | kernel/dma/direct.c:668-722; swiotlb.c:1589-1594 |
+| S6 | INF | Importer = sway/wlroots trying client (RetroArch) buffers from panfrost for direct scanout. Its own swapchain is mediatek dumb BOs via Mesa kmsro (driver name "mediatek"), a self-import that never maps | v2 DRIVER_NAME; display works on 12 |
+| S7 | OBS | The OVL data for mt6873/mt6885 has is_support_34bits = false: only 32 address bits are programmed (ADDR_MSB unused), no M4U -> scanout must be one physically contiguous range below 4 GiB | v2/mtk_disp_ovl.c:3803-3915, 1405-1455 |
+| S8 | OBS | mtk_gem_prime_import_sg_table's contiguity check is compiled out (IF_ZERO); it takes sg_dma_address(first) as the scanout address | v2/mtk_drm_gem.c:470-516 |
+| S9 | DER | Hence enlarging swiotlb is WRONG for this: 2 MiB still fails (S2), and smaller segments would bounce "successfully" and the OVL would scan out a stale, scattered bounce copy (S8). The failure today is the safe outcome, just noisy and wasteful | S2, S7, S8 |
+
+Fix (0641c0219, kernel/display/0008):
+- drm->dev gets a 64-bit streaming mask (it does no DMA itself; coherent mask untouched), so PRIME
+  imports map 1:1 and never touch swiotlb.
+- mtk_gem_prime_import_sg_table() refuses (-EINVAL) a buffer that is not one contiguous DMA range
+  inside min(dma mask, bus limit) of private->dma_dev (the OVL, 32-bit). One
+  "PRIME import refused" info line on the first refusal; the rest under drm.debug=0x8.
+- Net effect: same composition fallback as now, no swiotlb attempt/noise; a contiguous low buffer
+  (e.g. CMA-backed) can be scanned out directly and correctly.
+- swiotlb=0 stays: no other device logged swiotlb use on 12 (check with tools/dma-gpu-diag.sh).
+  If a 32-bit-mask device (SD/USB/UFS) ever needs bouncing, raise it (e.g. swiotlb=16384 = 32 MiB);
+  that is unrelated to DRM.
+
+Not done (larger): real M4U (mtk_iommu for MT6893 + larb/SMI) would allow scattered buffers.
+
+Expected on 13 (INF until run): no "swiotlb buffer is full"; at most one "PRIME import refused"
+line under sway + RetroArch; display and game unchanged. Diagnostic: `sh tools/dma-gpu-diag.sh`.

@@ -1,0 +1,130 @@
+From 0641c021941043732f09ff05922b77c5a04398b9 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 23:11:13 -0500
+Subject: [PATCH] drm/mediatek_v2: rp4pro: map PRIME imports 1:1, refuse
+ unscannable buffers
+
+Image 12 logged "mediatek-drm mediatek-drm.7.auto: swiotlb buffer is full
+(sz: 2097152 bytes), total 1024 (slots)" every few seconds under sway:
+wlroots tries to import client (panfrost shmem) buffers into the KMS
+device for direct scanout.  The attachment device is drm->dev, the
+mmsys-created platform device with the default 32-bit mask, while DRAM
+reaches 0x2_4000_0000, so dma-direct bounced every page above 4 GiB
+through swiotlb.  With swiotlb=0 the pool is 1024 slots (2 MiB) and one
+mapping cannot exceed 128 slots (256 KiB), so 2 MiB segments always fail;
+smaller ones would have "succeeded" and handed the OVL a stale, scattered
+bounce copy (the contiguity check in the import was compiled out).
+
+drm->dev does no DMA of its own (allocations and scanout go through
+private->dma_dev, the OVL), so give it a 64-bit streaming mask and map
+imports 1:1.  mtk_gem_prime_import_sg_table() now refuses a buffer that
+is not one contiguous DMA range inside the scanout device's mask (OVL on
+MT6873/MT6885 data programs 32 address bits, no M4U here); the
+compositor then composites that buffer as before, without the swiotlb
+noise and without a bounce attempt per frame.  One info line on the first
+refusal, the rest under drm.debug=0x8.
+---
+ .../drm/mediatek/mediatek_v2/mtk_drm_drv.c    | 13 +++++
+ .../drm/mediatek/mediatek_v2/mtk_drm_gem.c    | 49 +++++++++++++++++++
+ 2 files changed, 62 insertions(+)
+
+diff --git a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_drv.c b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_drv.c
+index a38e9e2d4..dc07c5318 100644
+--- a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_drv.c
++++ b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_drv.c
+@@ -4670,6 +4670,19 @@ static int mtk_drm_kms_init(struct drm_device *drm)
+ 
+ 	dma_set_max_seg_size(dma_dev, (unsigned int)DMA_BIT_MASK(32));
+ 
++	/*
++	 * drm->dev (the mmsys-created mediatek-drm.N.auto device) only serves
++	 * as the PRIME attachment device; allocations and scanout use
++	 * private->dma_dev.  With its default 32-bit mask, dma-direct tried
++	 * to bounce every imported buffer above 4 GiB through swiotlb, which
++	 * fails for 2 MiB segments ("swiotlb buffer is full") and would hand
++	 * the display a stale copy for small ones.  Map imports 1:1 and let
++	 * mtk_gem_prime_import_sg_table() check the scanout reach instead.
++	 */
++	ret = dma_set_mask(dma_dev, DMA_BIT_MASK(64));
++	if (ret)
++		dev_warn(dma_dev, "64-bit PRIME mapping mask: %d\n", ret);
++
+ 	/*
+ 	 * We don't use the drm_irq_install() helpers provided by the DRM
+ 	 * core, so we need to set this manually in order to allow the
+diff --git a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_gem.c b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_gem.c
+index 96d3aa494..2a885a31f 100644
+--- a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_gem.c
++++ b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_gem.c
+@@ -10,6 +10,7 @@
+ #include <drm/mediatek_drm.h>
+ #include <linux/iommu.h>
+ #include <drm/drm_prime.h>
++#include <drm/drm_print.h>
+ #include <linux/kmemleak.h>
+ 
+ #include "mtk_drm_drv.h"
+@@ -461,12 +462,60 @@ struct sg_table *mtk_gem_prime_get_sg_table(struct drm_gem_object *obj)
+ 	return sgt;
+ }
+ 
++/*
++ * Without the M4U the display engines scan out one physically contiguous
++ * range that their address registers can reach (the MT6873/MT6885 OVL data
++ * programs 32 address bits).  PRIME buffers are mapped on drm->dev, which
++ * does no DMA itself and carries a 64-bit mask so that dma-direct never
++ * bounces them through swiotlb (a bounced copy would be a stale snapshot,
++ * and a 2 MiB segment cannot be bounced at all).  Check here that the
++ * mapping is something the scanout device (priv->dma_dev) can really read;
++ * otherwise refuse, and the compositor composites the buffer instead.
++ */
++static bool mtk_gem_prime_sgt_scanout_ok(struct drm_device *dev,
++					 struct sg_table *sg, size_t size)
++{
++	struct mtk_drm_private *priv = dev->dev_private;
++	struct device *dma_dev = priv && priv->dma_dev ? priv->dma_dev : dev->dev;
++	u64 limit = min_not_zero(dma_get_mask(dma_dev), dma_dev->bus_dma_limit);
++	struct scatterlist *s;
++	dma_addr_t start, expected;
++	unsigned int i;
++
++	if (!sg || !sg->nents)
++		return false;
++
++	start = expected = sg_dma_address(sg->sgl);
++	for_each_sgtable_dma_sg(sg, s, i) {
++		if (sg_dma_address(s) != expected) {
++			drm_dbg_prime(dev, "import: not contiguous at seg %u (%u segs)\n",
++				      i, sg->nents);
++			return false;
++		}
++		expected = sg_dma_address(s) + sg_dma_len(s);
++	}
++
++	if (expected - start < size || start + size - 1 > limit) {
++		drm_dbg_prime(dev, "import: 0x%llx+0x%zx beyond scanout mask 0x%llx\n",
++			      (u64)start, size, limit);
++		return false;
++	}
++
++	return true;
++}
++
+ struct drm_gem_object *
+ mtk_gem_prime_import_sg_table(struct drm_device *dev,
+ 			      struct dma_buf_attachment *attach,
+ 			      struct sg_table *sg)
+ {
+ 	struct mtk_drm_gem_obj *mtk_gem;
++
++	if (!mtk_gem_prime_sgt_scanout_ok(dev, sg, attach->dmabuf->size)) {
++		dev_info_once(dev->dev,
++			      "PRIME import refused: buffer not contiguous or out of scanout reach (further refusals: drm.debug=0x8)\n");
++		return ERR_PTR(-EINVAL);
++	}
+ #ifdef IF_ZERO
+ 	int ret;
+ 	struct scatterlist *s;
+-- 
+2.56.1
+

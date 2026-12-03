@@ -327,3 +327,33 @@ reboot, next image raises that row +12.5 mV. Stock-mode mapping on mainline (min
 Stock MT6893-SKU rows 848-886 MHz need vgpu 762.5-800 mV and vsram = vgpu: add the rows and
 raise 7_vbuck1 and vsram_others regulator-max-microvolt (buck hardware ceiling 1.19375 V, vendor
 VGPU_MAX_VOLT; vsram_others 1.29375 V); not done, new ground for this SKU (G26).
+
+## 8. Run 12 job timeout (js=1, status 0x8) - analysis
+
+Written 2026-12-02, no device commands. Branch `rp4pro-dma` (wt-dma) on 67ebb1be5.
+Patch: kernel/gpu/0007 (diagnostics only). The full dmesg line of run 12 was not captured
+(only js/config/status/js_state were relayed); int_rawstat, fault, addr, jc are needed.
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| G33 | DER | config 0x7b01 = AS 1, thread pri 8, start+end flush clean/invalidate, flush reduction: a normal userspace job. js 1 = vertex/tiler/compute slot | panfrost_job.c (cfg), panfrost_regs.h |
+| G34 | DER | JS_STATUS 0x08 = ACTIVE: the job was still running 500 ms (JOB_TIMEOUT_MS) after it reached the hardware. Not a missed IRQ that synchronize_irq could catch (no "unexpectedly high interrupt latency") | panfrost_job.c:26, 768-790 |
+| G35 | OBS | js_state in that line is JOB_INT_JS_STATE, latched at the last JOB_INT_CLEAR (driver comment), not the live slot state; its 0x0 says nothing about the hang | panfrost_job.c:552-566 |
+| G36 | DER | "BO has no sgt" = a growable heap BO (tiler heap keeps pages in bo->sgts): consistent with a tiler job on js 1. The devcoredump is still written (registers + other BOs) | panfrost_dump.c:196-240 |
+| G37 | DER | Not caused by M23: the mediatek-drm swiotlb failure is a failed wlroots import on another device; it never creates a panfrost job. Implicit fences from mediatek BOs are waited on by drm_sched BEFORE submission, and the 500 ms timer only runs after run_job | display-bringup.md S5/S6; drm_sched |
+| G38 | DER | Not the timeout length: an N64 frame is ~16 ms; 500 ms is 30x that at 350 MHz | M27 |
+| G39 | OBS | No power domains on mali (num_pm_domains 0, MFG MTCMOS held on by chopin hooks + pd_ignore_unused); runtime suspend after 50 ms idle only powers cores off by GPU register and soft-resets on resume (panfrost_device_reset), like the probe workaround for the "first job never runs" issue | panfrost_drv.c:1145-1150, 1002; panfrost_device.c:603-611, 764-820 |
+| G40 | INF | Candidates, unranked: (a) MMU stall on a heap-grow fault (would normally log "Unhandled page fault" or a fault in the line), (b) the first-job-after-reset JM quirk seen at probe recurring after a runtime resume (rare during a game: frames < 50 ms apart), (c) the page-table format: MT6893 uses legacy ARM_MALI_LPAE, while upstream forces AARCH64_4K on the other Valhall MediaTek parts (mt8188/mt8192/mt8370 have GPU_QUIRK_FORCE_AARCH64_PGTABLE, G77 has HW_FEATURE_AARCH64_MMU), (d) a genuine Mesa/G77 shader hang | panfrost_mmu.c:786-795; panfrost_drv.c:1142-1168 |
+
+Diagnostics added (60ea7f209, kernel/gpu/0007): on a timeout a second line
+`timeout state: gpu_status shader_ready tiler_ready l2_ready shader_pwrtrans mmu_rawstat as
+as_status as_faultstatus clk rpm_usage` (live values). Reading it:
+- shader_ready/l2_ready 0 or shader_pwrtrans != 0 -> power (b-like or MFG); as_faultstatus != 0 or
+  mmu_rawstat bit for the AS -> MMU (a); everything ready, no fault, clk 350 MHz -> (c)/(d).
+- The dump line now names the BO as heap/unpopulated at info level.
+- Grab /sys/class/devcoredump/devcd*/data right after (tools/dma-gpu-diag.sh saves it); Mesa
+  src/panfrost/tools/panfrostdump decodes it.
+
+Next if it recurs: a test image with GPU_QUIRK_FORCE_AARCH64_PGTABLE in mediatek_mt6893_data
+(one line) for (c); `echo -1 > .../13000000.mali/power/autosuspend_delay_ms` at runtime rules
+(b) in or out without a new kernel. No fix is claimed for the timeout yet (one event in 12).
