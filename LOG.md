@@ -97,3 +97,4 @@ Newest last. Record anything that changes device state.
 - Owner: NES game runs in RetroArch (nestopia, software render) on mainline netroot Debian.
 - 20:14 Run 7: devmem reboot-to-fastboot from Debian -> flash boot_a boot-rp4pro-7.img (f44151a5...), reboot.
 - 20:23 MT6360 (i2c0 0x34) charger: AICR 0x13 0x22->0x72 (500->1500 mA), ICHG 0x17 0x10->0x38 (500->1500 mA), owner go.
+- Fanned out more (owner OK): agents for CPU DVFS+fan+thermal (wt-cpufreq), touchscreen CST3xx (wt-touch), audio (wt-audio), Wi-Fi/BT research (wt-wifi). Running: image 8a/8b/8c builder, Debian v2, UFS prep.
