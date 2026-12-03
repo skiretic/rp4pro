@@ -1,0 +1,207 @@
+From 0c716dbe10f8d6ce5c27003ae3e1fb90f3155ed6 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 11:04:01 -0500
+Subject: [PATCH 09/11] drm/panfrost: rp4pro: stop the reset storm when the GPU
+ bus is stuck
+
+Run 13 (second PPSSPP hang, 553 MHz cap) ended in a loop of 'AS_ACTIVE
+bit stuck' and 'gpu soft reset timed out, attempting hard reset' every
+100-200 ms for minutes, after which the console died.  A soft reset that
+times out means the GPU cannot drain its AXI transactions; the hard
+reset does not touch the MFG/AXI side either, so nothing recovers, and
+each MMU command then busy-waits 100 ms in atomic context under as_lock.
+
+Count consecutive soft reset timeouts.  At the first one, and at the
+first AS_ACTIVE stuck, log one snapshot of the GPU, AS, job slot and
+MFG wrapper registers.  After three in a row mark the device wedged:
+further resets are not scheduled, MMU waits return -EIO at once and
+new jobs fail with -EIO, so the system stays usable for log capture
+until a reboot.
+---
+ drivers/gpu/drm/panfrost/panfrost_device.c | 44 ++++++++++++++++++++++
+ drivers/gpu/drm/panfrost/panfrost_device.h | 11 ++++++
+ drivers/gpu/drm/panfrost/panfrost_gpu.c    | 15 +++++++-
+ drivers/gpu/drm/panfrost/panfrost_job.c    |  3 ++
+ drivers/gpu/drm/panfrost/panfrost_mmu.c    | 14 ++++++-
+ 5 files changed, 85 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
+index e7ca0e5d1..1b467bfac 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_device.c
++++ b/drivers/gpu/drm/panfrost/panfrost_device.c
+@@ -21,6 +21,7 @@
+ #include "panfrost_job.h"
+ #include "panfrost_mmu.h"
+ #include "panfrost_perfcnt.h"
++#include "panfrost_regs.h"
+ 
+ static int panfrost_reset_init(struct panfrost_device *pfdev)
+ {
+@@ -466,6 +467,48 @@ static int chopin_gpu_rails_on(struct device *dev)
+  * "mediatek,mt6893-mfgcfg".  The "bus" clock (the g3d_config gate) is
+  * already enabled by panfrost_clk_init() when this runs.
+  */
++static void __iomem *chopin_mfg;
++
++/*
++ * rp4pro diagnostics: one snapshot of the GPU, MMU and MFG wrapper state when
++ * resets stop working.  All reads; the GPU block is powered (MTCMOS held on).
++ */
++void panfrost_device_dump_wedge_state(struct panfrost_device *pfdev,
++				      const char *why)
++{
++	struct device *dev = pfdev->base.dev;
++	u32 as_present = pfdev->features.as_present;
++	int i;
++
++	dev_err(dev, "wedge state (%s): gpu_status=0x%x gpu_rawstat=0x%x gpu_fault=0x%x l2_ready=0x%x l2_trans=0x%x shader_ready=0x%x shader_trans=0x%x tiler_ready=0x%x mmu_rawstat=0x%x job_rawstat=0x%x js_state=0x%x\n",
++		why, gpu_read(pfdev, GPU_STATUS), gpu_read(pfdev, GPU_INT_RAWSTAT),
++		gpu_read(pfdev, GPU_FAULT_STATUS),
++		gpu_read(pfdev, L2_READY_LO), gpu_read(pfdev, L2_PWRTRANS_LO),
++		gpu_read(pfdev, SHADER_READY_LO), gpu_read(pfdev, SHADER_PWRTRANS_LO),
++		gpu_read(pfdev, TILER_READY_LO), gpu_read(pfdev, MMU_INT_RAWSTAT),
++		gpu_read(pfdev, JOB_INT_RAWSTAT), gpu_read(pfdev, JOB_INT_JS_STATE));
++	for (i = 0; i < 8; i++) {
++		if (!(as_present & BIT(i)))
++			continue;
++		dev_err(dev, "wedge state: AS%d status=0x%x faultstatus=0x%x faultaddr=0x%08x%08x transcfg=0x%x\n",
++			i, gpu_read(pfdev, AS_STATUS(i)), gpu_read(pfdev, AS_FAULTSTATUS(i)),
++			gpu_read(pfdev, AS_FAULTADDRESS_HI(i)),
++			gpu_read(pfdev, AS_FAULTADDRESS_LO(i)),
++			gpu_read(pfdev, AS_TRANSCFG_LO(i)));
++	}
++	for (i = 0; i < 3; i++)
++		dev_err(dev, "wedge state: JS%d status=0x%x head=0x%x command=0x%x\n", i,
++			gpu_read(pfdev, JS_STATUS(i)), gpu_read(pfdev, JS_HEAD_LO(i)),
++			gpu_read(pfdev, JS_COMMAND(i)));
++	if (chopin_mfg)
++		dev_err(dev, "wedge state: MFG cg_con=0x%x async_con=0x%x async_con1=0x%x async_con3=0x%x global_con=0x%x qchannel_con=0x%x\n",
++			readl(chopin_mfg + 0x0000), readl(chopin_mfg + 0x0020),
++			readl(chopin_mfg + 0x0024), readl(chopin_mfg + 0x002c),
++			readl(chopin_mfg + 0x00b0), readl(chopin_mfg + 0x00b4));
++	if (pfdev->clock)
++		dev_err(dev, "wedge state: core clk %lu Hz\n", clk_get_rate(pfdev->clock));
++}
++
+ static void chopin_mfg_axi_config(struct device *dev)
+ {
+ 	struct device_node *np;
+@@ -489,6 +532,7 @@ static void chopin_mfg_axi_config(struct device *dev)
+ 		dev_warn(dev, "chopin: cannot map MFG config\n");
+ 		return;
+ 	}
++	chopin_mfg = mfg;
+ 
+ 	/* MFG_ASYNC_CON: MEM0/1 master+slave clock gating. */
+ 	val = readl(mfg + 0x0020);
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.h b/drivers/gpu/drm/panfrost/panfrost_device.h
+index 60b3e284d..2231bb944 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_device.h
++++ b/drivers/gpu/drm/panfrost/panfrost_device.h
+@@ -167,8 +167,14 @@ struct panfrost_device {
+ 		struct workqueue_struct *wq;
+ 		struct work_struct work;
+ 		atomic_t pending;
++		/* rp4pro: consecutive resets whose soft reset timed out */
++		atomic_t failed;
+ 	} reset;
+ 
++	/* rp4pro: set when resets stop recovering the GPU (bus stuck);
++	 * jobs are failed and MMU waits skipped until the module reloads. */
++	bool wedged;
++
+ 	struct mutex shrinker_lock;
+ 	struct list_head shrinker_list;
+ 	struct shrinker *shrinker;
+@@ -345,9 +351,14 @@ const char *panfrost_exception_name(u32 exception_code);
+ bool panfrost_exception_needs_reset(const struct panfrost_device *pfdev,
+ 				    u32 exception_code);
+ 
++void panfrost_device_dump_wedge_state(struct panfrost_device *pfdev,
++				      const char *why);
++
+ static inline void
+ panfrost_device_schedule_reset(struct panfrost_device *pfdev)
+ {
++	if (READ_ONCE(pfdev->wedged))
++		return;
+ 	atomic_set(&pfdev->reset.pending, 1);
+ 	queue_work(pfdev->reset.wq, &pfdev->reset.work);
+ }
+diff --git a/drivers/gpu/drm/panfrost/panfrost_gpu.c b/drivers/gpu/drm/panfrost/panfrost_gpu.c
+index 29aa7f814..949713ed8 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_gpu.c
++++ b/drivers/gpu/drm/panfrost/panfrost_gpu.c
+@@ -73,8 +73,21 @@ int panfrost_gpu_soft_reset(struct panfrost_device *pfdev)
+ 	ret = readl_relaxed_poll_timeout(pfdev->iomem + GPU_INT_RAWSTAT,
+ 		val, val & GPU_IRQ_RESET_COMPLETED, 10, 10000);
+ 
++	if (!ret)
++		atomic_set(&pfdev->reset.failed, 0);
++
+ 	if (ret) {
+-		dev_err(pfdev->base.dev, "gpu soft reset timed out, attempting hard reset\n");
++		int n = atomic_inc_return(&pfdev->reset.failed);
++
++		dev_err(pfdev->base.dev, "gpu soft reset timed out (%d in a row), attempting hard reset\n", n);
++		if (n == 1)
++			panfrost_device_dump_wedge_state(pfdev, "first soft reset timeout");
++		if (n >= 3 && !pfdev->wedged) {
++			panfrost_device_dump_wedge_state(pfdev, "3 soft reset timeouts in a row");
++			WRITE_ONCE(pfdev->wedged, true);
++			dev_err(pfdev->base.dev,
++				"GPU WEDGED: AXI side does not drain, failing all GPU work until reboot\n");
++		}
+ 
+ 		gpu_write(pfdev, GPU_CMD, GPU_CMD_HARD_RESET);
+ 		ret = readl_relaxed_poll_timeout(pfdev->iomem + GPU_INT_RAWSTAT, val,
+diff --git a/drivers/gpu/drm/panfrost/panfrost_job.c b/drivers/gpu/drm/panfrost/panfrost_job.c
+index f880d2c28..25cfbee86 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_job.c
++++ b/drivers/gpu/drm/panfrost/panfrost_job.c
+@@ -405,6 +405,9 @@ static struct dma_fence *panfrost_job_run(struct drm_sched_job *sched_job)
+ 	if (job->ctx->destroyed)
+ 		return ERR_PTR(-ECANCELED);
+ 
++	if (unlikely(READ_ONCE(pfdev->wedged)))
++		return ERR_PTR(-EIO);
++
+ 	if (unlikely(job->base.s_fence->finished.error))
+ 		return NULL;
+ 
+diff --git a/drivers/gpu/drm/panfrost/panfrost_mmu.c b/drivers/gpu/drm/panfrost/panfrost_mmu.c
+index cf57c020f..7c3f85650 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_mmu.c
++++ b/drivers/gpu/drm/panfrost/panfrost_mmu.c
+@@ -83,15 +83,27 @@ static int wait_ready(struct panfrost_device *pfdev, u32 as_nr)
+ 	int ret;
+ 	u32 val;
+ 
++	/* rp4pro: once wedged, do not spin 100 ms per MMU command under
++	 * as_lock (the storm of those starved the CPUs in run 13). */
++	if (READ_ONCE(pfdev->wedged))
++		return -EIO;
++
+ 	/* Wait for the MMU status to indicate there is no active command, in
+ 	 * case one is pending. */
+ 	ret = readl_relaxed_poll_timeout_atomic(pfdev->iomem + AS_STATUS(as_nr),
+ 		val, !(val & AS_STATUS_AS_ACTIVE), 10, 100000);
+ 
+ 	if (ret) {
++		static bool dumped;
++
+ 		/* The GPU hung, let's trigger a reset */
+ 		panfrost_device_schedule_reset(pfdev);
+-		dev_err(pfdev->base.dev, "AS_ACTIVE bit stuck\n");
++		dev_err(pfdev->base.dev, "AS_ACTIVE bit stuck (AS%u status 0x%x)\n",
++			as_nr, val);
++		if (!dumped) {
++			dumped = true;
++			panfrost_device_dump_wedge_state(pfdev, "first AS_ACTIVE stuck");
++		}
+ 	}
+ 
+ 	return ret;
+-- 
+2.56.1
+

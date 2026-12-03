@@ -389,3 +389,46 @@ BEFORE flashing 14: read /sys/fs/pstore of the old image (ecc=16 discards the ec
 (read-only checks, then a sysrq-c panic test and a /dev/watchdog expiry test, both reboot): watchdog-pstore.md
 section 5. Rootfs side (RuntimeWatchdogSec, pstore Unlink=no): handoff-rootfs.md wdt queue note.
 Fallback: image 13.
+
+Queue note (touch15 agent, 2026-12-03; for image 15): image 13 touch result analysed (touch.md section 12).
+Branch `rp4pro-touch15` (worktree /Volumes/rp4build/wt-touch15) on rp4pro-boot14 8fcddddac, 2 commits, fast-forward:
+- ab33926c5 Input: hynitron_cstxxx: retry firmware info after reset (3 tries), chkcode hex + raw bytes, reset after
+  a failed bootloader handshake (kernel/touch/0008). Driver only, touch stays =m.
+- 5859c4af7 arm64: dts: rp4pro: i2c0 clock-frequency 100 kHz (kernel/touch/0009). DT only (base dts; reaches every tree).
+Check build: /Volumes/rp4build/out-touch15/build.sh (rp4pro_defconfig + rp4pro_drm_gpu_audio.config, Image + drm-gpu-audio
++ base dtb, W=1 hynitron_cstxxx.o). Check the embedded tree: `dtc -I dtb -O dts .../rp4pro-drm-gpu-audio-board.dtb |
+awk '/i2c0@11015000 \{/{f=1} f&&/clock-frequency/{print;exit}'` -> `clock-frequency = <0x186a0>;`.
+Before image 15, the main session can run tools/touch-i2c.py on 13/14 (touch.md 12.1; stock writes + GPIO20 reset only).
+Test on 15: `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" + "Hynitron cst3xx Touchscreen".
+Fallback: 14.
+
+Queue note (poweroff agent, 2026-12-03; for the image after 14): MT6359 power-off as stock + boot-reason log.
+Branch `rp4pro-poweroff` (worktree /Volumes/rp4build/wt-poweroff) on rp4pro-boot14 8fcddddac, 2 commits
+(kernel/poweroff/0001-0002), fast-forward from boot14; research/poweroff.md.
+- 955c883f6 power: reset: add MT6359 PWRHOLD power-off driver (drivers/power/reset/mt6359-poweroff.c,
+  POWER_RESET_MT6359, rp4pro_defconfig =y): sys-off handler clears 0xa08 bit 0 like stock
+  mt6358_power_off, waits up to 8 s for the power key release first, PSCI SYSTEM_OFF stays fallback;
+  probe logs PONSTS/POFFSTS (read-only).
+- 5f4c56780 dts: base mt6893-retroid-rp4pro.dts root node `pmic-poweroff` (mediatek,mt6359-pwrc,
+  mediatek,pwrap-pmic = <&main_pmic>).
+Finding: mainline already powers off through ATF (PSCI SYSTEM_OFF = same PWRHOLD clear); the likely
+cause of "does not stay off" is USB attached -> LK charger boot -> our kernel (stock does the same,
+showing a charging screen), or the power key still held (rp4-powerkey fires while held). The driver adds
+the log to tell which. Check build: /Volumes/rp4build/out-poweroff/build.sh (O=out-poweroff/obj, no
+initramfs/pack). Check the embedded tree: `dtc -I dtb -O dts .../rp4pro-drm-gpu-audio-board.dtb | grep -A3
+pmic-poweroff`. Test plan: poweroff.md section 4. Fallback: image 14.
+
+Queue note (GPU fault agent, 2026-12-03; for the image after 14): panfrost fixes + diagnostics for the run-13
+PPSSPP faults/wedge (gpu-bringup.md s9). Branch `rp4pro-gpu15` (worktree /Volumes/rp4build/wt-gpu15) on
+rp4pro-boot14 8fcddddac, 4 commits, fast-forward from boot14, panfrost only (kernel/gpu/0008-0011):
+- 28f92ce4e mt6893 AArch64 page tables by default (stock kbase r32p1 has only this mode; upstream did the same
+  for MT8188/8192); `panfrost.legacy_pgtable` 0644 switch for new contexts.
+- 0c716dbe1 wedge guard: register snapshot ("wedge state") at the first soft reset timeout / AS_ACTIVE stuck;
+  after 3 soft reset timeouts in a row the GPU is marked wedged (no more resets, no 100 ms atomic spins, jobs
+  fail -EIO) so the system stays alive instead of the run-13b reset storm.
+- 372468f57 fault lines name the owning process and say whether the CPU page table maps the faulting VA.
+- 95463f31c GPU2017-1336 workaround: GPU clock parked on 26 MHz around L2 power transitions; `panfrost.l2_slow_pwr`.
+Standalone diag image: `orb -m debian bash -c /Volumes/rp4build/out-rp4pro/build15g.sh` then
+`orb -m debian bash -c 'cd /Volumes/rp4build/out-rp4pro && ./pack14.sh 15g obj-15g initramfs-15g.cpio'`
+(obj-15g, modstage-15g, initramfs-15g.cpio; marker stays firstboot14). Check build result below. Test plan:
+gpu-bringup.md s9 (T1-T6 on 14 without a new kernel, T7-T9 on 15g). Fallback: 14.

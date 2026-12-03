@@ -1,0 +1,103 @@
+From 372468f5790bea5a64953ac1b3ff692e8e433037 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 11:04:19 -0500
+Subject: [PATCH 10/11] drm/panfrost: rp4pro: name the client and check the CPU
+ page table on faults
+
+Run 13 left faults whose owner was unknown (PPSSPP, sway or the kiosk
+RetroArch) and translation faults inside BOs the driver had mapped.
+Record the opening task in each MMU context and print, for every
+unhandled MMU fault, the owner, whether io-pgtable maps the faulting VA
+on the CPU side (mapped = the GPU walked a stale or misread table) and
+the page table format.  The job timeout line also names the owner.
+---
+ drivers/gpu/drm/panfrost/panfrost_device.h |  3 +++
+ drivers/gpu/drm/panfrost/panfrost_job.c    |  6 +++--
+ drivers/gpu/drm/panfrost/panfrost_mmu.c    | 26 ++++++++++++++++++++++
+ 3 files changed, 33 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.h b/drivers/gpu/drm/panfrost/panfrost_device.h
+index 2231bb944..c8c6e9a54 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_device.h
++++ b/drivers/gpu/drm/panfrost/panfrost_device.h
+@@ -206,6 +206,9 @@ struct panfrost_mmu {
+ 		u64 memattr;
+ 		u64 transcfg;
+ 	} cfg;
++	/* rp4pro diagnostics: who opened this context */
++	char owner_comm[TASK_COMM_LEN];
++	pid_t owner_tgid;
+ };
+ 
+ struct panfrost_engine_usage {
+diff --git a/drivers/gpu/drm/panfrost/panfrost_job.c b/drivers/gpu/drm/panfrost/panfrost_job.c
+index 25cfbee86..53b736cb2 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_job.c
++++ b/drivers/gpu/drm/panfrost/panfrost_job.c
+@@ -820,7 +820,7 @@ static enum drm_gpu_sched_stat panfrost_job_timedout(struct drm_sched_job
+ 		int as = job->mmu ? job->mmu->as : -1;
+ 
+ 		dev_err(pfdev->base.dev,
+-			"timeout state: gpu_status=0x%x gpu_rawstat=0x%x shader_ready=0x%x tiler_ready=0x%x l2_ready=0x%x shader_pwrtrans=0x%x mmu_rawstat=0x%x as=%d as_status=0x%x as_faultstatus=0x%x clk=%lu rpm_usage=%d",
++			"timeout state: gpu_status=0x%x gpu_rawstat=0x%x shader_ready=0x%x tiler_ready=0x%x l2_ready=0x%x shader_pwrtrans=0x%x mmu_rawstat=0x%x as=%d as_status=0x%x as_faultstatus=0x%x clk=%lu rpm_usage=%d owner=%s[%d]",
+ 			gpu_read(pfdev, GPU_STATUS),
+ 			gpu_read(pfdev, GPU_INT_RAWSTAT),
+ 			gpu_read(pfdev, SHADER_READY_LO),
+@@ -832,7 +832,9 @@ static enum drm_gpu_sched_stat panfrost_job_timedout(struct drm_sched_job
+ 			as >= 0 ? gpu_read(pfdev, AS_STATUS(as)) : 0,
+ 			as >= 0 ? gpu_read(pfdev, AS_FAULTSTATUS(as)) : 0,
+ 			pfdev->clock ? clk_get_rate(pfdev->clock) : 0,
+-			atomic_read(&pfdev->base.dev->power.usage_count));
++			atomic_read(&pfdev->base.dev->power.usage_count),
++			job->mmu ? job->mmu->owner_comm : "?",
++			job->mmu ? job->mmu->owner_tgid : -1);
+ 	}
+ 
+ 	panfrost_core_dump(job);
+diff --git a/drivers/gpu/drm/panfrost/panfrost_mmu.c b/drivers/gpu/drm/panfrost/panfrost_mmu.c
+index 7c3f85650..c13b2f181 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_mmu.c
++++ b/drivers/gpu/drm/panfrost/panfrost_mmu.c
+@@ -832,6 +832,8 @@ struct panfrost_mmu *panfrost_mmu_ctx_create(struct panfrost_device *pfdev)
+ 
+ 	mmu->pfdev = pfdev;
+ 	spin_lock_init(&mmu->mm_lock);
++	get_task_comm(mmu->owner_comm, current->group_leader);
++	mmu->owner_tgid = current->tgid;
+ 
+ 	/* 4G enough for now. can be 48-bit */
+ 	drm_mm_init(&mmu->mm, SZ_32M >> PAGE_SHIFT, (SZ_4G - SZ_32M) >> PAGE_SHIFT);
+@@ -938,6 +940,30 @@ static irqreturn_t panfrost_mmu_irq_handler_thread(int irq, void *data)
+ 			ret = panfrost_mmu_map_fault_addr(pfdev, as, addr);
+ 
+ 		if (ret) {
++			struct panfrost_mmu *fmmu, *owner = NULL;
++			phys_addr_t cpu_pa = 0;
++
++			/* rp4pro: name the client and say whether the CPU-side
++			 * page table maps the address: a translation fault on a
++			 * mapped VA means the GPU walked a stale/misread table. */
++			spin_lock(&pfdev->as_lock);
++			list_for_each_entry(fmmu, &pfdev->as_lru_list, list) {
++				if (fmmu->as == as) {
++					owner = fmmu;
++					break;
++				}
++			}
++			if (owner)
++				cpu_pa = owner->pgtbl_ops->iova_to_phys(owner->pgtbl_ops, addr);
++			dev_err(pfdev->base.dev,
++				"fault AS%d VA 0x%llx status 0x%x: owner %s[%d], CPU page table %s (pa 0x%llx), %s page tables\n",
++				as, addr, fault_status,
++				owner ? owner->owner_comm : "?", owner ? owner->owner_tgid : -1,
++				cpu_pa ? "MAPS it" : "has no entry", (u64)cpu_pa,
++				owner ? (owner->cfg.transcfg & 0xf) == AS_TRANSCFG_ADRMODE_LEGACY ?
++					"legacy" : "AArch64" : "?");
++			spin_unlock(&pfdev->as_lock);
++
+ 			/* terminal fault, print info about the fault */
+ 			dev_err(pfdev->base.dev,
+ 				"Unhandled Page fault in AS%d at VA 0x%016llX\n"
+-- 
+2.56.1
+

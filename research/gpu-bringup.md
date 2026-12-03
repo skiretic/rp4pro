@@ -357,3 +357,121 @@ as_status as_faultstatus clk rpm_usage` (live values). Reading it:
 Next if it recurs: a test image with GPU_QUIRK_FORCE_AARCH64_PGTABLE in mediatek_mt6893_data
 (one line) for (c); `echo -1 > .../13000000.mali/power/autosuspend_delay_ms` at runtime rules
 (b) in or out without a new kernel. No fix is claimed for the timeout yet (one event in 12).
+
+## 9. Run 13 PPSSPP GPU faults and wedge - decode, hypotheses, image 15g
+
+Written 2026-12-03, no device commands. Inputs: research/captures/run13/panfrost-fault-first80.txt,
+panfrost-fault-psp.txt (run 13a: GTA VCS, 960x544, devfreq up to 836 MHz, first event at 493 s),
+hang2-first-faults.txt + hang2-console-ramoops-tail.txt (run 13b: max_freq 553 from boot, pstore tail
+560-841 s). Vendor source: kbase r32p1 = the stock driver (stock config MTK_GPU_VERSION="mali valhall
+r32p1"), TALPAD-BOOM-Developers/TALIH-PD2-Kernel branch susfs+resukisu,
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r32p1/drivers/gpu/arm/midgard/ (fetched 2026-12-03).
+Kernel branch `rp4pro-gpu15` (worktree /Volumes/rp4build/wt-gpu15) on rp4pro-boot14 8fcddddac.
+Patches kernel/gpu/0008-0011.
+
+### Decode (fields as panfrost reads them: [7:0] exception, [9:8] access 0 atomic/1 exec/2 read/3 write, bit 10 decoder fault, [31:16] source id)
+
+| as_faultstatus | exception | access | source id |
+|---|---|---|---|
+| 0x660003c2 | 0xC2 TRANSLATION_FAULT level 2 | WRITE | 0x6600 |
+| 0x0a6002c2 | 0xC2 level 2 | READ | 0x0a60 |
+| 0x0a6002c0 | 0xC0 level 0 | READ | 0x0a60 |
+| 0x00a003c3, 0x2aa003c3, 0x0ca003c3 | 0xC3 level 3 | WRITE | 0x00a0, 0x2aa0, 0x0ca0 |
+| 0x226002c1 | 0xC1 level 1 | READ | 0x2260 |
+| 0x007002c0, 0x046002c0, 0x046002c2 | 0xC0 / 0xC2 | READ | 0x0070, 0x0460 |
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| G41 | OBS | Every MMU fault is a TRANSLATION_FAULT (0xC0-0xC3); no permission, access-flag, address-size or TRANSTAB_BUS fault; bit 10 clear in all | captures above |
+| G42 | DER | Source ids are many different values (0x0070 ... 0x6600): many GPU units/cores fault, not one block. The unit map of the source id is UNK (not public) | G41 |
+| G43 | OBS | Job status codes: 0x08 ACTIVE (still running at the 500 ms timeout), 0x48 JOB_BUS_FAULT, 0x51 INSTR_INVALID_ENC, 0x58 DATA_INVALID_FAULT, plus IMPRECISE_FAULT; gpu_rawstat 0x600 = POWER_CHANGED + POWER_CHANGED_ALL (normal); all cores, tiler and L2 ready in every timeout line; clk 835999817 in run 13a | captures |
+| G44 | OBS | Faulting VAs include 0x0000FFFFD3807200 (an AArch64 user-space CPU address), 0x900000000 (above panfrost's 32 MB-4 GB VA window) and 0x0: the GPU dereferenced garbage pointers, i.e. it read corrupted descriptors | first80 494.08/495.13, psp 542.04 |
+| G45 | OBS | "matching BO is not heap type (GPU VA = 10200000 / 10a00000 / 10600000 / a200000 / 135df000)": translation faults INSIDE non-heap BOs, which panfrost maps completely at open time. The driver believes these VAs are mapped while the GPU's walk found no entry | panfrost_mmu.c map_fault_addr WARN; captures |
+| G46 | OBS | At the very first event (493.44 s) the soft reset already timed out ("attempting hard reset"): the GPU could not drain its AXI transactions, before any reset-path problem could exist | first80 493.53 |
+| G47 | OBS | Run 13b (553 MHz cap): 560-841 s only "AS_ACTIVE bit stuck" and "gpu soft reset timed out, attempting hard reset" every 100-200 ms until the console died | hang2-console-ramoops-tail.txt |
+| G48 | DER | AS_ACTIVE never clearing after hard resets = the MMU (or the L2/AXI below it) has a transaction outstanding on the SoC side that never completes. A Mali hard reset does not reset the MFG async bridge/AXI, so nothing panfrost does can recover; reboot is the only exit (matches "clean reboot recovers") | G46, G47, panfrost_gpu.c soft_reset |
+| G49 | DER | Why the console died: wait_ready() busy-waits 100 ms in atomic context under as_lock (readl_relaxed_poll_timeout_atomic) for every MMU command; the reset worker, the scheduler and every map/unmap ioctl each hit it, so CPUs spin in atomic context back to back. Plus possible kernel memory corruption by stray GPU writes (G50) | panfrost_mmu.c wait_ready |
+| G50 | INF | A GPU that walks wrong translations reads and writes physical pages it does not own: garbage shaders/descriptors (G43/G44), and writes into pages since reused by the kernel or other processes; an access that lands in a protected region (EMI MPU / secure world) may never be answered, which is the stuck AXI of G46-G48 | G41-G48 |
+| G51 | EXT | The stock driver (kbase r32p1) has only the AArch64 MMU mode (mmu/mali_kbase_mmu_mode_aarch64.c, no LPAE mode file); it programs TRANSCFG PTW_MEMATTR write-back + read-allocate, PTW shareability only when coherent | mali_kbase_mmu_hw_direct.c:163-205 |
+| G52 | OBS | Our panfrost runs MT6893 in the legacy Mali LPAE format (mediatek_mt6893_data had no GPU_QUIRK_FORCE_AARCH64_PGTABLE); upstream switched MT8188 and MT8192 (Valhall-JM G57) to AARCH64_4K because MT8188 "constantly faults due to the actual Panfrost cache configuration" (Ariel D'Alessandro, v3 cover letter, lkml 2503.2/01342) | panfrost_drv.c, panfrost_mmu.c:786 |
+| G53 | EXT | kbase r32p1 tTRx r0p1 issue list: 9435, TSIX_2033, TTRX_1337, TTRX_2968_TTRX_3162, TTRX_3076, TTRX_921, TTRX_3414, GPU2017_1336, TTRX_3083, TTRX_3470, TTRX_3464, TTRX_3485. Panfrost's G77 list has only TTRX_2968_TTRX_3162, TTRX_3076, TTRX_3485 | mali_base_hwconfig_issues.h:357-371; panfrost_issues.h:279-287 |
+| G54 | EXT | GPU2017_1336 (erratum 1485982): stock WA1 = L2 always on while the GPU is powered (CONFIG_MALI_HW_ERRATA_1485982_USE_CLOCK_ALTERNATIVE not in the stock config); WA3 = slow the GPU clock around L2 power transitions. TTRX_921 = L2 flush before shader cores power off | mali_kbase_pm_backend.c:203-224; mali_kbase_pm_driver.c:1583 |
+| G55 | OBS | Panfrost powers the L2 off at every runtime suspend (autosuspend 50 ms) and on at every resume/reset (soft reset + panfrost_gpu_power_on), at whatever OPP devfreq is on; no clock slow-down, no L2 always-on | panfrost_device.c runtime_suspend/resume, panfrost_gpu.c power_on/off |
+| G56 | OBS | Coherency matches stock: neither the stock nor our mali node has dma-coherent, so COHERENCY_NONE and non-coherent io-pgtable walks with cache maintenance. Stock interrupt numbers (GPU 0x16a, MMU 0x16b, JOB 0x16c) match ours | device-snapshot/live.dts:7028-7035; mt6893.dtsi mali |
+| G57 | DER | "using only 1st core group (0 cores from 0)" at probe is benign: pm_runtime_get_sync() (moved before panfrost_gpu_init by our tree) runs the resume reset before the features are read, so l2_present is still 0 then; later power-ons use the real masks (shader_ready 0x660067 = all 9 cores) | panfrost_device.c init order, panfrost_gpu.c get_core_mask |
+| G58 | UNK | What the wedged run-13a faults after killing PPSSPP belonged to: sway or the kiosk RetroArch (their own BOs corrupted by stray writes, which would persist until they restart) or broken GPU state. 0010 prints the owner | |
+
+### Hypotheses (ranked)
+
+1. **Legacy page table format on Valhall (H1, most likely).** The GPU walks stale or misread page tables:
+   translation faults on mapped VAs (G45), garbage pointers (G44), stray accesses that end in a stuck AXI
+   (G46-G48). Stock never uses this format (G51); upstream fixed the same symptom on the G57 parts (G52).
+   Fix: 0008 (AArch64 4K by default, `panfrost.legacy_pgtable` to compare). Discriminator: 0010's
+   "CPU page table MAPS it" on a translation fault.
+2. **L2 power transitions at full clock, GPU2017-1336 (H2).** Unhandled erratum on this silicon (G53-G55);
+   every 50 ms idle gap cycles the L2 at the current OPP. Explains "GPU state broken" outcomes. Fix: 0011
+   (park on 26 MHz around L2 transitions, `panfrost.l2_slow_pwr`); runtime equivalent of stock WA1 on image
+   14: `power/control=on` (no runtime suspend, L2 stays on).
+3. **Clock switching under load (H3).** devfreq parks mfg_sel on 26 MHz and relocks mfgpll while jobs run
+   (R14), /2 postdiv above 715 (R15). The 553 cap still switches 350-553. Test: min=max pinning.
+4. **Voltage without PTPOD (H4).** 553 MHz runs at 631.25 mV (G25-G29 margins). 13b at 553 failed too.
+   Test: pinned 350 (600 mV, +50 mV over table 1) vs pinned 836 (750 mV signoff).
+5. **Mesa G77 gap (H5).** The fork only adds a model line with G57 rates. A compiler/ISA gap would fault
+   deterministically from the first frames, not after 8 min, and would not stall the AXI; the lower-left
+   block corruption before the faults could still be Mesa (or early stray writes). Test: PAN_MESA_DEBUG=sync.
+6. **MFG wrapper config (H6, UNK).** chopin_mfg_axi_config() enables MEM clock gating, stops the AXI
+   free-run clocks and enables the Q-channel at probe (vendor order). A Q-channel/CG handshake losing an
+   AXI transaction would also give G46-G48. 0009 dumps those registers on the first wedge; if 15g still
+   wedges with H1-H4 excluded, next image makes that config switchable.
+
+Why it stays broken after the job is killed: run 13b = AXI stuck (G48), unrecoverable by any Mali reset;
+run 13a = GPU still running jobs but faulting, so either corrupted client memory (G58) or GPU state; 0010
+and "restart the kiosk" (test T6) separate the two.
+
+### Image 15g (diagnostic + fix candidate)
+
+Branch rp4pro-gpu15 = rp4pro-boot14 + 4 panfrost commits (kernel/gpu/0008-0011); marker stays firstboot14,
+release string g<hash> differs. Build: `orb -m debian bash -c /Volumes/rp4build/out-rp4pro/build15g.sh`,
+pack: `cd /Volumes/rp4build/out-rp4pro && orb -m debian bash -c './pack14.sh 15g obj-15g initramfs-15g.cpio'`.
+
+| # | commit | what | runtime switch (0644) |
+|---|---|---|---|
+| 0008 | mt6893 AArch64 page tables (H1) | GPU_QUIRK_FORCE_AARCH64_PGTABLE for mt6893; logs "new contexts use ... page tables" | /sys/module/panfrost/parameters/legacy_pgtable (1 = old format for clients started afterwards) |
+| 0009 | wedge guard | 1st soft reset timeout and 1st AS_ACTIVE stuck dump GPU/AS/JS/MFG registers ("wedge state"); after 3 soft reset timeouts in a row: "GPU WEDGED", no more resets, MMU waits return -EIO at once, jobs fail -EIO, system stays usable | - |
+| 0010 | fault owner + CPU page-table check | "fault ASn VA ... owner comm[pid], CPU page table MAPS it / has no entry, legacy/AArch64 page tables"; timeout line ends owner=comm[pid] | - |
+| 0011 | GPU2017-1336 WA3 (H2) | mfg_sel parked on 26 MHz around soft reset + L2 power-on and around the runtime-suspend power-off, under the devfreq lock | /sys/module/panfrost/parameters/l2_slow_pwr (0 = off) |
+
+### Test plan
+
+Common: capture before every test `dmesg -C`; afterwards
+`dmesg | grep -aE 'panfrost|mali' > /root/t<N>.txt` and `cp -r /sys/class/devcoredump/devcd*/data /root/ 2>/dev/null`.
+D=/sys/class/devfreq/13000000.mali, P=/sys/bus/platform/devices/13000000.mali/power. Load = GTA VCS in-game
+(the run-13 save) for 15 min or until the first fault. Stop a test at the first "gpu sched timeout" /
+"Unhandled Page fault" and reboot before the next (a wedged GPU poisons the next test). Image 14 has the
+watchdog + panic=10, so a hang reboots by itself; read /sys/fs/pstore first after it.
+
+On image 14 (no new kernel, runtime toggles only), one per boot:
+- T1 baseline repeat: no toggles (expect the fault in < 10 min; gives the image-14 baseline).
+- T2 no runtime PM (H2, stock WA1 equivalent): `echo on > $P/control` (or `echo -1 > $P/autosuspend_delay_ms`) before
+  starting the game. Pass = 15 min clean.
+- T3 fixed clock (H3): `echo 553000000 > $D/max_freq; echo 553000000 > $D/min_freq` (going down: min first,
+  then max). Pass = clean while 13b failed at a 350-553 range.
+- T4 voltage (H4): pinned 350 000 000 (both), then on another boot pinned 836 000 000 (both).
+- T5 Mesa (H5): `PAN_MESA_DEBUG=sync` in the game's environment (the kiosk launcher env or `. /opt/mesa-g77/env.sh`
+  shell); a fault then aborts with the failing job named. Optional `PAN_MESA_DEBUG=sync,nocrc,noafbc`.
+  `PAN_MESA_DEBUG=nocache` is a provocation test for H1 (more BO free/re-map, faults sooner if H1).
+- T6 after a wedge that still runs jobs (run 13a style): `systemctl restart rp4-kiosk` and count faults for 10 s
+  (`dmesg | grep -c 'Unhandled Page fault'`): 0 = corrupted client memory, still faulting = GPU state.
+- PPSSPP side (any image): rendering resolution 1x (native 480x272) lowers bandwidth; if the fault rate scales with
+  it, that supports H1/H3 over H5.
+
+On image 15g (flash only after the owner's go-ahead; fallback 14):
+- T7 defaults (AArch64 + l2_slow_pwr=1): GTA VCS 30 min, then N64 regression (Mario Kart 64, 5 min) and
+  glmark2-es2-wayland in sway. Check `dmesg | grep 'page tables'` says "AArch64 4K". Pass = 0 faults.
+- T8 if T7 passes, A/B each change: `echo 0 > /sys/module/panfrost/parameters/l2_slow_pwr` (then GTA 15 min);
+  next boot `echo 1 > /sys/module/panfrost/parameters/legacy_pgtable` and `systemctl restart rp4-kiosk`
+  (new contexts only) - expect the faults back with legacy, and 0010 lines saying "CPU page table MAPS it".
+- T9 if T7 still faults: read the 0010 lines (owner, MAPS/no entry) and the 0009 "wedge state" block (AS status,
+  MFG regs), then combine with T2/T3 toggles on 15g to find the remaining factor (H3/H4/H6).
+
+Commands to read the switches: `grep . /sys/module/panfrost/parameters/*`.
