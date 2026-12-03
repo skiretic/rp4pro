@@ -216,3 +216,45 @@ Read-back order (all from rooted stock Android after the next boot, read-only):
   LK's OPP and the fan is not driven: keep the session short.
 - The gamepad driver power-cycles the MCU (GPIO22 requested low, then high) at probe.
 - head.S still writes the log_store SRAM header at 0x11df00 as on chopin (same SoC, INF safe).
+
+## Run 1 (2026-12-02 ~19:03): `fastboot boot boot-rp4pro.img` -> LK panic, kernel never ran
+
+Evidence: research/captures/firstboot1/ (expdb-after.img / .txt, console-ramoops-0.txt,
+pmsg-ramoops-0.bin), LK disassembly of dumps/fw167-adb/lk_a.img (512-byte header stripped,
+load base 0x48200000, Thumb-2, llvm-objdump).
+
+- OBS (expdb-after.txt:103784-103817): `download:01129800` (= 17995776 bytes, our image),
+  then `[fastboot: command buf]-[boot]`, `boot image is NULL`,
+  `panic (caller 0x4822c8af): boot image decapsulate fail!`. The next lines are a new
+  GenieZone/LK boot. That explains ro.boot.bootreason = lk_crash: LK panicked and reset.
+- OBS: no "booting linux", "jump to linux", "boot linux-64 via EL2" and no K00 tag after that
+  download; console-ramoops holds only the previous stock session. DER: our kernel never got
+  control, so the empty screen (no stripes) is expected.
+- OBS (disassembly): cmd_boot is at 0x4822c874. It mallocs 0x67c bytes, copies the header from the
+  download buffer, then calls 0x4824f758 (boot image decap; return address 0x4822c8af = the
+  panic caller). That function never reads its argument. It looks up the image named "boot" in
+  LK's static image table (lookup 0x482503b0, buffer pointer at entry+0xc), then "vendor_boot".
+  The "boot" entry is only filled when LK loads the boot partition (normal boot path, "load boot
+  image takes ..."). In fastboot mode it is NULL -> "boot image is NULL" -> panic.
+- DER: `fastboot boot` cannot work on this LK, whatever image is sent. Nothing about our image
+  was tested yet (LK never parsed past the header copy).
+
+Fix: boot the image from a boot partition. Proposed, needs the owner's go-ahead (device write):
+
+    fastboot flash boot_b /Volumes/rp4build/out-rp4pro/boot-rp4pro-2.img
+    fastboot set_active b
+    fastboot reboot
+    # back to stock: enter fastboot with the key combo, then
+    fastboot set_active a && fastboot reboot
+
+boot_a, dtbo_a and vbmeta_a stay untouched. The image is 17997824 bytes, and boot_b is 64 MiB
+like boot_a (INF, same layout). UNK: what is in boot_b now; dump it first
+(read-only) if it should be kept. UNK: LK's A/B retry count. A kernel that never marks
+the slot successful may fall back to slot a by itself after some tries. That is harmless.
+
+boot-rp4pro-2.img (commit f7e1354e5): on the normal-boot path LK shows its logo from 0x7e3b0000
+(OBS @132195266, @132937328), so that buffer is now the simple-framebuffer and the green
+stripe buffer. 0x7eb90000 (the fastboot screen) gets the 2 s mirror and the red stripes. The cmdline
+marker is rp4pro=firstboot2. Header vs stock: only kernel_size, ramdisk_size and id differ.
+The dtb section is identical and the kernel gzip FLG is 0x00.
+sha256 4563aa44b2aa347dda2435eb05c559938750c60eb170be7f5a8f52c39b1ef64c.

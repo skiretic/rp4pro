@@ -68,3 +68,4 @@ Newest last. Record anything that changes device state.
 - 19:04 fastboot boot boot-rp4pro.img (RAM only, owner go).
 - Run 1 result: device rebooted to stock, nothing on screen (owner). bootreason lk_crash. Captured ramoops (old session only) + expdb -> research/captures/firstboot1/ (expdb .img not in git). Analysis delegated to first-boot agent.
 - Read battery sysfs + gauge dmesg (read-only) -> FINDINGS B1-B4.
+- Run 1 analysis (agent): LK cmd_boot panics "boot image decapsulate fail" (boot image is NULL) - fastboot boot unsupported by this LK; kernel never ran. Built boot-rp4pro-2.img (fb 0x7e3b0000, cmdline rp4pro=firstboot2). Checked: lk_a != lk_b, dtbo/vbmeta a != b -> prefer flashing boot_a over slot switch.

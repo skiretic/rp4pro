@@ -1,0 +1,126 @@
+From f7e1354e52a86dc17165f0434edd0167c85d1ca9 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 19:09:01 -0500
+Subject: [PATCH] arm64: mt6893: rp4pro: put simplefb on the normal-boot LK
+ buffer
+
+Run 1 showed this LK panics on 'fastboot boot' (cmd_boot -> boot image
+decap looks up the 'boot' partition buffer, which is NULL in fastboot
+mode), so the kernel can only be reached through a flashed boot slot,
+where LK shows the logo from 0x7e3b0000.  Make 0x7e3b0000 the simplefb
+and stripe CAND0, mirror into the fastboot buffer 0x7eb90000.
+---
+ arch/arm64/Kconfig.platforms                   |  2 +-
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts     | 18 +++++++++---------
+ arch/arm64/configs/rp4pro_defconfig            |  2 +-
+ arch/arm64/kernel/head.S                       | 13 +++++++------
+ drivers/misc/mtk-logstore-console.c            |  9 +++++----
+ 5 files changed, 23 insertions(+), 21 deletions(-)
+
+diff --git a/arch/arm64/Kconfig.platforms b/arch/arm64/Kconfig.platforms
+index 5ee718e43..b2cfe8a2d 100644
+--- a/arch/arm64/Kconfig.platforms
++++ b/arch/arm64/Kconfig.platforms
+@@ -206,7 +206,7 @@ config MT6893_EMBEDDED_DTB_RP4PRO
+ 	  Embed mt6893-retroid-rp4pro.dts.  This also moves the boot-progress
+ 	  stripes of head.S and the log_store console from chopin's
+ 	  framebuffer candidates to the RP4 Pro's two LK buffers
+-	  (0x7eb90000 and 0x7e3b0000, 3072-byte stride).
++	  (0x7e3b0000 and 0x7eb90000, 3072-byte stride).
+ 
+ endchoice
+ 
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index 2c21075d7..124ec51e1 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -49,17 +49,17 @@ chosen: chosen {
+ 		/*
+ 		 * LK's boot framebuffer.  OVL "module 1" layer 0 scans a
+ 		 * 750x1334 eBGRA8888 buffer with pitch 3072 (expdb LK log).
+-		 * In fastboot mode LK draws into 0x7eb90000 (every fastboot
+-		 * session logs "mt_disp_update: 0x7eb90000"); a normal boot
+-		 * switches to 0x7e3b0000 at mt_disp_show_boot_logo.  This
+-		 * board boots via "fastboot boot", so fbcon goes to 0x7eb90000
+-		 * and drivers/misc/mtk-logstore-console.c mirrors it into
+-		 * 0x7e3b0000 every 2 s.  BGRA in memory = a8r8g8b8 (simplefb
+-		 * sets alpha to 0xff in its palette).
++		 * A normal boot from a boot partition switches to 0x7e3b0000 at
++		 * mt_disp_show_boot_logo; that is the only path into the kernel
++		 * (this LK panics on "fastboot boot": run 1, first-boot.md).
++		 * The fastboot screen lives in 0x7eb90000;
++		 * drivers/misc/mtk-logstore-console.c mirrors 0x7e3b0000 into
++		 * it every 2 s.  BGRA in memory = a8r8g8b8 (simplefb sets alpha
++		 * to 0xff in its palette).
+ 		 */
+-		framebuffer@7eb90000 {
++		framebuffer@7e3b0000 {
+ 			compatible = "simple-framebuffer";
+-			reg = <0x0 0x7eb90000 0x0 0x3e9000>;	/* 3072 * 1334 */
++			reg = <0x0 0x7e3b0000 0x0 0x3e9000>;	/* 3072 * 1334 */
+ 			width = <750>;
+ 			height = <1334>;
+ 			stride = <3072>;
+diff --git a/arch/arm64/configs/rp4pro_defconfig b/arch/arm64/configs/rp4pro_defconfig
+index e3555f606..cf35f2e9b 100644
+--- a/arch/arm64/configs/rp4pro_defconfig
++++ b/arch/arm64/configs/rp4pro_defconfig
+@@ -87,7 +87,7 @@ CONFIG_ARCH_ZYNQMP=y
+ CONFIG_NUMA=y
+ CONFIG_XEN=y
+ CONFIG_COMPAT=y
+-CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:0 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot1"
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:0 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot2"
+ CONFIG_CMDLINE_FORCE=y
+ # CONFIG_HIBERNATION is not set
+ CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y
+diff --git a/arch/arm64/kernel/head.S b/arch/arm64/kernel/head.S
+index 6a5ff0a36..e8e2795c4 100644
+--- a/arch/arm64/kernel/head.S
++++ b/arch/arm64/kernel/head.S
+@@ -129,13 +129,14 @@
+ /*
+  * Retroid Pocket 4 Pro: LK scans one of two 750x1334 BGRA buffers with a
+  * 3072-byte pitch out of OVL "module 1" layer 0 (expdb LK log):
+- *   0x7eb90000 - every fastboot-mode session (mt_disp_update: 0x7eb90000),
+- *                so the likely live buffer after "fastboot boot";
+- *   0x7e3b0000 - normal boot, after mt_disp_show_boot_logo.
+- * Green stripes = 0x7eb90000 is live, red = 0x7e3b0000 is live.
++ *   0x7e3b0000 - normal boot from a boot partition, after
++ *                mt_disp_show_boot_logo (the only path that reaches the
++ *                kernel: this LK panics on "fastboot boot");
++ *   0x7eb90000 - fastboot-mode screen.
++ * Green stripes = 0x7e3b0000 is live, red = 0x7eb90000 is live.
+  */
+-#define BC_FB0		0x7eb90000
+-#define BC_FB1		0x7e3b0000
++#define BC_FB0		0x7e3b0000
++#define BC_FB1		0x7eb90000
+ #define BC_FB_STRIDE	3072
+ #else
+ #define BC_FB0		0x78e0c000
+diff --git a/drivers/misc/mtk-logstore-console.c b/drivers/misc/mtk-logstore-console.c
+index 35b9bf0e2..f30c2d889 100644
+--- a/drivers/misc/mtk-logstore-console.c
++++ b/drivers/misc/mtk-logstore-console.c
+@@ -159,12 +159,13 @@
+  * Retroid Pocket 4 Pro: two LK buffers inside mblock-18-framebuffer
+  * (0x7e3b0000 + 0xc4e000, marked no-map by the RP4 board tree), both
+  * 750x1334 BGRA with a 3072-byte pitch (expdb LK log, OVL module 1 layer 0):
+- *   CAND0 0x7eb90000 - live in fastboot mode; /chosen simple-framebuffer
+- *   CAND1 0x7e3b0000 - live after a normal boot (boot logo)
++ *   CAND0 0x7e3b0000 - live after a normal boot (boot logo); /chosen
++ *                      simple-framebuffer
++ *   CAND1 0x7eb90000 - the fastboot-mode screen
+  * The mirror copies CAND0 into CAND1, so fbcon is visible either way.
+  */
+-#define FB_CAND0		0x7eb90000U
+-#define FB_CAND1		0x7e3b0000U
++#define FB_CAND0		0x7e3b0000U
++#define FB_CAND1		0x7eb90000U
+ #define FB_STRIDE		3072U
+ #define FB_WIDTH		750U
+ #define FB_HEIGHT		1334U
+-- 
+2.56.1
+
