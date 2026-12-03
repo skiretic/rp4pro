@@ -1,0 +1,24 @@
+#!/bin/sh
+# gpu-test - GPU stage 2 (image 8c): load panfrost and report what happened.
+# modprobe powers vgpu (MT6315 7_vbuck1) + vsram, then the MFG islands, then
+# probes the Mali.  If this hangs the device, a hard power-off is needed.
+echo "--- rails/islands before"
+dmesg | grep -iE "MFG[0-6]_PWR|PWR_STATUS|bus prot" | tail -n 4
+cat /sys/kernel/debug/regulator/regulator_summary 2>/dev/null | grep -iE "vbuck1|vsram_others"
+echo "--- modprobe panfrost"
+sync
+modprobe panfrost; echo "modprobe rc=$?"
+sleep 2
+echo "--- dmesg"
+dmesg | grep -iE "panfrost|mali|gpu rails|mfg1 bus prot" | tail -n 40
+echo "--- devices"
+ls -l /dev/dri
+for d in /sys/class/drm/renderD*; do
+	[ -e "$d" ] || continue
+	echo "$d: driver $(basename $(readlink $d/device/driver) 2>/dev/null)"
+	for f in gpu_id gpu_revision; do
+		[ -f $d/device/$f ] && echo "  $f: $(cat $d/device/$f)"
+	done
+	cat $d/device/uevent 2>/dev/null | sed 's/^/  /'
+done
+cat /sys/kernel/debug/regulator/regulator_summary 2>/dev/null | grep -iE "vbuck1|vsram_others"

@@ -1,0 +1,22 @@
+#!/bin/sh
+# fan-test - image 9: step the pwm-fan cooling device 1,2,3 (3 s each) then 0.
+# Writes only the fan's cur_state.  The thermal governor may set its own level
+# again at the next trip crossing.
+C=
+for c in /sys/class/thermal/cooling_device*; do
+	[ "$(cat $c/type 2>/dev/null)" = "pwm-fan" ] && C=$c && break
+done
+[ -n "$C" ] || { echo "no pwm-fan cooling device"; exit 1; }
+H=
+for h in /sys/class/hwmon/hwmon*; do
+	case "$(cat $h/name 2>/dev/null)" in pwmfan|pwm_fan|pwm-fan) H=$h; break ;; esac
+done
+show() { echo "$1: cur_state $(cat $C/cur_state) pwm1 $(cat $H/pwm1 2>/dev/null) pwm1_enable $(cat $H/pwm1_enable 2>/dev/null)"; }
+show "before ($(basename $C), max $(cat $C/max_state))"
+for s in 1 2 3; do
+	echo $s > $C/cur_state || echo "write $s failed"
+	show "set $s"
+	sleep 3
+done
+echo 0 > $C/cur_state || echo "write 0 failed"
+show "set 0"

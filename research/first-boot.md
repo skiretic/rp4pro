@@ -530,3 +530,127 @@ Pass: brightness steps visible and the console unaffected; SPMI/MT6315 probe wit
 SError; 7_vbuck1 readable; CPUs stable; reboot/poweroff behave. Stop: any SError/hang in the SPMI
 probe, display blink or black at PWM probe (go back to image 6).
 Note: `echo 0` makes the panel dark; the ACM shell still works, so `echo 255` brings it back.
+
+## Run 7 (2026-12-02): boot-rp4pro-7.img results (coordinator)
+
+Passed: backlight 40/0/255 visible, SPMI up with MT6315 0-07 only, 7_vbuck1 750 mV enabled,
+MFG0-6 off, the USB soft_connect re-pulse fixed the post-fastboot enumeration, Debian netroot works.
+
+## Run 8 plan: three images, all with cmdline marker rp4pro=firstboot8
+
+Common to 8a, 8b and 8c (rp4pro-boot up to a090e0c44):
+- Gamepad (f9e0e288e, e364c0cdb): runtime params in /sys/module/retroid_pocket_gamepad/parameters/:
+  deadzone_left (64), deadzone_right (96), radial around a per-stick center, with the rest of the
+  travel rescaled to the full range (abs flat now 0). auto_recenter (1): a stick within
+  2x deadzone of its center that moves < 16 counts for 3 s gets the window mean as its center
+  (capped at +-400). Each adoption is logged as "<side> stick center (x,y) -> (x,y)". Limit: a
+  rest position beyond 2x deadzone from the current center is never adopted.
+  Face buttons are positional (Nintendo layout): B -> BTN_SOUTH, A -> BTN_EAST (were swapped),
+  Y -> BTN_WEST, X -> BTN_NORTH.
+- /init: gadget MaxPower 500. MT6360 charger raise at the start of /init (constant
+  CHG_RAISE=1): the MT6360 bus is found from /sys/bus/i2c/devices/*-0034; i2cset -f reg 0x13 =
+  0x72 (AICR 1500 mA) and reg 0x17 = 0x38 (ICHG 1500 mA), read back into the banner and
+  firstboot.txt.
+- New commands (also copied by netroot to /usr/local/bin): `batt` (MT6359 auxadc
+  in_resistance0_raw * 6300 / 32768 mV, MT6360 CHG_STAT from reg 0x4a bits 7:6, AICR/ICHG regs);
+  `rp4-shot [out]` (dumps /dev/fb0 to /tmp/shot.raw plus a .txt with the geometry and an ffmpeg
+  line, bgra); `gpu-test` (8c).
+- netroot copies /lib/modules/$(uname -r) when present (8c) and the helper scripts.
+
+8b = fallback (simpledrm, as image 7 + the above): /Volumes/rp4build/out-rp4pro/boot-rp4pro-8b.img
+  sha256 64ec28aaaf5a749339bf9911f2fc8783374bdb604372715aa34bb2f1dea3a353, 18712576 bytes.
+8c = 8b + GPU stage 2 (cherry-pick fe2bac587 -> 11f83dfe5, DT from 9b3a3639d as the separate
+  embedded tree mt6893-retroid-rp4pro-gpu.dts, commit a090e0c44; config fragment rp4pro_gpu.config):
+  /Volumes/rp4build/out-rp4pro/boot-rp4pro-8c.img sha256
+  85718e54d74aa7f0ff13529f55404f8a2a9c625990d40bdc8cade0d6e329caa5, 18837504 bytes.
+  mali okay, mali-supply = 7_vbuck1 fixed 600 mV (DER choice: the doc's R6 fallback rather than the
+  stock seg-1 OPP-40 550 mV, because stock adds PTPOD/aging margin at runtime and a GPU hang needs
+  hands), sram-supply = vsram_others fixed 750 mV. The regulator core programs both voltages at
+  boot (owner accepted); enabling happens only in panfrost probe. panfrost and gpu-sched are
+  modules in the embedded initramfs (/lib/modules/7.3.4-rp4pro-ga090e0c44541, depmod'ed,
+  vermagic checked); built single-target with KBUILD_MODPOST_WARN=1 (no MODVERSIONS, so symbols
+  resolve at load; modules.dep: panfrost -> gpu-sched).
+  Test: `gpu-test` (regulator summary, modprobe panfrost, dmesg panfrost/mali/rails,
+  /dev/dri, renderD* driver + uevent). Stop if modprobe hangs: power off by hand, then read the
+  pstore MFG/bus-prot dump.
+8a = 8b + display stage B (cherry-pick 7f7ea3d36 -> 144450f10, ede7afe98 -> d2d9427f2;
+  rp4pro_drm.config): see the 8a line appended below. Risk: the vendor mediatek_v2 stack probes
+  during initcalls, before /init, so a hang in its probe also blocks the ACM shell.
+  async probing does not help (kernel_init waits with async_synchronize_full). A display failure
+  that returns an error (no hang) leaves the kernel and ACM running, with the panel either on LK's
+  scanout or black. Fallback = 8b.
+  Test (display-bringup.md B1-B3): `dmesg | grep -iE "mediatek-drm|mtk_drm|dsi|panel|cmdq|gce"`,
+  `ls /dev/dri; cat /sys/class/drm/*/status /sys/class/drm/*/modes`,
+  `echo 1 > /sys/class/graphics/fb0/blank; sleep 2; echo 0 > /sys/class/graphics/fb0/blank`,
+  `rp4-shot`, backlight echo as in run 7.
+8a built: /Volumes/rp4build/out-rp4pro/boot-rp4pro-8a.img sha256
+  ee565e26e4063c0a075ba3b9488cd2c408858a7052315bd1f2c4b21e1ab2a524, 19447808 bytes (same header
+  result; ramdisk = 8b's). Embedded tree: panel + 4 boot-on rails, mali disabled, the simpledrm
+  node is still present (v2 removes it via aperture handoff when it binds).
+
+## Run 9 plan: boot-rp4pro-9.img (kernel 26d903274, cmdline marker rp4pro=firstboot9)
+
+Image: /Volumes/rp4build/out-rp4pro/boot-rp4pro-9.img, 18855936 bytes, sha256
+1f4a7f73829454039ce48d116c527fac399a3bfa6a36094400457e0e5e2aabc0. Release
+7.3.4-rp4pro-g26d9032748f1. Config rp4pro_defconfig + rp4pro_gpu.config, embedded tree
+rp4pro-gpu-board.dtb (8c tree; the base dts now carries fan/thermal/cpufreq/touch).
+Header vs stock: only kernel_size, ramdisk_size, id differ; dtb section IDENTICAL; gzip FLG 0.
+Modules in the initramfs (vermagic 7.3.4-rp4pro-g26d9032748f1 SMP preempt mod_unload aarch64,
+all undefined symbols exported by vmlinux/gpu-sched): gpu-sched, panfrost, hynitron_cstxxx.
+Script: out-rp4pro/build9.sh (copy kernel/rp4pro-boot/build9.sh); patches kernel/rp4pro-boot/patches-run9.
+
+Contents = 8c (a090e0c44) + rp4pro-cpufreq 3b39f08ef/341905951/3b60485a6 + 45c5783eb without its
+cooling maps + rp4pro-touch b43ae7750/433cdcb85/6ede1bc45 + 26d903274:
+- Thermal: hot 95 C (hyst 5) and critical 110 C (orderly poweroff) on the 8 CPU LVTS zones.
+- Fan: pwm-fan on PWM_1 (GPIO148, mt8183-pwm data, 40 us), fan-supply GPIO18 regulator
+  "fan-vdd", cooling levels 0/77/140/255 (off/30/55/100 %), active trips 50/60/70 C hyst 5 C
+  on cpu-big0..3. pwm-fan starts at the top level (255) at probe; step_wise then sets the level
+  from the temperature, so a short full-speed burst during boot is expected.
+- cpufreq: mediatek-cpufreq-mcupm built in, mode 0 (read-only: maps CSRAM/mailbox, logs,
+  reads the 4 CPU rails; no writes). mode=1 is NOT in the forced cmdline. Old
+  mediatek-cpufreq (direct PLL/regulator) is off. No cpufreq cooling maps (left on
+  rp4pro-cpufreq for the DVFS stage). Expect no /sys/devices/system/cpu/cpufreq/policy*.
+- Touch: i2c0 okay at 400 kHz, hynitron,cst340 @0x1a (IRQ GPIO21, reset GPIO20, vdd MT6360
+  LDO2 "vtp" 2.8 V). Driver is a MODULE, not loaded by /init, so the bus can be checked
+  read-only first (forced cmdline rules out initcall_blacklist). netroot's udev will autoload it.
+- New commands: `fan-status` (read-only: pwm-fan cur/max state, hwmon pwm1/pwm1_enable, fan-vdd,
+  every thermal zone temp/policy/trips, every cooling device), `fan-test` (fan cur_state
+  1,2,3 for 3 s each then 0, prints state + pwm1 at each step). netroot copies both.
+
+Test (in order, ACM shell):
+1. `cat /proc/cmdline | grep -o firstboot9; uname -r` -> firstboot9, 7.3.4-rp4pro-g26d9032748f1.
+   `dmesg | grep -iE "pwm-fan|pwm-mediatek|11006000|fan-vdd|mcupm|thermal|hynitron|11015000" | head -60`.
+2. `fan-status`. Pass: cpu-big*/cpu-little* temps 20000-60000 at idle; each of the 8 zones lists
+   hot 95000 (hyst 5000) and critical 110000; cpu-big0..3 also active 50000/60000/70000 hyst
+   5000 and the chopin passive 82/90/96 C; a cooling device "pwm-fan" with max_state 3; hwmon
+   "pwmfan" present. Also `cat /sys/kernel/debug/pwm` (pwm-1 requested, period 40000),
+   `grep -E "^ *(gpio-)?18|148" /sys/kernel/debug/gpio`, and
+   `grep -E "pin 148" /sys/kernel/debug/pinctrl/*/pinmux-pins`.
+3. `fan-test` and listen. Pass: audible speed steps at 1, 2, 3 and stop (or near stop) at 0.
+   If it does not stop at 0: `echo 3 > /sys/class/hwmon/hwmonN/pwm1_enable` (cuts fan-vdd at
+   level 0), rerun. If it never spins: record step 2's debugfs lines; next image tries another
+   PWM channel or the fan-gpio fallback dtsi.
+4. cpufreq read-only: `dmesg | grep -i mcupm` -> csram guard/cluster lines, rail readings, then
+   "read-only mode; mediatek_cpufreq_mcupm.mode=1 to start DVFS".
+   `cat /sys/kernel/debug/mtk-mcupm-cpufreq/csram > /tmp/csram.txt` and save it (or
+   copy to /mnt/sd if mounted read-write later). Expect vproc 0.6-1.05 V, vsram 0.85-1.12 V.
+5. Touch, read-only first:
+   `ls -l /sys/bus/i2c/devices/ | grep 11015000` -> bus N (i2c-N).
+   `ls /sys/bus/i2c/devices/ | grep 0034` still shows the MT6360; `batt` still prints sane values
+   (i2c bus numbers may shift now that i2c0 exists).
+   `for r in /sys/class/regulator/regulator.*; do grep -q vtp $r/name && echo $r $(cat $r/state); done`.
+   `i2cdetect -y -r N 0x1a 0x1a` -> 1a. `i2ctransfer -y N w2@0x1a 0xd0 0x00 r7` (junk or byte 6 0xab).
+   Then `modprobe hynitron_cstxxx; dmesg | tail -20` -> no ic mismatch / firmware missing /
+   bootloader errors; `cat /proc/bus/input/devices` -> "Hynitron cst3xx Touchscreen" eventK;
+   `grep -i hyn /proc/interrupts` count rises on touch; `hexdump -C /dev/input/eventK | head -40`
+   while touching. In netroot: `evtest` per research/touch.md section 5 steps 4-5 (orientation).
+6. Regression: `gpu-test` -> panfrost probes Mali-G77 MC9 as in 8c (or after netroot, glmark2).
+7. Optional load (netroot): `stress-ng --cpu 8 --timeout 120` with `watch -n 2 fan-status`:
+   fan level follows 50/60/70 C; no zone reaches 95 C.
+
+Stop rules: hang or SError at boot (no ACM) -> reflash 8c. Any zone at idle reading < 0 or > 90 C
+(bogus LVTS: the critical trip could power off) -> back to 8c, report. Device powers off on its own
+-> read pstore, report the zone. Fan stuck at full speed with no control -> note, continue tests,
+fall back to 8c for daily use. mcupm rails 0/garbage -> record only (driver wrote nothing).
+modprobe hynitron hangs or i2c0 errors flood dmesg -> `rmmod hynitron_cstxxx`, report.
+Fallback = 8c (85718e54...), then 8b.

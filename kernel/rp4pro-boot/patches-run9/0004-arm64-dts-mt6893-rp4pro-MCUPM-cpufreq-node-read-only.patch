@@ -1,0 +1,85 @@
+From cefe374943a0cc33bb46c84979054e1a3a5426b6 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 21:14:51 -0500
+Subject: [PATCH 4/8] arm64: dts: mt6893: rp4pro: MCUPM cpufreq node
+ (read-only, no cooling maps)
+
+From rp4pro-cpufreq 45c5783eb without its cpufreq cooling maps: those
+cooling devices only register with mediatek_cpufreq_mcupm.mode=1, which
+this image does not set.  The driver probes read-only (logs CSRAM and
+rail readings).  rp4pro_defconfig: drop the direct PLL/regulator
+mediatek-cpufreq (it failed on the missing cci anyway), build the MCUPM
+driver in.
+---
+ .../mt6893-retroid-rp4pro-cpufreq.dtsi        | 32 +++++++++++++++++++
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    |  3 ++
+ arch/arm64/configs/rp4pro_defconfig           |  3 +-
+ 3 files changed, 37 insertions(+), 1 deletion(-)
+ create mode 100644 arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-cpufreq.dtsi
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-cpufreq.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-cpufreq.dtsi
+new file mode 100644
+index 000000000..f7763726d
+--- /dev/null
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-cpufreq.dtsi
+@@ -0,0 +1,32 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Retroid Pocket 4 Pro CPU DVFS through the MCUPM firmware
++ * (drivers/cpufreq/mediatek-cpufreq-mcupm.c, research/cpufreq-fan.md).
++ *
++ * Stock fw 167: dvfsp@0011bc00 "mediatek,mt6885-dvfsp" (CSRAM, 0x1400) and
++ * mcupm@10300000 mailbox 1 (slots 0x1031fd80, doorbell/status registers at
++ * 0x10300074/078/150/154) (device-snapshot/live.dts:9137, 4295).  CPU level 0
++ * (stock dmesg: "efuse_val = 0x10", level 0) -> table FY_26G26G.
++ * The driver only reads the PMICs (MT6315 over SPMI, MT6359 over PWRAP) and
++ * stays read-only unless booted with mediatek_cpufreq_mcupm.mode=1.
++ */
++
++/ {
++	cpufreq_mcupm: cpufreq@11bc00 {
++		compatible = "mediatek,mt6893-cpufreq-mcupm";
++		reg = <0x0 0x0011bc00 0x0 0x1400>,
++		      <0x0 0x1031fd80 0x0 0xa0>,
++		      <0x0 0x10300000 0x0 0x200>;
++		reg-names = "csram", "mbox", "mbox-regs";
++		mediatek,spmi-pmic = <&mt6315_7>;
++		mediatek,pwrap-pmic = <&main_pmic>;
++		mediatek,cpu-level = <0>;
++	};
++};
++
++/*
++ * cpufreq cooling maps (cpu7 on the cpu-big passive trips, 90 C passive trip
++ * with cpu0 on the little zones) are left out of this tree: the cooling
++ * devices only register with mode=1.  They stay on branch rp4pro-cpufreq
++ * (45c5783eb) for the DVFS stage.
++ */
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index ff81e4b57..3918d4c37 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -556,3 +556,6 @@ &mt6315_7_vbuck1 {
+  * here instead (GPIO18 on/off, GPIO148 held high).
+  */
+ #include "mt6893-retroid-rp4pro-fan-pwm.dtsi"
++
++/* CPU DVFS through MCUPM (read-only unless mediatek_cpufreq_mcupm.mode=1) */
++#include "mt6893-retroid-rp4pro-cpufreq.dtsi"
+diff --git a/arch/arm64/configs/rp4pro_defconfig b/arch/arm64/configs/rp4pro_defconfig
+index 98b3d5c2c..3869adcf1 100644
+--- a/arch/arm64/configs/rp4pro_defconfig
++++ b/arch/arm64/configs/rp4pro_defconfig
+@@ -105,7 +105,8 @@ CONFIG_ARM_APPLE_SOC_CPUFREQ=m
+ CONFIG_ARM_ARMADA_37XX_CPUFREQ=y
+ CONFIG_ARM_SCPI_CPUFREQ=y
+ CONFIG_ARM_IMX_CPUFREQ_DT=m
+-CONFIG_ARM_MEDIATEK_CPUFREQ=y
++# CONFIG_ARM_MEDIATEK_CPUFREQ is not set
++CONFIG_ARM_MEDIATEK_CPUFREQ_MCUPM=y
+ CONFIG_ARM_QCOM_CPUFREQ_NVMEM=y
+ CONFIG_ARM_QCOM_CPUFREQ_HW=y
+ CONFIG_ARM_RASPBERRYPI_CPUFREQ=m
+-- 
+2.56.1
+

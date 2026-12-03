@@ -1,0 +1,34 @@
+dir /bin 0755 0 0
+dir /sbin 0755 0 0
+dir /usr 0755 0 0
+dir /usr/bin 0755 0 0
+dir /usr/sbin 0755 0 0
+dir /dev 0755 0 0
+dir /proc 0555 0 0
+dir /sys 0555 0 0
+dir /tmp 1777 0 0
+dir /run 0755 0 0
+dir /etc 0755 0 0
+dir /root 0700 0 0
+nod /dev/console 0600 0 0 c 5 1
+nod /dev/null 0666 0 0 c 1 3
+nod /dev/tty1 0620 0 0 c 4 1
+file /init /Volumes/rp4build/out-rp4pro/initramfs-src/init 0755 0 0
+file /bin/busybox /Volumes/rp4build/out-rp4pro/initramfs-src/busybox 0755 0 0
+slink /bin/sh busybox 0777 0 0
+dir /mnt 0755 0 0
+dir /mnt/sd 0755 0 0
+file /bin/reboot-mode /Volumes/rp4build/out-rp4pro/initramfs-src/reboot-mode 0755 0 0
+file /bin/reboot-to /Volumes/rp4build/out-rp4pro/initramfs-src/reboot-to 0755 0 0
+slink /bin/reboot-bootloader reboot-to 0777 0 0
+slink /bin/reboot-recovery reboot-to 0777 0 0
+file /bin/netroot /Volumes/rp4build/out-rp4pro/initramfs-src/netroot 0755 0 0
+file /bin/netroot-switch /Volumes/rp4build/out-rp4pro/initramfs-src/netroot-switch 0755 0 0
+dir /newroot 0755 0 0
+dir /netroot 0755 0 0
+file /bin/usbnet /Volumes/rp4build/out-rp4pro/initramfs-src/usbnet 0755 0 0
+file /bin/rp4-shot /Volumes/rp4build/out-rp4pro/initramfs-src/rp4-shot 0755 0 0
+file /bin/batt /Volumes/rp4build/out-rp4pro/initramfs-src/batt 0755 0 0
+file /bin/gpu-test /Volumes/rp4build/out-rp4pro/initramfs-src/gpu-test 0755 0 0
+file /bin/fan-status /Volumes/rp4build/out-rp4pro/initramfs-src/fan-status 0755 0 0
+file /bin/fan-test /Volumes/rp4build/out-rp4pro/initramfs-src/fan-test 0755 0 0

@@ -1,0 +1,20 @@
+#!/bin/sh
+# batt - battery voltage (MT6359 auxadc channel, raw * 6300 / 32768 mV) and
+#        MT6360 CHG_STAT (reg 0x4a bits 7:6), plus the charger current regs.
+IIO=/sys/bus/iio/devices/iio:device0
+RAW=$(cat $IIO/in_resistance0_raw 2>/dev/null)
+if [ -n "$RAW" ]; then
+	echo "bat_adc: $((RAW * 6300 / 32768)) mV (raw $RAW, $(cat $IIO/name 2>/dev/null))"
+else
+	echo "bat_adc: $IIO/in_resistance0_raw not readable"
+fi
+BUS=""
+for d in /sys/bus/i2c/devices/*-0034; do
+	[ -e "$d" ] && BUS=$(basename "$d" | cut -d- -f1)
+done
+[ -n "$BUS" ] || { echo "charger: no MT6360 (x-0034) on any i2c bus"; exit 0; }
+V=$(i2cget -f -y $BUS 0x34 0x4a)
+case $(( (V >> 6) & 3 )) in
+	0) S="ready" ;; 1) S="progress" ;; 2) S="done" ;; 3) S="fault" ;;
+esac
+echo "CHG_STAT: $S (reg4a=$V)  AICR reg13=$(i2cget -f -y $BUS 0x34 0x13)  ICHG reg17=$(i2cget -f -y $BUS 0x34 0x17)"

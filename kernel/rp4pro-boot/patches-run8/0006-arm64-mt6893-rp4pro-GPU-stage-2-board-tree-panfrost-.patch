@@ -1,0 +1,149 @@
+From a090e0c44541428473f8a6ae846f950b8a9590f8 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 20:30:27 -0500
+Subject: [PATCH 6/6] arm64: mt6893: rp4pro: GPU stage 2 board tree (panfrost
+ module)
+
+MT6893_EMBEDDED_DTB_RP4PRO_GPU embeds mt6893-retroid-rp4pro-gpu.dts: the first-boot tree plus the Mali node with mali-supply = MT6315 7_vbuck1 fixed 600 mV (stage-2 doc's R6 fallback over stock 550 mV) and sram-supply = vsram_others 750 mV, from rp4pro-gpu 9b3a3639d. rp4pro_gpu.config keeps panfrost a module and points the initramfs at initramfs-gpu.cpio (carries the modules).
+---
+ arch/arm64/Kconfig.platforms                  |  9 ++++
+ arch/arm64/boot/dts/mediatek/Makefile         |  1 +
+ .../mediatek/mt6893-retroid-rp4pro-gpu.dts    | 42 +++++++++++++++++++
+ arch/arm64/configs/rp4pro_gpu.config          |  5 +++
+ arch/arm64/kernel/Makefile                    |  1 +
+ arch/arm64/kernel/chopin-dtb.S                |  2 +
+ arch/arm64/kernel/rp4pro-gpu-board.dts        |  4 ++
+ 7 files changed, 64 insertions(+)
+ create mode 100644 arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-gpu.dts
+ create mode 100644 arch/arm64/configs/rp4pro_gpu.config
+ create mode 100644 arch/arm64/kernel/rp4pro-gpu-board.dts
+
+diff --git a/arch/arm64/Kconfig.platforms b/arch/arm64/Kconfig.platforms
+index b2104029b..94eba558e 100644
+--- a/arch/arm64/Kconfig.platforms
++++ b/arch/arm64/Kconfig.platforms
+@@ -219,6 +219,15 @@ config MT6893_EMBEDDED_DTB_RP4PRO_DRM
+ 	  mediatek_v2 DRM driver (DRM_MEDIATEK_V2, DRM_PANEL_RETROID_RP4PRO).
+ 	  Leave off while the kernel must not touch LK's display pipe.
+ 
++config MT6893_EMBEDDED_DTB_RP4PRO_GPU
++	bool "Retroid Pocket 4 Pro: embed the GPU stage 2 tree"
++	depends on MT6893_EMBEDDED_DTB_RP4PRO && !MT6893_EMBEDDED_DTB_RP4PRO_DRM
++	help
++	  Embed mt6893-retroid-rp4pro-gpu.dts: the first-boot tree plus the
++	  Mali-G77 node (fixed 350 MHz) and its fixed rails on MT6315 usid 7
++	  vbuck1 / MT6359 vsram_others.  Build panfrost as a module so the
++	  GPU is only powered at modprobe.
++
+ config ARCH_MESON
+ 	bool "Amlogic Platforms"
+ 	help
+diff --git a/arch/arm64/boot/dts/mediatek/Makefile b/arch/arm64/boot/dts/mediatek/Makefile
+index 6d69a0d0d..f1c3df143 100644
+--- a/arch/arm64/boot/dts/mediatek/Makefile
++++ b/arch/arm64/boot/dts/mediatek/Makefile
+@@ -4,6 +4,7 @@ dtb-$(CONFIG_ARCH_MEDIATEK) += mt6755-evb.dtb
+ dtb-$(CONFIG_ARCH_MEDIATEK) += mt6893-xiaomi-chopin.dtb
+ dtb-$(CONFIG_ARCH_MEDIATEK) += mt6893-retroid-rp4pro.dtb
+ dtb-$(CONFIG_ARCH_MEDIATEK) += mt6893-retroid-rp4pro-drm.dtb
++dtb-$(CONFIG_ARCH_MEDIATEK) += mt6893-retroid-rp4pro-gpu.dtb
+ 
+ # Compile this board's DTB with symbols (-@), i.e. keep the __symbols__ node.
+ #
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-gpu.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-gpu.dts
+new file mode 100644
+index 000000000..c1b58b55f
+--- /dev/null
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-gpu.dts
+@@ -0,0 +1,42 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Retroid Pocket 4 Pro, GPU bring-up stage 2 (research/gpu-bringup.md part 2):
++ * the first-boot tree plus the Mali-G77 MC9 for panfrost (built as a module,
++ * so the GPU rails and MTCMOS islands are only switched on at modprobe).
++ *
++ * Fixed 350 MHz: no operating-points-v2, so panfrost registers no devfreq and
++ * the GPU runs on the mfgpll rate the preloader programmed (stock "Preloader
++ * init freq is 349900").  Stock gpufreq OPP 40 of efuse segment 1 (this
++ * unit) is 350 MHz at vgpu 550 mV / vsram 750 mV.  This tree uses 600 mV
++ * (the doc's R6 fallback, seg-2 value, still below the 800 mV max): stock
++ * adds PTPOD/aging margin at runtime that a fixed table does not, and a GPU
++ * hang here needs hands to recover.  vsram - vgpu = 150 mV, inside the
++ * vendor's -100..+300 mV window.
++ *
++ * min == max makes the regulator core program the voltages when the
++ * regulators register at boot (owner accepted); enabling happens in
++ * panfrost's probe (mt6893_gpu_dt_rails_on).  Both rails are GPU-only here.
++ */
++
++#include "mt6893-retroid-rp4pro.dts"
++
++&mt6315_7_vbuck1 {
++	regulator-min-microvolt = <600000>;
++	regulator-max-microvolt = <600000>;
++};
++
++&mt_pmic_vsram_others_ldo_reg {
++	regulator-min-microvolt = <750000>;
++	regulator-max-microvolt = <750000>;
++};
++
++/*
++ * MTCMOS islands come from the scpsys MTCMOS clock provider (clk-mt6893-pg,
++ * MFG0-6 PWR_CON only), so the SPM power-controller stays unbound and LK's
++ * display power state is untouched.
++ */
++&mali {
++	mali-supply = <&mt6315_7_vbuck1>;
++	sram-supply = <&mt_pmic_vsram_others_ldo_reg>;
++	status = "okay";
++};
+diff --git a/arch/arm64/configs/rp4pro_gpu.config b/arch/arm64/configs/rp4pro_gpu.config
+new file mode 100644
+index 000000000..94d0ec2b2
+--- /dev/null
++++ b/arch/arm64/configs/rp4pro_gpu.config
+@@ -0,0 +1,5 @@
++# Retroid Pocket 4 Pro GPU stage 2: make rp4pro_defconfig rp4pro_gpu.config
++# panfrost stays a module: the GPU is powered only at `modprobe panfrost`.
++CONFIG_DRM_PANFROST=m
++CONFIG_MT6893_EMBEDDED_DTB_RP4PRO_GPU=y
++CONFIG_INITRAMFS_SOURCE="/Volumes/rp4build/out-rp4pro/initramfs-gpu.cpio"
+diff --git a/arch/arm64/kernel/Makefile b/arch/arm64/kernel/Makefile
+index 428f121da..1d6b45dba 100644
+--- a/arch/arm64/kernel/Makefile
++++ b/arch/arm64/kernel/Makefile
+@@ -100,6 +100,7 @@ obj-y += chopin-dtb.o
+ board-dtb-$(CONFIG_MT6893_EMBEDDED_DTB_CHOPIN)	:= chopin-board.dtb
+ board-dtb-$(CONFIG_MT6893_EMBEDDED_DTB_RP4PRO)	:= rp4pro-board.dtb
+ board-dtb-$(CONFIG_MT6893_EMBEDDED_DTB_RP4PRO_DRM)	:= rp4pro-drm-board.dtb
++board-dtb-$(CONFIG_MT6893_EMBEDDED_DTB_RP4PRO_GPU)	:= rp4pro-gpu-board.dtb
+ board-dtb-y ?= chopin-board.dtb
+ targets += $(board-dtb-y)
+ $(obj)/chopin-dtb.o: $(obj)/$(board-dtb-y)
+diff --git a/arch/arm64/kernel/chopin-dtb.S b/arch/arm64/kernel/chopin-dtb.S
+index 73513652d..c02000955 100644
+--- a/arch/arm64/kernel/chopin-dtb.S
++++ b/arch/arm64/kernel/chopin-dtb.S
+@@ -14,6 +14,8 @@
+ _binary_chopin_board_dtb_start:
+ #if defined(CONFIG_MT6893_EMBEDDED_DTB_RP4PRO_DRM)
+ 	.incbin "arch/arm64/kernel/rp4pro-drm-board.dtb"
++#elif defined(CONFIG_MT6893_EMBEDDED_DTB_RP4PRO_GPU)
++	.incbin "arch/arm64/kernel/rp4pro-gpu-board.dtb"
+ #elif defined(CONFIG_MT6893_EMBEDDED_DTB_RP4PRO)
+ 	.incbin "arch/arm64/kernel/rp4pro-board.dtb"
+ #else
+diff --git a/arch/arm64/kernel/rp4pro-gpu-board.dts b/arch/arm64/kernel/rp4pro-gpu-board.dts
+new file mode 100644
+index 000000000..36113dd42
+--- /dev/null
++++ b/arch/arm64/kernel/rp4pro-gpu-board.dts
+@@ -0,0 +1,4 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Retroid Pocket 4 Pro board tree with the GPU enabled (stage 2),
++ * embedded by chopin-dtb.S when CONFIG_MT6893_EMBEDDED_DTB_RP4PRO_GPU=y. */
++#include "../boot/dts/mediatek/mt6893-retroid-rp4pro-gpu.dts"
+-- 
+2.56.1
+

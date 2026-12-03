@@ -1,0 +1,65 @@
+From a41f3f03a656bf73447b2df7a151680acff05413 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 20:36:13 -0500
+Subject: [PATCH 5/8] Input: hynitron_cstxxx - optional vdd supply, ack invalid
+ frames
+
+The Retroid Pocket 4 Pro (MT6893) feeds its CST3xx controller from the
+MT6360 LDO2 "vtp".  Take an optional vdd supply and enable it before the
+reset sequence, so probe waits for the PMIC instead of relying on the
+bootloader leaving the rail on.
+
+The vendor hyn_ts driver (stock RP4 Pro kernel) writes the D0 00 AB
+end-of-frame command after an invalid frame as well as after a valid one;
+this driver returned without it.  Send it in that case too and ratelimit
+the error.
+
+Register map and report format were checked against the stock driver
+code; no protocol change is needed for this chip (chip type 0x94).
+---
+ drivers/input/touchscreen/hynitron_cstxxx.c | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/input/touchscreen/hynitron_cstxxx.c b/drivers/input/touchscreen/hynitron_cstxxx.c
+index 49fb35c83..e1d7bf282 100644
+--- a/drivers/input/touchscreen/hynitron_cstxxx.c
++++ b/drivers/input/touchscreen/hynitron_cstxxx.c
+@@ -21,6 +21,7 @@
+ #include <linux/input/touchscreen.h>
+ #include <linux/module.h>
+ #include <linux/property.h>
++#include <linux/regulator/consumer.h>
+ #include <linux/unaligned.h>
+ 
+ /* Per chip data */
+@@ -302,7 +303,13 @@ static void cst3xx_touch_report(struct i2c_client *client)
+ 	if (err ||
+ 	    buf[6] != CST3XX_TOUCH_DATA_CHK_VAL ||
+ 	    buf[0] == CST3XX_TOUCH_DATA_CHK_VAL) {
+-		dev_err(&client->dev, "cst3xx touch read failure\n");
++		dev_err_ratelimited(&client->dev, "cst3xx touch read failure\n");
++		/*
++		 * The vendor driver acknowledges the frame even when it is
++		 * invalid, so the controller can post the next one.
++		 */
++		if (!err)
++			cst3xx_finish_touch_read(client);
+ 		return;
+ 	}
+ 
+@@ -432,6 +439,12 @@ static int hyn_probe(struct i2c_client *client)
+ 	if (!ts_data->chip)
+ 		return -EINVAL;
+ 
++	/* Optional: some boards leave the rail on from the bootloader. */
++	err = devm_regulator_get_enable_optional(&client->dev, "vdd");
++	if (err && err != -ENODEV)
++		return dev_err_probe(&client->dev, err,
++				     "failed to enable vdd supply\n");
++
+ 	ts_data->reset_gpio = devm_gpiod_get(&client->dev,
+ 					     "reset", GPIOD_OUT_LOW);
+ 	err = PTR_ERR_OR_ZERO(ts_data->reset_gpio);
+-- 
+2.56.1
+

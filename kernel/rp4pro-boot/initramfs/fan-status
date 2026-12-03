@@ -1,0 +1,29 @@
+#!/bin/sh
+# fan-status - image 9: pwm-fan, hwmon, thermal zones (temp + trips), cooling devices.
+# Read-only.
+echo "--- pwm-fan cooling device"
+for c in /sys/class/thermal/cooling_device*; do
+	[ "$(cat $c/type 2>/dev/null)" = "pwm-fan" ] || continue
+	echo "$(basename $c): cur_state $(cat $c/cur_state) max_state $(cat $c/max_state)"
+done
+echo "--- hwmon"
+for h in /sys/class/hwmon/hwmon*; do
+	n=$(cat $h/name 2>/dev/null)
+	case "$n" in pwmfan|pwm_fan|pwm-fan) ;; *) continue ;; esac
+	echo "$(basename $h) ($n): pwm1 $(cat $h/pwm1 2>/dev/null) pwm1_enable $(cat $h/pwm1_enable 2>/dev/null)"
+done
+grep -i "fan-vdd\|fan_vdd" /sys/kernel/debug/regulator/regulator_summary 2>/dev/null
+echo "--- thermal zones (mC)"
+for z in /sys/class/thermal/thermal_zone*; do
+	t=$(cat $z/type 2>/dev/null)
+	printf "%s %s: temp %s policy %s\n" "$(basename $z)" "$t" "$(cat $z/temp 2>/dev/null)" "$(cat $z/policy 2>/dev/null)"
+	for tt in $z/trip_point_*_type; do
+		[ -e "$tt" ] || continue
+		b=${tt%_type}
+		printf "    %s %s %s hyst %s\n" "${b##*/}" "$(cat $tt)" "$(cat ${b}_temp 2>/dev/null)" "$(cat ${b}_hyst 2>/dev/null)"
+	done
+done
+echo "--- cooling devices"
+for c in /sys/class/thermal/cooling_device*; do
+	echo "$(basename $c) $(cat $c/type): $(cat $c/cur_state)/$(cat $c/max_state)"
+done

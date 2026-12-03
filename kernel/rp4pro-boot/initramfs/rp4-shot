@@ -1,0 +1,22 @@
+#!/bin/sh
+# rp4-shot [out]  - dump /dev/fb0 (what fbcon/fbdev shows) for a remote screenshot.
+# Writes the raw framebuffer to /tmp/shot.raw (or $1) and its geometry to
+# <out>.txt.  Pixel order in memory is B,G,R,A (a8r8g8b8 little endian).
+# Host side: ffmpeg -f rawvideo -pix_fmt bgra -s WxH (use stride/4 as W if the
+#   stride is padded) -i shot.raw shot.png
+OUT=${1:-/tmp/shot.raw}
+FB=/sys/class/graphics/fb0
+[ -c /dev/fb0 ] || { echo "rp4-shot: no /dev/fb0"; exit 1; }
+SZ=$(cat $FB/virtual_size 2>/dev/null)	# W,H
+BPP=$(cat $FB/bits_per_pixel 2>/dev/null)
+STRIDE=$(cat $FB/stride 2>/dev/null)
+W=${SZ%,*}; H=${SZ#*,}
+[ -n "$STRIDE" ] || STRIDE=$((W * BPP / 8))
+dd if=/dev/fb0 of="$OUT" bs="$STRIDE" count="$H" 2>/dev/null || cat /dev/fb0 > "$OUT"
+{
+	echo "name=$(cat $FB/name 2>/dev/null)"
+	echo "width=$W height=$H bpp=$BPP stride=$STRIDE"
+	echo "rotate=$(cat /sys/class/graphics/fbcon/rotate 2>/dev/null)"
+	echo "ffmpeg -f rawvideo -pix_fmt bgra -s $((STRIDE * 8 / BPP))x$H -i $(basename $OUT) shot.png"
+} > "$OUT.txt"
+echo "rp4-shot: $OUT ($(wc -c < "$OUT") bytes), $(cat "$OUT.txt" | sed -n 2p)"

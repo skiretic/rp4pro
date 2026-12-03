@@ -1,6 +1,6 @@
 # Handoff: rp4pro-boot integrator (boot images for the Retroid Pocket 4 Pro)
 
-Written 2026-12-02 by the first-boot/integrator agent at the end of its run. Read
+Written 2026-12-02 by the first-boot/integrator agent; updated 2026-12-02 after image 9 (second integrator). Read
 `research/first-boot.md` (runs 1-8) for the full history. Everything below is local only:
 nothing was pushed, and the kernel tree's origin is the PUBLIC MT6891-Mainline/linux, so never
 push it. Commit with
@@ -8,7 +8,7 @@ push it. Commit with
 
 ## 1. Branch state
 
-Tree /Volumes/rp4build/mt6891-linux, branch `rp4pro-boot` (no upstream configured), HEAD a090e0c44.
+Tree /Volumes/rp4build/mt6891-linux, branch `rp4pro-boot` (no upstream configured), HEAD 26d903274.
 
 | commit | what | origin |
 |---|---|---|
@@ -23,13 +23,17 @@ Tree /Volumes/rp4build/mt6891-linux, branch `rp4pro-boot` (no upstream configure
 | f9e0e288e, e364c0cdb | gamepad deadzones/auto-recenter, positional face buttons; marker firstboot8 | |
 | 11f83dfe5 | panfrost DT rails | rp4pro-gpu fe2bac587 |
 | a090e0c44 | GPU stage 2 tree (MT6893_EMBEDDED_DTB_RP4PRO_GPU, rp4pro_gpu.config, vbuck1 600 mV) | from rp4pro-gpu 9b3a3639d, rewritten as a separate tree |
+| 049fd9692, 9218bc377, 43427e099 | thermal hot/critical trips, pwm-fan, MCUPM cpufreq driver | rp4pro-cpufreq 3b39f08ef, 341905951, 3b60485a6 |
+| cefe37494 | MCUPM cpufreq node + defconfig, WITHOUT the cpufreq cooling maps | rp4pro-cpufreq 45c5783eb, trimmed (maps need mode=1) |
+| a41f3f03a, b71fe045e, be19716ad | hynitron driver vdd/ack, cst340 binding, i2c0 touch node | rp4pro-touch b43ae7750, 433cdcb85, 6ede1bc45 (dts conflict: kept both include blocks) |
+| 26d903274 | image 9: marker firstboot9; rp4pro_gpu.config builds hynitron_cstxxx =m | |
 
 Not taken from rp4pro-gpu: 9b3a3639d itself (it edits the base DTS; the 8c tree carries the same
 content at 600 mV instead of 550 mV). Worktrees /Volumes/rp4build/wt-* belong to other agents:
 cherry-pick from their branches, never edit them.
 
-Source copies for the project repo: /Volumes/external2/rp4pro/kernel/rp4pro-boot/ (DTS files,
-defconfig + fragments, format-patches, `patches-run8/`, `initramfs/`, build scripts).
+Source copies for the project repo: /Volumes/external2/rp4pro/kernel/rp4pro-boot/ (DTS/dtsi files incl. thermal/fan-pwm/fan-gpio/cpufreq,
+defconfig + fragments, format-patches, `patches-run8/`, `initramfs/`, `patches-run9/`, build8bc*.sh, build9.sh).
 
 ## 2. Variants (one tree, chosen by config)
 
@@ -42,6 +46,10 @@ LK's FDT in setup_arch().
 | 8b (default/fallback) | rp4pro_defconfig | rp4pro-board.dtb = mt6893-retroid-rp4pro.dts | out-rp4pro/obj |
 | 8c (GPU stage 2) | rp4pro_defconfig rp4pro_gpu.config | rp4pro-gpu-board.dtb | out-rp4pro/obj-gpu |
 | 8a (display stage B) | rp4pro_defconfig rp4pro_drm.config | rp4pro-drm-board.dtb | out-rp4pro/obj-drm |
+| 9 (= 8c + fan/thermal + cpufreq read-only + touch) | rp4pro_defconfig rp4pro_gpu.config | rp4pro-gpu-board.dtb | out-rp4pro/obj-gpu |
+
+Since 26d903274 the base dts (all variants) carries thermal, fan, MCUPM node and touch; the
+touch driver is =y in rp4pro_defconfig (8b-style builds) and =m with rp4pro_gpu.config.
 
 Note: _DRM and _GPU are mutually exclusive (Kconfig). A stage-B + GPU image needs a tree that
 includes both overrides.
@@ -66,7 +74,12 @@ native aarch64 gcc 14.2, so no CROSS_COMPILE. Paths are shared.
    make O=$O ARCH=arm64 rp4pro_defconfig [rp4pro_gpu.config|rp4pro_drm.config]
    make O=$O ARCH=arm64 -j11 Image mediatek/<tree>.dtb
    ```
-   For 8c see out-rp4pro/build8bc.sh and build8bc2.sh. The sequence: Image + the single-target
+   For 8c see out-rp4pro/build8bc.sh and build8bc2.sh. Image 9 (current): out-rp4pro/build9.sh
+   does all of it in one go (initramfs, config, Image + dtb + 3 modules, modstage-9, depmod,
+   list-gpu.txt, cpio, Image pass 2); run it with `orb -m debian bash -c .../build9.sh` from a
+   CLEAN tree (the release string carries the hash; -dirty breaks vermagic). modinfo/depmod
+   live in /sbin in the VM. Verify the embedded cpio: `gzip -dc obj-gpu/usr/initramfs_inc_data
+   | cmp - initramfs-gpu.cpio`. The sequence: Image + the single-target
    modules `drivers/gpu/drm/scheduler/gpu-sched.ko drivers/gpu/drm/panfrost/panfrost.ko
    KBUILD_MODPOST_WARN=1` (single-target modpost cannot see the other module's exports; there is
    no MODVERSIONS, so this is safe), then copy and `strip --strip-debug` into modstage-8c,
@@ -118,12 +131,20 @@ recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootl
   /mnt/sd/rp4pro/usbnet (first line ecm|ncm) and /mnt/sd/rp4pro/netroot (first line = URL);
   kernel rp4pro.netroot=1 is honoured too, but the forced cmdline carries =0.
 - Helpers: reboot-bootloader / reboot-recovery (RGU 0x10007024 nibble + syscon-reboot-mode),
-  rp4-shot, batt, gpu-test.
+  rp4-shot, batt, gpu-test, fan-status (read-only fan/thermal dump), fan-test (fan cdev
+  cur_state 1,2,3 x 3 s then 0). netroot copies rp4-shot rp4-diag batt gpu-test fan-status fan-test.
+- Modules in the 9 initramfs: gpu-sched, panfrost, hynitron_cstxxx. /init loads none of them
+  (no mdev/modalias); gpu-test loads panfrost; touch is `modprobe hynitron_cstxxx`.
 - fbcon=rotate:1 = landscape, D-pad on the left.
 
 ## 5. Open issues
 
-- 8a/8b/8c are untested at handoff. Images in /Volumes/rp4build/out-rp4pro/, sha256 (full in first-boot.md Run 8):
+- 8c RUNS (panfrost Mali-G77 MC9, glmark2 offscreen 1853, FINDINGS M16/M17). 9 is untested:
+  /Volumes/rp4build/out-rp4pro/boot-rp4pro-9.img sha256
+  1f4a7f73829454039ce48d116c527fac399a3bfa6a36094400457e0e5e2aabc0 (plan: first-boot.md Run 9).
+  pwm-fan starts at full speed at probe until step_wise sets the level. Bus numbering may shift
+  with i2c0 enabled (MT6360 lookup by *-0034 is name-based; check batt).
+- 8a/8b untested at handoff. Images in /Volumes/rp4build/out-rp4pro/, sha256 (full in first-boot.md Run 8):
   8a ee565e26e4063c0a075ba3b9488cd2c408858a7052315bd1f2c4b21e1ab2a524,
   8b 64ec28aaaf5a749339bf9911f2fc8783374bdb604372715aa34bb2f1dea3a353,
   8c 85718e54d74aa7f0ff13529f55404f8a2a9c625990d40bdc8cade0d6e329caa5.
@@ -142,8 +163,8 @@ recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootl
 
 | item | branch / worktree | doc | notes |
 |---|---|---|---|
-| Touch (Hynitron CST340 on i2c0) | rp4pro-touch (wt-touch): b43ae7750, 433cdcb85, 6ede1bc45 | research/touch.md | Based on 11f83dfe5 (in this branch's history). Check that i2c0 is not in the disabled list and that the MT6360 lookup by *-0034 in /init and batt still finds the right bus |
-| cpufreq + fan | rp4pro-cpufreq (wt-cpufreq): 3b39f08ef, 341905951 | research/cpufreq-fan.md | Stage A fan + thermal trips first. GPU stage 1 removed the CPU proc/sram supplies on purpose; cpufreq must not drive rails without its own staged plan |
+| Touch | rp4pro-touch | research/touch.md | IN image 9 (module). Next: orientation result -> maybe drop touchscreen-inverted-x |
+| cpufreq + fan | rp4pro-cpufreq | research/cpufreq-fan.md | Fan + trips + read-only MCUPM IN image 9. Next (stage C): image with mediatek_cpufreq_mcupm.mode=1 in the forced cmdline + the cooling maps from 45c5783eb (dropped in cefe37494); owner go needed |
 | UFS | rp4pro-ufs (wt-ufs): 6f304db82, 30f88ea35 | research/ufs-bringup.md | Write guard + read-only; stage 1 allows no writes. The base tree disables ufshci and ufs_mphy, so the branch must flip those |
 | Wi-Fi/BT | rp4pro-wifi (wt-wifi): a0db498fe | research/wifi-bt.md | rp4pro_wifi.config; needs firmware in the rootfs/initramfs |
 | Audio | rp4pro-audio (wt-audio): no commits yet | research/audio.md | Stage 0 needs modules + firmware |
