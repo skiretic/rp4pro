@@ -157,6 +157,20 @@ on MT6891-Mainline.
 | E3 | EXT | MT6891-Mainline: Linux 7.3 on MT6893-family Redmi; display via ported vendor DRM; Panfrost G77 out of tree | github.com/MT6891-Mainline, 2026-12-02 |
 | E4 | EXT | Panfrost G77 not in mainline kernel or Mesa | torvalds master, Mesa main, 2026-12-02 |
 
+## Mainline bring-up results 2026-12-03 (details: LOG.md, research/*.md)
+| ID | Tag | Finding | Source |
+|----|-----|---------|--------|
+| M1 | OBS | LK restores a saved pstore snapshot from expdb over 0x48090000 on every boot after a crash-dump boot; moving ramoops to 0x200000000 (image 18) makes records persist across sysrq-b and panic | watchdog-pstore.md s8, LOG image 18 |
+| M2 | OBS | PPSSPP renames RetroArch's main thread to "Main"; pgrep retroarch then misses it (the 16d "silent exits" were this) | LOG run17 |
+| M3 | OBS | PSP GPU faults start at the devfreq ramp 350->836 MHz; max_freq=350 gives 0 faults over 11+ min; power/control=on does not help | LOG GPU V1/V3, gpu-bringup.md s11 |
+| M4 | OBS | Touch cst3xx works at 100 kHz; sway map_to_output already rotates touch with output transform 90, so no calibration matrix is needed | touch.md s13, LOG |
+| M5 | OBS | Vendor Wi-Fi: pre-cal, firmware, scan, WPA2 2.4 GHz connect work; country US effective (ch12/13 disabled), /proc/net/wlan/country reads the wrong variable (always 00) | wifi-bt.md s12-s13 |
+| M6 | OBS | 5 GHz AP on ch52 (DFS) visible at -49 dBm but wpa_supplicant never attempts association | LOG, wifi-bt.md |
+| M7 | OBS | Power-off without USB stays off; with USB the LK charger boot brings Linux back; PONSTS/POFFSTS read 0 on all boot types | poweroff.md, LOG |
+| M8 | OBS | s2idle (WFI depth) works with RTC and power-key wake; WARNING traces around wakeup_source_activate on resume | suspend.md, LOG |
+| M9 | OBS | MCUPM CPU DVFS (13b) refused: vsram1 750 mV at boot, check expects 850..1120 | captures/run13b/mcupm.txt |
+| M10 | OBS | init v2/v3 prog() clobbered the audio loop variable, so rp4-modules never loaded audio | init.v3 fix 58dc572 |
+
 ## Open questions
 - C5 - controller data source.
 - S3 - signing / privileges of the Retroid apps.
