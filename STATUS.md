@@ -1,4 +1,4 @@
-# STATUS (current state only) - 2026-12-02 ~23:00, owner going to sleep
+# STATUS (current state only) - 2026-12-03 ~00:15, end of session 1
 
 ## Device now
 - boot_a = **boot-rp4pro-12.img** (sha256 3d8d6ea9...), rp4pro-boot 67ebb1be5 (local only; kernel tree origin
@@ -47,22 +47,32 @@
   - Long press of power clears the fastboot flag.
   - Back to Android: flash dumps/fw167/magisk_patched-31100_7CY1b.img.
 
-## In flight (agents, started ~23:00)
-- Display swiotlb + GPU sched timeout fix -> kernel/display, kernel/gpu (image 13).
-- Touch reset/wake timing + ADDA_DL_GAIN hold (kernel) + rootfs volkeys/gain defaults (v6 pending).
-- CPU DVFS stage C: driver does full MCUPM init + safety -> image 13b. Test ONLY with the owner present
-  (hang risk).
-- Next integrator: image 13 = 12 + display/gpu/touch/audio fixes. Then rootfs v6.
+## HUNG since ~23:33 (2026-12-02)
+- Device froze during `glmark2-es2-drm` after stopping the kiosk (LOG 23:33). Console dead, USB still enumerated,
+  no auto-reboot (image 12: LK leaves WDT running but the kernel feeds it; panic=0). Never got the overnight
+  tests or the shutdown. Owner: hold power until it turns off (~10 s+), then boot as usual.
+- First thing after it boots: read /sys/fs/pstore (busybox console: `mount -t pstore pstore /sys/fs/pstore`)
+  BEFORE booting Debian (v5's systemd-pstore deletes records) and before flashing image 14 (ecc change).
+- Do not run glmark2-es2-drm again until understood; use glmark2-es2-wayland inside sway.
 
-## Overnight plan (owner approved 2026-12-02)
-- MUTED: owner sleeps near the device. Keep Speakers Switch off and ADDA_DL_GAIN 0 for every run, and re-apply
-  after any reboot/kiosk restart (rp4-audio turns the speakers on). Backlight 0 is fine: grim still captures.
-- Unattended on image 12/13:
-  - GPU soak: glmark2 per OPP, 30 min at 836, temps/fan/errors.
-  - Game runs via CLI + uinput + grim: N64 upscaled, PSP 2x; fps and screenshots.
-  - UFS read-only test (write guards).
-  - Wi-Fi scan only (no connect).
-- Flash image 13 unattended OK. Image 13b (CPU DVFS) waits for the owner.
+## Built, not run (all local, kernel branches never pushed)
+- Image 13 `/Volumes/rp4build/out-rp4pro/boot-rp4pro-13.img` sha256 0f21afd3... (rp4pro-boot13, wt-boot13):
+  12 + touch split read (0006) + touch i2c0 pad drive fix (0007, likely touch root cause) + ADDA_DL_GAIN hold
+  (DT default 8000) + mediatek-drm import fix (swiotlb) + panfrost timeout diagnostics. Flash with fastboot.
+  Ignore boot-rp4pro-13-pre14.img.
+- Rootfs v6 `/Volumes/rp4build/rootfs/v6` (v5 + volume ladder, DL 8000, dma-gpu-diag.sh).
+- Image 13u (13 + UFS read-only as blacklisted modules): load from busybox:
+  `modprobe phy-mtk-ufs && modprobe ufs-mediatek && sh /bin/ufs-ro.sh`; check wp_guard=Y (ufs-bringup.md s4).
+  Wi-Fi not buildable as modules (vendor stack is bool); firmware sources listed in handoff-integrator.md.
+- Image 13b (CPU DVFS mode=1, base image 12) sha256 a7e2914c...: owner present only, plan cpufreq-fan.md s4.
+- Branch rp4pro-wdt (watchdog hard reset, lockup/hung-task panic, panic=10, ramoops ecc=16): for image 14,
+  research/watchdog-pstore.md; rootfs v7 needs RuntimeWatchdogSec + pstore Unlink=no (handoff-rootfs.md).
+- Image 14 = 13 + wdt + cpufreq 0005/0006 (mode=0, logging only).
+
+## Next session order
+1. Recover the device, save pstore. 2. Flash 13, netroot v6, check touch (touch.md s10/11), audio gain, swiotlb gone.
+3. Build 14 (wdt) so unattended runs self-recover. 4. Overnight-style tests (GPU soak in sway, games, UFS 13u,
+   poweroff behaviour). 5. 13b CPU DVFS with the owner. 6. Power-off-stays-off investigation (MT6359 poweroff).
 
 ## Ready, not yet tested
 - UFS read-only (kernel/ufs, research/ufs-bringup.md).
