@@ -1,0 +1,32 @@
+gpu-test 2>&1 | tail -30
+--- modprobe panfrost
+modprobe rc=0
+--- dmesg
+[   88.953283] panfrost 13000000.mali: GPU rails before: vgpu on 600000 uV, vsram on 750000 uV
+[   88.956837] panfrost 13000000.mali: GPU rails on: vgpu 600000 uV, vsram 750000 uV
+[   89.378735] panfrost 13000000.mali: using only 1st core group (0 cores from 0)
+[   89.380586] panfrost 13000000.mali: clock rate = 349999848
+[   89.383354] panfrost 13000000.mali: bus_clock rate = 349999848
+[   89.385229] panfrost 13000000.mali: chopin MFG AXI/CG configured
+[   89.386964] panfrost 13000000.mali: mali-g77 id 0x9080 major 0x0 minor 0x1 status 0x1
+[   89.388356] panfrost 13000000.mali: features: 00000000,000019f7, issues: 00000003,80000400
+[   89.389847] panfrost 13000000.mali: Features: L2:0x07120206 Shader:0x00000000 Tiler:0x00000809 Mem:0x301 MMU:0x00002830 AS:0xff JS:0x7
+[   89.392518] panfrost 13000000.mali: shader_present=0x660067 l2_present=0x1
+[   89.394856] panfrost 13000000.mali: [drm] Using Transparent Hugepage
+[   89.396642] [drm] Initialized panfrost 1.6.0 for 13000000.mali on minor 1
+--- devices
+total 0
+crw-------    1 0        0         226,   0 Jan  1  1970 card0
+crw-------    1 0        0         226,   1 Dec  2 02:07 card1
+crw-------    1 0        0         226, 128 Dec  2 02:07 renderD128
+/sys/class/drm/renderD128: driver panfrost
+  DRIVER=panfrost
+  OF_NAME=mali
+  OF_FULLNAME=/mali@13000000
+  OF_COMPATIBLE_0=mediatek,mt6893-mali
+  OF_COMPATIBLE_N=1
+  MODALIAS=of:NmaliT(null)Cmediatek,mt6893-mali
+    vsram_others                  1    1      0  normal   750mV     0mA   750mV   750mV 
+    VSRAM_OTHERS_SSHUB            0    0      0  normal   500mV     0mA     0mV     0mV 
+    7_vbuck1                      1    1      0  normal   600mV     0mA   600mV   600mV 
+rp4pro# [6n
