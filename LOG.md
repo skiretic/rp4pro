@@ -78,3 +78,5 @@ Newest last. Record anything that changes device state.
 - evtest over ACM (mainline): 14 pad buttons + 6 axes OK; missing L3, R3, Vol+/-, Power.
 - 19:28 poweroff -f via ACM shell (owner request).
 - Fastboot combos tried again from poweroff (Vol-Down+Pwr etc.): boots Linux. Combo still unknown.
+- 19:34 devmem 0x10007024 = 0x40002003 (WDT nonrst2 reboot-mode bootloader=3, from stock live.dts:7907) + reboot -f.
+  -> device came up in fastboot (JY202403040104241). Fastboot path from Linux confirmed.
