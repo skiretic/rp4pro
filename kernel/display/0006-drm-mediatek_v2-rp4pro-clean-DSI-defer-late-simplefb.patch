@@ -1,0 +1,230 @@
+From 2ca837e517319bcb8f958f52be8eda8f5639b5bf Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 21:28:50 -0500
+Subject: [PATCH 6/7] drm/mediatek_v2: rp4pro: clean DSI defer, late simplefb
+ handover
+
+- mtk_dsi_probe: register the DSI host only after every resource that
+  can defer is held, so a deferral no longer creates and destroys the
+  panel device each pass; return the real error instead of forcing
+  -EPROBE_DEFER (run 8a looped on a permanent -EBUSY); unregister the
+  host on every path after registering it (the regs/of_id early returns
+  leaked a host on the global list); balance the runtime-PM get.
+  The LK clock/PHY references are kept on failure on purpose.
+- mtk_drm: remove conflicting framebuffers (simpledrm/simplefb) in bind,
+  after mtk_drm_kms_init(), instead of in probe: run 8a dropped the boot
+  console before any component bound and was left with no /dev/dri.
+- cmdq mailbox ext: create the prebuilt client only if the controller
+  node has "mboxes"; on mt6893 it has none and the failed request
+  dump_stack()ed twice at boot.
+---
+ .../drm/mediatek/mediatek_v2/mtk_drm_drv.c    |  15 ++-
+ .../gpu/drm/mediatek/mediatek_v2/mtk_dsi.c    | 102 ++++++++++--------
+ .../cmdq/mailbox/mtk-cmdq-mailbox-ext.c       |   8 +-
+ 3 files changed, 76 insertions(+), 49 deletions(-)
+
+diff --git a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_drv.c b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_drv.c
+index f363ab878..a38e9e2d4 100644
+--- a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_drv.c
++++ b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_drv.c
+@@ -5016,6 +5016,16 @@ static int mtk_drm_bind(struct device *dev)
+ 	if (ret < 0)
+ 		goto err_free;
+ 
++	/*
++	 * rp4pro: hand over from simpledrm/simplefb only now that every
++	 * component is bound and the KMS state is built.  Done in probe (as
++	 * shipped), it dropped the boot console before the components bound
++	 * and left no framebuffer at all when the bind failed (run 8a).
++	 */
++	ret = aperture_remove_all_conflicting_devices(mtk_drm_driver.name);
++	if (ret)
++		dev_warn(dev, "Failed to remove conflicting framebuffers: %d\n", ret);
++
+ 	ret = drm_dev_register(drm, 0);
+ 	if (ret < 0)
+ 		goto err_deinit;
+@@ -5791,11 +5801,6 @@ static int mtk_drm_probe(struct platform_device *pdev)
+ 
+ 	platform_set_drvdata(pdev, private);
+ 
+-	ret = aperture_remove_all_conflicting_devices("mediatekdrmfb");
+-	if (ret)
+-		dev_warn(dev, "Failed to remove conflicting framebuffers: %d\n", ret);
+-
+-
+ 	ret = component_master_add_with_match(dev, &mtk_drm_ops, match);
+ 	DDPINFO("%s- ret:%d\n", __func__, ret);
+ 	if (ret)
+diff --git a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_dsi.c b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_dsi.c
+index 2f9be3d0a..233923457 100644
+--- a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_dsi.c
++++ b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_dsi.c
+@@ -8869,11 +8869,6 @@ static int mtk_dsi_probe(struct platform_device *pdev)
+ 	dsi->is_slave = of_property_read_bool(dev->of_node,
+ 					      "mediatek,dual-dsi-slave");
+ 
+-	ret = mipi_dsi_host_register(&dsi->host);
+-	if (ret < 0) {
+-		dev_err(dev, "failed to register DSI host: %d\n", ret);
+-		return -EPROBE_DEFER;
+-	}
+ 	of_id = of_match_device(mtk_dsi_of_match, &pdev->dev);
+ 	if (!of_id) {
+ 		dev_err(dev, "DSI device match failed\n");
+@@ -8882,41 +8877,6 @@ static int mtk_dsi_probe(struct platform_device *pdev)
+ 
+ 	dsi->driver_data = (struct mtk_dsi_driver_data *)of_id->data;
+ 
+-	if (!dsi->is_slave) {
+-		endpoint = of_graph_get_next_endpoint(dev->of_node, NULL);
+-		if (endpoint) {
+-			remote_node = of_graph_get_remote_port_parent(endpoint);
+-			if (!remote_node) {
+-				dev_err(dev, "No panel connected\n");
+-				ret = -ENODEV;
+-				goto error;
+-			}
+-
+-			dsi->bridge = of_drm_find_bridge(remote_node);
+-			dsi->panel = of_drm_find_panel(remote_node);
+-			of_node_put(remote_node);
+-			if (IS_ERR_OR_NULL(dsi->bridge) && IS_ERR_OR_NULL(dsi->panel)) {
+-				/*
+-				 * chopin: the panel's own probe talks to the DSI link,
+-				 * so waiting here for the panel deadlocks against it
+-				 * (DSI waits for panel, panel waits for DSI).  Register
+-				 * this component first - the panel is resolved again
+-				 * when the display is enabled.
+-				 */
+-				dev_info(dev, "panel/bridge not up yet, continuing\n");
+-				dsi->panel = NULL;
+-				dsi->bridge = NULL;
+-			}
+-			if (dsi->panel)
+-				dsi->ext = find_panel_ext(dsi->panel);
+-			if (dsi->slave_dsi) {
+-				dsi->slave_dsi->ext = dsi->ext;
+-				dsi->slave_dsi->panel = dsi->panel;
+-				dsi->slave_dsi->bridge = dsi->bridge;
+-			}
+-		}
+-	}
+-
+ 	dsi->engine_clk = devm_clk_get(dev, "engine");
+ 	if (IS_ERR(dsi->engine_clk)) {
+ 		ret = PTR_ERR(dsi->engine_clk);
+@@ -8942,6 +8902,8 @@ static int mtk_dsi_probe(struct platform_device *pdev)
+ 	}
+ 
+ 	regs = platform_get_resource(pdev, IORESOURCE_MEM, 0);
++	if (!regs)
++		return -ENODEV;
+ 	dsi->regs = devm_ioremap(dev, regs->start, resource_size(regs));
+ 	if (!dsi->regs)
+ 		return -ENOMEM;
+@@ -9002,6 +8964,53 @@ static int mtk_dsi_probe(struct platform_device *pdev)
+ 
+ 	INIT_DELAYED_WORK(&dsi->gir_off_delayed_work, panel_gir_off_delayed_work);
+ 
++	/*
++	 * rp4pro: register the host only once every resource that can defer
++	 * is held.  Registering creates (and synchronously probes) the panel
++	 * device; unregistering on a later error destroys it again, which in
++	 * run 8a looped panel probe/remove on every deferred-probe pass.
++	 */
++	ret = mipi_dsi_host_register(&dsi->host);
++	if (ret < 0) {
++		dev_err(dev, "failed to register DSI host: %d\n", ret);
++		return ret;
++	}
++
++	if (!dsi->is_slave) {
++		endpoint = of_graph_get_next_endpoint(dev->of_node, NULL);
++		if (endpoint) {
++			remote_node = of_graph_get_remote_port_parent(endpoint);
++			if (!remote_node) {
++				dev_err(dev, "No panel connected\n");
++				ret = -ENODEV;
++				goto error_host;
++			}
++
++			dsi->bridge = of_drm_find_bridge(remote_node);
++			dsi->panel = of_drm_find_panel(remote_node);
++			of_node_put(remote_node);
++			if (IS_ERR_OR_NULL(dsi->bridge) && IS_ERR_OR_NULL(dsi->panel)) {
++				/*
++				 * chopin: the panel's own probe talks to the DSI link,
++				 * so waiting here for the panel deadlocks against it
++				 * (DSI waits for panel, panel waits for DSI).  Register
++				 * this component first - the panel is resolved again
++				 * when the display is enabled.
++				 */
++				dev_info(dev, "panel/bridge not up yet, continuing\n");
++				dsi->panel = NULL;
++				dsi->bridge = NULL;
++			}
++			if (dsi->panel)
++				dsi->ext = find_panel_ext(dsi->panel);
++			if (dsi->slave_dsi) {
++				dsi->slave_dsi->ext = dsi->ext;
++				dsi->slave_dsi->panel = dsi->panel;
++				dsi->slave_dsi->bridge = dsi->bridge;
++			}
++		}
++	}
++
+ 	pm_runtime_enable(dev);
+ 
+ #ifndef CONFIG_MTK_DISP_NO_LK
+@@ -9034,18 +9043,25 @@ static int mtk_dsi_probe(struct platform_device *pdev)
+ 
+ 	ret = component_add(&pdev->dev, &mtk_dsi_component_ops);
+ 	if (ret != 0) {
++		/*
++		 * The clock/PHY references taken for LK's running link are
++		 * kept on purpose: dropping them would gate the DSI and blank
++		 * the picture LK left.
++		 */
+ 		dev_err(dev, "Failed to add component: %d\n", ret);
++		pm_runtime_put_noidle(dev);
+ 		pm_runtime_disable(dev);
+ 
+-		goto error;
++		goto error_host;
+ 	}
+ 
+ 	DDPINFO("%s-\n", __func__);
+ 	return ret;
+ 
+-error:
++error_host:
+ 	mipi_dsi_host_unregister(&dsi->host);
+-	return -EPROBE_DEFER;
++error:
++	return ret;
+ }
+ 
+ static void mtk_dsi_remove(struct platform_device *pdev)
+diff --git a/drivers/misc/mediatek/cmdq/mailbox/mtk-cmdq-mailbox-ext.c b/drivers/misc/mediatek/cmdq/mailbox/mtk-cmdq-mailbox-ext.c
+index 28713c678..87ffdb9e3 100644
+--- a/drivers/misc/mediatek/cmdq/mailbox/mtk-cmdq-mailbox-ext.c
++++ b/drivers/misc/mediatek/cmdq/mailbox/mtk-cmdq-mailbox-ext.c
+@@ -2470,7 +2470,13 @@ static int cmdq_probe(struct platform_device *pdev)
+ #if IS_ENABLED(CONFIG_MTK_CMDQ_MBOX_EXT)
+ 	cmdq_util_controller->track_ctrl(cmdq, cmdq->base_pa, false);
+ #endif
+-	cmdq->prebuilt_clt = cmdq_mbox_create(&pdev->dev, 0);
++	/*
++	 * The prebuilt client is a channel of this controller listed in its own
++	 * node.  Without "mboxes" (the mt6893 dtsi gce nodes have none) the
++	 * request can only fail, and cmdq_mbox_create() dump_stack()s on that.
++	 */
++	if (of_property_present(dev->of_node, "mboxes"))
++		cmdq->prebuilt_clt = cmdq_mbox_create(&pdev->dev, 0);
+ 
+ 	if (!of_parse_phandle_with_args(
+ 		dev->of_node, "iommus", "#iommu-cells", 0, &args)) {
+-- 
+2.56.1
+

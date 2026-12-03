@@ -131,7 +131,7 @@ Stage B - full DRM pipeline replacing simplefb.
 | arch/arm64/kernel/rp4pro-drm-board.dts, chopin-dtb.S, Makefile, Kconfig.platforms | stage-B embed switch |
 | arch/arm64/configs/rp4pro_defconfig, rp4pro_drm.config | stage A config, stage B fragment |
 
-Patches (git format-patch rp4pro-boot..rp4pro-display, branch tip ede7afe98): kernel/display/0001-0004
+Patches (git format-patch rp4pro-boot..rp4pro-display): kernel/display/0001-0004 (tip ede7afe98), 0005-0007 run 8a fix (tip 123de2daf, section 8)
 (pwm-mtk-disp; panel driver; stage A dts+defconfig; stage B dts, embed switch, rp4pro_drm.config).
 
 ## 7. Build check (OrbStack VM debian, gcc 14.2.0, O=/Volumes/rp4build/out-display)
@@ -146,3 +146,46 @@ Patches (git format-patch rp4pro-boot..rp4pro-display, branch tip ede7afe98): ke
 - Not built: a stage-A-only kernel (rp4pro_defconfig alone); it differs from the checked build only by
   the v2 stack being off, and its DTB and both changed drivers were built above.
 - Nothing flashed or run; no device command issued.
+
+## 8. Run 8a analysis + fix
+
+Source: research/captures/run8a-dmesg.txt (line numbers below). No device command issued for this.
+
+| # | Tag | Finding | Source |
+|---|---|---|---|
+| A1 | OBS | mediatek-drm probes only at 16.62 s; simpledrm had fb0 since 0.69 s | log 366-368, 608 |
+| A2 | OBS/DER | dispsys_config mboxes include gce_mbox_sec (3x CLIENT_SEC_CFG), compatible "mediatek,mailbox-gce-sec", status okay, no driver in the tree. DER: fw_devlink holds dispsys_config -> mmsys -> mediatek-drm until the deferred-probe timeout (INF: the timer is re-armed by driver registrations; the /init gadget setup ends at 6.6 s, +10 s = 16.6 s). v2 never uses the SEC clients (DECLARE_GCE_CLIENT has none) | embedded dtb; v2/mtk_drm_crtc.h:439-446 |
+| A3 | OBS | "Console: switching to colour dummy device" at 16.68 s, before any component bound: v2 called aperture_remove_all_conflicting_devices() in mtk_drm_probe, so simpledrm was gone whatever bind did afterwards -> no /dev/dri | log 619; v2/mtk_drm_drv.c (probe) |
+| A4 | OBS | Both disp_ovl@14000000 and @14001000 get comp_id 28 (OVL0); the second fails "Failed to register component: -16", the master bind fails -16 and that returns through mtk_dsi_probe's component_add | log 608-609, 641-644 |
+| A5 | DER | Cause of A4: mtk_ddp_comp_get_id() uses of_alias_get_id(node, "ovl"); our board tree has no display aliases (chopin's has ovl0/ovl3/... ), so every node resolves to the first table entry of its type | v2/mtk_drm_ddp_comp.c:581-600, mt6893-xiaomi-chopin.dts:255-290 |
+| A6 | OBS | mtk_dsi_probe error path returns -EPROBE_DEFER for any error and unregisters the host -> panel device removed each pass; the loop repeats on every deferred-probe trigger | log 646-906; v2/mtk_dsi.c (probe) |
+| A7 | OBS | On that remove: WARN mipi_dsi_detach (core already detached in mipi_dsi_remove_device_fn, our remove detached again), 4x WARN _regulator_put (adoption held enable refs, remove never dropped them) | log 646-694, 696-890; drm_mipi_dsi.c:350-358,401 |
+| A8 | OBS/DER | Oops "find_panel_ext+0x54", x19 = 0xfffffffffffffff0: mtk_panel_ext_create() puts a devm-allocated ctx on a global list, nothing removes it; after the first panel remove the list holds freed entries | log 1448-1474; v2/mtk_panel_ext.c:32-37,100-130,133-159 |
+| A9 | OBS | Early traces (0.72 s, 0.75 s, log 388/424) are cmdq_probe -> cmdq_mbox_create(own node, 0) on gce nodes without "mboxes": dump_stack() then NULL prebuilt client. Harmless noise | drivers/misc/mediatek/cmdq/mailbox/mtk-cmdq-mailbox-ext.c:2473 |
+| A10 | OBS | "Fixed dependency cycle(s)" dsi <-> panel at 0.18 s is fw_devlink relaxing the parent/port cycle; informational, the panel did probe synchronously inside mtk_dsi_probe | log 275-276, 638 |
+| A11 | OBS | The panel kept LK's picture throughout: nothing touched DSI/OVL (bind never completed), rails were leaked on | log; owner report |
+
+Fix (branch rp4pro-display, on top of ede7afe98; patches kernel/display/0005-0007):
+- a553a990e panel: devm action removes the MTK ext ctx from the global list (A8); detach only if
+  attached (A7); adopted state holds no regulator refs, first unprepare takes then releases them,
+  remove() of an adopted panel leaves LK's state so the next probe re-adopts (A7). Relies on
+  regulator_ignore_unused in the forced cmdline (OBS log 128, 1502 "Not disabling unused").
+- 2ca837e51 v2: DSI host registered only after every deferrable resource; real error returned,
+  host unregistered on every later error path, runtime-PM get balanced; LK clock/PHY refs kept on
+  failure (dropping them would blank the panel) (A6). Aperture removal moved from probe into bind
+  after mtk_drm_kms_init(), right before drm_dev_register() (A3). cmdq prebuilt client only if the
+  node has "mboxes" (A9).
+- 123de2daf drm tree: chopin display aliases (ovl0, ovl3 = OVL0_2L, rdma0, wdma0, color0, ccorr0,
+  aal0, gamma0, dither0, postmask0, dsi0) (A5); gce_mbox_sec/gce_mbox_m_sec disabled and the
+  SEC_CFG channels dropped from dispsys_config (A2).
+
+Build: OBS `make rp4pro_defconfig rp4pro_drm.config && make Image.gz dtbs` EXIT 0 (out-display/build3.log),
+only pre-existing warnings; panel W=1 clean; decompiled rp4pro-drm-board.dtb shows the aliases, both
+sec nodes disabled, 7 mboxes / 7 gce-client-names. The three commits apply cleanly on rp4pro-boot
+26d903274 (git merge-tree).
+
+Expected in 8a2 dmesg (INF until run): mediatek-drm bind during initcalls (< 2 s); "adopted" once;
+"bound ... ovl" for both OVLs (ovl@14001000 as OVL0_2L); no WARN/oops; simpledrm removed only then
+"Console: switching to colour frame buffer device" on mediatekdrmfb; /dev/dri/card0, fb0,
+`cat /sys/class/drm/card0-DSI-1/modes` = 750x1334. UNK: v2 behaviour on the first commit (R5 path
+re-mux, R10 rate) - bind was never reached before.

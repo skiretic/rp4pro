@@ -173,3 +173,10 @@ recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootl
 
 Merging more than one fragment needs a combined embedded tree (the Kconfig choices are
 exclusive): add a new board dts that includes the base and each stage's overrides.
+
+Queue note (display agent, 2026-12-02): image 8a2 = run 8a fix. Cherry-pick from rp4pro-display, in
+order: a553a990e (panel), 2ca837e51 (v2 DSI probe/aperture/cmdq), 123de2daf (drm tree aliases + no
+secure GCE). They apply cleanly on rp4pro-boot 26d903274 (merge-tree check, no checkout touched).
+Build as 8a: rp4pro_defconfig rp4pro_drm.config (MT6893_EMBEDDED_DTB_RP4PRO_DRM); bump the marker.
+Only the DRM tree changes; 8b/8c/9 trees are untouched. Check the embedded dtb has aliases ovl0/ovl3/..
+and gce_mbox_sec disabled. What to look for: research/display-bringup.md section 8 (end).
