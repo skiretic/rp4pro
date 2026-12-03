@@ -254,3 +254,21 @@ Newest last. Record anything that changes device state.
   kernel/cpufreq/0008-0009. Image 18c (build18c.sh, obj-18c) boot-rp4pro-18c.img
   dc8e3dd660d38fae2df3db8789fbdc82bc3f617ba624f8bc2b56bbea5f8df81e (rel gaa8423a80ab0), checks pass. Test plan s6
   (owner present, fallback 18; alive-query failure -> mode=2 image).
+- 2026-12-03 gpu20 DVFS agent (no device commands, nothing pushed): GPU DVFS path vs stock gpufreq (gpu-bringup.md s12,
+  G76-G90). ROOT-CAUSE CANDIDATE H12a: the "park on 26 MHz" in panfrost_mt6893_set_rate never parked. The mainline
+  topckgen mfg_sel notifier (bypass to clk26m on PRE, restore the recorded parent on POST) also fires for
+  clk_set_parent, so the hardware mux goes straight back to mfgpll while the clock core unprepares mfgpll (PLL powered
+  off: en 0, ISO, PWR_ON 0) and later powers it up under the GPU. Every devfreq retune since image 12 stopped the
+  GPU clock with jobs in flight; same mechanism = the l2_slow_pwr=1 probe freeze of 15g/16. Stock never powers
+  mfgpll down (parks on univpll 416 MHz, or FHCTL-slews within /4). Other mismatches: /2 postdiv at 755-836 (VCO
+  1510-1672) vs vendor /4 (H12b); 26 MHz park + no FHCTL (H12c); voltage = signoff, 18.75 mV above stock pre-PTPOD,
+  order/settle/vsram identical (H12d, low). Branch rp4pro-gpu20 (wt-gpu20) = rp4pro-boot18 + gpu18 0012-0016
+  cherry-picks + fd99f7235 clk_switch (default 1 = clk_set_rate(mfgpll) through the notifier; 0 legacy) + clk_trace
+  HW readout, l2_slow_pwr refuses; 43a68d5b5 clk_mt6893_topckgen.mfg_park_parent (0/2 univpll_d6/3); d60781e38
+  clk_mt6893_apmixedsys.mfgpll_vendor_postdiv; fde8a39bb panfrost.vgpu_boost_uv/_min_mhz + PMIC read-back log;
+  936c8018f DT rail ceilings 800 mV (OPPs unchanged) (kernel/gpu/0017-0021, build20g.sh). Image
+  /Volumes/rp4build/out-rp4pro/boot-rp4pro-20g.img sha256 6ff84a2ffe7bc3052c4e20d96d72974ecb9a266c4cbe649c49eff4a8717a5dbb
+  (rel 7.3.4-rp4pro-g936c8018fadd, marker firstboot18, init v4 = image 18's, obj-20g; pack via orb, mkbootimg is
+  VM-only). Checks: build exit 0 (no new warnings), new params in modinfo/vmlinux, vermagic all g936c8018fadd,
+  embedded cpio matches, dtb rails max 800000. Test plan W1-W9 in s12 (W1 defaults, W2 clk_switch=0 control with
+  clk_trace proof, caps 553/675/755, postdiv/park/vgpu A/Bs, pinned 836).

@@ -683,3 +683,116 @@ Order: V0, V1, V2, then V3-V5 to split clock/voltage/switching, V6/V7 only as th
 clean for 15 min, repeat it once (30 min) and run the N64 regression (Mario Kart 64, 5 min) before proposing it as the
 default for the next image (V2 -> `l2_pwr_max_mhz=350` default; V1 -> runtime PM off or autosuspend_delay -1 from
 a udev rule).
+
+## 12. GPU DVFS path vs stock gpufreq: the 26 MHz park never parked; image 20g
+
+Written 2026-12-03, no device commands, nothing pushed. Inputs: kernel rp4pro-boot18 (panfrost_devfreq.c,
+panfrost_device.c, clk-mt6893-topckgen.c, clk-mt6893-apmixedsys.c, clk-mux.c, clk-pll.c, clk.c, opp/core.c,
+mt6893-retroid-rp4pro-gpu.dtsi); vendor gpufreq v1 mt6893 (TALIH mtk_gpufreq_plat.c, mtk_gpufreq_internal_plat.h;
+scratchpad copies gpu/); stock gpufreq DT node (device-snapshot/dt/base/gpufreq); stock config
+(research/stock-kernel-4.19.191.config). Device evidence: s11 + LOG (V1 power/control=on faults ~125 s after
+start at 836 MHz; V3 max_freq=350 = 0 faults 11+ min; MK64 30 min clean up to 836 on image 14).
+Branch `rp4pro-gpu20` (worktree /Volumes/rp4build/wt-gpu20) = rp4pro-boot18 + the five rp4pro-gpu18 commits
+(0012-0016, same cherry-picks as rp4pro-boot19) + 0017-0021 below.
+
+### Stock path (what the vendor does)
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| G76 | EXT | Order: rising = voltage (vsram then vgpu, settle max(vgpu, vsram) delta/12.5 mV/us + 9/8 us) before the clock; falling = clock first, then vgpu then vsram (delta/5 mV/us). vsram stepping table (BUCK_DIFF_MAX 300 mV) is a no-op up to 836 MHz because vsram is a constant 750 mV there | mtk_gpufreq_plat.c:2473-2550, 2719-2760, 2870-2925; internal_plat.h:35-60 |
+| G77 | EXT | Clock: `__mt_gpufreq_clock_switch` writes MFGPLL_CON1 (bit 31 PCW_CHG, [26:24] postdiv, [21:0] dds) with the PLL running. With CONFIG_MTK_FREQ_HOPPING=y (stock config line 2014) and MT_GPUFREQ_DVFS_HOPPING_ENABLE 1 it parks only when the post divider changes (350/370 /8 <-> 390+ /4): mux -> clk_sub_parent (univpll, 416 MHz), CON1 write, udelay(20), mux -> mfgpll. Same-divider steps use FHCTL DFS (`mt_dfs_general_pll`): the GPU stays on mfgpll and the frequency slews, no park | mtk_gpufreq_plat.c:2585-2697; internal_plat.h:66-70, 114; stock gpufreq node clocks: clk_mux = topckgen 0xd2, clk_main_parent 6, clk_sub_parent 0xf |
+| G78 | EXT | Post divider: /4 for 390-886 MHz, /8 for 350/370 (VCO 1560-3544 MHz; 3020-3344 MHz at 755-836) | internal_plat.h:344-385, 389-430 |
+| G79 | EXT | No job hold, no idle requirement: GED's timer calls mt_gpufreq_target under mt_gpufreq_lock; the only skip conditions are DVFS off / PTPOD pause / fixed freq / same OPP. Switches happen with jobs in flight; the park is the only protection | mtk_gpufreq_plat.c:436-468, 607-639 |
+| G80 | EXT | Voltage: table minus aging (18.75 mV at >= 715 MHz) when g_aging_enable, then PTPOD/EEM; VGPU buck in NORMAL (auto) mode except during PTPOD init (FAST/PWM) | mtk_gpufreq_plat.c:1057-1099, 1242-1300 |
+
+### Our path
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| G81 | EXT | panfrost_mt6893_set_rate (images 12-19): clk_set_parent(mfg_sel, clk26m); clk_set_rate(mfgpll); clk_set_parent(mfg_sel, mfgpll). Used by devfreq (config_clks) and by l2_pwr_max_mhz / l2_slow_pwr | boot18 panfrost_device.c:78-97, 814-840 |
+| G82 | EXT | The mainline topckgen registers the upstream MediaTek mux notifier on mfg_sel (bypass_index 0 = clk26m): PRE_RATE_CHANGE records the hardware parent and writes clk26m, POST/ABORT_RATE_CHANGE writes the recorded parent back | clk-mt6893-topckgen.c:825-859 (boot18); clk-mux.c:411-431 |
+| G83 | EXT | The clock core sends PRE (`__clk_speculate_rates`) and POST (`__clk_recalc_rates`) for clk_set_parent too, and the reparent drops the old parent's prepare/enable count | clk.c:2983-2996, 2196-2221, 2276-2301 |
+| G84 | DER | **So the park never parked.** clk_set_parent(mfg_sel, clk26m): PRE writes the mux to clk26m and records "mfgpll"; the core selects clk26m and unprepares mfgpll, whose only consumer was mfg_sel -> mtk_pll_unprepare clears the enable bit, sets ISO, drops PWR_ON (mfgpll flags 0, not PLL_AO); POST writes the mux back to mfgpll. The GPU, jobs in flight, is clocked from a powered-off PLL while CON1 is rewritten; the return clk_set_parent first bypasses to clk26m (PRE), powers the PLL up (mtk_pll_prepare, 20 us), then selects it. The core's view (parent clk26m) and the hardware (mfgpll, off) disagree for the whole window. A glitch-free mux asked to leave or join a dead clock can emit runt pulses or stall | G81-G83; clk-pll.c:226-286; apmixedsys.c:74 |
+| G85 | DER | This explains the l2_slow_pwr=1 freeze (15g/16, LOG 16d): it called clk_set_parent(mfg_sel, clk26m) and then powered the L2 through GPU registers: the GPU sat on the dead PLL, the register access never completed, the SoC froze at probe | G84; s9/s10 |
+| G86 | DER | Fits the PSP evidence: no faults while devfreq is pinned (350 MHz: no retune at all); faults within seconds of the first ramp under heavy load (jobs always in flight at the retune); MK64's light load leaves the GPU mostly idle when simple_ondemand retunes. power/control=on (V1) does not touch this path, consistent with V1 failing | s11 G72, LOG run18 |
+| G87 | EXT | Post divider: mainline takes the smallest divider with VCO >= fmin 1500 MHz: /2 at 755-836 MHz (VCO 1510-1672), a setting stock never runs (G78) | clk-pll.c:146-186; apmixedsys.c:18, 32 |
+| G88 | OBS | Voltages match or exceed stock: DT = signoff (table 2 where the tables differ), 750 mV at 836 = 18.75 mV above stock pre-PTPOD; vsram 750 = stock; order, settle formula and -100..+300 mV window = vendor (G76); OPP core raises the voltage before config_clks going up and lowers it after going down. MT6315 regmap is uncached, so `regulator_get_voltage` (and the 0020 log) reads the PMIC | panfrost_devfreq.c config_regulators; opp/core.c:1323-1370; mt6315-regulator.c:200-205; captures "GPU rails" lines |
+| G89 | OBS | No FHCTL for mfgpll in mainline (apmixedsys registers plain PLLs, COMMON_CLK_MTK_FREQ_HOPPING not used): every step parks, at 26 MHz, so the return to mfgpll is a 26 -> 836 MHz load step (32x) where stock steps from 416 MHz or slews | apmixedsys.c:95-120 |
+| G90 | INF | Job hold: neither stock nor we hold jobs; not a mismatch (G79) | |
+
+### Mismatches ranked
+
+1. **H12a (high): the fake park (G84).** Every retune stops the GPU clock with jobs in flight and lets it see a
+   PLL that is being powered off and on. Stock never powers mfgpll down under the GPU (it parks on a running
+   416 MHz clock, or slews with FHCTL). Fix 0017 `clk_switch=1` (default in 20g): clk_set_rate(mfgpll) only;
+   mfg_sel stays its child, the PLL stays powered, the notifier bypasses to 26 MHz for the 20 us relock. This is
+   the upstream MT8183/MT8192/MT8195 panfrost path. Proof on device: `clk_trace` lines (below).
+2. **H12b (medium): /2 post divider at 755-836 MHz (G87)**, VCO at the bottom of its range, never run by stock.
+   A/B 0019 `clk_mt6893_apmixedsys.mfgpll_vendor_postdiv=1` (vendor /4 375-950, /8 below).
+3. **H12c (low-medium): 26 MHz park and no FHCTL (G89)**: 32x load step on the VGPU buck at the return. A/B 0018
+   `clk_mt6893_topckgen.mfg_park_parent=2` (univpll_d6 416 MHz, held enabled). FHCTL hopping not implemented
+   (no MT6893 FHCTL data in mainline; follow-up if H12c shows an effect).
+4. **H12d (low): voltage margin (G88)**: already at signoff, above stock pre-PTPOD; PTPOD could only raise it
+   for a slow/cold unit. A/B 0020 `panfrost.vgpu_boost_uv` (DT ceilings 800 mV in 0021, vsram follows vgpu).
+5. Not mismatches: voltage/clock order, settle, vsram rule up to 836, no job hold (G76, G79, G90).
+
+### Image 20g patches (branch rp4pro-gpu20, kernel/gpu/0017-0021)
+
+| # | commit | what | switch |
+|---|---|---|---|
+| 0017 | fd99f7235 | retune through the mfg_sel notifier; `clk_trace` logs mfg_sel hw parent/gate and mfgpll en/pwr/iso/postdiv/pcw (topckgen 0x060, apmixed 0x268/0x26c/0x274, read-only; via a POST notifier on mfgpll that runs before mfg_sel's restore, and after the legacy park); l2_slow_pwr now refuses with a warning | `panfrost.clk_switch` 1 (default) / 0 legacy; `panfrost.clk_trace` (default 6 lines) |
+| 0018 | 43a68d5b5 | mfg_sel park parent; non-26 MHz parent held prepared+enabled while selected | `clk_mt6893_topckgen.mfg_park_parent` 0 (default) / 2 univpll_d6 / 3 mainpll_d5_d2 |
+| 0019 | d60781e38 | vendor post-divider rule for mfgpll (div_table) | `clk_mt6893_apmixedsys.mfgpll_vendor_postdiv` 0 (default) / 1 |
+| 0020 | fde8a39bb | VGPU margin at OPPs >= min; vsram = max(table, vgpu); "dvfs volt for N MHz: vgpu A -> B uV, vsram C -> D uV" PMIC read-back (counts against dvfs_log) | `panfrost.vgpu_boost_uv` 0 (default) .. 50000; `panfrost.vgpu_boost_min_mhz` 0 |
+| 0021 | 936c8018f | 7_vbuck1 and vsram_others max 600/750 -> 800 mV (OPPs unchanged) | |
+
+All 0644 under /sys/module/<name>/parameters/ (clk ones are built in: clk_mt6893_topckgen, clk_mt6893_apmixedsys).
+clk switches act at the next retune; vgpu_boost at the next OPP change. Set them before the game starts (GPU
+idle), then force one transition (e.g. write max_freq down and up) so the new setting is in effect.
+
+Expected klog with 20g defaults, first retune: `clk trace (mfgpll relocked, before mux return, clk_switch=1):
+mfg_sel hw parent 0 ... mfgpll en 1 pwr_on 1` (parked on 26 MHz, PLL alive). With `clk_switch=0` the legacy
+lines should read `legacy park ... hw parent 1 ... (clk core: clk26m); mfgpll en 0 pwr_on 0` = G84 proven
+on hardware.
+
+Build: see LOG (build20g.sh in kernel/gpu/, obj-20g, pack16.sh 20g).
+
+### Test plan (main session; one variant per boot; owner go-ahead for the flash; fallback image 18)
+
+Flash boot-rp4pro-20g.img (fastboot, as 18). Each boot: busybox `touch /tmp/hold` within 15 s;
+`rp4-pstore-check mark`; `usbnet ecmlog`; Mac: `python3 tools/acm/acmklog.py research/captures/run20g/klog-<V>.txt`;
+`rp4-modules`; `netroot`. Debian (acmlogin.py), before RetroArch:
+
+```
+setsid sh -c 'while :; do cat /dev/kmsg > /dev/ttyGS1; sleep 2; done' </dev/null >/dev/null 2>&1 &
+echo 1 > /proc/sys/kernel/print-fatal-signals
+echo 0 > /proc/sys/kernel/hung_task_panic; echo 0 > /proc/sys/kernel/softlockup_panic
+P=/sys/module/panfrost/parameters; D=/sys/class/devfreq/13000000.mali
+TP=/sys/module/clk_mt6893_topckgen/parameters; AP=/sys/module/clk_mt6893_apmixedsys/parameters
+uname -r                                   # expect 7.3.4-rp4pro-g936c8018f... (20g)
+# <variant switches>  (devfreq defaults: min 350 MHz, max 836 MHz)
+grep . $P/clk_switch $P/clk_trace $P/vgpu_boost_uv $P/dvfs_log $TP/* $AP/* $D/min_freq $D/max_freq | tee /root/v-<V>.txt
+```
+
+then `tools/acm/pspsoak.sh 900` (GTA VCS 2x, same key sequence), 15 min in game or until the first fault. After:
+`cat $D/trans_stat; dmesg | grep -aE 'panfrost|rp4pro-test|mt6893 mfg' > /root/v-<V>-dmesg.txt`. Read: the
+`clk trace` lines, `dvfs A -> B MHz` vs first fault time, `dvfs volt` read-backs. Stop rule: after any fault,
+wedge or reset, reboot before the next variant.
+
+| V | switches | reading |
+|---|---|---|
+| W1 | none (20g defaults: clk_switch=1) | H12a fix. Clean 15 min -> repeat 30 min, then MK64 5 min regression. trace must show `hw parent 0 ... en 1 pwr_on 1` |
+| W2 | `echo 0 > $P/clk_switch` | control: legacy path on 20g must reproduce the fault; trace must show `hw parent 1 ... en 0 pwr_on 0` (G84 on hardware) |
+| W3 | `echo 553000000 > $D/max_freq` (clk_switch=1) | intermediate cap (553, /4 on both rules). Run only if W1 faults |
+| W4 | `echo 675000000 > $D/max_freq` | cap 675 (/4) |
+| W5 | `echo 755000000 > $D/max_freq` | cap 755 (first /2 OPP on the mainline rule): faults at 755 but not 675 -> H12b |
+| W6 | `echo 1 > $AP/mfgpll_vendor_postdiv` | H12b: 836 at /4 (VCO 3344). trace shows postdiv /4 at 755+ |
+| W7 | `echo 2 > $TP/mfg_park_parent` | H12c: park on 416 MHz (dmesg "park parent univpll_d6 (416000000 Hz)") |
+| W8 | `echo 25000 > $P/vgpu_boost_uv` | H12d: 836 at 775 mV / vsram 775 (dvfs volt line); if clean, try 12500 |
+| W9 | `echo 836000000 > $D/max_freq; echo 836000000 > $D/min_freq` with `clk_switch=0` | pinned 836, one retune at start, then none: clean = switching (H12a) is the trigger, not 836 operation |
+
+Order: W1, W2 (control), then W9 if W2 faults; caps W3-W5 under clk_switch=1 if W1 still faults (to find the
+failing OPP with the fixed switch), else under clk_switch=0 (does the legacy glitch need a high target?); then
+W6-W8 on top of W1, one per boot. If W1 is clean twice (15 + 30 min) and W2 faults,
+H12a is confirmed: keep clk_switch=1 as the default for image 21 and drop clk_switch=0 later.
+Cap writes: lowering = min first then max; raising = max first then min (s7).
