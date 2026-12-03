@@ -101,6 +101,33 @@ say "shell: tty1 (no keyboard on the device) and ttyGS0 over USB"
 say "back to Android: 'reboot' in a shell, or hold power ~10 s"
 say "=================================================="
 
+# --- microSD: mount partition 1 READ-ONLY at /mnt/sd (never written)
+mkdir -p /mnt/sd
+SD=""
+i=0
+while [ $i -lt 10 ]; do
+	for b in /sys/block/mmcblk*; do
+		[ -e "$b" ] && [ -e "$b/${b##*/}p1" ] && SD=/dev/${b##*/}p1
+	done
+	[ -n "$SD" ] && break
+	sleep 1
+	i=$((i + 1))
+done
+if [ -n "$SD" ]; then
+	if mount -t exfat -o ro "$SD" /mnt/sd 2>/dev/null || \
+	   mount -t vfat -o ro "$SD" /mnt/sd 2>/dev/null || \
+	   mount -o ro "$SD" /mnt/sd 2>/dev/null; then
+		say "sd: $SD mounted read-only on /mnt/sd ($(df -h /mnt/sd | tail -n 1))"
+	else
+		say "sd: $SD present but mount failed"
+	fi
+else
+	say "sd: no mmcblk*p1 after 10 s"
+fi
+
+say "reboot to LK fastboot: reboot-bootloader   recovery: reboot-recovery"
+say "console rotation: echo N > /sys/class/graphics/fbcon/rotate_all (0-3)"
+
 # --- diagnostics that survive a warm reboot (stock Android:
 #     /sys/fs/pstore/pmsg-ramoops-0).  pmsg is a 64 KiB ring: write one
 #     report now and a fresh one 20 s later (the later one wins).

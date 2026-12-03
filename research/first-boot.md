@@ -299,3 +299,79 @@ Header vs stock: only kernel_size (0xffc6be), ramdisk_size (0xf8a3f) and id diff
 section is identical and the kernel gzip FLG is 0x00. The initramfs is also embedded in the Image (same content).
 Not verified: whether the overlay really is in 0x7e7a0000 (INF). If the Orange State text
 stays, the dmesg line above confirms the clear ran, and the layer is elsewhere.
+
+## Run 3 (2026-12-02): boot-rp4pro-3.img written to boot_a via BROM/mtkclient
+
+- OBS (coordinator; FINDINGS M6-M8; research/captures/firstboot2/dmesg-run3.txt): the getty
+  ACM shell works with a single reader. The LK "Orange State" ghost is gone after the
+  0x7e7a0000 clear, which confirms the overlay layer. evtest over ACM shows all 16 pad
+  buttons, 6 axes, Vol+/Vol- (mtk-kpd) and Power (pmic-keys). Thermal zones read 37-43 C at idle.
+- OBS (M7): the owner could not reach LK fastboot with a key combo (see the next subsection), so
+  reflashing goes through BROM + mtkclient.
+
+### LK boot-time keys (OBS expdb + lk_a.img strings, DER/INF as marked)
+
+- OBS (LK log, every boot): `kpd_hw_recovery_key = 0, kpd_hw_factory_key = 0`,
+  `MT65XX_FACTORY_KEY 0x1`, `MT65XX_BOOT_MENU_KEY 0x0`, `MT65XX_RECOVERY_KEY 0x0`. The keypad
+  hw map is <0x73 0x72 ...>, so key index 0 = KEY_VOLUMEUP and index 1 = KEY_VOLUMEDOWN (DER).
+- OBS (the one session that reached recovery, expdb @132180643-132185998): at LK t=1460 ms
+  `key 0 is pressed`, `[FACTORY] Check  boot menu`, `Wait 50ms for special keys`. Then
+  t=1494 ms `Switch to [Recovery    Mode] mode.`, t=1524 ms `Boot mode:[Recovery    Mode] is
+  selected!`. The menu strings in LK are "Select Boot Mode:" and "[VOLUME_UP to select.  VOLUME_DOWN
+  is OK.]", with entries [Recovery Mode] / [Fastboot Mode] / [Normal Boot].
+- DER: LK samples the keys once, about 1.46 s after LK starts (after the preloader), in a
+  50 ms window. Only Vol-Up (key 0) opens the boot menu. Vol-Down (factory key) does not lead to
+  fastboot (there is a "%s Forbidden" path; INF it is refused on this build), which matches
+  "Vol-Down+Pwr boots normally".
+- Combo (INF from the above): from power-off, hold Vol-Up, press Power, and keep Vol-Up held
+  until the "Select Boot Mode" menu appears (a few seconds; releasing at the first vibration is
+  too early). Then: Vol-Up moves the "<<==" marker (Recovery -> Fastboot -> Normal), and
+  Vol-Down confirms. In the logged session the menu went to Recovery and was confirmed 30 ms
+  later, so the menu may pick up a still-held key. Release Vol-Up as soon as the menu shows.
+  INF: the long vibration seen with some attempts is the PMIC long-press / power-key path, not
+  this menu.
+- Alternative from mainline (image 4): `reboot-bootloader` (see below).
+
+## Run 4 plan: boot-rp4pro-4.img (kernel commit d14df5bcb, cmdline marker rp4pro=firstboot4)
+
+/Volumes/rp4build/out-rp4pro/boot-rp4pro-4.img, 18575360 bytes,
+sha256 1c6f798c892b91d91c089c9f1922dff246e85c1d8ed80929e845b0efab646d16.
+Header vs stock: only kernel_size (0x1046210), ramdisk_size (0x13c270) and id differ. The dtb section
+is identical and the kernel gzip FLG is 0x00.
+
+1. reboot bootloader / recovery. OBS: the stock tree has `syscon-reboot-mode` under the
+   watchdog (live.dts:7901-7918) with offset 0x24, mask 0xf, bootloader 3, recovery 2, charger 1,
+   kpoc 5, ddr-reserve 6, meta 7, rpmbpk 8, dm-verity 4. Stock "reboot bootloader" lands in
+   LK fastboot (expdb "[FASTBOOT] reboot to boot loader"). Image 4 adds "syscon" and "simple-mfd"
+   to our toprgu node and the same reboot-mode child (CONFIG_SYSCON_REBOOT_MODE=y). The
+   initramfs has /bin/reboot-bootloader and /bin/reboot-recovery (script /bin/reboot-to). It
+   first sets the RGU nibble directly (read-modify-write with devmem; the method the coordinator
+   tested in run 3: `devmem 0x10007024 32 0x40002003; reboot -f` -> LK fastboot, the register
+   was 0x40002000). It then calls /bin/reboot-mode <mode> (static C, reboot(2)
+   LINUX_REBOOT_CMD_RESTART2, which goes through syscon-reboot-mode), and falls back to `reboot -f`.
+   Busybox `reboot` still does a plain reboot.
+   UNK: whether the restart path (mtk_wdt or PSCI) keeps RGU 0x24. Stock used the same driver
+   pair, so INF yes.
+   Test: `reboot-bootloader` -> LK "=> FASTBOOT mode..." screen -> `fastboot getvar unlocked`.
+2. Landscape console: fbcon=rotate:1 (90 degrees clockwise). DER: in portrait the text is upright
+   with the D-pad at the panel top. Held landscape with the D-pad on the left, the panel top is
+   on the user's left and "up" is the panel's right edge, which is rotate 1 (CW). Flip at
+   runtime: `echo 3 > /sys/class/graphics/fbcon/rotate_all` (0 = portrait), or change
+   fbcon=rotate:N in CONFIG_CMDLINE.
+3. microSD. OBS: stock mmc1 (live.dts:8092-8114) uses vmmc = phandle 0x7a = MT6360 LDO5 "VMCH"
+   (2.7-3.6 V) and vqmmc = 0x7b = MT6360 LDO3 "VMC" (1.2-3.6 V) (live.dts ~1640-1660). Those are
+   MT6360 LDOs on i2c5, not MT6359 (corrects H11). Pins: GPIO51 clk, GPIO52-56 cmd/dat, mode 1,
+   stock pull up/down. Clocks: the stock ids <infracfg_ao 0x18 / 0x1e> equal the mainline header
+   CLK_INFRA_AO_MSDC1 / _MSDC1_SRC; the source is CLK_TOP_MSDC30_1_SEL.
+   Image 4: i2c5 enabled at 400 kHz open-drain (stock/chopin use 3.4 MHz push-pull) with
+   only the MT6360 node and its regulator child (ldo3/ldo5 constraints as stock, LDO3 capped at
+   3.3 V). CHARGER_MT6360, TYPEC_MT6360 and MEDIATEK_MT6360_ADC are off, so only the MFD core
+   (IRQ masks) and the regulator block run. msdc1 = "mediatek,mt8183-mmc" + top 0x11e10000
+   (MT8192-style), 4-bit, cd-gpios GPIO23 active-low, high-speed 50 MHz only (UHS left off for the
+   first try). EXFAT_FS and NLS_UTF8 are on. /init waits up to 10 s for mmcblk*p1 and mounts it
+   read-only at /mnt/sd (exfat, then vfat, then auto); it never writes.
+   Risks: MT6360 MFD probe on a live charger PMIC (INF low: no charger driver); the LDO3/LDO5
+   voltage set by the regulator core at registration; mtk-sd tuning on this SoC (HS only).
+   Check: `dmesg | grep -i -e mmc -e mt6360 -e msdc`, `cat /proc/partitions`, `ls /mnt/sd`.
+4. Unchanged: UFS disabled, display/MM untouched, SPMI off, overlay clear, getty ACM shell,
+   pmsg diagnostics.

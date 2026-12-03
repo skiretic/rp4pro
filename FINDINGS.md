@@ -58,7 +58,7 @@ on MT6891-Mainline.
 | H7 | OBS | DSI: 3 lanes, RGB888, VIDEO|NO_EOT|LPM (no burst), 74927 kHz, h 750/824/827/901, v 1334/1363/1367/1384 (~60.09 Hz) | research/panel-nt36672a.md |
 | H8 | OBS | Power on: GPIO22 (MCU) 1, vdd18 GPIO14 1, 20 ms, bias GPIO27+28 1, 20 ms, reset GPIO42 H20/L50/H20 ms. vdd28 GPIO13 untouched by kernel (UNK) | research/panel-nt36672a.md |
 | H9 | OBS | LK framebuffer 0x7e3b0000, pitch 3072, BGRA8888 | expdb log via panel agent |
-| H10 | OBS | microSD: mmc1 @0x11240000 "mediatek,mt6779-mmc", 4-bit, UHS SDR12-DDR50 (no SDR104), max 200 MHz, cd-gpios GPIO23 active-low, vmmc/vqmmc from PMIC. Card present (SD128, 119 GiB, mmcblk0 p1) | device-snapshot/live.dts:8092-8114, dmesg 5.36 s |
+| H10 | OBS | microSD: mmc1 @0x11240000 "mediatek,mt6779-mmc", 4-bit, UHS SDR12-DDR50 (no SDR104), max 200 MHz, cd-gpios GPIO23 active-low, vmmc/vqmmc from MT6360 LDO5 (VMCH)/LDO3 (VMC) (see M10). Card present (SD128, 119 GiB, mmcblk0 p1) | device-snapshot/live.dts:8092-8114, dmesg 5.36 s |
 | H11 | DER | mtk-sd mainline driver has mt6779 compat (drivers/mmc/host/mtk-sd.c:718); mt6893.dtsi has no mmc1 node -> add node + MT6359 regulators in our DTS | kernel tree grep |
 | P1 | OBS | Perf modes: SystemUI tile -> persist.vendor.debug.mode; root pservice applies via echo. 0 Normal: CPU floors ~1.35 GHz, GPU floor 492 MHz. 1 Performance: CPU fixed 1725/2507/3000, GPU floor 675, dvfsrc OPP0. 2 High: CPU fixed 2000/2600/3000, GPU floor 886, dvfsrc OPP0 | research/perf-modes.md |
 | P2 | OBS | Prop unset -> pservice defaults to mode 1; snapshot shows PPM fixed 2/1/0 (Performance) | research/perf-modes.md, dmesg.txt:13554 |
@@ -76,6 +76,7 @@ on MT6891-Mainline.
 | M7 | OBS | Fastboot key combo unknown: Vol-Down+Pwr and Vol-Up+Pwr both boot normally (long vibration sometimes). Reflash path while mainline is on boot_a = BROM (both vol keys) + mtkclient w boot_a; 17 MB write fits one session (first try dropped at 8 MB) | LOG 2026-12-02 |
 | M8 | OBS | Mainline input complete: gamepad driver delivers all 16 pad buttons + LX/LY/RX/RY (~+-1300) + L2/R2 (0..1500); Vol+/Vol- (mtk-kpd) and Power (pmic-keys) also work | research/captures/evtest-*.json |
 | M9 | OBS | Reboot to fastboot from mainline WORKS: `busybox devmem 0x10007024 32 0x40002003; reboot -f` (TOPRGU nonrst2 @0x10007024, mask 0xf, bootloader=3; recovery=2, meta=7). Was 0x40002000 | stock live.dts:7907-7918; tested 2026-12-02 |
+| M10 | OBS | Run 4: fbcon=rotate:1 gives correct landscape (D-pad left). SD not bound: mtk-msdc bind -> EINVAL, "mt6893-pinctrl: Invalid pull argument ... group 52". MT6360 regulators vmc/vmch register (SD supplies are MT6360 LDO3/LDO5 on i2c5, not MT6359 -> H11 corrected) | ACM shell 2026-12-02 |
 | C15 | OBS | Triggers inverted: rest ~1780-1810, fully pressed ~376 (R2) / ~538 (L2). Sticks ~ -1310..+1310, rest within ~60 of 0 | research/captures/padtest-20261202-183504.json, rscom-10s.bin |
 | C16 | OBS | MCU also sends cmd 0x01 len 1 payload 00 (~1/s while host app paused, 45 in 38 s) and cmd 0x01 len 2 "06 16" once. Input frame gap median 16 ms this run (8 ms earlier) | padtest-20261202-183504.bin |
 | H1 | OBS | Panel nt36672a + rt4801 bias, video mode 750x1334@60, DSI0; bias ocp2131 i2c6 0x3e; backlight disp_pwm0 | device-snapshot/SUMMARY.md |

@@ -80,3 +80,5 @@ Newest last. Record anything that changes device state.
 - Fastboot combos tried again from poweroff (Vol-Down+Pwr etc.): boots Linux. Combo still unknown.
 - 19:34 devmem 0x10007024 = 0x40002003 (WDT nonrst2 reboot-mode bootloader=3, from stock live.dts:7907) + reboot -f.
   -> device came up in fastboot (JY202403040104241). Fastboot path from Linux confirmed.
+- 19:36 Run 4: fastboot flash boot_a boot-rp4pro-4.img (sha256 1c6f798c...), reboot.
+- Run 4 checks: landscape OK; SD pinctrl EINVAL (M10). Image 5 requested from agent.
