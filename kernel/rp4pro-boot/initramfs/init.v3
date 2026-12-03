@@ -47,10 +47,10 @@ say() {
 
 # progress marks: kmsg (console-ramoops) + pmsg (pmsg-ramoops-0) + log
 prog() {
-	m="rp4pro-init: [$(cut -d' ' -f1 /proc/uptime)] $*"
-	echo "$m" > /dev/kmsg 2>/dev/null
-	echo "$m" > /dev/pmsg0 2>/dev/null
-	echo "$m" >> $LOG
+	pm="rp4pro-init: [$(cut -d' ' -f1 /proc/uptime)] $*"
+	echo "$pm" > /dev/kmsg 2>/dev/null
+	echo "$pm" > /dev/pmsg0 2>/dev/null
+	echo "$pm" >> $LOG
 }
 
 VARIANT=17
@@ -248,11 +248,11 @@ VARIANT=17; GPU_AUTO=1; AUDIO_AUTO=1; PANFROST_ARGS=""
 [ -f /etc/rp4-bisect ] && . /etc/rp4-bisect
 LOG=/tmp/firstboot.txt
 prog() {
-	m="rp4pro-init: [$(cut -d' ' -f1 /proc/uptime)] $*"
-	echo "$m" > /dev/kmsg 2>/dev/null
-	echo "$m" > /dev/pmsg0 2>/dev/null
-	echo "$m" >> $LOG
-	echo "$m"
+	pm="rp4pro-init: [$(cut -d' ' -f1 /proc/uptime)] $*"
+	echo "$pm" > /dev/kmsg 2>/dev/null
+	echo "$pm" > /dev/pmsg0 2>/dev/null
+	echo "$pm" >> $LOG
+	echo "$pm"
 }
 if [ "$1" = auto ]; then
 	if [ -e /tmp/hold ] || [ -f /mnt/sd/rp4pro/hold ]; then

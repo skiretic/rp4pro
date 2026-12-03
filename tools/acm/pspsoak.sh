@@ -16,14 +16,16 @@ RA
 chmod 755 /tmp/ra-psp.sh
 swaymsg exec /tmp/ra-psp.sh
 sleep 20
-K=$(pgrep -o retroarch); P=$(pgrep -n retroarch)
-swaymsg "[pid=$K] move scratchpad" >/dev/null; swaymsg "[pid=$K] scratchpad show" >/dev/null
+# PPSSPP renames RetroArch's main thread to "Main", so match on the command line, not the name.
+K=$(pgrep -of 'log-file=/run/rp4-retroarch.log'); P=$(pgrep -nf 'log-file=/run/ra-psp.log')
+echo "kiosk pid $K psp pid $P" >> $L
+swaymsg "[pid=$K] move scratchpad" >/dev/null
 swaymsg "[pid=$P] focus" >/dev/null; swaymsg "[pid=$P] fullscreen enable" >/dev/null
 python3 /usr/local/bin/rp4-keys.py enter sleep:4000 enter sleep:4000 enter sleep:3000 x sleep:3000 enter sleep:12000 x sleep:2000 enter
 end=$(( $(date +%s) + ${1:-600} ))
 while [ $(date +%s) -lt $end ]; do
   t=$(for z in /sys/class/thermal/thermal_zone*; do cat $z/temp; done | sort -n | tail -1)
-  echo "$(date +%T) maxT=$t pwm=$(cat /sys/class/hwmon/*/pwm1 2>/dev/null | head -1) gpu=$(cat /sys/class/devfreq/13000000.mali/cur_freq) faults=$(dmesg | grep -cE 'js fault|sched timeout|AS_ACTIVE|Page fault') ra=$(pgrep -c retroarch)" >> $L
+  echo "$(date +%T) maxT=$t pwm=$(cat /sys/class/hwmon/*/pwm1 2>/dev/null | head -1) gpu=$(cat /sys/class/devfreq/13000000.mali/cur_freq) faults=$(dmesg | grep -cE 'js fault|sched timeout|AS_ACTIVE|Page fault') ra=$(pgrep -cf 'retroarch --verbose') psp=$(pgrep -cf 'log-file=/run/ra-psp.log')" >> $L
   sleep 30
 done
 echo "done $(date)" >> $L
