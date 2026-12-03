@@ -258,3 +258,44 @@ stripe buffer. 0x7eb90000 (the fastboot screen) gets the 2 s mirror and the red 
 marker is rp4pro=firstboot2. Header vs stock: only kernel_size, ramdisk_size and id differ.
 The dtb section is identical and the kernel gzip FLG is 0x00.
 sha256 4563aa44b2aa347dda2435eb05c559938750c60eb170be7f5a8f52c39b1ef64c.
+
+## Run 2 (2026-12-02): boot-rp4pro-2.img flashed to boot_a (owner go): kernel boots
+
+Observed (coordinator/owner; research/captures/firstboot2/acm-session1.txt, screen-run2.jpg):
+- OBS: the kernel reaches busybox init. The Mac enumerates "RP4 Pro mainline console"
+  (cu.usbmodem1101) and the "rp4pro#" prompt appears. The USB gadget works.
+- OBS: fbcon works on the panel (portrait, kernel log, rp4pro-init banner, gamepad
+  "144 bytes of events (6 input_event records)", "usb: ACM gadget bound to 11201000.usb",
+  "rp4pro#" on tty1). DER: 0x7e3b0000 with stride 3072 is the live buffer on the normal-boot
+  path, and the gamepad driver gets frames from the MCU.
+- OBS: LK's "Orange State / Your device has been unlocked" text ghosts over the console.
+  INF: it lives in the top OVL layer (module 0 layer 1, 0x7e7a0000, pitch 3000, aen=1 per the
+  LK log), not in our buffer. The 2 s mirror only writes 0x7eb90000, which is not displayed.
+- OBS: the ACM shell respawned every ~1 s (banner + ESC[6n each second), typed input was split
+  between two shells, and one attempt printed "can't set tty process group". Cause (DER from the
+  init script): gs-shell ran `exec setsid -c sh`. busybox setsid forks when the caller is already
+  a process-group leader (init children are), so the parent exited at once. init respawned it
+  while the forked shell kept reading ttyGS0, which left several readers.
+
+Changes for boot-rp4pro-3.img (kernel commit 0253c4efb, cmdline marker rp4pro=firstboot3):
+- ACM console: inittab `::respawn:/sbin/getty -n -l /bin/gs-login -L 0 ttyGS0 vt100`. getty
+  opens ttyGS0 and makes it the controlling tty (one process, one reader). gs-login ignores
+  getty's arguments and execs `sh -l`. The line is only added when /dev/ttyGS0 exists, because
+  busybox init does not throttle respawns.
+- Diagnostics without a shell: /bin/rp4-diag writes the init report, /proc/cmdline, /proc/fb,
+  /sys/class/graphics, fb0 name/virtual_size/stride and the last 40 KB of dmesg to /tmp and
+  /dev/pmsg0. It runs at the end of /init and again 20 s later; the later copy wins in the
+  64 KiB pmsg ring. Read it back from stock Android after a warm reboot:
+  /sys/fs/pstore/pmsg-ramoops-0.
+- Overlay: mtk-logstore-console (RP4 only) zeroes 0x7e7a0000 (3000*1334 bytes, inside the
+  no-map mblock-18 window it already maps) once, about 1 s after boot. That makes LK's top
+  layer fully transparent. It logs "[mtk-fb] cleared LK overlay buffer". The 0x7eb90000 mirror
+  now starts off (debugfs fb_mirror can still turn it on).
+- No autoreboot; the owner holds power to exit.
+
+boot-rp4pro-3.img: /Volumes/rp4build/out-rp4pro/boot-rp4pro-3.img, 17995776 bytes,
+sha256 66fb19357b24b2599e0ba468dceb996f3a99087b4dc419217728c6c594e28396.
+Header vs stock: only kernel_size (0xffc6be), ramdisk_size (0xf8a3f) and id differ. The dtb
+section is identical and the kernel gzip FLG is 0x00. The initramfs is also embedded in the Image (same content).
+Not verified: whether the overlay really is in 0x7e7a0000 (INF). If the Orange State text
+stays, the dmesg line above confirms the clear ran, and the layer is elsewhere.

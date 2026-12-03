@@ -101,20 +101,42 @@ say "shell: tty1 (no keyboard on the device) and ttyGS0 over USB"
 say "back to Android: 'reboot' in a shell, or hold power ~10 s"
 say "=================================================="
 
-cp $LOG /dev/pmsg0 2>/dev/null
+# --- diagnostics that survive a warm reboot (stock Android:
+#     /sys/fs/pstore/pmsg-ramoops-0).  pmsg is a 64 KiB ring: write one
+#     report now and a fresh one 20 s later (the later one wins).
+cat > /bin/rp4-diag <<'DIAG'
+#!/bin/sh
+# usage: rp4-diag TAG  -> writes /tmp/diag-TAG.txt and copies it to /dev/pmsg0
+T=/tmp/diag-$1.txt
+{
+	echo "=== rp4pro diag $1 uptime $(cut -d' ' -f1 /proc/uptime)"
+	cat /tmp/firstboot.txt 2>/dev/null
+	echo "--- cmdline"; cat /proc/cmdline
+	echo "--- fb"; cat /proc/fb; ls /sys/class/graphics 2>/dev/null | tr '\n' ' '; echo
+	for f in name virtual_size stride; do echo "fb0 $f: $(cat /sys/class/graphics/fb0/$f 2>/dev/null)"; done
+	echo "--- dmesg tail"
+	dmesg | tail -c 40000
+} > $T 2>&1
+cat $T > /dev/pmsg0 2>/dev/null
+DIAG
+chmod 755 /bin/rp4-diag
+/bin/rp4-diag init
+( sleep 20; /bin/rp4-diag t20 ) &
 
 cat > /etc/inittab <<'TAB'
 ::sysinit:/bin/true
 tty1::respawn:-/bin/sh
-::respawn:/bin/gs-shell
 TAB
-cat > /bin/gs-shell <<'GS'
+# only when the ACM port exists: busybox init does not throttle respawns
+[ -c /dev/ttyGS0 ] && \
+	echo '::respawn:/sbin/getty -n -l /bin/gs-login -L 0 ttyGS0 vt100' >> /etc/inittab
+# getty opens ttyGS0, makes it the controlling tty (one reader only) and
+# execs gs-login, which ignores getty's arguments and starts a login shell.
+cat > /bin/gs-login <<'GS'
 #!/bin/sh
-# shell on the USB ACM port; wait until the node exists
-while [ ! -c /dev/ttyGS0 ]; do sleep 2; done
-exec setsid -c /bin/sh -l </dev/ttyGS0 >/dev/ttyGS0 2>&1
+exec /bin/sh -l
 GS
-chmod 755 /bin/gs-shell
+chmod 755 /bin/gs-login
 echo 'export PS1="rp4pro# "; export PATH=/bin:/sbin:/usr/bin:/usr/sbin' > /etc/profile
 
 exec /bin/busybox init

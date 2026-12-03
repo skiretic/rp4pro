@@ -1,0 +1,76 @@
+From 0253c4efbf4700fba534ad1a5728c4a8ddafd2ef Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 19:15:56 -0500
+Subject: [PATCH] misc: mtk-logstore: rp4pro: clear LK's overlay layer, mirror
+ off
+
+Run 2: fbcon on 0x7e3b0000 is live but LK's 'Orange State' text stays on
+top; it sits in OVL module 0 layer 1 at 0x7e7a0000 (pitch 3000, per-pixel
+alpha).  Zero that buffer once (transparent).  The 0x7eb90000 mirror is
+not needed on the RP4 and starts disabled.
+---
+ arch/arm64/configs/rp4pro_defconfig |  2 +-
+ drivers/misc/mtk-logstore-console.c | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 29 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/configs/rp4pro_defconfig b/arch/arm64/configs/rp4pro_defconfig
+index cf35f2e9b..77daf4343 100644
+--- a/arch/arm64/configs/rp4pro_defconfig
++++ b/arch/arm64/configs/rp4pro_defconfig
+@@ -87,7 +87,7 @@ CONFIG_ARCH_ZYNQMP=y
+ CONFIG_NUMA=y
+ CONFIG_XEN=y
+ CONFIG_COMPAT=y
+-CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:0 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot2"
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:0 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot3"
+ CONFIG_CMDLINE_FORCE=y
+ # CONFIG_HIBERNATION is not set
+ CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y
+diff --git a/drivers/misc/mtk-logstore-console.c b/drivers/misc/mtk-logstore-console.c
+index f30c2d889..9413def2e 100644
+--- a/drivers/misc/mtk-logstore-console.c
++++ b/drivers/misc/mtk-logstore-console.c
+@@ -528,12 +528,40 @@ static void __iomem *fb_window(void)
+ #define FB_MIRROR_PERIOD_MS	2000
+ 
+ static struct delayed_work fb_mirror_work;
++#ifdef CONFIG_MT6893_EMBEDDED_DTB_RP4PRO
++/*
++ * RP4 Pro, run 2: fbcon on 0x7e3b0000 is the live picture, so the mirror into
++ * the fastboot buffer is pointless and starts off (debugfs fb_mirror can still
++ * turn it on).  LK's "Orange State" warning stays visible over the console: it
++ * lives in the top OVL layer, module 0 layer 1 at 0x7e7a0000 (pitch 3000,
++ * eBGRA8888, aen=1; expdb LK log).  Clear that buffer once to all-zero, i.e.
++ * fully transparent, so only fbcon's layer shows.
++ */
++#define FB_OVERLAY_BASE		0x7e7a0000U
++#define FB_OVERLAY_BYTES	(3000U * 1334U)
++static bool fb_mirror_on;
++#else
+ static bool fb_mirror_on = true;
++#endif
+ 
+ static void fb_mirror_fn(struct work_struct *work)
+ {
+ 	void __iomem *win = fb_window();
+ 
++#ifdef FB_OVERLAY_BASE
++	static bool overlay_cleared;
++
++	if (win && !overlay_cleared &&
++	    (u64)FB_OVERLAY_BASE + FB_OVERLAY_BYTES <=
++			(u64)FB_REGION_BASE + FB_REGION_SIZE) {
++		memset_io(win + (FB_OVERLAY_BASE - FB_REGION_BASE), 0,
++			  FB_OVERLAY_BYTES);
++		wmb();
++		overlay_cleared = true;
++		pr_info("[mtk-fb] cleared LK overlay buffer 0x%x (%u bytes)\n",
++			FB_OVERLAY_BASE, FB_OVERLAY_BYTES);
++	}
++#endif
+ 	if (FB_HAVE_CAND1 && fb_mirror_on && win &&
+ 	    (u64)FB_CAND1 + FB_MIRROR_BYTES <=
+ 			(u64)FB_REGION_BASE + FB_REGION_SIZE)
+-- 
+2.56.1
+

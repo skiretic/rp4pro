@@ -72,3 +72,4 @@ Newest last. Record anything that changes device state.
 - 19:10 Run 2: fastboot flash boot_a boot-rp4pro-2.img (sha256 4563aa44...), fastboot reboot (owner go). Restore: fastboot flash boot_a dumps/fw167/magisk_patched-31100_7CY1b.img
 - Run 2: mainline kernel BOOTED to busybox init; USB ACM console enumerated; screen shows only logo; ACM shell respawn bug blocks commands (M4-M5). Agent reports in: research/linux-paths.md + stock-kernel-4.19.191.config, battery search.
 - Correction: run 2 screen shows fbcon kernel log + busybox prompt (owner photo, screen-run2.jpg); earlier "logo only" was a misread of a mid-message report.
+- Image 3 built (agent): getty on ttyGS0, rp4-diag -> pmsg, LK overlay clear; sha256 66fb1935...
