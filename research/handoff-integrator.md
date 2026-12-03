@@ -37,6 +37,18 @@ Tree /Volumes/rp4build/mt6891-linux, branch `rp4pro-boot` (no upstream configure
 | d07513c46 | touch 0005: vtp always-on, i2c0/EINT21 pinctrl | rp4pro-touch 9b783d787 |
 | 57d3646a4, 67ebb1be5 | image 12: marker firstboot12; CONFIG_INPUT_UINPUT=y in rp4pro_drm_gpu_audio.config | |
 
+Image 13 is on the separate local branch `rp4pro-boot13` (worktree /Volumes/rp4build/wt-boot13), on 67ebb1be5:
+
+| commit | what | origin |
+|---|---|---|
+| 094bd82eb, b519e3d33, 25858884f | touch 0006 split read; audio 0005/0006 ADDA_DL_GAIN hold + DT default 8000 | rp4pro-fix13 (fast-forward) |
+| 5c02719d0, 13caa21dc | display 0008 PRIME import 1:1; gpu 0007 timeout state line | rp4pro-dma 0641c0219, 60ea7f209 |
+| 7befbf307 | marker firstboot13 | |
+| 6ec9c790d | touch 0007: i2c0 pads bias-pull-up RSEL 011 (0xcb), 1000 uA | rp4pro-touch14 1fa807463 |
+
+Branch `rp4pro-boot13u` (wt-boot13u) = rp4pro-boot13 + UFS 7c21cab34, 65c877f2b (rp4pro-ufs 6f304db82, 30f88ea35)
++ 46ceccf9b (rp4pro_ufs_mod.config). rp4pro-boot itself still ends at 67ebb1be5.
+
 Not taken from rp4pro-gpu: 9b3a3639d itself (it edits the base DTS; the 8c tree carries the same
 content at 600 mV instead of 550 mV). Worktrees /Volumes/rp4build/wt-* belong to other agents:
 cherry-pick from their branches, never edit them.
@@ -59,6 +71,8 @@ LK's FDT in setup_arch().
 | 10 (= 9 + display stage B) | rp4pro_defconfig rp4pro_drm_gpu.config | rp4pro-drm-gpu-board.dtb | out-rp4pro/obj-drm-gpu (build10.sh) |
 | 11 (= 10 + audio) | rp4pro_defconfig rp4pro_drm_gpu_audio.config | rp4pro-drm-gpu-audio-board.dtb | out-rp4pro/obj-drm-gpu-audio (build11.sh, own initramfs-11.cpio / list-11.txt) |
 | 12 (= 11 + audio HP, GPU DVFS, touch 0005, uinput) | same as 11 | same as 11 | same dir (build12.sh, initramfs-12.cpio / list-12.txt; overrides INITRAMFS_SOURCE in the O= .config because the fragment pins initramfs-11.cpio) |
+| 13 (= 12 + fix13 + dma + touch 0007) | same as 11 | same as 11 | out-rp4pro/obj-13 (build13.sh from wt-boot13, initramfs-13.cpio / list-13.txt; pack13.sh <tag> <obj> <cpio>) |
+| 13u (= 13 + UFS read-only as modules) | + rp4pro_ufs_mod.config | same as 11 | out-rp4pro/obj-13u (build13u.sh from wt-boot13u) |
 
 Since 26d903274 the base dts (all variants) carries thermal, fan, MCUPM node and touch; the
 touch driver is =y in rp4pro_defconfig (8b-style builds) and =m with rp4pro_gpu.config.
@@ -178,6 +192,24 @@ recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootl
   3d8d6ea921ba91b54f17ea1c98ec94f31d71905b3a5d1a85c9bb27a135d00b5f (plan: first-boot.md Run 12).
   No amixer in the initramfs: default speaker mixer state is a rootfs job (handoff-rootfs.md
   queue note). Fallback 11 (GPU: pin max_freq 350000000).
+- 13 untested: /Volumes/rp4build/out-rp4pro/boot-rp4pro-13.img sha256
+  0f21afd3a42966bd36098c6b12e0a08623d35416a6b2b19b8dc6b1d102c68a94, rel 7.3.4-rp4pro-g6ec9c790dae3. Config vs 12:
+  only the marker and INITRAMFS_SOURCE. Without touch 0007 (superseded, do not flash):
+  boot-rp4pro-13-pre14.img 0075d983c10d0b4b1122cae8275c8f735131328b4b6db2aaefed2159921529d7 (g7befbf3071bb).
+  Test plan: the DMA/fix13/touch queue notes below. Fallback 12.
+- 13u untested: /Volumes/rp4build/out-rp4pro/boot-rp4pro-13u.img sha256
+  15ef48be5e3814f188f70c973902e63e9711d0113ce1db91d5a00ab3eac9b1cb, rel 7.3.4-rp4pro-g46ceccf9bbc0 (branch rp4pro-boot13u,
+  patches kernel/rp4pro-boot/patches-run13u). = 13 + UFS write guard + DT ufshci/ufs_mphy okay, UFS built as modules
+  (ufshcd-core, ufshcd-pltfrm, ufs-mediatek, phy-mtk-ufs in the initramfs); BSG/CRYPTO off. Nothing loads them at
+  boot: busybox /init loads no UFS module, and the cmdline carries modprobe.blacklist=ufs_mediatek,phy_mtk_ufs so
+  Debian udev skips the OF aliases. Load by hand (explicit names ignore the blacklist), then the block-layer ro sweep:
+  `modprobe phy-mtk-ufs && modprobe ufs-mediatek && sh /bin/ufs-ro.sh` (busybox stage; /bin/ufs-ro.sh is in the
+  initramfs, not copied into Debian). Check `cat /sys/module/ufshcd_core/parameters/wp_guard` = Y. Stage 1 plan:
+  research/ufs-bringup.md section 4. Wi-Fi NOT in 13u: MTK_COMBO/_WIFI/_BT are bool and the connectivity Makefile is
+  built-in only (obj-y, MTK_WCN_REMOVE_KERNEL_MODULE), so rp4pro-wifi a0db498fe cannot be modules without porting
+  the vendor stack; built in, it would power connsys at boot. Firmware for it is local: vendor_a.img
+  (/Volumes/rp4build/audio-vendor/vendor_a.img, /firmware: WIFI_RAM_CODE_soc3_0_1a_1.bin, soc3_0_* , BT_FW.cfg) and
+  dumps/fw167-adb/nvdata.img (/APCFG/APRDEB/WIFI, BT_Addr); debugfs -R 'dump ...' in the VM.
 - 8a ran and failed (see Run 8a in first-boot.md / LOG); fixed in 10. 8b untested. Images in /Volumes/rp4build/out-rp4pro/, sha256 (full in first-boot.md Run 8):
   8a ee565e26e4063c0a075ba3b9488cd2c408858a7052315bd1f2c4b21e1ab2a524,
   8b 64ec28aaaf5a749339bf9911f2fc8783374bdb604372715aa34bb2f1dea3a353,
@@ -261,7 +293,7 @@ BEFORE rebuilding, the main session can confirm on image 11 with no new kernel:
 Test on the new image: `IMG11=0 W=/tmp tools/audio-diag.sh hp`; Headset Volume starts at 18 (-10 dB),
 stock speaker gain is index 4 (+4 dB).
 
-Queue note (DMA/GPU-timeout agent, 2026-12-02; for image 13): run 12 M23 swiotlb + js=1 timeout.
+Queue note (DMA/GPU-timeout agent, 2026-12-02; for image 13) [DONE in image 13, 5c02719d0 13caa21dc]: run 12 M23 swiotlb + js=1 timeout.
 Branch `rp4pro-dma` (worktree /Volumes/rp4build/wt-dma) on rp4pro-boot 67ebb1be5 (= image 12 tip):
 fast-forward or cherry-pick, in order, 0641c0219 (mediatek_v2: drm->dev 64-bit streaming mask for
 PRIME imports, import refuses non-contiguous / beyond-OVL-mask buffers; built-in, kernel/display/0008)
@@ -276,7 +308,7 @@ If a panfrost timeout recurs, send the FULL two lines ("gpu sched timeout ..." +
 ...") and the saved /tmp/panfrost-coredump-*.bin; reading guide in gpu-bringup.md section 8.
 Fallback: image 12.
 
-Queue note (fix13 agent, 2026-12-02; for image 13): touch split read + ADDA_DL_GAIN hold.
+Queue note (fix13 agent, 2026-12-02; for image 13) [DONE in image 13, 094bd82eb b519e3d33 25858884f]: touch split read + ADDA_DL_GAIN hold.
 Branch `rp4pro-fix13` (worktree /Volumes/rp4build/wt-fix13) on rp4pro-boot 67ebb1be5 (image 12), 3 commits,
 fast-forward from 67ebb1be5 (cherry-pick in order or `git merge --ff-only rp4pro-fix13`):
 - 094bd82eb Input: hynitron_cstxxx - read registers without a repeated START (kernel/touch/0006). Driver
@@ -296,9 +328,9 @@ Before flashing 13, the main session can run the touch diagnostic in research/to
 What to look for on 13: `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" + input
 "Hynitron cst3xx Touchscreen" (then touch.md section 5 steps 3-6). Audio: `amixer -c rp4pro cget
 name=ADDA_DL_GAIN` = 8000 at boot and still 8000 after a stream; set 4000, play again, still 4000.
-Rootfs: v6 overlay (pending build) sets 8000 too and steps it with the volume keys (handoff-rootfs.md).
+Rootfs: v6 overlay (built: /Volumes/rp4build/rootfs/v6) sets 8000 too and steps it with the volume keys (handoff-rootfs.md).
 
-Queue note (touch14 agent, 2026-12-02; for image 13, after fix13): touch i2c0 pad state.
+Queue note (touch14 agent, 2026-12-02; for image 13, after fix13) [DONE in image 13, 6ec9c790d]: touch i2c0 pad state.
 Branch `rp4pro-touch14` (worktree /Volumes/rp4build/wt-touch14) on rp4pro-fix13 25858884f, 1 commit, fast-forward
 from fix13 (or cherry-pick after it):
 - 1fa807463 arm64: dts: mt6893: rp4pro: touch i2c0 pads RSEL 011 + 1000 uA as stock (kernel/touch/0007). DT only

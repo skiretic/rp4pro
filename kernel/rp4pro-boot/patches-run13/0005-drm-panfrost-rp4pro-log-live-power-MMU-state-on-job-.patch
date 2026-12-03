@@ -1,0 +1,85 @@
+From 13caa21dc02bfcace2913475fe5b738d35d16711 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 23:11:13 -0500
+Subject: [PATCH 5/7] drm/panfrost: rp4pro: log live power/MMU state on job
+ timeout
+
+Image 12 hit one "gpu sched timeout, js=1, config=0x7b01, status=0x8"
+(job still ACTIVE after 500 ms, recovered by reset) followed by "Panfrost
+Dump: BO has no sgt, cannot dump".  js_state in that line is the value
+latched at the last JOB_INT_CLEAR, not the live state, so it cannot tell
+a stalled MMU, powered-down cores or a lost interrupt apart.
+
+Print a second line with GPU_STATUS, GPU and MMU raw interrupt status,
+shader/tiler/L2 ready, shader power transitions, the job's AS status and
+fault status, the core clock and the runtime-PM usage count.
+
+The dump message is about growable (tiler heap) BOs, which keep their
+pages in bo->sgts; say so at info level instead of an error, the
+devcoredump is still written with registers and the other BOs.
+---
+ drivers/gpu/drm/panfrost/panfrost_dump.c |  4 +++-
+ drivers/gpu/drm/panfrost/panfrost_job.c  | 25 ++++++++++++++++++++++++
+ 2 files changed, 28 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/panfrost/panfrost_dump.c b/drivers/gpu/drm/panfrost/panfrost_dump.c
+index 3ed6c902d..d1e3cfbaa 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_dump.c
++++ b/drivers/gpu/drm/panfrost/panfrost_dump.c
+@@ -204,7 +204,9 @@ void panfrost_core_dump(struct panfrost_job *job)
+ 		mapping = job->mappings[i];
+ 
+ 		if (!bo->base.sgt) {
+-			dev_err(pfdev->base.dev, "Panfrost Dump: BO has no sgt, cannot dump\n");
++			/* Growable (tiler heap) BOs keep their pages in bo->sgts, not base.sgt */
++			dev_info(pfdev->base.dev, "Panfrost Dump: BO %d (%s, %zu bytes) has no sgt, not dumped\n",
++				 i, bo->is_heap ? "heap" : "unpopulated", bo->base.base.size);
+ 			iter.hdr->bomap.valid = 0;
+ 			goto dump_header;
+ 		}
+diff --git a/drivers/gpu/drm/panfrost/panfrost_job.c b/drivers/gpu/drm/panfrost/panfrost_job.c
+index 23e7fda9f..f880d2c28 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_job.c
++++ b/drivers/gpu/drm/panfrost/panfrost_job.c
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: GPL-2.0
+ /* Copyright 2019 Linaro, Ltd, Rob Herring <robh@kernel.org> */
+ /* Copyright 2019 Collabora ltd. */
++#include <linux/clk.h>
+ #include <linux/delay.h>
+ #include <linux/interrupt.h>
+ #include <linux/io.h>
+@@ -807,6 +808,30 @@ static enum drm_gpu_sched_stat panfrost_job_timedout(struct drm_sched_job
+ 		job_read(pfdev, JS_COMMAND_NEXT(js)),
+ 		job->jc, sched_job);
+ 
++	/*
++	 * Second line for the hang analysis: JOB_INT_JS_STATE above is only
++	 * sampled at JOB_INT_CLEAR, so also print the power/MMU state as it
++	 * is now (cores powered? AS faulted or still translating? clock).
++	 */
++	{
++		int as = job->mmu ? job->mmu->as : -1;
++
++		dev_err(pfdev->base.dev,
++			"timeout state: gpu_status=0x%x gpu_rawstat=0x%x shader_ready=0x%x tiler_ready=0x%x l2_ready=0x%x shader_pwrtrans=0x%x mmu_rawstat=0x%x as=%d as_status=0x%x as_faultstatus=0x%x clk=%lu rpm_usage=%d",
++			gpu_read(pfdev, GPU_STATUS),
++			gpu_read(pfdev, GPU_INT_RAWSTAT),
++			gpu_read(pfdev, SHADER_READY_LO),
++			gpu_read(pfdev, TILER_READY_LO),
++			gpu_read(pfdev, L2_READY_LO),
++			gpu_read(pfdev, SHADER_PWRTRANS_LO),
++			gpu_read(pfdev, MMU_INT_RAWSTAT),
++			as,
++			as >= 0 ? gpu_read(pfdev, AS_STATUS(as)) : 0,
++			as >= 0 ? gpu_read(pfdev, AS_FAULTSTATUS(as)) : 0,
++			pfdev->clock ? clk_get_rate(pfdev->clock) : 0,
++			atomic_read(&pfdev->base.dev->power.usage_count));
++	}
++
+ 	panfrost_core_dump(job);
+ 
+ 	atomic_set(&pfdev->reset.pending, 1);
+-- 
+2.56.1
+

@@ -18,8 +18,13 @@ Full reference: research/rootfs.md. This file is the short version for the next 
   450 MiB (471445504 B), sha256 e3bfa2ab2609323c3328d2a66fc7ff8a43f5a70b0508a941a31e9d2af0fb5170
   (.sha256 next to it). Serve: tools/serve-rootfs.sh /Volumes/rp4build/rootfs/v5.
   Build log: /Volumes/rp4build/rootfs/build-v5.log. v3/v4 untouched.
-- v6 pending: overlay changes only (ADDA_DL_GAIN default + two-stage volume keys), not built;
-  see the fix13 queue note at the end.
+- v6 (built in the VM, not run on the device): /Volumes/rp4build/rootfs/v6/rootfs.squashfs
+  471445504 B, sha256 954238cf0c57b23cdf0fc1f1fa1a7d12ada1131f9c5dc2cadf8b21a760cac813 (.sha256 next to it).
+  = v5 unsquashed + current tools/rootfs-overlay + /usr/local/bin/dma-gpu-diag.sh, resquashed (no new
+  mmdebstrap, packages identical to v5): tools/rootfs-reoverlay.sh (BASE=v5 IMG_DIR=v6). Only
+  rp4-audio-defaults (DL 8000) and rp4-volkeys (ladder) differed from v5; kiosk files and
+  retroarch-wayland.cfg were already identical. Log /Volumes/rp4build/rootfs/build-v6.log.
+  Serve: tools/serve-rootfs.sh /Volumes/rp4build/rootfs/v6. Wants kernel image 13 (DL gain hold).
 - Committed in the local git repo only. No push.
 
 ## Build commands (Mac; the scripts re-exec themselves as root in OrbStack VM "debian")
@@ -191,7 +196,7 @@ alsa-utils in PKGS, see the audio queue note above):
 - Do not set 'Lineout Volume', 'LOL Mux' or 'ADDA_DL_CH3 DL1_CH1' (image 11 workaround only).
   Jack plug-in switches the "Speakers" pin off via DAPM; headphones then need 'Headphones Switch' on.
 
-## Queue note (fix13 agent, 2026-12-02): v6 pending - quieter default + two-stage volume keys
+## Queue note (fix13 agent, 2026-12-02): v6 - quieter default + two-stage volume keys [DONE: v6 built]
 Overlay changed (not built; v5 untouched):
 - usr/local/sbin/rp4-audio-defaults: + `ADDA_DL_GAIN 8000` (AFE DL digital gain, linear 0..65535,
   driver default 63311; 8000 = about -18 dB), set before the asound.state restore; the final log line
