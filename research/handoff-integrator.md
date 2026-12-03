@@ -298,6 +298,20 @@ What to look for on 13: `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0
 name=ADDA_DL_GAIN` = 8000 at boot and still 8000 after a stream; set 4000, play again, still 4000.
 Rootfs: v6 overlay (pending build) sets 8000 too and steps it with the volume keys (handoff-rootfs.md).
 
+Queue note (touch14 agent, 2026-12-02; for image 13, after fix13): touch i2c0 pad state.
+Branch `rp4pro-touch14` (worktree /Volumes/rp4build/wt-touch14) on rp4pro-fix13 25858884f, 1 commit, fast-forward
+from fix13 (or cherry-pick after it):
+- 1fa807463 arm64: dts: mt6893: rp4pro: touch i2c0 pads RSEL 011 + 1000 uA as stock (kernel/touch/0007). DT only
+  (base mt6893-retroid-rp4pro.dts i2c0_pins; reaches every tree through the include). 0005's plain bias-pull-up
+  made pinctrl clear the I2C pad EH bits of GPIO204/205; stock/reference is RSEL 3 + EH 7 (research/touch.md
+  section 11). No config/driver change; keep touch =m.
+Build as build12.sh / fix13; check build /Volumes/rp4build/out-touch14/build.sh (O=out-touch14/obj, no initramfs/pack).
+Check the embedded tree: `dtc -I dtb -O dts .../rp4pro-drm-gpu-audio-board.dtb | grep -A6 i2c0-pins` shows
+`bias-pull-up = <0xcb>` and `drive-strength-microamp = <0x3e8>`.
+Before building, the main session can test the same pad values on image 12 with tools/touch-pad.py (touch.md 11,
+SoC pad registers only, reversible, owner go). On 13: `python3 tools/touch-pad.py read` -> eh 7/7, rsel 3/3; then
+`modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" + "Hynitron cst3xx Touchscreen".
+
 Queue note (cpufreq stage C agent, 2026-12-03): CPU DVFS image 13b, owner-present test only.
 Branch `rp4pro-cpufreq-c` (worktree /Volumes/rp4build/wt-cpufreqc) on rp4pro-boot 67ebb1be5:
 587979db8 driver rework (MT6359P vsram registers fixed, vendor-limit checks, alive ping, stale-bit

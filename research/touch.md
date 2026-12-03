@@ -288,3 +288,58 @@ Read:
 
 Expected with image 13 (0006, touch =m): `modprobe hynitron_cstxxx` -> "cst3xx firmware version
 0x01000003", input "Hynitron cst3xx Touchscreen", no "checking bootloader"; then section 5 steps 3-6.
+
+## 11. Image 12: every write NACKed - I2C pad state (EH cleared by 0005), fix 0007
+
+Image 12 diagnostic (section 10, after the failed probe): A `r7@0x1a` -> `1f ff ff ff ff ff ff` (ACK);
+B `w2@0x1a d0 00` -> NACK; C `r7` -> `3f ff ff ...`; D combined -> NACK. dmesg: "firmware info failed (-6)"
+-> "unable to enter bootloader mode (last err -6, val 0x00)". So the first write after a clean reset (D1 01)
+already fails; probe order (0004) and repeated START (0006) are not the cause.
+
+| ID | Tag | Finding | Source |
+|----|-----|---------|--------|
+| U1 | OBS | pinctrl-paris `mtk_pconf_group_set` writes DRV_ADV = 0 on every pin of a pinconf state that has neither drive-strength-microamp nor mediatek,drive-strength-adv | wt-fix13 drivers/pinctrl/mediatek/pinctrl-paris.c:809-816 |
+| U2 | OBS | On MT6893 only I2C pads have a DRV_ADV field (24/25, 89/90, 118-125, 139-142, 160/161, 200-205); GPIO204/205 = IOCFG_LT 0x11f20000 +0x20 bits 0-2 / 3-5. Stock i2c0 node names the same register as its "eh_cfg" (gpio_start 0x11f20000, eh_cfg 0x20; pu_cfg 0x80, rsel_cfg 0xd0 = mainline PU/RSEL fields of 204/205) | pinctrl-mt6893.c:644-669, 325, 692-693; live.dts:9309-9327 |
+| U3 | OBS | Touch 0005 (first in image 12) claims 204/205 with plain `bias-pull-up`: PU 1, PD 0, RSEL left as booted (raw RSEL path rejects arg 1, falls back to PU/PD), and EH forced to 0. Before 0005 nothing in mainline touched these pads | pinctrl-mtk-common-v2.c:733-790; mt6893-retroid-rp4pro.dts i2c0_pins; N5 |
+| U4 | OBS | Stock runtime pad values of the other I2C pads in IOCFG_TM 0x11f30000 (stock i2c_dump_info "EH_CFG=0x39e7f, PU_CFG=0xd83a000, RSEL_CFG=0xffa", decoded with the mainline field table): i2c6 (400 kHz, GPIO200/201) EH 7, RSEL 3, PU 1; i2c5 (3.4 MHz PMIC bus, 202/203) EH 1, RSEL 3, PU 1; 24/25 EH 7, RSEL 2. Stock i2c0's own values are not in the log (it never errored) | dmesg.txt:5085, 5539; live.dts:1483-1490, 7222-7230 |
+| U5 | EXT | MediaTek/ChromeOS reference for the same pads (MT8192 has the identical 204/205 layout): SCL0/SDA0 `bias-pull-up = <MTK_PULL_SET_RSEL_011>; drive-strength-microamp = <1000>` (= RSEL 3, EH 7) | mt8192-asurada.dtsi:1005-1011 |
+| U6 | INF | The read data is a bus waveform, not chip data: after the ACK the byte reads 3 (A) then 2 (C) leading zeros and then all ones. A slave sending 0xff releases SDA at once; a run of zeros that changes length between identical reads is SDA rising over 2-3 bit times (5-7.5 us at 400 kHz) = weak pull-up / missing I2C pad assist. A chip in normal mode with a valid pointer would return a frame head, not 0xff | run 12 A/C |
+| U7 | DER | Most likely cause: i2c0 pad state since 0005: EH 0 (stock pattern 7, U4/U5) and RSEL as booted, giving edges too slow for 400 kHz. Fix 0007 sets RSEL 3 + EH 7 as stock/reference | U1-U6 |
+| U8 | UNK | Why slow edges NACK writes but let a read address "ACK" (a false ACK from SDA still low after bit 1 of 0x35 fits reads, but the same model also predicts false ACKs on writes). The on-device test below answers whether the pad values matter at all | - |
+| U9 | OBS | Ruled out against stock: reset = GPIO20 active low, 20 ms + 60 ms (R2, N9, S3); INT GPIO21 input pull-up during reset, stock requests the IRQ only after firmware_info (dmesg.txt:5560-5573), so INT is no wake/strap in the stock flow; one supply only (vtouch-supply, live.dts:9331-9342, no vddio); one address 0x1a for app and bootloader (main_addr 0x1a, R4, N1); clock 400 kHz (S4) | as cited |
+| U10 | DER | The bootloader path is not what breaks the chip: in 0004 the very first access after a clean reset is the D1 01 write (firmware_info), and it already fails | driver probe order, run 10/12 dmesg |
+| U11 | UNK | Run 10 (pre-0005, EH as booted) also failed, but vtp had been cut by the late regulator cleanup and probe powered + reset the chip back to back (N6/N7); not comparable. If 0007 does not fix it, the next candidates are the real SCL rate (stock source 24.96 MHz on every bus, dmesg.txt:3274; check i2c_sel in clk_summary) and `clock-frequency = <100000>` | - |
+
+Fix (rp4pro-touch14 1fa807463 on rp4pro-fix13, kernel/touch/0007, DT only): i2c0_pins
+`bias-pull-up = <MTK_PULL_SET_RSEL_011>; drive-strength-microamp = <1000>;` (RSEL 3, EH 7). No driver change.
+Check build: /Volumes/rp4build/out-touch14/build.sh (rp4pro_defconfig + rp4pro_drm_gpu_audio.config,
+Image + drm-gpu-audio dtb + base dtb): exit 0; embedded drm-gpu-audio tree has `bias-pull-up = <0xcb>;
+drive-strength-microamp = <0x3e8>;` in i2c0-pins; dtc warnings in build.log are the pre-existing ones (not in i2c0/touch).
+
+### Test on image 12 without a new image (SoC pad registers only; reversible)
+
+tools/touch-pad.py reads/writes only IOCFG_LT pad words for GPIO204/205 (and reads the GPIO mode/DI words);
+it never addresses the touch chip. Copy it to the device (Debian, root). The `eh`/`rsel` steps change SoC pad
+state: owner go first. Undo = `touch-pad.py restore`, or any reboot (pinctrl reapplies image 12's state).
+
+    python3 /tmp/touch-pad.py read      # 1. expect on image 12: mode 1/1, di 1/1, pu 1, eh 0/0 (U3), rsel ?
+    dmesg | grep -iE 'rsel|pinctrl'     #    any "Not support rsel value" line
+    grep -iE 'i2c_sel|infra_ao_i2c0|iic_wrap_c' /sys/kernel/debug/clk/clk_summary   # rates (U11)
+    python3 /tmp/touch-pad.py eh 7      # 2. stock/reference EH
+    python3 /tmp/touch-pad.py rsel 3    #    only if step 1 showed rsel != 3
+    python3 /tmp/touch-pad.py read
+    i2ctransfer -y 0 r7@0x1a            # 3. A
+    i2ctransfer -y 0 w2@0x1a 0xd0 0x00  #    B (pointer write only, as stock before every read)
+    i2ctransfer -y 0 r7@0x1a            #    C
+    modprobe -r hynitron_cstxxx; modprobe hynitron_cstxxx; dmesg | tail -5   # 4. only if B ACKed
+    python3 /tmp/touch-pad.py restore   # 5. if nothing changed
+
+Step 4's probe writes only what stock writes (D1 01, D1 09; A0 01 AA only on fallback).
+
+Read:
+- step 1 EH 0/0 confirms U3. di 0 on SDA/SCL at idle = a line held low (report it; that is not a pad-strength problem).
+- After step 2, A/C return `ff ...` or real data (no 0x1f/0x3f lead-in) and B ACKs: U7 confirmed. Step 4 should
+  print "cst3xx firmware version 0x01000003" and register "Hynitron cst3xx Touchscreen" (then section 5 steps 3-6).
+  Image 13 + 0007 makes it permanent.
+- A/C unchanged and B still NACKs with EH 7 and RSEL 3: pads are not the cause; restore, report step 1 and the
+  clk_summary lines (U11). 0007 is still the stock/reference pad state and harmless.

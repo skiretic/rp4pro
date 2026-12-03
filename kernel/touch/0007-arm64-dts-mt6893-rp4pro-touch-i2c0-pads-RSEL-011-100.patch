@@ -1,0 +1,55 @@
+From 1fa807463e15e0fde46e0cb4ee7ca62b742073e0 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 23:39:38 -0500
+Subject: [PATCH] arm64: dts: mt6893: rp4pro: touch i2c0 pads RSEL 011 + 1000
+ uA as stock
+
+Claiming GPIO204/205 with a plain bias-pull-up state (touch 0005) makes
+pinctrl-paris clear DRV_ADV ("EH", present only on I2C pads) because no
+drive-strength-microamp is given, and leaves RSEL at whatever the boot
+loader set.  Stock keeps its active 400 kHz I2C pads at PU 1, RSEL 3,
+EH 7 (i2c6 GPIO200/201 dump in the stock log); mt8192-asurada uses the
+same RSEL_011 + 1000 uA for SCL0/SDA0.
+
+Image 12 symptoms fit a slow-rising bus: the touch chip NACKs every
+write, and plain reads return 0x1f/0x3f followed by 0xff (SDA rising
+over 2-3 bit times after the ACK).  Set the stock pad values.
+
+research/touch.md section 11.
+---
+ .../boot/dts/mediatek/mt6893-retroid-rp4pro.dts      | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index bb4538835..975d9be92 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -592,8 +592,13 @@ &mt6315_7_vbuck1 {
+  *
+  * i2c0 SCL0/SDA0 = GPIO204/205 mode 1 with pull-up, as the preloader
+  * gpio_init table sets them (the stock i2c0 node has no pinctrl and relies
+- * on that).  The pins are claimed explicitly here so the bus does not depend
+- * on boot-loader pin state; plain bias-pull-up keeps the boot RSEL value.
++ * on the boot state).  The pins are claimed explicitly here so the bus does
++ * not depend on boot-loader pin state.  The I2C pad extras must be set too:
++ * any pinconf state without drive-strength-microamp makes pinctrl-paris
++ * clear DRV_ADV ("EH", I2C pads only) to 0.  Stock runtime values of the
++ * 400 kHz i2c6 pads (GPIO200/201, i2c_dump_info in stock dmesg): PU 1,
++ * RSEL 3, EH 7 (= 1000 uA); mt8192-asurada uses the same for SCL0/SDA0
++ * (RSEL_011 + 1000 uA).  research/touch.md section 11.
+  * Stock bus speed 400 kHz.
+  * The controller firmware is never updated by the mainline driver.
+  */
+@@ -602,7 +607,8 @@ i2c0_pins: i2c0-pins {
+ 		pins-bus {
+ 			/* GPIO204 = SCL0, GPIO205 = SDA0 (function 1) */
+ 			pinmux = <0xcc01>, <0xcd01>;
+-			bias-pull-up;
++			bias-pull-up = <MTK_PULL_SET_RSEL_011>;
++			drive-strength-microamp = <1000>;
+ 		};
+ 	};
+ 
+-- 
+2.56.1
+
