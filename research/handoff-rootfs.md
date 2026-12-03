@@ -126,3 +126,9 @@ Full reference: research/rootfs.md. This file is the short version for the next 
    (/run/rp4-retroarch.log: "Requesting OpenGLES3 context"), fps, and the .opt defaults.
    RetroArch must see the Mesa env (sway session sources /opt/mesa-g77/env.sh when gles2).
 4. Permanent install: `--ext4` image on userdata once the kernel has UFS and a root= cmdline.
+
+## Queue note (audio agent, 2026-12-02): alsa-utils in the rootfs
+Add `alsa-utils` to PKGS in tools/build-rootfs.sh (pulls libatopology2t64; libasound is already
+in v3). Run 11 needed it side-loaded (out-rp4pro/run11/*.deb). Also wanted on the device for audio
+bring-up: `i2c-tools` (i2cget for the AW87390 amps, tools/audio-diag.sh). Later (not yet): an
+asound.state / UCM for card "rp4pro" with the HP-buffer speaker path (research/audio.md section 6).

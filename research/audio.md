@@ -163,3 +163,51 @@ the controls above (no persistent state is set by the driver).
   the GPU/DRM trees is not done.
 - awinic_params.bin and the HAL effect (awinic.audio.effect.so) are not used.
 - i2c7 pinmux relies on the boot chain (INF, as i2c5 works without pinctrl).
+
+## 6. Run 11 result and root cause (2026-12-02)
+
+Run 11 (image 11, kernel 0dc7b4b4e): card up, amps bound on i2c-2 (= i2c7 controller), ACF
+loaded, LOL path fully powered (AFE DL1 -> ADDA_CH34 -> DAC_3RD -> LOL Mux -> LINEOUT L -> Spk0/1),
+amps 01..04 = 07 0c 08 05 = stock Music profile, DMA running at 48 kHz. Speakers silent.
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| A19 | OBS | Stock HAL build options: MTK_AUDIO_SPEAKER_PATH = int_hp_buf, SPK_PATH_HP = yes, RCV_PATH_INT = yes (no SPK_PATH_LO) | vendor etc/audio_param/AudioParamOptions.xml (+ _vext) |
+| A20 | OBS | speaker_pga uses the HP PGA table (0 = +8 dB .. 18 = -10 dB) under SPK_PATH_HP; stock Music on SPK = index 4 (+4 dB), Ring/Notif SPK 10; HS 9 (-1 dB) | PlaybackVolAna_ParamUnitDesc.xml / _AudioParam.xml |
+| A21 | OBS | Vendor card widget Ext_Speaker_Amp (SPK) has inputs LINEOUT L, "Headphone L Ext Spk Amp", "Headphone R Ext Spk Amp"; audio_device.xml ext_speaker_output = "Ext_Speaker_Amp Switch" | vendor mt6885-mt6359.c (Xiaomi cezanne-r-oss, public), audio_device.xml:60-65 |
+| A22 | DER | Speakers = HPL/HPR (stereo) -> 2x AW87390, in parallel with the jack. "speaker_output" (LOL) in audio_device.xml is a generic MTK entry, unused here. A10/A11 (mono LOL) are WRONG | A19-A21 |
+| A23 | OBS | Vendor AFE ADDA CH34 DL and MT6359 3rd-DAC/LOL sequences equal mainline (same widgets, routes, SRC regs, AUDDEC_ANA_CON7 0x3113/0x311b, AFUNC_AUD_CON9/11); only diff: vendor DL GPIO is a DAPM supply and also writes GPIO_MODE2/3 directly | vendor mt6885-dai-adda.c / mt6359.c vs tree |
+| A24 | INF | The LOL path most likely worked electrically and drove an unconnected pin. Confirm: `audio-diag.sh hp` on image 11 gives sound | A22 |
+
+Ranked causes of the run 11 silence:
+1. (A22, high) wrong analog output: amps hang off the HP buffer, not LINEOUT L. Fix 0004.
+2. (low) MTKAIF ch3 lane (GPIO196 / PMIC dat_mosi2) not carrying data: irrelevant once on ch1/2;
+   the dump still shows it (PMIC MTKAIF_MON1 bits 15:12, MON5; AFE 3RD_DAC SRC/SDM MON).
+3. (low) PMIC MOSI pads: vendor also writes GPIO_MODE2 = 0x249 directly, mainline only SET/CLR;
+   the dump reads GPIO_MODE2 (expect low 12 bits 0x249 while playing).
+4. (very low) gain: -20 dBFS at LO -10 dB into the amps is audible; amp regs equal stock.
+
+Fix (branch rp4pro-audio-hp on rp4pro-boot 0dc7b4b4e, commit 0c8cd7016,
+kernel/audio/0004-arm64-mt6893-rp4pro-speakers-are-on-the-MT6359-headp.patch): Spk0 IN /
+Spk1 IN from "Headphone L/R Ext Spk Amp". User-space path for speakers and jack:
+ADDA_DL_CH1 DL1_CH1 = 1, ADDA_DL_CH2 DL1_CH2 = 1, DAC In Mux = Normal Path, HP Mux =
+Audio Playback, Headset Volume 18 -> up to 4 (stock speaker), Speakers Switch on. Jack pins
+still turn the amps off on plug (stock behaviour: amps share the HP buffer).
+
+Diagnostic (read-only registers; amixer only): tools/audio-diag.sh
+- image 11, no rebuild: `W=/tmp tools/audio-diag.sh hp` (keeps the LOL path on so DAPM powers
+  the amps; the HP buffer powers through the open "Headphone L/R Ext Spk Amp" outputs).
+  Listen during sine / stereo / left / right. Sound = A22 confirmed; left/right file tells which
+  amp is HPL.
+- `tools/audio-diag.sh lol` = the run 11 path with the same dump, for comparison.
+- Fixed tree: `IMG11=0 W=/tmp tools/audio-diag.sh hp`.
+- Dumps via /sys/kernel/debug/regmap/<pwrap>/registers (PMIC, one dd read per register, line
+  11 B) and <audio-controller>/registers (AFE, line 15 B; non-volatile values are the regmap
+  cache), AW87390 regs 0-5 via i2cget, AP pinmux of GPIO196/214-217. Expected values are
+  printed next to each line (from the vendor/mainline sequences; no stock live dump exists).
+- If silent on hp: check PMIC AUDDEC_ANA_CON0 = 0x3aff, ZCD_CON2, MTKAIF_MON1 sync/data bits
+  toggling between the two reads, MON4 changing, FIFO_LOG_MON1 = 0, GPIO_MODE2 & 0xfff = 0x249;
+  AFE ADDA_DL_SRC2_CON0 = 0x83001803, AUDIO_TOP_CON0 bit2 = 0.
+
+Open: L/R amp mapping; HP gain for speakers vs jack (shared HP PGA: one control for both);
+UCM/asound.state; alsa-utils + i2c-tools in the rootfs (handoff-rootfs.md).

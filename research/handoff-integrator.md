@@ -237,3 +237,16 @@ opp-836000000` and 7_vbuck1 min 600000 / max 750000. Max is 836, not 886: the st
 this MT6891-SKU unit at 836 (research/gpu-bringup.md G26). Test recipe: gpu-bringup.md section 7
 (per-step pinned soak + thermals). Fallback if the GPU misbehaves: pin
 `/sys/class/devfreq/13000000.mali/max_freq` to 350000000 (= image 10/11 behaviour, 600 mV).
+
+Queue note (audio agent, 2026-12-02; run 11 speakers silent): the speakers are on the MT6359
+HEADPHONE buffer, not LINEOUT L (stock AudioParamOptions.xml: MTK_AUDIO_SPEAKER_PATH=int_hp_buf,
+SPK_PATH_HP=yes; research/audio.md section 6). Branch `rp4pro-audio-hp` (wt-audio) on rp4pro-boot
+0dc7b4b4e: cherry-pick 0c8cd7016 (copy kernel/audio/0004-*). DT: Spk0/Spk1 IN routed from
+"Headphone L/R Ext Spk Amp" instead of LINEOUT L (mt6893-retroid-rp4pro-audio.dtsi), plus comments
+in mt6893-rp4pro.c (no code change, the .ko only changes by the release hash). Builds with dtc
+clean (drm-gpu-audio tree). Rebuild as build11.sh; bump the marker. Check the embedded tree:
+`dtc -I dtb -O dts ...drm-gpu-audio-board.dtb | grep audio-routing` shows "Headphone L Ext Spk Amp".
+BEFORE rebuilding, the main session can confirm on image 11 with no new kernel:
+`W=/tmp tools/audio-diag.sh hp` (amixer only, no raw register writes; reads regmap debugfs).
+Test on the new image: `IMG11=0 W=/tmp tools/audio-diag.sh hp`; Headset Volume starts at 18 (-10 dB),
+stock speaker gain is index 4 (+4 dB).
