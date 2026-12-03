@@ -243,3 +243,14 @@ Newest last. Record anything that changes device state.
   377c35b78820c00d11af855db2f00fefc74285d140f2970385bb265394ec7df3. Checklist research/test-19-v10.md. s2idle trace
   lines on 18 analysed (suspend.md s7): the chopin CHOPIN-WAKEUP pr_info + dump_stack in wakeup_source_activate (fires for
   every wakeup source activated until device resume ends: RTC/power key/prim_panel_wakelock), not a WARN; harmless.
+- 2026-12-03 cpufreq20 agent (no device commands, nothing pushed): 13b refusal analysed (cpufreq-fan.md s6). The 850 mV
+  vsram floor is wrong for MCUPM: vendor MIN_VSRAM_VOLT is only used by AP-side stepping (set_cur_volt_wrapper), compiled
+  out with CONFIG_HYBRID_CPU_DVFS (stock config MCUPM_SUPPORT=y); stock INIT_VOLT passes the rails as read. Preloader
+  (expdb) leaves vproc1 650 / vsram_proc1 750 mV ("hw default") and raises only vproc2/vsram2 to 1.0 V = exactly the 13b
+  readings; stock Android runs vsram_proc1 750 at vproc1 618.75 (regulators.txt). L+B = vproc1/vsram1, LL+CCI =
+  vproc2/vsram2. Also: stock mt6893 never sends PLT_INIT (MCUPM_ACCESS_DRAM_SUPPORT 0) nor 0xDEAD at boot. Decision (a):
+  vsram floor 750 mV (VBOOT), max 1120, DA == RG, vproc <= vsram <= vproc + 250 mV. Branch rp4pro-cpufreq20
+  (wt-cpufreq20, on rp4pro-boot18): e9593511e check, aa8423a80 rp4pro_mcupm_dvfs.config (firstboot18c, mode=1);
+  kernel/cpufreq/0008-0009. Image 18c (build18c.sh, obj-18c) boot-rp4pro-18c.img
+  dc8e3dd660d38fae2df3db8789fbdc82bc3f617ba624f8bc2b56bbea5f8df81e (rel gaa8423a80ab0), checks pass. Test plan s6
+  (owner present, fallback 18; alive-query failure -> mode=2 image).

@@ -1,0 +1,27 @@
+From aa8423a80ab0c0c7ee5155d9136d437037ecb39e Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 17:03:30 -0500
+Subject: [PATCH 9/9] arm64: configs: rp4pro: mcupm_dvfs fragment (image 18c,
+ DVFS mode=1)
+
+Image 18 cmdline with marker firstboot18c and mediatek_cpufreq_mcupm.mode=1,
+applied after rp4pro_wifi.config.
+---
+ arch/arm64/configs/rp4pro_mcupm_dvfs.config | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 arch/arm64/configs/rp4pro_mcupm_dvfs.config
+
+diff --git a/arch/arm64/configs/rp4pro_mcupm_dvfs.config b/arch/arm64/configs/rp4pro_mcupm_dvfs.config
+new file mode 100644
+index 000000000..7b8539fff
+--- /dev/null
++++ b/arch/arm64/configs/rp4pro_mcupm_dvfs.config
+@@ -0,0 +1,5 @@
++# Image 18c: image 18 (rp4pro_defconfig + rp4pro_drm_gpu_audio.config +
++# rp4pro_wifi.config) plus CPU DVFS through MCUPM started at boot
++# (research/cpufreq-fan.md section 6).  Apply last.  The cmdline is forced,
++# so mode=1 needs its own build.
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot18c mediatek_cpufreq_mcupm.mode=1 rp4pro.netroot=0"
+-- 
+2.56.1
+

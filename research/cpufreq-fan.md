@@ -273,3 +273,115 @@ carries firstboot13b mediatek_cpufreq_mcupm.mode=1. Untested on device.
 For a mode=0 image (any later integrated image) take 0005 + 0006 only; 0007 is the mode=1 fragment.
 Older: rp4pro-cpufreq on rp4pro-boot 11f83dfe5: 3b39f08ef thermal trips, 341905951 fan, 3b60485a6 MCUPM
 cpufreq driver, 45c5783eb cpufreq DT + defconfig (0001-0004).
+
+## 6. Run 13b refusal: vsram1 750 mV, the real stock invariant (2026-12-03, cpufreq20 agent)
+
+No device commands for this section. Run 13b (mode=1) read vproc1 650 / vsram1 750 (rg 750),
+vproc2 1000 / vsram2 1000 mV and refused ("vsram1 750000 uV outside 850000..1120000"), nothing sent;
+the CSRAM words are random because no kernel wrote CSRAM (as in run 12, M25).
+Capture research/captures/run13b/mcupm.txt. EXT below = werunplugged/UP01-Kernel kernel-4.19
+(the stock code base, section 3), read 2026-12-03.
+
+### Which rail feeds what
+- EXT mach/mt6893/mtk_cpufreq_platform.c cpu_dvfs[]: LL -> VPROC2/VSRAM2, L -> VPROC1/VSRAM1,
+  B -> VPROC1/VSRAM1, CCI -> VPROC2/VSRAM2. With the DT supplies (section 3): vproc1 = MT6315 usid 6
+  vbuck1, vsram1 = MT6359P vsram_proc1 (L + B, cpu4-7); vproc2 = MT6315 usid 7 vbuck3, vsram2 =
+  MT6359P vsram_proc2 (LL + CCI, cpu0-3). The driver's rail[] = {1, 0, 0, 1} matches.
+
+### What the boot chain leaves (OBS, expdb preloader log, every boot in dumps/fw167-adb/expdb.img and
+dumps/fw167/expdb.bin)
+- "vproc/vsram run as hw default", then "vsram_proc1 = 750000 uV", "vsram_proc2 = 812500 uV",
+  "vproc1 = 650000 uV", "vproc2 = 712500 uV".
+- Later "[perf] vproc2 = 1000000 uV,vsram_proc2 = 1000000 uV" + "ARMPLL_LL switch to OPP 2": the
+  preloader raises only the LL/CCI rail for its own LL clock; proc1 stays at 650/750.
+- DER: run 13b's readings (650/750, 1000/1000) are exactly these values, so the driver's MT6315 and
+  MT6359P (0x1b44/0x1e90) reads are right and LK changes neither rail. 650 mV is the table's
+  OPP 15 voltage for L and B (FY_26G26G rows 15: 437 / 659 MHz at 104 steps).
+
+### What stock does with those values
+- EXT mtk_cpufreq_platform.h: MIN_VSRAM_VOLT 85000, MAX 112000, MAX_DIFF 25000, NORMAL_DIFF 10000,
+  VBOOT_VOLT 75000. The ONLY user of MIN_VSRAM_VOLT is mtk_cpufreq_main.c set_cur_volt_wrapper
+  (AP-side vsram/vproc stepping, `cur_vsram = MAX(next_vsram, MIN_VSRAM_VOLT)`), inside the #else of
+  `#ifdef CONFIG_HYBRID_CPU_DVFS` (lines 108/162-813). platform.h defines CONFIG_HYBRID_CPU_DVFS when
+  CONFIG_MTK_TINYSYS_MCUPM_SUPPORT=y, which the stock config has (stock-kernel-4.19.191.config:1995).
+  DER: the 850 mV floor is compiled out of the stock kernel; it is an AP-side regulator rule, not a
+  firmware precondition.
+- EXT mtk_cpufreq_hybrid.c cpuhvfs_set_init_volt: IPI_INIT_VOLT_SETTING sends
+  regulator_get_voltage(vproc/vsram)/10 per DVFS domain, unchecked. DER: on this board the stock
+  kernel hands MCUPM vsram1 = 75000 for L and B, the same values our driver would send.
+- OBS stock Android with MCUPM DVFS running (device-snapshot/regulators.txt): 6_vbuck1 (vproc1)
+  618750 uV with vsram_proc1 750000 uV; 7_vbuck3 (vproc2) 718750 uV with vsram_proc2 781250 uV.
+  DER: the firmware itself keeps vsram at 750-800 mV at low OPPs (floor ~750 mV = VBOOT_VOLT, eem
+  VBOOT_PMIC_VAL 75000), and runs vproc1 below the table minimum (EEM, vendor EEM VMIN 0.55 V).
+  Preloader "latch VSRAM_PROC1 1012500 uV / vproc1 912500 uV" (an earlier power-off) shows the
+  high end: vsram = vproc + 100 mV. So MCUPM raises vsram itself when it raises vproc; nothing has
+  to be raised before DVFS_INIT.
+- UNK: the firmware's exact vsram rule (the DVFS code in mcupm_a.img past 0x9000 is
+  encrypted/compressed, entropy 7.95; no 75000/85000 literals in the plain part).
+
+### PLT_INIT / alive query (resolves a section 3 UNK)
+- EXT mcupm/mt6893/mcupm_driver.h: MCUPM_ACCESS_DRAM_SUPPORT 0, MCUPM_ALIVE_THREAD 0. With DRAM
+  access off, mcupm_plt_init (v1/mcupm_driver.c) only initializes spinlocks: stock NEVER sends
+  PLT_INIT on mt6893 ("MCUPM platform service is ready" at dmesg 2.816 s is that, no "plt IPI"
+  line in stock dmesg). 0xDEAD is sent only from the mcupm_alive sysfs file (manual). So the firmware
+  serves CPU DVFS without PLT_INIT; our boot-time alive query is an extra (supported) command, and
+  mode=2 (no query) is the exact stock message sequence.
+
+### Decision: (a) relax the check to the stock invariant
+- Not (b): mode=2 only skips the alive query; it would have refused identically.
+- Not (c): stock raises nothing before DVFS_INIT (vsram1 750 mV is the preloader hw default that the
+  stock kernel reports to MCUPM); raising vsram from Linux would itself be a non-stock write.
+- New check (kernel/cpufreq/0008, branch rp4pro-cpufreq20 e9593511e), per rail, in 10 uV units:
+  vproc 60000..112000 (vendor); vsram DA and RG 75000..112000 (floor = VBOOT/preloader/stock-observed);
+  DA == RG (LDO settled); vproc <= vsram <= vproc + 25000. Run-13b values pass (650/750: +100 mV;
+  1000/1000: +0). The driver still writes no regulator and no PMIC register; the only voltages the
+  firmware is given are the stock table (byte-identical) and the rails as read (what stock sends).
+
+### Image 18c (build check and test image)
+Branch rp4pro-cpufreq20 (worktree /Volumes/rp4build/wt-cpufreq20) = rp4pro-boot18 8730b00ab +
+e9593511e (check) + aa8423a80 (rp4pro_mcupm_dvfs.config: image-18 cmdline + rp4pro=firstboot18c +
+mediatek_cpufreq_mcupm.mode=1). Copies kernel/cpufreq/0008-0009. Build kernel/rp4pro-boot/build18c.sh
+(obj-18c, own initramfs copies; initramfs content = image 18) + pack16.sh 18c obj-18c initramfs-18c.cpio:
+/Volumes/rp4build/out-rp4pro/boot-rp4pro-18c.img sha256
+dc8e3dd660d38fae2df3db8789fbdc82bc3f617ba624f8bc2b56bbea5f8df81e, release 7.3.4-rp4pro-gaa8423a80ab0
+(built 2026-12-03). Checks: driver compiles without warnings; compare_hdr vs 18: only sizes differ,
+dtb section IDENTICAL, gzip FLG 0; embedded cpio matches; cpio file list = image 18's modulo the
+release dir; depmod -e clean, 28 modules vermagic = release; 7 Wi-Fi/BT modules, no aliases;
+Image carries "firstboot18c mediatek_cpufreq_mcupm.mode=1" and the new "not settled" string.
+Note: pack16.sh needs the VM (mkbootimg): `orb -m debian bash -c "cd /Volumes/rp4build/out-rp4pro &&
+./pack16.sh 18c obj-18c initramfs-18c.cpio"`. For a mode=0 integrated image take 0008 only.
+
+### Device test plan (owner present; fallback image 18 = boot-rp4pro-18.img 9b9f18c6...)
+0. Before: on image 18 note idle temps (`cat /sys/class/thermal/thermal_zone*/temp`).
+1. Flash: from busybox `sync; echo 1 > /proc/sys/kernel/sysrq; busybox devmem 0x10007024 32 0x40002003;
+   echo b > /proc/sysrq-trigger`, then `fastboot flash boot_a boot-rp4pro-18c.img; fastboot reboot`.
+   Wait for the ACM console (product "RP4 Pro mainline console"); `cat /proc/cmdline` has firstboot18c.
+2. Immediately: `dmesg | grep -a -iE "mcupm|cpufreq" > /tmp/dvfs.txt; cat /tmp/dvfs.txt`.
+   Expected in order: "pmic hwcid 0x5930 (MT6359P)"; "rails (read-only): vproc1 650000 uV vsram1
+   750000 uV (rg 750000), vproc2 1000000 uV vsram2 1000000 uV (rg 1000000)"; NO "outside"; "mbox before
+   start"; alive answer; "ipi 0 ..."; 4x "ipi 10 ..."; "ipi 1 ..."; three "cluster N: firmware at
+   OPP 15"; "MCUPM CPU DVFS running"; cpufreq "mtk-mcupm" registered.
+   Branches:
+   - refused again ("outside" / "not settled") -> nothing was sent; save /tmp/dvfs.txt + csram
+     (`cat /sys/kernel/debug/mtk-mcupm-cpufreq/csram > /tmp/csram.txt`), report. Back to 18.
+   - alive query fails ("does not answer the alive query") -> nothing was sent to the DVFS channel;
+     save logs; next image = 18c with mode=2 (stock never sends 0xDEAD at boot, see above).
+   - an "ipi 0/10" failure -> -EAGAIN before DVFS_INIT, CPUs untouched; save logs, back to 18.
+   - "after DVFS_INIT" / "clusters marked off" -> firmware state unknown: save logs + csram, watch
+     temps for 1 min (`cat .../thermal_zone*/temp`), reboot to 18.
+   - hang / no console within ~60 s -> panic=10 + watchdog should reboot; if it loops, owner
+     power-cycles and we flash 18 (pstore: `rp4-pstore-check` on 18 shows the 18c console).
+3. If running: `cat /sys/devices/system/cpu/cpufreq/policy{0,4,7}/{scaling_driver,scaling_cur_freq,
+   cpuinfo_min_freq,cpuinfo_max_freq}`; expect mtk-mcupm, 500000-2000000 / 437000-2600000 /
+   659000-2600000. `cat /sys/kernel/debug/mtk-mcupm-cpufreq/notify` twice (count rising = IRQ path).
+   Save `dmesg > /tmp/dvfs-full.txt` and csram.
+4. Per-cluster speed check (section 4 stage C step 3): pin policy0 min=max 500000, time
+   `taskset -c 0 sh -c 'dd if=/dev/zero bs=1M count=2000 | sha256sum'`; then 2000000 (expect ~4x faster;
+   csram cur idx follows). policy4 437000 / 2600000 (taskset -c 4), policy7 659000 / 2600000
+   (taskset -c 7). Watch temps between steps; stop above 80 C.
+5. Stock modes via set_mode (section 3): Normal, then High for 5 min under load
+   (`stress-ng --cpu 8` if present, else 8x `sha256sum /dev/zero &`), watching cpu-big/little temps and
+   the fan; passive trips 82/90/96 C must cap policy7/4.
+6. Hotplug cpu7 off/on: no errors, policy7 back. Then reboot (sysrq b) to check a clean second boot
+   with the firmware already started (the preloader reloads MCUPM each boot, expect the same log).
+7. Return to image 18 unless the owner keeps 18c.
