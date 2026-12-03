@@ -16,7 +16,8 @@
   map_to_output already follows transform 90). Overlay updated, goes into v10.
 - Wi-Fi 2.4 GHz: connect, DHCP, internet. Country US effective (ch12/13 disabled). BT: hci0 up, scan.
 - Power-off: USB unplugged -> stays off (PASS). USB attached -> charger boot back to Linux (stock behavior).
-- Sleep: s2idle (WFI depth) RTC wake and power-key wake PASS; ~10 WARNING traces per resume (being analyzed).
+- Sleep: s2idle (WFI depth) RTC wake and power-key wake PASS; the ~10 trace lines per resume are the chopin
+  CHOPIN-WAKEUP dump_stack diagnostic, not a WARN: harmless (suspend.md s7; confirm with grep CHOPIN next run).
 - Remote control: rp4-keys.py, acmshot.py, pspsoak.sh (fixed: PPSSPP renames RetroArch to "Main"; kiosk parked
   on workspace 9), acmklog.py live kernel log over `usbnet ecmlog`.
 
@@ -31,8 +32,6 @@
   DP alt mode, deep sleep, permanent rootfs, ROCKNIX.
 
 ## In flight (background agents, all offline, nothing pushed)
-- Image 19 + rootfs v10: 18 + GPU patches 0012-0016 + wifi19 driver fixes + init v5 (hb off console) + touch overlay
-  + GPU max_freq cap (/etc/rp4pro/gpu.conf); also s2idle WARNING analysis. Test list research/test-19-v10.md.
 - gpu20: GPU DVFS path vs stock gpufreq (voltages, vsram_gpu, PLL switch, FHCTL), caps 553/675/755 plan.
 - cpufreq20: vsram1 limit vs stock, safe start for MCUPM DVFS.
 - wifi20: 5 GHz DFS association failure, live command list.
@@ -57,14 +56,18 @@
 - No console: mtkclient preloader mode during the ~2 s window (recipe in handoff-integrator.md; mtkvenv in the old
   scratchpad may be gone - reinstall). Afterwards owner power-cycles. Recovery: BROM (both vol keys + plug).
 
-## Images (/Volumes/rp4build/out-rp4pro/; build caches kept only for 14, 17, 17g, 18)
+## Images (/Volumes/rp4build/out-rp4pro/; build caches kept only for 14, 17, 17g, 18, 19)
+- 19 (658a48ac, rp4pro-boot19 ge676afe66d59) BUILT, not flashed = 18 + panfrost 0012-0016 (17g defaults) + wifi19
+  driver fixes (country read-back, cfg80211 hint guard, DBGLOG) + init v5 (hb -> pmsg only, off the panel). Pair with
+  rootfs v10 (377c35b7, /Volumes/rp4build/rootfs/v10) = v9 + touch fixes + rp4-wireless country() + GPU devfreq cap
+  (/etc/rp4pro/gpu.conf GPU_MAX_FREQ=350000000; 553/675 next; 0 = no cap). Tests: research/test-19-v10.md.
 - 18 (9b9f18c6) current, best. 17 (ed57c67f), 17g (a56bb682, GPU audit/params, on 17), 14 (1601184b) old fallback.
 - 13b CPU DVFS mode=1 (refused safely), 13u UFS ro (on 13, superseded by 18u), 15g/16 loop (don't use).
-- Rootfs v9 current; v8 previous.
+- Rootfs v10 built (pairs with 19); v9 current on device; v8 previous.
 
 ## Later
 - ROCKNIX userspace + fan control, permanent rootfs (after UFS), panel 50 Hz, ARMSX2 steering/speed, USB 3.
 - Owner priority: all functions at stock first, then push. OC parked. PS2 later.
 
 ## Handoffs
-- research/handoff-integrator.md (image queue notes 17, 17g, 18), handoff-rootfs.md (v9), per-area research/*.md.
+- research/handoff-integrator.md (image queue notes 17, 17g, 18, 19), handoff-rootfs.md (v10), per-area research/*.md.
