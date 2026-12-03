@@ -30,6 +30,7 @@ CORES=(
 "handy|https://github.com/libretro/libretro-handy|bc55d462f0b2d6b073ea93dc552ebd73cec60fd1|make -j$JOBS|handy_libretro.so"
 "mednafen_ngp|https://github.com/libretro/beetle-ngp-libretro|a50d5ac288a81f2104ddf43195a4efdd15c72227|make -j$JOBS|mednafen_ngp_libretro.so"
 "fceumm|https://github.com/libretro/libretro-fceumm|fb919fb6fa881aaa6279b765d480220579e5c606|make -f Makefile.libretro -j$JOBS|fceumm_libretro.so"
+"prboom|https://github.com/libretro/libretro-prboom|ab781e69a8bdb1e8b086df960b09a786f69850f1|make -j$JOBS|prboom_libretro.so"
 "mame2003_plus|https://github.com/libretro/mame2003-plus-libretro|a4df20aee7e101304ee094c75a6fdf0c19782f65|make -j$JOBS|mame2003_plus_libretro.so"
 # GPU cores: GLES (Debian's arm64 RetroArch is built against GLES; Panfrost G77 = GLES 3.1, no Vulkan).
 "mupen64plus_next|https://github.com/libretro/mupen64plus-libretro-nx|8623e490a8773fcb6c10f424cebbdb0ac44e88ea|make -j$JOBS platform=unix FORCE_GLES3=1|mupen64plus_next_libretro.so"
