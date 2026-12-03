@@ -20,7 +20,7 @@ from evdev import ecodes as e
 CARD = "rp4pro"
 HS_CTL = "name=Headset Volume"
 DL_CTL = "name=ADDA_DL_GAIN"
-HS_LOUDEST, HS_QUIETEST = 4, 18
+HS_LOUDEST, HS_QUIETEST = 11, 18  # 11 = owner-chosen speaker max 2026-12-03 (stock music max 4 rattles the speakers)
 DL_MAX = 63311
 DL_STEPS = [0, 1000, 1414, 2000, 2828, 4000, 5657, 8000, 11314, 16000, 22627, 32000, 45255, DL_MAX]
 # rung -> (headset index, dl gain)
