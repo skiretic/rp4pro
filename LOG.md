@@ -296,3 +296,12 @@ Newest last. Record anything that changes device state.
   Userspace staging tools/misc20/ (rp4-jack daemon + service, UCM rp4pro, rp4-rumble.py, rp4-led-probe.sh), NOT merged
   into tools/rootfs-overlay (v10 in progress). Device test plan B0-B4, J0-J4, V0-V3, L0-L3 in misc-hw.md s6.
   Docs: mainline-gap.md 1.4/1.14/1.15/s2 rows, audio.md s8.
+
+2026-12-03 ROCKNIX MT6893 port (agent, no device access, nothing flashed or pushed)
+  New: ROCKNIX clone /Volumes/rp4build/rocknix-mt6893 (tag 20261202, origin removed), branch mt6893 (5 commits);
+  kernel worktree /Volumes/rp4build/wt-rocknix, local branch rp4pro-rocknix on rp4pro-boot19 (3 commits: fan one zone
+  six trips, GPU OPP cap 350 MHz, cherry-pick invert_x); scratch /Volumes/rp4build/rocknix-mt6893-work.
+  VM: apt installed libclc-19-dev libllvmspirvlib-19-dev libclang-19-dev (Mesa 26.x panfrost needs mesa-clc).
+  Tests: dtc of the ROCKNIX board tree, config olddefconfig, rp4pro-bootimg.sh byte-identical to image 19,
+  Mesa 26.2.4 + ROCKNIX patches + G77 full build OK. Repo: rocknix/mt6893/ (series + tools), kernel/rocknix/,
+  kernel/gpu/mesa/0001-panfrost-add-the-Mali-G77-26.2.4.patch, research/rocknix.md section 4.

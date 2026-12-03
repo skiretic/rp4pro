@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:26:45 -0500
+Subject: [PATCH 2/3] arm64: dts: mt6893: rp4pro: ROCKNIX tree caps the GPU OPP
+ table at 350 MHz
+
+ROCKNIX's per-game GPU performance mode selects the devfreq performance
+governor, which pins the top OPP.  PSP load faults on the 350 -> 836 MHz
+ramp and the steps in between are unproven, so the ROCKNIX tree disables
+every OPP above 350 MHz (OPP core parses available children only).
+Re-enable steps as they are proven.  dtc build-tested only.
+---
+ .../mt6893-retroid-rp4pro-rocknix.dts         | 21 +++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-rocknix.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-rocknix.dts
+index 50ba38cb4..0109a2552 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-rocknix.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-rocknix.dts
+@@ -8,3 +8,24 @@
+ 
+ #include "mt6893-retroid-rp4pro-drm-gpu-audio.dts"
+ #include "mt6893-retroid-rp4pro-fan-rocknix.dtsi"
++
++/*
++ * GPU: ROCKNIX's per-game "GPU performance" mode sets the devfreq
++ * "performance" governor, which pins the top OPP.  PSP load faults when
++ * devfreq ramps 350 -> 836 MHz and the steps in between are unproven
++ * (research/gpu-bringup.md); image 19 + rootfs v10 cap max_freq at 350 MHz
++ * from userspace, which ROCKNIX would not do.  Cap the table here instead;
++ * re-enable steps as the gpu20 work proves them (553 / 675 first).
++ */
++&gpu_opp_table {
++	opp-390000000 { status = "disabled"; };
++	opp-451000000 { status = "disabled"; };
++	opp-492000000 { status = "disabled"; };
++	opp-553000000 { status = "disabled"; };
++	opp-614000000 { status = "disabled"; };
++	opp-675000000 { status = "disabled"; };
++	opp-715000000 { status = "disabled"; };
++	opp-755000000 { status = "disabled"; };
++	opp-795000000 { status = "disabled"; };
++	opp-836000000 { status = "disabled"; };
++};

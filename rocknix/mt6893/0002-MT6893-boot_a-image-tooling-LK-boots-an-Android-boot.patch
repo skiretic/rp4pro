@@ -1,0 +1,310 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:39:36 -0500
+Subject: [PATCH 2/5] MT6893: boot_a image tooling (LK boots an Android boot
+ image, not the FAT)
+
+MediaTek LK boots boot_a; the FAT ROCKNIX partition keeps KERNEL/SYSTEM
+for the initramfs.
+
+- rp4pro-bootimg.sh: POSIX sh (busybox-safe) boot image v2 builder with
+  the rp4pro mkbootimg parameters; byte-identical to boot-rp4pro-19.img
+  when fed image 19's parts (tested with dash and busybox ash).  Default
+  ramdisk = empty newc cpio (ROCKNIX's initramfs is built into Image).
+- bootloader/mkimage: copies dtbs/, puts rp4pro/post-flash.sh.debug on
+  the FAT and, when MT6893_STOCK_DTB names the stock boot_a dtb section
+  (vendor data, local only), builds target/<image>-boot_a.img and
+  rp4pro/boot-rocknix.img.
+- bootloader/update.sh: after an update, rebuilds rp4pro/boot-rocknix.img
+  from the new KERNEL; writes boot_a only when rp4pro/write-boot_a exists
+  (UFS writes unproven on this kernel), with a backup and a sha256
+  read-back check; otherwise logs that boot_a must be flashed by
+  fastboot before the next boot.
+- rp4pro-post-flash.sh: optional initramfs hook (copy to /post-flash.sh)
+  binding a two-port ACM gadget with the rp4pro console identity: shell
+  on ttyGS0, kernel log on ttyGS1.
+---
+ .../ROCKNIX/devices/MT6893/bootloader/mkimage | 35 ++++++++
+ .../devices/MT6893/bootloader/update.sh       | 76 ++++++++++++++++
+ .../usr/share/bootloader/rp4pro-bootimg.sh    | 89 +++++++++++++++++++
+ .../usr/share/bootloader/rp4pro-post-flash.sh | 50 +++++++++++
+ 4 files changed, 250 insertions(+)
+ create mode 100644 projects/ROCKNIX/devices/MT6893/bootloader/mkimage
+ create mode 100644 projects/ROCKNIX/devices/MT6893/bootloader/update.sh
+ create mode 100755 projects/ROCKNIX/devices/MT6893/filesystem/usr/share/bootloader/rp4pro-bootimg.sh
+ create mode 100644 projects/ROCKNIX/devices/MT6893/filesystem/usr/share/bootloader/rp4pro-post-flash.sh
+
+diff --git a/projects/ROCKNIX/devices/MT6893/bootloader/mkimage b/projects/ROCKNIX/devices/MT6893/bootloader/mkimage
+new file mode 100644
+index 0000000..2d2f9b0
+--- /dev/null
++++ b/projects/ROCKNIX/devices/MT6893/bootloader/mkimage
+@@ -0,0 +1,35 @@
++# SPDX-License-Identifier: GPL-2.0
++# MT6893 (Retroid Pocket 4 Pro): sourced by scripts/mkimage (arm-efi branch)
++# before KERNEL/SYSTEM are copied to the FAT partition.
++#
++# MediaTek LK never reads this FAT partition: it boots the Android boot image
++# (header v2) in boot_a.  The FAT keeps the usual ROCKNIX layout (KERNEL,
++# SYSTEM, dtbs/) for the initramfs, and rp4pro/ holds what the boot_a image is
++# built from:
++#   rp4pro/stock-dtb          the dtb section of the stock boot_a (vendor
++#                             data: only when MT6893_STOCK_DTB is given to
++#                             the build; never in git)
++#   rp4pro/boot-rocknix.img   boot image for `fastboot flash boot_a`
++#   rp4pro/post-flash.sh.debug  USB ACM console hook for the initramfs
++# A copy of the boot image also lands next to the disk image:
++#   target/<image name>-boot_a.img
++
++echo "image: copying device trees..."
++mcopy -s -o "${RELEASE_DIR}/3rdparty/bootloader/dtbs" ::
++
++mmd ::/rp4pro
++# bring-up hook, inactive until copied to /post-flash.sh (see the file)
++mcopy "${RELEASE_DIR}/3rdparty/bootloader/rp4pro-post-flash.sh" ::/rp4pro/post-flash.sh.debug
++
++if [ -n "${MT6893_STOCK_DTB}" ] && [ -f "${MT6893_STOCK_DTB}" ]; then
++  echo "image: building the boot_a image (LK, header v2)..."
++  sh "${RELEASE_DIR}/3rdparty/bootloader/rp4pro-bootimg.sh" \
++    "${TARGET_IMG}/${BUILD_NAME}.kernel" "${MT6893_STOCK_DTB}" \
++    "${TARGET_IMG}/${IMAGE_NAME}-boot_a.img"
++  sha256sum "${TARGET_IMG}/${IMAGE_NAME}-boot_a.img" > "${TARGET_IMG}/${IMAGE_NAME}-boot_a.img.sha256"
++  mcopy "${MT6893_STOCK_DTB}" ::/rp4pro/stock-dtb
++  mcopy "${TARGET_IMG}/${IMAGE_NAME}-boot_a.img" ::/rp4pro/boot-rocknix.img
++else
++  echo "image: MT6893_STOCK_DTB not set: no boot_a image built."
++  echo "image: build one later with rp4pro-bootimg.sh KERNEL <stock dtb> OUT"
++fi
+diff --git a/projects/ROCKNIX/devices/MT6893/bootloader/update.sh b/projects/ROCKNIX/devices/MT6893/bootloader/update.sh
+new file mode 100644
+index 0000000..47cf81e
+--- /dev/null
++++ b/projects/ROCKNIX/devices/MT6893/bootloader/update.sh
+@@ -0,0 +1,76 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# MT6893 (Retroid Pocket 4 Pro) update hook.  The ROCKNIX initramfs runs it
++# (SYSTEM_ROOT=/update, BOOT_ROOT=/flash) after it replaced /flash/KERNEL and
++# /flash/SYSTEM, then reboots.
++#
++# LK boots boot_a, never /flash/KERNEL, so the new kernel must be packed into
++# a boot image (rp4pro-bootimg.sh, the stock dtb section kept on the FAT in
++# rp4pro/stock-dtb) and written to boot_a.  Until UFS writes are proven on
++# this kernel the write is opt-in: without /flash/rp4pro/write-boot_a the
++# image is only prepared, and boot_a must be flashed over USB (fastboot)
++# before the next boot, or the old kernel boots the new SYSTEM.
++
++[ -z "$SYSTEM_ROOT" ] && SYSTEM_ROOT=""
++[ -z "$BOOT_ROOT" ] && BOOT_ROOT="/flash"
++
++RP=$BOOT_ROOT/rp4pro
++LOG=$RP/update.log
++BOOTIMG=$SYSTEM_ROOT/usr/share/bootloader/rp4pro-bootimg.sh
++
++mount -o remount,rw $BOOT_ROOT
++mkdir -p $RP
++echo "update to $(grep ^VERSION= $SYSTEM_ROOT/etc/os-release 2>/dev/null)" >> $LOG
++
++if [ -d $SYSTEM_ROOT/usr/share/bootloader/dtbs ]; then
++  echo "Updating device trees..."
++  mkdir -p $BOOT_ROOT/dtbs
++  cp -f $SYSTEM_ROOT/usr/share/bootloader/dtbs/* $BOOT_ROOT/dtbs
++fi
++
++if [ ! -f $RP/stock-dtb ]; then
++  echo "rp4pro: no $RP/stock-dtb, boot_a image not rebuilt" | tee -a $LOG
++elif [ ! -f $BOOTIMG ]; then
++  echo "rp4pro: no $BOOTIMG, boot_a image not rebuilt" | tee -a $LOG
++else
++  [ -f $RP/boot-rocknix.img ] && mv -f $RP/boot-rocknix.img $RP/boot-rocknix.prev.img
++  if sh $BOOTIMG $BOOT_ROOT/KERNEL $RP/stock-dtb $RP/boot-rocknix.img >> $LOG 2>&1; then
++    sha256sum $RP/boot-rocknix.img > $RP/boot-rocknix.img.sha256
++    echo "rp4pro: built $RP/boot-rocknix.img" | tee -a $LOG
++
++    BOOT_A=/dev/disk/by-partlabel/boot_a
++    if [ -f $RP/write-boot_a ] && [ -b $BOOT_A ]; then
++      PART=$(blockdev --getsize64 $BOOT_A 2>/dev/null)
++      IMG=$(wc -c < $RP/boot-rocknix.img)
++      if [ -n "$PART" ] && [ "$IMG" -le "$PART" ]; then
++        echo "rp4pro: writing boot_a ($IMG of $PART bytes)" | tee -a $LOG
++        dd if=$BOOT_A of=$RP/boot_a.backup.img bs=1M count=$(( (IMG + 1048575) / 1048576 )) 2>> $LOG
++        dd if=$RP/boot-rocknix.img of=$BOOT_A bs=1M conv=fsync 2>> $LOG
++        sync
++        # read back exactly the image length (page aligned: 2048) and compare
++        WANT=$(sha256sum < $RP/boot-rocknix.img | cut -d' ' -f1)
++        GOT=$(dd if=$BOOT_A bs=2048 count=$((IMG / 2048)) 2>/dev/null | sha256sum | cut -d' ' -f1)
++        if [ "$WANT" = "$GOT" ]; then
++          echo "rp4pro: boot_a verified" | tee -a $LOG
++        else
++          echo "rp4pro: boot_a READBACK MISMATCH, restoring the backup" | tee -a $LOG
++          dd if=$RP/boot_a.backup.img of=$BOOT_A bs=1M conv=fsync 2>> $LOG
++          sync
++        fi
++      else
++        echo "rp4pro: boot image ($IMG) larger than boot_a ($PART), not written" | tee -a $LOG
++      fi
++    else
++      echo "rp4pro: boot_a NOT written: fastboot flash boot_a rp4pro/boot-rocknix.img before the next boot" | tee -a $LOG
++    fi
++  else
++    echo "rp4pro: rp4pro-bootimg.sh failed, see $LOG" | tee -a $LOG
++    [ -f $RP/boot-rocknix.prev.img ] && mv -f $RP/boot-rocknix.prev.img $RP/boot-rocknix.img
++  fi
++fi
++
++# mount $BOOT_ROOT ro
++sync
++mount -o remount,ro $BOOT_ROOT
++
++echo "UPDATE" > /storage/.boot.hint
+diff --git a/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/bootloader/rp4pro-bootimg.sh b/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/bootloader/rp4pro-bootimg.sh
+new file mode 100755
+index 0000000..cce7b9c
+--- /dev/null
++++ b/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/bootloader/rp4pro-bootimg.sh
+@@ -0,0 +1,89 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# Build an Android boot image (header v2) for MediaTek LK on the Retroid
++# Pocket 4 Pro, byte-identical to the rp4pro pack script (mkbootimg
++# --header_version 2 --base 0 --kernel_offset 0x40080000 --ramdisk_offset
++# 0x51100000 --tags_offset 0x47c80000 --dtb_offset 0x47c80000 --pagesize 2048
++# --os_version 12.0.0 --os_patch_level 2023-08 --cmdline "bootopt=64S3,32N2,64N2
++# buildvariant=userdebug").  POSIX sh + dd/gzip/cat/wc/printf only, so it also
++# runs from the ROCKNIX initramfs (update.sh).  The id field is the mkbootimg
++# SHA-1 when sha1sum exists, else zero (LK is not known to check it: UNK).
++#
++# usage: rp4pro-bootimg.sh KERNEL DTB OUT [RAMDISK]
++#   KERNEL   arm64 Image (gzipped here) or Image.gz
++#   DTB      the stock dtb section LK expects (from the stock boot_a; vendor
++#            data, never commit it)
++#   RAMDISK  optional gzipped cpio; default: an empty newc cpio (ROCKNIX's
++#            initramfs is built into the Image)
++set -e
++
++KERNEL="$1"; DTB="$2"; OUT="$3"; RAMDISK="$4"
++[ -f "${KERNEL}" ] && [ -f "${DTB}" ] && [ -n "${OUT}" ] || {
++  echo "usage: $0 KERNEL DTB OUT [RAMDISK]" >&2; exit 2; }
++
++PAGE=2048
++TMP="${OUT}.parts"
++rm -rf "${TMP}"; mkdir -p "${TMP}"
++
++# kernel: gzip unless it already is (magic 1f 8b)
++if gzip -t "${KERNEL}" 2>/dev/null; then
++  cp "${KERNEL}" "${TMP}/kernel"
++else
++  gzip -9 -n -c "${KERNEL}" > "${TMP}/kernel"
++fi
++
++if [ -n "${RAMDISK}" ]; then
++  cp "${RAMDISK}" "${TMP}/ramdisk"
++else
++  # newc trailer only: 110-byte header + "TRAILER!!!\0", padded to 4
++  { printf '070701'
++    for f in 0 0 0 0 1 0 0 0 0 0 0 b 0; do printf '%08X' "0x${f}"; done
++    printf 'TRAILER!!!\000\000\000\000'; } > "${TMP}/cpio"
++  gzip -9 -n -c "${TMP}/cpio" > "${TMP}/ramdisk"
++fi
++cp "${DTB}" "${TMP}/dtb"
++
++size() { wc -c < "$1" | tr -d ' '; }
++KS=$(size "${TMP}/kernel"); RS=$(size "${TMP}/ramdisk"); DS=$(size "${TMP}/dtb")
++
++# little-endian u32 / u64 as raw bytes
++u32() { v=$1; i=0; while [ $i -lt 4 ]; do printf "\\$(printf '%03o' $((v & 255)))"; v=$((v >> 8)); i=$((i + 1)); done; }
++u64() { u32 $(($1 & 0xffffffff)); u32 $(($1 >> 32)); }
++zeros() { dd if=/dev/zero bs=1 count="$1" 2>/dev/null; }
++pad() { n=$(( ($PAGE - $1 % $PAGE) % $PAGE )); [ $n -eq 0 ] || zeros $n; }
++
++# mkbootimg id: sha1(kernel, u32 ks, ramdisk, u32 rs, second, u32 0,
++# recovery_dtbo, u32 0, dtb, u32 ds), padded to 32 bytes
++if command -v sha1sum >/dev/null 2>&1; then
++  ID=$( { cat "${TMP}/kernel"; u32 ${KS}; cat "${TMP}/ramdisk"; u32 ${RS}; u32 0; u32 0; \
++          cat "${TMP}/dtb"; u32 ${DS}; } | sha1sum | cut -c1-40)
++else
++  ID=0000000000000000000000000000000000000000
++fi
++idbytes() { h=$1; while [ -n "$h" ]; do b=${h%"${h#??}"}; h=${h#??}; printf "\\$(printf '%03o' 0x$b)"; done; }
++
++CMDLINE="bootopt=64S3,32N2,64N2 buildvariant=userdebug"
++OSVER=$(( ((12 << 14) | (0 << 7) | 0) << 11 | ((2023 - 2000) << 4) | 8 ))
++
++{
++  printf 'ANDROID!'
++  u32 ${KS}; u32 0x40080000
++  u32 ${RS}; u32 0x51100000
++  u32 0; u32 0                      # second size, addr
++  u32 0x47c80000                    # tags
++  u32 ${PAGE}; u32 2; u32 ${OSVER}
++  zeros 16                          # name
++  printf '%s' "${CMDLINE}"; zeros $((512 - ${#CMDLINE}))
++  idbytes ${ID}; zeros 12
++  zeros 1024                        # extra cmdline
++  u32 0; u64 0                      # recovery dtbo size, offset
++  u32 1660                          # header size
++  u32 ${DS}; u64 0x47c80000         # dtb size, addr
++  pad 1660
++  cat "${TMP}/kernel"; pad ${KS}
++  cat "${TMP}/ramdisk"; pad ${RS}
++  cat "${TMP}/dtb"; pad ${DS}
++} > "${OUT}"
++
++rm -rf "${TMP}"
++echo "rp4pro-bootimg: ${OUT} kernel ${KS} ramdisk ${RS} dtb ${DS} id ${ID}"
+diff --git a/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/bootloader/rp4pro-post-flash.sh b/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/bootloader/rp4pro-post-flash.sh
+new file mode 100644
+index 0000000..d895116
+--- /dev/null
++++ b/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/bootloader/rp4pro-post-flash.sh
+@@ -0,0 +1,50 @@
++# SPDX-License-Identifier: GPL-2.0
++# Retroid Pocket 4 Pro bring-up hook for the ROCKNIX initramfs.
++#
++# Inactive as shipped: the image carries it as rp4pro/post-flash.sh.debug on
++# the ROCKNIX FAT partition.  To use it, copy it to /post-flash.sh on that
++# partition (from the Mac, or from the init's USB mass storage recovery:
++# boot with Vol- held, or "recovery" on the cmdline).  The init sources
++# /flash/post-flash.sh right after mounting /flash, before SYSTEM.
++#
++# It binds a USB ACM gadget with the rp4pro console identity (product "RP4
++# Pro mainline console", so tools/acm/*.py accept it): ttyGS0 = busybox
++# shell (initramfs view), ttyGS1 = live kernel log.  ROCKNIX's usbgadget
++# service takes the UDC over later in boot (network/MTP modes), which ends
++# these ports; the kernel log stays in pstore (ramoops) either way.
++
++rp4pro_acm() {
++  local G=/sys/kernel/config/usb_gadget/rp4 UDC i
++  mountpoint -q /sys/kernel/config || mount -t configfs configfs /sys/kernel/config 2>/dev/null
++  [ -d /sys/kernel/config/usb_gadget ] || return 0
++  [ -d $G ] && return 0
++  i=0
++  while [ $i -lt 5 ]; do
++    UDC=$(ls /sys/class/udc 2>/dev/null | head -n 1)
++    [ -n "$UDC" ] && break
++    sleep 1; i=$((i + 1))
++  done
++  [ -n "$UDC" ] || return 0
++  mkdir -p $G/strings/0x409 $G/configs/c.1/strings/0x409
++  echo 0x1d6b > $G/idVendor
++  echo 0x0104 > $G/idProduct
++  echo 0x0100 > $G/bcdDevice
++  echo 0x0200 > $G/bcdUSB
++  echo 0xEF > $G/bDeviceClass
++  echo 0x02 > $G/bDeviceSubClass
++  echo 0x01 > $G/bDeviceProtocol
++  echo "rp4pro-rocknix" > $G/strings/0x409/serialnumber
++  echo "Retroid" > $G/strings/0x409/manufacturer
++  echo "RP4 Pro mainline console" > $G/strings/0x409/product
++  echo "ACM+ACM" > $G/configs/c.1/strings/0x409/configuration
++  echo 500 > $G/configs/c.1/MaxPower
++  mkdir -p $G/functions/acm.usb0 $G/functions/acm.gs1
++  ln -s $G/functions/acm.usb0 $G/configs/c.1/
++  ln -s $G/functions/acm.gs1 $G/configs/c.1/
++  echo "$UDC" > $G/UDC || return 0
++  echo "rp4pro: ACM console bound to $UDC" > /dev/kmsg
++  setsid sh -c 'while :; do cat /dev/kmsg > /dev/ttyGS1; sleep 2; done' </dev/null >/dev/null 2>&1 &
++  setsid sh -c 'while :; do sh -i </dev/ttyGS0 >/dev/ttyGS0 2>&1; sleep 1; done' </dev/null >/dev/null 2>&1 &
++}
++
++rp4pro_acm

@@ -1,0 +1,330 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:39:36 -0500
+Subject: [PATCH 4/5] MT6893: InputPlumber pad config, udev rule, sway touch
+ mapping
+
+InputPlumber composite device for "Retroid Pocket Controller"
+(0x2022:0x3001, rp4pro retroid-pocket-gamepad driver), matched on the DT
+model "Retroid Pocket 4 Pro": positional face buttons straight through,
+ABS_Z/ABS_RZ triggers, KEY_BACK as the F1 hotkey key, targets ds5 +
+keyboard.  The left stick X inversion is fixed in the driver
+(invert_x), so the map inverts nothing.
+
+sway: map the touchscreen to the internal panel for the RP4 Pro (touch
+reports in panel portrait, the output transform rotates it; no matrix).
+---
+ .../rules.d/99-retroid-pocket-4-pro.rules     |   3 +
+ .../capability_maps/rp4pro_mcu.yaml           | 228 ++++++++++++++++++
+ .../devices/50-retroid-pocket-4-pro.yaml      |  38 +++
+ .../compositor/sway/autostart/111-sway-init   |   7 +-
+ 4 files changed, 273 insertions(+), 3 deletions(-)
+ create mode 100644 projects/ROCKNIX/devices/MT6893/filesystem/usr/lib/udev/rules.d/99-retroid-pocket-4-pro.rules
+ create mode 100644 projects/ROCKNIX/devices/MT6893/filesystem/usr/share/inputplumber/capability_maps/rp4pro_mcu.yaml
+ create mode 100644 projects/ROCKNIX/devices/MT6893/filesystem/usr/share/inputplumber/devices/50-retroid-pocket-4-pro.yaml
+
+diff --git a/projects/ROCKNIX/devices/MT6893/filesystem/usr/lib/udev/rules.d/99-retroid-pocket-4-pro.rules b/projects/ROCKNIX/devices/MT6893/filesystem/usr/lib/udev/rules.d/99-retroid-pocket-4-pro.rules
+new file mode 100644
+index 0000000..324cd25
+--- /dev/null
++++ b/projects/ROCKNIX/devices/MT6893/filesystem/usr/lib/udev/rules.d/99-retroid-pocket-4-pro.rules
+@@ -0,0 +1,3 @@
++# Retroid Pocket 4 Pro MCU gamepad: joystick for SDL/udev consumers until
++# InputPlumber grabs it.
++SUBSYSTEM=="input", ATTRS{name}=="Retroid Pocket Controller", MODE="0666", ENV{ID_INPUT_JOYSTICK}="1"
+diff --git a/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/inputplumber/capability_maps/rp4pro_mcu.yaml b/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/inputplumber/capability_maps/rp4pro_mcu.yaml
+new file mode 100644
+index 0000000..c4a2996
+--- /dev/null
++++ b/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/inputplumber/capability_maps/rp4pro_mcu.yaml
+@@ -0,0 +1,228 @@
++# yaml-language-server: $schema=https://raw.githubusercontent.com/ShadowBlip/InputPlumber/main/rootfs/usr/share/inputplumber/schema/capability_map_v2.json
++# Retroid Pocket 4 Pro MCU gamepad (retroid-pocket-gamepad driver).
++# The printed labels are Nintendo layout (A right, B bottom, X top, Y left);
++# the driver already reports positional codes, so every face button maps
++# straight through (BTN_SOUTH -> South, ...).  Back (KEY_BACK) is a bindable
++# F1 hotkey key, as on the other Retroid configs.
++version: 2
++
++kind: CapabilityMap
++
++name: Retroid Pocket 4 Pro MCU Mapping
++
++id: rp4pro_mcu
++
++mapping:
++  - name: South Button
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_SOUTH
++          value_type: button
++    target_event:
++      gamepad:
++        button: South
++
++  - name: East Button
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_EAST
++          value_type: button
++    target_event:
++      gamepad:
++        button: East
++
++  - name: West Button
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_WEST
++          value_type: button
++    target_event:
++      gamepad:
++        button: West
++
++  - name: North Button
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_NORTH
++          value_type: button
++    target_event:
++      gamepad:
++        button: North
++
++  - name: Guide Button
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_MODE
++          value_type: button
++    target_event:
++      gamepad:
++        button: Guide
++
++  - name: Start Button
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_START
++          value_type: button
++    target_event:
++      gamepad:
++        button: Start
++
++  - name: Select Button
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_SELECT
++          value_type: button
++    target_event:
++      gamepad:
++        button: Select
++
++  - name: Back Key
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: KEY_BACK
++          value_type: button
++    target_event:
++      keyboard: KeyF1
++
++  - name: Left Bumper
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_TL
++          value_type: button
++    target_event:
++      gamepad:
++        button: LeftBumper
++
++  - name: Right Bumper
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_TR
++          value_type: button
++    target_event:
++      gamepad:
++        button: RightBumper
++
++  - name: Left Trigger
++    source_events:
++      - evdev:
++          event_type: ABS
++          event_code: ABS_Z
++          value_type: trigger
++    target_event:
++      gamepad:
++        trigger:
++          name: LeftTrigger
++
++  - name: Right Trigger
++    source_events:
++      - evdev:
++          event_type: ABS
++          event_code: ABS_RZ
++          value_type: trigger
++    target_event:
++      gamepad:
++        trigger:
++          name: RightTrigger
++
++  - name: Left Stick
++    source_events:
++      - evdev:
++          event_type: ABS
++          event_code: ABS_X
++          value_type: joystick_x
++      - evdev:
++          event_type: ABS
++          event_code: ABS_Y
++          value_type: joystick_y
++    target_event:
++      gamepad:
++        axis:
++          name: LeftStick
++
++  - name: Right Stick
++    source_events:
++      - evdev:
++          event_type: ABS
++          event_code: ABS_RX
++          value_type: joystick_x
++      - evdev:
++          event_type: ABS
++          event_code: ABS_RY
++          value_type: joystick_y
++    target_event:
++      gamepad:
++        axis:
++          name: RightStick
++
++  - name: Left Stick Click
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_THUMBL
++          value_type: button
++    target_event:
++      gamepad:
++        button: LeftStick
++
++  - name: Right Stick Click
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_THUMBR
++          value_type: button
++    target_event:
++      gamepad:
++        button: RightStick
++
++  - name: Dpad Up
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_DPAD_UP
++          value_type: button
++    target_event:
++      gamepad:
++        button: DPadUp
++
++  - name: Dpad Down
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_DPAD_DOWN
++          value_type: button
++    target_event:
++      gamepad:
++        button: DPadDown
++
++  - name: Dpad Left
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_DPAD_LEFT
++          value_type: button
++    target_event:
++      gamepad:
++        button: DPadLeft
++
++  - name: Dpad Right
++    source_events:
++      - evdev:
++          event_type: KEY
++          event_code: BTN_DPAD_RIGHT
++          value_type: button
++    target_event:
++      gamepad:
++        button: DPadRight
++
++# List of events to filter from the source devices
++filtered_events: []
+diff --git a/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/inputplumber/devices/50-retroid-pocket-4-pro.yaml b/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/inputplumber/devices/50-retroid-pocket-4-pro.yaml
+new file mode 100644
+index 0000000..7486b8b
+--- /dev/null
++++ b/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/inputplumber/devices/50-retroid-pocket-4-pro.yaml
+@@ -0,0 +1,38 @@
++# yaml-language-server: $schema=https://raw.githubusercontent.com/ShadowBlip/InputPlumber/main/rootfs/usr/share/inputplumber/schema/composite_device_v1.json
++# Retroid Pocket 4 Pro (MT6893): the MCU gamepad on UART, driven by the
++# rp4pro kernel driver retroid-pocket-gamepad (input name "Retroid Pocket
++# Controller", 0x2022:0x3001, phys "serial0/input0").  Face buttons are
++# positional (BTN_SOUTH = bottom), triggers are ABS_Z / ABS_RZ (0..range).
++# Stick axes: the driver inverts the left stick X itself (invert_x=1, kernel
++# commit "invert the stick X axes", image 21 and rp4pro-rocknix), so no axis
++# inversion here.
++version: 1
++
++kind: CompositeDevice
++
++name: Retroid Pocket 4 Pro Layout
++
++matches:
++  - udev:
++      sys_path: /sys/firmware/devicetree/base
++      attributes:
++        - name: model
++          value: Retroid Pocket 4 Pro
++
++single_source: false
++
++source_devices:
++  - group: gamepad
++    evdev:
++      name: Retroid Pocket Controller
++      vendor_id: "2022"
++      product_id: "3001"
++      handler: event*
++    capability_map_id: rp4pro_mcu
++
++options:
++  auto_manage: true
++
++target_devices:
++  - ds5
++  - keyboard
+diff --git a/projects/ROCKNIX/packages/wayland/compositor/sway/autostart/111-sway-init b/projects/ROCKNIX/packages/wayland/compositor/sway/autostart/111-sway-init
+index 0bb80e2..0258579 100755
+--- a/projects/ROCKNIX/packages/wayland/compositor/sway/autostart/111-sway-init
++++ b/projects/ROCKNIX/packages/wayland/compositor/sway/autostart/111-sway-init
+@@ -213,9 +213,10 @@ if [ "${QUIRK_DEVICE}" = "AYN Thor Lite" ]; then
+     echo "exec_always swaymsg '[app_id=\"emulationstation\"]' seat seat1 attach \"4660:22136:InputPlumber_Keyboard\"" >> $SWAY_HOME/config
+ fi
+ 
+-# Mangmi Air X and AYN Odin: touch reports in the panel's native portrait
+-# orientation, so map it to the panel and let the output transform rotate it.
+-if [[ "${QUIRK_DEVICE}" == "MANGMI Air X"* || "${QUIRK_DEVICE}" == "AYN Odin M"* ]] && [ -n "${internal}" ]; then
++# Mangmi Air X, AYN Odin and Retroid Pocket 4 Pro: touch reports in the panel's
++# native portrait orientation, so map it to the panel and let the output
++# transform rotate it (RP4 Pro: no calibration matrix, research/touch.md).
++if [[ "${QUIRK_DEVICE}" == "MANGMI Air X"* || "${QUIRK_DEVICE}" == "AYN Odin M"* || "${QUIRK_DEVICE}" == "Retroid Pocket 4 Pro" ]] && [ -n "${internal}" ]; then
+   echo "input type:touch map_to_output ${internal}" >> $SWAY_HOME/config
+ fi
+ 

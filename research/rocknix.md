@@ -308,3 +308,132 @@ fresh boot.img to boot_a (with a sanity check and a copy of the previous image o
 4. Add the MT6893 device skeleton (3.1 items 1-3, 5, 9) and build an image; then Mesa G77 patch.
 5. Quirks (fan, thermal, governors, audio path, suspend), InputPlumber config, sway touch line.
 6. Wi-Fi/BT package and the gap items in order of user impact: battery, jack, Wi-Fi under NM.
+
+## 4. MT6893 device port (2026-12-03, built and build-tested only; nothing flashed, nothing pushed)
+
+### 4.1 Where it lives
+- ROCKNIX clone: /Volumes/rp4build/rocknix-mt6893 (tag 20261202 = 1f45841, shallow, origin REMOVED so it
+  cannot be pushed), branch `mt6893`, 5 commits 4e07a02..80d2dd2. Patch series (git am on the tag, checked):
+  rocknix/mt6893/0001-0005. Scratch (tarballs, test objects, Mesa build): /Volumes/rp4build/rocknix-mt6893-work.
+- Kernel: worktree /Volumes/rp4build/wt-rocknix, local branch `rp4pro-rocknix` on rp4pro-boot19 (e676afe66),
+  LOCAL ONLY (origin is the public MT6891-Mainline repo). Commits dfc1bc7ee (ROCKNIX board tree, fan),
+  db64d9aa6 (GPU OPPs capped at 350 MHz), ef5a758b5 (cherry-pick of boot21 3148fe0d5: stick invert_x).
+  Copies: kernel/rocknix/0001-0003.
+- Mesa: kernel/gpu/mesa/0001-panfrost-add-the-Mali-G77-26.2.4.patch (= ROCKNIX 0005's payload).
+- Helper scripts and the kernel config fragment: rocknix/mt6893/tools/ (copies of rocknix-mt6893-work).
+
+### 4.2 What the device directory holds (P/devices/MT6893 + three edits outside it)
+| File | Content |
+|---|---|
+| options | TARGET_CPU cortex-a78.cortex-a55, arm-efi (FAT layout only), GRAPHIC_DRIVERS=panfrost, PREFER_GLES=yes, VULKAN_SUPPORT=no, swaywm-env, ADDITIONAL_PACKAGES=inputplumber, BATTERYPLUS_SUPPORT=yes (voltage battery % until a gauge driver), DEBUG_TTY ttyGS0, zram zstd |
+| linux/linux.aarch64.conf | image 19 .config (/Volumes/rp4build/out-rp4pro/obj-19/.config; the brief's /Volumes/rp4build/obj-19 does not exist) + ROCKNIX delta (rocknix-mt6893-work/rocknix.fragment), olddefconfig on rp4pro-rocknix, every fragment line verified present. Delta: CONFIG_MT6893_EMBEDDED_DTB_RP4PRO_ROCKNIX, INITRAMFS_SOURCE "" (build fills it), forced CMDLINE = image 19's minus rdinit/rp4pro markers + `boot=LABEL=ROCKNIX disk=LABEL=STORAGE rootwait` (no `quiet` during bring-up; ramoops kept), USB_G_MULTI off (ROCKNIX binds configfs gadgets), UHID=y + HID_PLAYSTATION=y (+LEDS_CLASS_MULTICOLOR=y; was unset: InputPlumber's ds5 needs it), INPUT_JOYDEV, xpad/sony/nintendo/steam HID, ZRAM+zstd, PSI, MGLRU, DEVFREQ_GOV_PERFORMANCE/POWERSAVE (were unset; ROCKNIX switches them), AF_ALG skcipher/aead + KEY_DH + MD4/DES/PKCS8 (iwd), NTFS3, ISO9660, nftables NAT (m) |
+| P/packages/linux/package.mk | `MT6893)` case: PKG_URL=file://$MT6893_KERNEL_TARBALL (default rocknix-mt6893-work/linux-mt6893.tar.gz), PKG_VERSION=$MT6893_KERNEL_VERSION, patch dirs = device only (ROCKNIX mainline/0005 btrtl and 7.3/9998 initramfs do not apply to our tree; none are needed), no perf |
+| Makefile, P/config.xml | `make MT6893` (arm + aarch64 like SM8250); dtb mediatek/mt6893-retroid-rp4pro-rocknix |
+| bootloader/mkimage | dtbs/ on the FAT, rp4pro/post-flash.sh.debug; with MT6893_STOCK_DTB set: target/<img>-boot_a.img (+.sha256) and FAT rp4pro/{stock-dtb,boot-rocknix.img} |
+| bootloader/update.sh | see 4.4 |
+| filesystem/usr/share/bootloader/rp4pro-bootimg.sh | boot image v2 builder in POSIX sh (dd/gzip/printf/wc/cat; sha1sum optional) |
+| filesystem/usr/share/bootloader/rp4pro-post-flash.sh | optional initramfs ACM console (4.3) |
+| filesystem/usr/share/inputplumber/{devices/50-retroid-pocket-4-pro.yaml, capability_maps/rp4pro_mcu.yaml} | composite device matched on DT model "Retroid Pocket 4 Pro", source evdev name "Retroid Pocket Controller" 2022:3001; positional face buttons straight through (our driver already reports BTN_SOUTH = bottom B), ABS_Z/ABS_RZ triggers, KEY_BACK -> F1 hotkey, BTN_MODE -> Guide; targets ds5 + keyboard; no axis inversion (driver invert_x, image 21 / ef5a758b5) |
+| filesystem/usr/lib/udev/rules.d/99-retroid-pocket-4-pro.rules | joystick tag + 0666 for the pad |
+| patches/mesa/0001-panfrost-add-the-Mali-G77.patch | VALHALL_MODEL(PAN_PROD_ID(9, 0, 0), 0, "G77", "G77", ...) with the G57 tile buffer/rates, in src/panfrost/model/pan_model.c; applies after ROCKNIX's 17 common Mesa patches |
+| P/packages/hardware/quirks/platforms/MT6893/ | 001 touchscreen; 002 ALSA_PRIMARY_CARD=rp4pro; 005 thermal (cpu*/gpu* zones, gpu0 = GPU sensor); 010 governors (policy0/4/7 for later, GPU /sys/class/devfreq/13000000.mali); 020-fan_control (pwm1, no tach, DEVICE_FAN_ENABLE_MODE=3 = fan power off at duty 0); 030-suspend_mode freeze; 040 affinity 0-3/4-7; 051-rp4pro-audio (routing from rp4-audio-defaults, hardware at Headset Volume 11 + ADDA_DL_GAIN 63311 = owner max, PipeWire scales below, speakers follow the jack); bin/fancontrol, 020-set_audio_latency, 065, 070, 090, sleep.d/post/002-freq copied from SM8250 |
+| P/packages/wayland/compositor/sway/autostart/111-sway-init | "Retroid Pocket 4 Pro" added to the Mangmi/Odin `input type:touch map_to_output <DSI>` line |
+
+### 4.3 Kernel side (rp4pro-rocknix)
+- Fan (dfc1bc7ee, mt6893-retroid-rp4pro-fan-rocknix.dtsi): fan trips/maps removed from cpu-big1..3 and
+  gpu0/gpu1; cpu-big0 gets six active trips 45/55/62/68/73/78 C (moderate profile; fancontrol rewrites
+  them per profile), hysteresis 5 C, mapped to states 1 2 3 4 6 8 of cooling-levels
+  <0 77 102 128 153 179 204 230 255> -> 30 % (stock QUIET), 40, 50 (SPORT), 60, 80 (stock max), 100 %.
+  Passive/alert/hot/critical trips unchanged. Zone choice cpu-big0 is a placeholder [UNK: no per-zone
+  temperature log under game load; move the block to gpu0 if GPU-bound games run gpu0 hotter].
+  New board tree mt6893-retroid-rp4pro-rocknix.dts = drm-gpu-audio + this dtsi; Kconfig choice
+  MT6893_EMBEDDED_DTB_RP4PRO_ROCKNIX embeds it (rp4pro-rocknix-board.dts).
+- GPU (db64d9aa6): OPPs above 350 MHz status = "disabled" in the ROCKNIX tree only (ROCKNIX's GPU
+  performance mode pins the top OPP; OPP core parses available children only, drivers/opp/of.c:974).
+- Build test (dtc only, rocknix-mt6893-work/dtc-test.sh = cpp + dtc -@ as the kernel rule): OK, the same
+  8 dtc warnings as the drm-gpu-audio board tree. Decompiled check (zonecheck.py): exactly one zone
+  (cpu-big0-thermal) maps the fan, states [1, 2, 3, 4, 6, 8]; the other five zones keep only their
+  passive/hot/critical trips; opp-table-gpu has 10 disabled entries. Not built as a kernel; not booted.
+
+### 4.4 boot_a (LK) and the update.sh approach
+- LK only boots boot_a (Android boot image v2, stock dtb section; our kernel swaps in its embedded tree).
+  rp4pro-bootimg.sh rebuilds that image from KERNEL + the stock dtb section with the rp4pro mkbootimg
+  parameters (pack16.sh). Test: fed image 19's parts it reproduces boot-rp4pro-19.img byte for byte
+  (dash, and busybox ash restricted to the applets ROCKNIX's init busybox has). Without a ramdisk it adds
+  an empty newc cpio (ROCKNIX's initramfs is inside Image). id = mkbootimg SHA-1 if sha1sum exists, else
+  zero: ROCKNIX's init busybox has no sha1sum, so images built by update.sh carry id 0 [UNK whether LK
+  checks it; images built on the Mac/VM carry the real id].
+- update.sh (run by the ROCKNIX initramfs after it replaced /flash/KERNEL and SYSTEM, then the init reboots):
+  copies dtbs, rebuilds /flash/rp4pro/boot-rocknix.img (previous kept as .prev), logs to
+  /flash/rp4pro/update.log. It writes boot_a only if /flash/rp4pro/write-boot_a exists and
+  /dev/disk/by-partlabel/boot_a is present: size check, backup of the overwritten span, sha256 read-back,
+  restore on mismatch. Default: not written, because the rp4pro-rocknix tree has the UFS host disabled
+  (ufshci@11270000 status disabled; the 18u/21 read-only UFS + write guard is not in this branch) and UFS
+  writes are unproven. Consequence: after an
+  in-place ROCKNIX update the device reboots into the OLD kernel with the NEW SYSTEM until boot_a is
+  flashed (modules carry the same release string, so a mismatch can load [INF]); treat updates as
+  "rebuild + reflash boot_a" until UFS rw works.
+
+### 4.5 First boot over USB (owner present; each write needs the owner's go)
+1. Build (VM, native aarch64; not run yet):
+   `git -C /Volumes/rp4build/wt-rocknix archive --format=tar --prefix=linux/ HEAD | gzip -n > /Volumes/rp4build/rocknix-mt6893-work/linux-mt6893.tar.gz`
+   then in /Volumes/rp4build/rocknix-mt6893:
+   `MT6893_KERNEL_VERSION=rp4pro-rocknix-$(git -C /Volumes/rp4build/wt-rocknix rev-parse --short HEAD) MT6893_STOCK_DTB=/Volumes/rp4build/out-rp4pro/stock-boot/dtb OS_BUILD=community make MT6893`
+   (OS_BUILD=community turns ssh, samba, wifi and verbose logs on in system.cfg). Watch disk: the S922X
+   build is the size reference. Output: target/ROCKNIX-MT6893.aarch64-*.img.gz and *-boot_a.img.
+2. SD card: write the .img to the microSD on the Mac. The SD's current contents (ROM sample) are backed up
+   at /Volumes/rp4build/rom-sample/rom-sample.tar (9.3 GB, 208 entries); ROCKNIX wants them under
+   /storage/roms/<system> with its lowercase names (3ds, dreamcast, gc, genesis, ...), copied after first boot.
+3. Optional console: on the SD's ROCKNIX FAT, copy rp4pro/post-flash.sh.debug to /post-flash.sh. The
+   initramfs then binds the "RP4 Pro mainline console" ACM gadget (ttyGS0 shell, ttyGS1 kernel log for
+   acmklog.py) until ROCKNIX's usbgadget takes the UDC.
+4. Device: from our busybox (image 18/19) `sync; echo 1 > /proc/sys/kernel/sysrq; busybox devmem 0x10007024
+   32 0x40002003; echo b > /proc/sysrq-trigger`, then `fastboot flash boot_a <...-boot_a.img>; fastboot
+   reboot`. Keep boot-rp4pro-19.img (or 18) as the way back.
+5. What to expect: panel log (no `quiet`), ROCKNIX init: mount FAT by label, SYSTEM squashfs, STORAGE
+   ext4 (resized on first boot), then sway + EmulationStation. Network: USB "network" mode (usbgadget
+   cdc, ES menu) or Wi-Fi if the vendor modules/firmware are present (they are not packaged yet).
+6. Getting back: from a ROCKNIX shell (ssh or ACM) `systemctl reboot bootloader` (syscon-reboot-mode,
+   bootloader = 3) or `busybox devmem 0x10007024 32 0x40002003; reboot -f` -> LK fastboot -> flash
+   image 19. If the kernel dies before userspace: pstore keeps the log (read it after booting image 19),
+   recovery as STATUS.md (mtkclient / BROM). ROCKNIX's init recovery mode (Vol- held at boot, or
+   `recovery` on the cmdline) exports the SD (mmcblk*) as USB mass storage, so the FAT can be fixed from
+   the Mac without removing the card [INF: needs the volume keys as evdev at initramfs time].
+
+### 4.6 Build tests done
+- Kernel DT: dtc only (4.3). Kernel config: merge + olddefconfig in the VM, every fragment value
+  present. The kernel itself, the in-tree vendor Wi-Fi/BT modules and the ROCKNIX image were NOT built.
+- rp4pro-bootimg.sh: byte-identical rebuild of boot-rp4pro-19.img (4.4); empty-ramdisk path parses
+  (bootimg_v2.py) and its cpio lists. update.sh / mkimage / post-flash: `sh -n` only.
+- ROCKNIX series: `git am` of rocknix/mt6893/0001-0005 on a clean 20261202 checkout = branch mt6893.
+- Mesa: see 4.7.
+
+### 4.7 Mesa 26.2.4 build test
+- Source: gitlab tarball mesa-26.2.4 (sha256 89d4c3bf... = ROCKNIX PKG_SHA256), ROCKNIX's 17 common patches,
+  then 0001 G77 (all applied clean). VM: added libclc-19-dev, libllvmspirvlib-19-dev, libclang-19-dev
+  (panfrost needs mesa-clc + precomp in 26.x). meson: gallium-drivers=panfrost, no vulkan, wayland, egl,
+  gbm, gles2, llvm shared, mesa-clc + precomp enabled (script rocknix-mt6893-work/mesa-build.sh).
+- Result: OK: configure + full build, 1462/1462 targets, exit 0 (log rocknix-mt6893-work/mesa-build.log):
+  libgallium-26.2.4.so, libEGL_mesa, dri_gbm, panfrost tools. strings: "Mali-G77" next to "Mali-G57".
+  Lookup test (g77test.c compiled against the patched pan_model.c): GPU_ID 0x90800010 (our kernel's G77
+  r0p1) -> "Mali-G77", prod 0x90000, tile buffer 16384/8192, fma 32; 0x9091.... still -> "Mali-G57".
+  Native Debian toolchain (gcc 14, LLVM 19), not the ROCKNIX cross toolchain; no GPU in the VM, so
+  rendering is untested.
+
+### 4.8 Remaining gaps (in order of what blocks a first ROCKNIX boot)
+1. Not built end to end: `make MT6893` has not run (the S922X build on this host is the reference). Expect
+   toolchain-side surprises in the vendor gen4m/conninfra modules (ROCKNIX gcc vs Debian gcc 14).
+2. Vendor Wi-Fi/BT: modules build in-tree, but firmware/nvdata (tools/wifi-firmware.sh output) is not
+   packaged; needs a private package or runtime extraction; NetworkManager + iwd with gen4m untested; the
+   wifi19 cfg80211-hint guard is in this branch (boot19 base) so `iw reg set` should not deadlock [INF].
+3. boot_a updates: UFS not in this kernel; update.sh only prepares the image (4.4). LK's view of a zero id: UNK.
+4. GPU: capped at 350 MHz (N64 below 60 fps there); lift OPPs as gpu20 proves them.
+5. CPU DVFS: none, so ROCKNIX performance profiles do nothing; policy paths are pre-set.
+6. Battery: batteryplus (voltage) needs a power_supply voltage; image 21's BATADC capacity driver
+   (c0714fa47) is not in this branch; check the `battery` name ROCKNIX expects.
+7. Audio: no UCM2 profile for card rp4pro in the port (misc20 staged one in tools/misc20/); quirk 051 sets the routing; headphone switching depends on the
+   ACCDET jack kcontrol (in image 18+ kernels) and is untested with PipeWire.
+8. Fan zone choice (cpu-big0) needs a game-load temperature log of all zones.
+9. Volume/power keys: ROCKNIX's input_sense needs KEY_VOLUMEUP/DOWN/KEY_POWER on evdev (mtk-kpd,
+   PMIC keys): present in our kernel, untested with ROCKNIX.
+10. Rumble/LEDs (image 21 work), USB host, suspend pad re-init, first-boot STORAGE resize on our msdc1.

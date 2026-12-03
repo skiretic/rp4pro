@@ -1,0 +1,512 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:39:36 -0500
+Subject: [PATCH 3/5] MT6893: platform quirks (fan, thermal, governors, audio,
+ suspend)
+
+Modeled on SM8250: device config (touchscreen), affinity 0-3 / 4-7,
+governor paths (policy0/4/7 for when CPU DVFS exists; GPU devfreq
+13000000.mali), thermal sensor list (gpu0 as the GPU sensor, no
+gpu-top zone), fan (pwm1, no tach, pwm1_enable 3 so the fan is powered
+off at duty 0) with SM8250's bin/fancontrol unchanged (one fan zone with
+six active trips comes from the ROCKNIX board tree), 030-suspend_mode =
+freeze (only s2idle is proven), and 051-rp4pro-audio for the rp4pro card
+routing (speakers on the MT6359 headphone buffer, hardware at the
+owner-chosen max Headset Volume 11, speakers follow the ACCDET jack).
+---
+ .../quirks/platforms/MT6893/001-device_config |   8 +
+ .../quirks/platforms/MT6893/002-audio_path    |   9 +
+ .../quirks/platforms/MT6893/005-thermal_path  |  26 +++
+ .../quirks/platforms/MT6893/010-governors     |  12 ++
+ .../quirks/platforms/MT6893/020-fan_control   |  17 ++
+ .../platforms/MT6893/020-set_audio_latency    |  11 +
+ .../quirks/platforms/MT6893/030-suspend_mode  |  12 ++
+ .../quirks/platforms/MT6893/040-affinity      |   8 +
+ .../quirks/platforms/MT6893/051-rp4pro-audio  |  33 +++
+ .../platforms/MT6893/065-Touchscreen-events   |  12 ++
+ .../quirks/platforms/MT6893/070-modifiers     |   7 +
+ .../quirks/platforms/MT6893/090-ui_service    |   8 +
+ .../quirks/platforms/MT6893/bin/fancontrol    | 197 ++++++++++++++++++
+ .../platforms/MT6893/sleep.d/post/002-freq    |  22 ++
+ 14 files changed, 382 insertions(+)
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/001-device_config
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/002-audio_path
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/005-thermal_path
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/010-governors
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/020-fan_control
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/020-set_audio_latency
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/030-suspend_mode
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/040-affinity
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/051-rp4pro-audio
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/065-Touchscreen-events
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/070-modifiers
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/090-ui_service
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/bin/fancontrol
+ create mode 100755 projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/sleep.d/post/002-freq
+
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/001-device_config b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/001-device_config
+new file mode 100755
+index 0000000..4b642c5
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/001-device_config
+@@ -0,0 +1,8 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# MT6893: Retroid Pocket 4 Pro (MediaTek Dimensity 1100)
++
++cat <<EOF2 >/storage/.config/profile.d/001-device_config
++# Device Features
++DEVICE_HAS_TOUCHSCREEN="true"
++EOF2
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/002-audio_path b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/002-audio_path
+new file mode 100755
+index 0000000..7404e58
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/002-audio_path
+@@ -0,0 +1,9 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# MT6893 (Retroid Pocket 4 Pro), card "rp4pro": the speaker amplifiers hang
++# off the MT6359 headphone buffer, so speaker and jack share one path; the
++# routing is set by 051-rp4pro-audio below, not by DEVICE_PLAYBACK_PATH.
++
++cat <<EOF2 >/storage/.config/profile.d/002-audio_path
++ALSA_PRIMARY_CARD="rp4pro"
++EOF2
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/005-thermal_path b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/005-thermal_path
+new file mode 100755
+index 0000000..3889da7
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/005-thermal_path
+@@ -0,0 +1,26 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# MT6893 LVTS zones: cpu-big0..3, cpu-little0..3, gpu0, gpu1 (+ vpu, infra,
++# cam, md: not used here).  No zone is named gpu-top*, so the GPU sensor is
++# the hotter-by-design gpu0.
++
++DEVICE_TEMP_SENSOR=""
++DEVICE_GPU_TEMP_SENSOR=""
++for zone in /sys/devices/virtual/thermal/thermal_zone*/; do
++  type=$(cat "${zone}type" 2>/dev/null)
++  case "${type}" in
++    cpu*|gpu*)
++      DEVICE_TEMP_SENSOR="${DEVICE_TEMP_SENSOR} ${zone}temp"
++      ;;
++  esac
++  case "${type}" in
++    gpu0)
++      DEVICE_GPU_TEMP_SENSOR="${zone}temp"
++      ;;
++  esac
++done
++
++cat <<EOF2 >/storage/.config/profile.d/005-thermal_path
++DEVICE_TEMP_SENSOR="${DEVICE_TEMP_SENSOR}"
++DEVICE_GPU_TEMP_SENSOR="${DEVICE_GPU_TEMP_SENSOR}"
++EOF2
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/010-governors b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/010-governors
+new file mode 100755
+index 0000000..fa91bfc
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/010-governors
+@@ -0,0 +1,12 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# MT6893: little A55 = policy0 (cpu0-3), big A78 = policy4 (cpu4-6), prime
++# A78 = policy7 (cpu7).  The policies only exist once MCUPM CPU DVFS runs
++# (not yet on the rp4pro kernel: ROCKNIX's CPU governor switches are no-ops
++# until then).  GPU: panfrost devfreq on 13000000.mali; the ROCKNIX board
++# tree caps its OPP table at 350 MHz, so "performance" stays safe.
++
++cat <<EOF2 >/storage/.config/profile.d/010-governors
++CPU_FREQ=("/sys/devices/system/cpu/cpufreq/policy0" "/sys/devices/system/cpu/cpufreq/policy4" "/sys/devices/system/cpu/cpufreq/policy7")
++GPU_FREQ=("/sys/class/devfreq/13000000.mali")
++EOF2
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/020-fan_control b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/020-fan_control
+new file mode 100755
+index 0000000..35962e9
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/020-fan_control
+@@ -0,0 +1,17 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# MT6893 (Retroid Pocket 4 Pro): pwm-fan on PWM_1 with the GPIO18 power
++# switch as fan-supply, no tachometer.  The ROCKNIX board tree binds it to
++# one zone (cpu-big0) with six active trips that bin/fancontrol rewrites per
++# profile.  pwm1_enable 3 = PWM and fan power off at duty 0 (mode 2 would
++# keep the fan powered with the PWM low, behavior unknown on this fan).
++
++cat <<EOF2 >/storage/.config/profile.d/020-fan_control
++
++FANDIR="\$(dirname \$(ls /sys/class/hwmon/hwmon*/pwm1 2>/dev/null | head -n1))"
++
++DEVICE_HAS_FAN="true"
++DEVICE_PWM_FAN="\${FANDIR}/pwm1"
++DEVICE_FAN_INPUT="\${FANDIR}/pwm1"
++DEVICE_FAN_ENABLE_MODE="3"
++EOF2
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/020-set_audio_latency b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/020-set_audio_latency
+new file mode 100755
+index 0000000..657e239
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/020-set_audio_latency
+@@ -0,0 +1,11 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# Copyright (C) 2024 ROCKNIX (https://github.com/ROCKNIX)
++
++. /etc/profile.d/001-functions
++
++AUDIO_LATENCY=$(get_setting audiolatency)
++if [ -z "${AUDIO_LATENCY}" ]
++then
++  set_setting global.audiolatency 64
++fi
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/030-suspend_mode b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/030-suspend_mode
+new file mode 100755
+index 0000000..9c09154
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/030-suspend_mode
+@@ -0,0 +1,12 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# MT6893: only s2idle (freeze) is proven on the rp4pro kernel (RTC and power
++# key wake); deep "mem" suspend is untested.
++
++. /etc/profile.d/001-functions
++
++MYSLEEPMODE=$(get_setting system.suspendmode)
++if [ -z "${MYSLEEPMODE}" ]
++then
++  /usr/bin/suspendmode freeze
++fi
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/040-affinity b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/040-affinity
+new file mode 100755
+index 0000000..30dddff
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/040-affinity
+@@ -0,0 +1,8 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# MT6893: cpu0-3 Cortex-A55, cpu4-7 Cortex-A78 (cpu7 = prime core)
++
++cat <<EOF2 >/storage/.config/profile.d/040-affinity
++SLOW_CORES="taskset -c 0-3"
++FAST_CORES="taskset -c 4-7"
++EOF2
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/051-rp4pro-audio b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/051-rp4pro-audio
+new file mode 100755
+index 0000000..03aec12
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/051-rp4pro-audio
+@@ -0,0 +1,33 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# MT6893 (Retroid Pocket 4 Pro) mixer routing for card "rp4pro" (from the
++# rp4pro rootfs script rp4-audio-defaults).  The hardware is set to the
++# owner-chosen speaker maximum (Headset Volume index 11, ADDA_DL_GAIN at the
++# driver default 63311: louder steps rattle the speakers) and PipeWire's
++# volume scales below that.  Speakers Switch follows the ACCDET jack
++# kcontrol "Headphones Jack" when the kernel has it.
++
++CARD=rp4pro
++i=0
++until amixer -q -c ${CARD} cget name='HP Mux' >/dev/null 2>&1; do
++  i=$((i + 1)); [ ${i} -ge 20 ] && exit 0
++  sleep 0.5
++done
++
++set_ctl() {
++  amixer -q -c ${CARD} cset name="$1" "$2" >/dev/null 2>&1
++}
++
++set_ctl 'ADDA_DL_CH1 DL1_CH1' 1
++set_ctl 'ADDA_DL_CH2 DL1_CH2' 1
++set_ctl 'DAC In Mux' 'Normal Path'
++set_ctl 'HP Mux' 'Audio Playback'
++set_ctl 'Headset Volume' 11,11
++set_ctl 'ADDA_DL_GAIN' 63311
++
++JACK=$(amixer -c ${CARD} cget name='Headphones Jack' 2>/dev/null | sed -n 's/^ *: values=//p' | tail -1)
++if [ "${JACK}" = "on" ]; then
++  set_ctl 'Speakers Switch' off
++else
++  set_ctl 'Speakers Switch' on
++fi
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/065-Touchscreen-events b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/065-Touchscreen-events
+new file mode 100755
+index 0000000..c5aa7c0
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/065-Touchscreen-events
+@@ -0,0 +1,12 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# Copyright (C) 2025 ROCKNIX (https://github.com/ROCKNIX)
++
++# Minimal OS variable loading for performance
++. /etc/profile.d/001-functions
++
++TOUCHSCREEN_EVENTS=$(get_setting key.touchscreen.events)
++if [ -z "${TOUCHSCREEN_EVENTS}" ]
++then
++  set_setting key.touchscreen.events 1
++fi
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/070-modifiers b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/070-modifiers
+new file mode 100755
+index 0000000..d8f9281
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/070-modifiers
+@@ -0,0 +1,7 @@
++# SPDX-License-Identifier: GPL-2.0
++# Copyright (C) 2024 ROCKNIX (https://github.com/ROCKNIX)
++
++cat <<EOF >/storage/.config/profile.d/050-modifiers
++DEVICE_FUNC_KEYA_MODIFIER="BTN_MODE"
++DEVICE_FUNC_KEYB_MODIFIER="BTN_START"
++EOF
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/090-ui_service b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/090-ui_service
+new file mode 100755
+index 0000000..ec3e42f
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/090-ui_service
+@@ -0,0 +1,8 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# Copyright (C) 2024 ROCKNIX (https://github.com/ROCKNIX)
++
++### Set the default device configuration
++cat <<EOF >/storage/.config/profile.d/090-ui_service
++UI_SERVICE="sway.service essway.service"
++EOF
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/bin/fancontrol b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/bin/fancontrol
+new file mode 100755
+index 0000000..0cceaa9
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/bin/fancontrol
+@@ -0,0 +1,197 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# Copyright (C) 2026 ROCKNIX (https://github.com/ROCKNIX)
++
++. /etc/profile
++
++DEBUG=false
++sleep 1 && COOLING_PROFILE=$(get_setting "cooling.profile")
++FAN_PWM="${DEVICE_PWM_FAN}"
++FAN_ENABLE="${DEVICE_PWM_FAN}_enable"
++FAN_MODE="${DEVICE_FAN_ENABLE_MODE:-2}"
++
++# Profile = trip temps
++TRIPS_AGGRESSIVE="40000 48000 55000 61000 66000 71000"
++TRIPS_MODERATE="45000 55000 62000 68000 73000 78000"
++TRIPS_QUIET="52000 62000 69000 75000 80000 85000"
++
++# Fallback PWM curve
++FB_SPEEDS=(255 204 179 153 128 102 77 51 0)
++FB_AGGRESSIVE=(72000 68000 64000 60000 56000 52000 46000 40000 0)
++FB_MODERATE=(78000 74000 70000 66000 62000 57000 50000 43000 0)
++FB_QUIET=(84000 80000 76000 72000 67000 62000 55000 47000 0)
++
++HYSTERESIS=5000
++
++function set_control() {
++  log $0 "Set fan control to ${1}"
++  if [ -e "${FAN_ENABLE}" ]
++  then
++    echo ${1} >"${FAN_ENABLE}"
++  fi
++}
++
++# Thermal zone the device tree binds the fan to
++function fan_zone() {
++  local zone cdev
++  for zone in /sys/class/thermal/thermal_zone*
++  do
++    for cdev in "${zone}"/cdev*
++    do
++      [ -e "${cdev}/type" ] || continue
++      if [ "$(cat "${cdev}/type" 2>/dev/null)" = "pwm-fan" ]
++      then
++        echo "${zone}"
++        return 0
++      fi
++    done
++  done
++  return 1
++}
++
++function active_trips() {
++  local zone="${1}" f idx
++  for f in "${zone}"/trip_point_*_type
++  do
++    [ -e "${f}" ] || continue
++    [ "$(cat "${f}" 2>/dev/null)" = "active" ] || continue
++    idx="${f##*/trip_point_}"
++    echo "${idx%_type}"
++  done | sort -n
++}
++
++function set_trips() {
++  local zone="${1}" temps="${2}" idx
++  set -- ${temps}
++  for idx in $(active_trips "${zone}")
++  do
++    [ -n "${1}" ] || break
++    $DEBUG && log $0 "trip_point_${idx}_temp = ${1}"
++    echo "${1}" >"${zone}/trip_point_${idx}_temp" 2>/dev/null
++    shift
++  done
++}
++
++function zone_mode() {
++  [ -n "${FAN_ZONE}" ] && [ -e "${FAN_ZONE}/mode" ] || return 0
++  echo "${1}" >"${FAN_ZONE}/mode" 2>/dev/null
++}
++
++# Hand the fan back to the kernel rather than switching it off
++function cleanup() {
++  set_control ${FAN_MODE} >/dev/null 2>&1
++  zone_mode enabled
++  exit 0
++}
++
++trap cleanup SIGHUP SIGINT SIGQUIT SIGABRT SIGTERM
++
++FAN_ZONE="$(fan_zone)"
++
++# The fan is hard disabled at enable=0 and ignores every pwm1 write
++set_control ${FAN_MODE} >/dev/null 2>&1
++
++log $0 "Setting profile to ${COOLING_PROFILE}"
++
++if [ "${COOLING_PROFILE}" = "custom" ]
++then
++  if [ -e "/storage/.config/fancontrol.conf" ]
++  then
++    log $0 "Loading configuration file" 2>/dev/null
++    source /storage/.config/fancontrol.conf
++    if [ ! $? = 0 ]
++    then
++      WARN="Custom fan profile could not be loaded, defaulting to moderate."
++      log $0 "${WARN}"
++      COOLING_PROFILE="moderate"
++      set_setting cooling.profile moderate
++    fi
++  else
++    WARN="Custom fan profile selected but fancontrol.conf not found, defaulting to moderate."
++    log $0 "${WARN}"
++    COOLING_PROFILE="moderate"
++    set_setting cooling.profile moderate
++  fi
++fi
++
++# A custom profile brings its own speeds/temps
++if [ "${COOLING_PROFILE}" = "custom" ]
++then
++  if [ -n "${FAN_ZONE}" ]
++  then
++    log $0 "Custom profile, taking the fan from $(cat ${FAN_ZONE}/type)"
++    zone_mode disabled
++  fi
++else
++  case "${COOLING_PROFILE}" in
++    aggressive)
++      TRIPS="${TRIPS_AGGRESSIVE}"
++      SPEEDS=("${FB_SPEEDS[@]}")
++      TEMPS=("${FB_AGGRESSIVE[@]}")
++      ;;
++    quiet)
++      TRIPS="${TRIPS_QUIET}"
++      SPEEDS=("${FB_SPEEDS[@]}")
++      TEMPS=("${FB_QUIET[@]}")
++      ;;
++    *)
++      TRIPS="${TRIPS_MODERATE}"
++      SPEEDS=("${FB_SPEEDS[@]}")
++      TEMPS=("${FB_MODERATE[@]}")
++      ;;
++  esac
++
++  if [ -n "${FAN_ZONE}" ]
++  then
++    log $0 "Fan driven by $(cat ${FAN_ZONE}/type), setting trips to ${TRIPS}"
++    set_trips "${FAN_ZONE}" "${TRIPS}"
++    zone_mode enabled
++    exit 0
++  fi
++
++  log $0 "No thermal zone drives the fan, falling back to pwm control."
++fi
++
++log $0 "Enabling fan control."
++
++LASTINDEX=""
++while true
++do
++  CPU_TEMP=$(awk '{total += $1; count++} END {printf "%d", total/count}' ${DEVICE_TEMP_SENSOR})
++  $DEBUG && log $0 "CPU TEMP: ${CPU_TEMP}" 2>/dev/null
++  INDEX=0
++  for TEMP in "${TEMPS[@]}"
++  do
++    if (( "${CPU_TEMP}" > "${TEMP}" ))
++    then
++      break
++    fi
++    INDEX=$(( $INDEX + 1 ))
++  done
++
++  if [ -n "${LASTINDEX}" ]
++  then
++    if (( ${INDEX} > ${LASTINDEX} ))
++    then
++      if (( "${CPU_TEMP}" > ${TEMPS[${LASTINDEX}]} - ${HYSTERESIS} ))
++      then
++        INDEX=${LASTINDEX}
++      else
++        INDEX=$(( ${LASTINDEX} + 1 ))
++      fi
++    elif (( ${INDEX} < ${LASTINDEX} - 2 ))
++    then
++      INDEX=$(( ${LASTINDEX} - 2 ))
++    fi
++  fi
++
++  FSPEED=${SPEEDS[${INDEX}]}
++  if [ ! "${LASTSPEED}" = "${FSPEED}" ]
++  then
++    $DEBUG && log $0 "Setting PWM FAN to ${FSPEED} (${TEMPS[${INDEX}]})" 2>/dev/null
++    echo ${FSPEED} >${FAN_PWM}
++    LASTSPEED=${FSPEED}
++  fi
++  LASTINDEX=${INDEX}
++  sleep 3
++done
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/sleep.d/post/002-freq b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/sleep.d/post/002-freq
+new file mode 100755
+index 0000000..90a8589
+--- /dev/null
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/sleep.d/post/002-freq
+@@ -0,0 +1,22 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0
++# Copyright (C) 2024 ROCKNIX (https://github.com/ROCKNIX)
++
++### Restore previous governors before going to sleep
++
++. /etc/profile
++
++### Grab the old governors.
++OLD_CPU_FREQ=$(get_setting "sleep.cpugovernor")
++if [ ! -n "${OLD_CPU_FREQ}" ]; then
++  OLD_CPU_FREQ="schedutil"
++fi
++
++OLD_GPU_FREQ=$(get_setting "sleep.gpugovernor")
++if [ ! -n "${OLD_GPU_FREQ}" ]; then
++  OLD_GPU_FREQ="simple_ondemand"
++fi
++
++# Restore old governors.
++set_cpu_gov "${OLD_CPU_FREQ}"
++set_gpu_gov "${OLD_GPU_FREQ}"

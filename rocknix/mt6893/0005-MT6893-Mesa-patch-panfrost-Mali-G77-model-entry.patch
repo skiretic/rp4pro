@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:39:36 -0500
+Subject: [PATCH 5/5] MT6893: Mesa patch: panfrost Mali-G77 model entry
+
+Forward-port of the MT6891-Mainline Mesa G77 patch (25.0.7 pan_props.c
+MODEL 0x9080) to the Mesa 26.2.4 pan_model.c table:
+PAN_PROD_ID(9, 0, 0), G57 tile buffer sizes and rates.  Applies after
+ROCKNIX's common Mesa patches.
+---
+ .../mesa/0001-panfrost-add-the-Mali-G77.patch | 36 +++++++++++++++++++
+ 1 file changed, 36 insertions(+)
+ create mode 100644 projects/ROCKNIX/devices/MT6893/patches/mesa/0001-panfrost-add-the-Mali-G77.patch
+
+diff --git a/projects/ROCKNIX/devices/MT6893/patches/mesa/0001-panfrost-add-the-Mali-G77.patch b/projects/ROCKNIX/devices/MT6893/patches/mesa/0001-panfrost-add-the-Mali-G77.patch
+new file mode 100644
+index 0000000..341acc0
+--- /dev/null
++++ b/projects/ROCKNIX/devices/MT6893/patches/mesa/0001-panfrost-add-the-Mali-G77.patch
+@@ -0,0 +1,36 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: skiretic <110794507+skiretic@users.noreply.github.com>
++Date: Thu, 3 Dec 2026 18:34:07 -0500
++Subject: [PATCH] panfrost: add the Mali-G77
++
++The MediaTek MT6893/MT6891 (Dimensity 1100/1200, e.g. Retroid Pocket 4
++Pro) integrates a Mali-G77 MC9, GPU_ID 0x9080xxxx: Valhall v9 like the
++G57, product major 0, i.e. PAN_PROD_ID(9, 0, 0).  Without a model entry
++pan_get_model() returns NULL and the gallium driver refuses the device,
++so GL falls back to llvmpipe.
++
++Same job manager and shader core generation as the G57, so the entry
++copies the G57's tile buffer sizes and rates and its "G77" counter set.
++
++Forward-port of MT6891-Mainline/mesa 522df1ccf1 (Mesa 25.0.7, MODEL
++0x9080 in pan_props.c) to the pan_model.c table of Mesa 26.x.
++---
++ src/panfrost/model/pan_model.c | 5 +++++
++ 1 file changed, 5 insertions(+)
++
++diff --git a/src/panfrost/model/pan_model.c b/src/panfrost/model/pan_model.c
++index 22fb4f7..3ea0a58 100644
++--- a/src/panfrost/model/pan_model.c
+++++ b/src/panfrost/model/pan_model.c
++@@ -81,6 +81,11 @@ const struct pan_model pan_model_list[] = {
++    BIFROST_MODEL(PAN_PROD_ID(7, 2, 2),    "G52",    "G52", MODEL_ANISO(ALL),  MODEL_TB_SIZES(16384,  8192)),
++    BIFROST_MODEL(PAN_PROD_ID(7, 4, 2),    "G52 r1", "G52", MODEL_ANISO(ALL),  MODEL_TB_SIZES( 8192,  8192)),
++ 
+++   /* Mali-G77 (tTRx; r0p1 in the MediaTek MT6893/MT6891).  Same Valhall v9
+++    * job manager as the G57, GPU_ID 0x9080...: product major 0.  Tile
+++    * buffer sizes and rates are the G57's (same shader core generation). */
+++   VALHALL_MODEL(PAN_PROD_ID(9, 0, 0), 0, "G77",    "G77", MODEL_ANISO(ALL),  MODEL_TB_SIZES(16384,  8192),
+++                                              MODEL_RATES_X(2, 4, 8,  32,  32, 8)),
++    VALHALL_MODEL(PAN_PROD_ID(9, 0, 1), 0, "G57",    "G77", MODEL_ANISO(ALL),  MODEL_TB_SIZES(16384,  8192),
++                                               MODEL_RATES_X(2, 4, 8,  32,  32, 8)),
++    VALHALL_MODEL(PAN_PROD_ID(9, 0, 3), 0, "G57",    "G77", MODEL_ANISO(ALL),  MODEL_TB_SIZES(16384,  8192),
