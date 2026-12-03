@@ -4,9 +4,11 @@
 #   BASE=/Volumes/rp4build/rootfs/v5 IMG_DIR=/Volumes/rp4build/rootfs/v6 tools/rootfs-reoverlay.sh
 # Runs inside the OrbStack VM "debian" as root; on macOS it re-execs itself there.
 # Only for overlay-only changes: new units still need enabling (ENABLE="unit ...").
+# EXTRA_OVERLAY=<dir> (optional) is applied after tools/rootfs-overlay, e.g. the Wi-Fi/BT
+# firmware tree from tools/wifi-firmware.sh (vendor blobs: kept outside this repo).
 set -euo pipefail
 if [ "$(uname -s)" != Linux ]; then
-	exec orb -m debian sudo env BASE="${BASE:-}" IMG_DIR="${IMG_DIR:-}" ENABLE="${ENABLE:-}" \
+	exec orb -m debian sudo env BASE="${BASE:-}" IMG_DIR="${IMG_DIR:-}" ENABLE="${ENABLE:-}" EXTRA_OVERLAY="${EXTRA_OVERLAY:-}" \
 		bash "$(cd "$(dirname "$0")" && pwd)/$(basename "$0")" "$@"
 fi
 [ "$(id -u)" = 0 ] || exec sudo -E bash "$0" "$@"
@@ -26,6 +28,12 @@ done
 tar -C "$OVERLAY" --exclude=.DS_Store --exclude='._*' --owner=0 --group=0 --no-xattrs -cf - . \
 	| tar -C "$ROOT" --no-overwrite-dir -xpf -
 install -m 0755 -o 0 -g 0 "$HERE/dma-gpu-diag.sh" "$ROOT/usr/local/bin/dma-gpu-diag.sh"
+if [ -n "${EXTRA_OVERLAY:-}" ]; then
+	echo "== extra overlay $EXTRA_OVERLAY"
+	(cd "$EXTRA_OVERLAY" && find . -type f ! -name SHA256SUMS | sort)
+	tar -C "$EXTRA_OVERLAY" --exclude=SHA256SUMS --owner=0 --group=0 --no-xattrs -cf - . \
+		| tar -C "$ROOT" --no-overwrite-dir -xpf -
+fi
 for u in $ENABLE; do chroot "$ROOT" systemctl enable "$u"; done
 chmod 700 "$ROOT/root"
 find "$ROOT" -newermt "@$SOURCE_DATE_EPOCH" -print0 | xargs -0r touch --no-dereference --date="@$SOURCE_DATE_EPOCH"

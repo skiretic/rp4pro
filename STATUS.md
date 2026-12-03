@@ -63,7 +63,7 @@
 - Rootfs v6 `/Volumes/rp4build/rootfs/v6` (v5 + volume ladder, DL 8000, dma-gpu-diag.sh).
 - Image 13u (13 + UFS read-only as blacklisted modules): load from busybox:
   `modprobe phy-mtk-ufs && modprobe ufs-mediatek && sh /bin/ufs-ro.sh`; check wp_guard=Y (ufs-bringup.md s4).
-  Wi-Fi not buildable as modules (vendor stack is bool); firmware sources listed in handoff-integrator.md.
+  Wi-Fi: now buildable as modules on rp4pro-wifi15 (handoff-integrator wifi15 queue note).
 - Image 13b (CPU DVFS mode=1, base image 12) sha256 a7e2914c...: owner present only, plan cpufreq-fan.md s4.
 - Image 14 `/Volumes/rp4build/out-rp4pro/boot-rp4pro-14.img` sha256 1601184b... (rp4pro-boot14, wt-boot14,
   rel 7.3.4-rp4pro-g8fcddddac2ba) = 13 + rp4pro-wdt (watchdog hard reset, lockup/hung-task panic, panic=10,
@@ -79,7 +79,7 @@
 
 ## Ready, not yet tested
 - UFS read-only (kernel/ufs, research/ufs-bringup.md).
-- Wi-Fi/BT (kernel/wifi, research/wifi-bt.md).
+- Wi-Fi/BT as modules, not autoloaded: branch rp4pro-wifi15 (on 14), kernel/wifi15, tools/wifi-firmware.sh, test plan wifi-bt.md s10.
 
 ## Later
 - Permanent rootfs on userdata or an SD partition (after UFS).

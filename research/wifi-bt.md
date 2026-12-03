@@ -188,3 +188,177 @@ Worktree /Volumes/rp4build/wt-wifi, branch rp4pro-wifi from rp4pro-boot a090e0c4
   conninfra_core_init, mtk_axi_probe, wlanProbe, btmtk_cif_probe, mtk_btif_probe; both
   mt6893-retroid-rp4pro.dtb and the embedded rp4pro-board.dtb carry the carve-outs, consys/wifi
   memory-region and wifi `size`. Not booted. Copies: kernel/wifi/ in this repo.
+
+## 8. Approach for "nothing at boot" (2026-12-03, wifi15 agent)
+
+Goal: Wi-Fi (then BT) usable on our kernel without connsys being touched at boot unless asked.
+
+(c) Mainline mt76 - NOT viable (assessed first):
+- OBS (sec. 5, 7.3 tree): mt76 binds platform WMACs only for router SoCs (mt7628, mt7622, mt7981,
+  mt7986). mt7921/mt7925 (the CONNAC2 chips whose firmware family is closest) only have PCIe, SDIO
+  and USB glue. There is no "mediatek,mt6893-consys"/"mediatek,wifi" binding anywhere upstream.
+- DER: what a mt76 port would have to add, none of which exists in mt76: (1) the conninfra power
+  sequence (SPM CONN_PWR_CON + infra bus protection + 5 MT6359P vcn rails, mt6893_pos.c/pmic.c);
+  (2) the EMI carve-out and connsys remap CR (stock: `remap cr: connsys=[0x00008fb0]`); (3) ROM
+  patch + RAM code download INTO EMI before the WM MCU starts (CFG_POWER_ON_DOWNLOAD_EMI_ROM_PATCH,
+  soc3_0_patch_wmmcu / ram_wmmcu / ram_wifi), not the MT7921 MCU-driven download over a bus;
+  (4) the soc3_0 WFDMA ring/DMASHDL layout of the PETRUS firmware (sec. 4.1); (5) NVRAM (6146 B
+  calibration blob) injection; (6) BT is a separate BTIF + EMI patch path with no upstream driver.
+  mt76_connac_mcu could perhaps talk to the soc3_0 WM firmware after boot (same gen4m command
+  family, INF, unverified), but everything up to "firmware running" is a new driver. That is a
+  multi-week project with no reference implementation; out of scope.
+
+(b) Built-in, deferred power-on - possible but worse: the whole stack (~15 MB of code, threads,
+chrdevs, regulator_get, platform probes) would still run at every boot, any bug in it hits every
+boot, and the boot image grows. The RP4 kernel already loads panfrost, audio and UFS as modules.
+
+(a) CHOSEN: loadable modules. The vendor stack IS a module stack on stock Android (sec. 2:
+conninfra.ko, connfem.ko, wmt_chrdev_wifi.ko, wlan_drv_gen4m.ko, bt_drv_6893.ko); its KO code
+paths are still in the source (module_init/module_exit under !MTK_WCN_REMOVE_KERNEL_MODULE,
+!MTK_WCN_BUILT_IN_DRIVER, !CFG_BUILT_IN_DRIVER). The chopin port only forced obj-y and the
+built-in init chain (conninfra late_initcall -> do_connectivity_driver_init -> WIFI_init +
+initWlan). So the port is build glue plus a clean module exit.
+OBS: none of the modules carries an OF/platform modalias (no MODULE_DEVICE_TABLE(of, ...)), so
+udev cannot autoload them; /init loads only its fixed list. Loading is always by hand.
+OBS (conninfra/platform/mt6893/mt6893.c:567): A-die "detection" on mt6893 returns the constant
+0x6635, so loading conninfra does not power connsys; it only gets the regulators and maps
+registers. Power is first applied when the Wi-Fi driver asks (wlan module load, see autopower)
+or by pre-cal, which wlan registration triggers.
+
+## 9. Branch rp4pro-wifi15 (modules; built, not booted)
+
+Worktree /Volumes/rp4build/wt-wifi15, branch rp4pro-wifi15 on rp4pro-boot14 8fcddddac (local only,
+kernel origin is PUBLIC: never push). Commits:
+- 820d4e361 = rp4pro-wifi a0db498fe cherry-picked (soc3_0 files from MT6895-Mainline, wifi dtsi
+  with the carve-outs, fragment). Conflict at the end of mt6893-retroid-rp4pro.dts resolved by
+  keeping image 14's thermal/fan/cpufreq/touch block and appending the wifi include.
+- f15e8dfe3 connectivity as modules (see below).
+- 445b90718 modpost fixes for the module build (see below).
+Copies: kernel/wifi15/0001-0003 + build.sh/build2.sh in this repo.
+
+Module build (connectivity/Kconfig, Makefile, sub-Kbuilds):
+- MTK_COMBO, MTK_COMBO_WIFI, MTK_COMBO_BT tristate; each directory is
+  `obj-$(CONFIG_MTK_COMBO*)`; the built-in-only defines (MTK_WCN_REMOVE_KERNEL_MODULE in
+  conninfra + KBUILD_SUBDIR_CCFLAGS for wlan, MTK_WCN_BUILT_IN_DRIVER in wlan_adaptor) are set
+  only for =y. =y keeps the old behaviour exactly.
+- bt_drv_6893 is now gated by MTK_COMBO_BT (it was built whenever MTK_BTIF was set).
+- gl_init.c: module param `autopower` (default 1 = chopin behaviour: power on as soon as the
+  module is loaded and NVRAM is there; 0 = only register, power with `echo 1 > /dev/wmtWifi`).
+  exitWlan() now cancels the deferred NVRAM/power-on work and powers Wi-Fi off through the
+  wmt_chrdev_wifi thread (FUNC_OFF = wlanRemove + conninfra off) before unregistering; before,
+  rmmod with Wi-Fi up would have freed the wiphy under a running chip and a pending work item.
+- modpost fixes (445b90718): wlan Makefile built nothing as =m (the stock
+  `ifeq ($(CONFIG_MTK_WIFI_ONLY),$(filter ...))` is true for an empty symbol -> obj-$(empty); the
+  old obj-y hid it); kalSetTaskUtilMinPct() (uclamp hint via unexported sched_setattr/
+  find_task_by_vpid) is a no-op under MODULE; EXPORT_SYMBOL(conninfra_core_pre_cal_blocking);
+  connfem MODULE_IMPORT_NS("IIO_CONSUMER"); bt_drv sched_setscheduler -> sched_set_fifo/
+  sched_set_normal (exported).
+- rp4pro_wifi.config now selects modules: MTK_COMBO=m, MTK_COMBO_WIFI=m, MTK_BTIF=m, BT=m,
+  MTK_COMBO_BT=m, BT_HIDP=m, UHID=m. CFG80211/RFKILL stay built in as rp4pro_defconfig has them.
+- Check build: `orb -m debian bash /Volumes/rp4build/out-wifi15/build.sh` (rp4pro_defconfig +
+  rp4pro_drm_gpu_audio.config + rp4pro_wifi.config, i.e. image 14 + Wi-Fi; Image + modules +
+  drm-gpu-audio dtb, modules_install + depmod -e into out-wifi15/modfull).
+  Result 2026-12-03: full build failed at modpost (4 symbols, fixed in 445b90718), then
+  `out-wifi15/build2.sh` (incremental, same O=) BUILD-OK, rel 7.3.4-rp4pro-gf15e8dfe31c2-dirty
+  (built before the fix commit; rebuild for a clean release string). Image 48867840 B.
+  modpost: only the pre-existing mtk_logstore section mismatch + 3 "missing MODULE_DESCRIPTION".
+  `depmod -e` clean (no unresolved symbols). Modules (stripped) and modinfo depends:
+  connadp 52880 (-), conninfra 389456 (connadp), connfem 64872 (-), wmt_chrdev_wifi 85896
+  (conninfra), wlan_drv_gen4m_6893 2097768 (conninfra, wmt_chrdev_wifi, connadp, connfem),
+  btif_drv 177560 (-), bt_drv_6893 359640 (btif_drv, conninfra, connadp, bluetooth, connfem).
+  None has an alias (no autoload). wlan parm: autopower. ~3.2 MB total.
+  The MTK_COMBO=y path was not rebuilt after these changes (the edits are =y-neutral by
+  construction: defines gated on =y, MODULE-only stub, extra export/import); rebuild it before
+  relying on a built-in variant.
+
+## 10. Test plan (Wi-Fi scan-only first, then BT) - needs the owner's go-ahead
+
+Preconditions:
+- Image = 14-equivalent built from rp4pro-wifi15 with the Wi-Fi modules (closure of
+  wlan_drv_gen4m_6893 and bt_drv_6893) in the initramfs /lib/modules, and the firmware tree from
+  `tools/wifi-firmware.sh` (default /Volumes/rp4build/wifi-fw/lib/firmware) in the initramfs
+  /lib/firmware. netroot copies both into Debian. Nothing loads them at boot.
+- Rootfs needs `iw`, `rfkill`, `wireless-regdb` (scan), later `wpasupplicant`, `bluez` (BT).
+  v7 has none of these: download the trixie arm64 .debs and dpkg -i them after netroot, or add
+  them to a rootfs build (handoff-rootfs).
+- Before anything: confirm connsys is cold: `ls /sys/bus/platform/drivers | grep -i -E "conninfra|wlan|axi"`
+  (nothing) and `lsmod` (no conninfra).
+
+Load order (as root, in Debian or the busybox stage; dmesg -w in a second shell):
+1. `modprobe conninfra` (pulls connadp). Expect: conninfra probe of 18000000.consys,
+   `emi_base=0x8fb00000` (carve-out found), no "power on" lines, no SPM writes yet.
+   Abort if: probe error on memory-region, regulator get failures (R5), any oops.
+2. `modprobe connfem` -> `No ConnFem context` is expected (stock says the same).
+3. `modprobe wmt_chrdev_wifi` -> /dev/wmtWifi appears; still no power.
+4. Scan-only, safest form: `modprobe wlan_drv_gen4m_6893 autopower=0`. Expect `initWlan`,
+   `CHOPIN-NVRAM: loaded 'mediatek/mt6893/WIFI', size=6146` and `autopower=0 ... waiting`.
+   Pre-cal may start here (conninfra powers connsys for calibration): watch for
+   `Polling chip id success`, `[pre_cal]` lines and that it finishes (or fails cleanly).
+5. `echo 1 > /dev/wmtWifi` (or load with autopower=1 instead of 4+5). Expect, in order:
+   SPM power-on, `Polling chip id success (0x...)`, the four Wi-Fi firmware files `ret=0`
+   (soc3_0_patch_wmmcu, ram_wmmcu, ram_wifi, WIFI_RAM_CODE), `downloadFirmware N9 ret=0`,
+   wlan0/p2p0/ap0 netdevs, phy0 + an rfkill entry.
+6. `rfkill list` (phy0 unblocked). `ip link set wlan0 up; iw dev wlan0 scan | grep -E "SSID|freq"`
+   twice; 2.4 and 5 GHz BSSs expected. NO connect in this stage.
+7. Watch for: TX/DMA timeouts or `WFDMA` errors (R2, ring layout), `fw own`/`driver own` timeouts,
+   `ser`/chip-reset lines, conninfra coredump, display glitches (R1), temperature of the board.
+Unload (reverse): `ip link set wlan0 down; echo 0 > /dev/wmtWifi` (powers connsys off), then
+`rmmod wlan_drv_gen4m_6893 wmt_chrdev_wifi connfem conninfra connadp`. Unload is new code
+(exitWlan fix) and the vendor exits were never exercised upstream: if rmmod hangs or warns,
+do not retry, reboot instead (the watchdog of image 14 recovers a hang). `echo 0 > /dev/wmtWifi`
+alone is the reliable "off" and is enough for the first runs.
+rfkill: `rfkill block wifi` goes through cfg80211 rfkill -> driver radio off (gen4m handles
+it as interface down; it does not power connsys off - use /dev/wmtWifi "0" for that, INF).
+Next stage (after a good scan): wpa_supplicant connect, DHCP, iperf; Wi-Fi power save off
+(`iw dev wlan0 set power_save off`; chopin saw corruption with it on, sec. 6 W1.5).
+
+BT (after Wi-Fi works; shares conninfra): `modprobe btif_drv; modprobe bt_drv_6893`; expect
+`load binary [soc3_0_ram_bt_1a_1_hdr.bin]`, hci0 (version 11 manufacturer 70 in `btmgmt info`).
+BT_Addr comes from /lib/firmware/mediatek/mt6893/BT_Addr (reversed by wifi-firmware.sh; it
+checks the address is unicast). `hciconfig hci0 up` / `bluetoothctl scan on` (needs bluez).
+Unload: `rmmod bt_drv_6893 btif_drv` (BT off first: `hciconfig hci0 down`).
+
+Risks for this plan:
+- Connsys power (R1, unchanged): only SPM CONN_PWR_CON, CONN bus-protect bits, vcn* rails.
+  With modules, nothing happens before step 4/5, so a bad power sequence is isolated to the
+  modprobe and recovers by reboot.
+- Reserved memory (checked): stock live.dts reserves consys-reserve-memory (size 0x450000,
+  alloc-ranges 0x50000000-0x90000000, 1 MiB aligned, no-map), wifi-reserve-memory
+  (shared-dma-pool 0xf20000, alloc-ranges 0x40000000-0xc0000000, 16 MiB aligned, no-map) and
+  gps-reserve-memory (1 MiB, GPS not built). Stock placed them at 0x8fb00000 and 0xbc000000
+  (dmesg `emi_base=0x8fb00000`, `DMA memory pool at 0x00000000bc000000`; proc_iomem has the
+  matching System RAM holes 8fb00000-8ff4ffff and bc000000-bcf1ffff). Our dtsi pins both at
+  those addresses with no-map, inside the stock alloc-ranges. Checked in the embedded tree
+  of the wifi15 build (rp4pro-drm-gpu-audio-board.dtb): consys-reserve-memory@8fb00000 (0x450000)
+  and wifi-reserve-memory@bc000000 (0xf20000, + `size`), consys/wifi memory-region point at them,
+  wifi flavor_bin "a", both okay; no overlap with any of the 28 static reservations (nearest:
+  SCP 0x9fb00000, vpu_binary 0xbe0b0000). Note: the carve-outs (20.3 MB) are in the base dts, so
+  every image built from this branch reserves them, with or without the modules.
+- EMI MPU: stock conninfra programs an EMI MPU region for the consys EMI
+  (`consys_emi_mpu_set_region_protection_mt6893`, emimpu driver). Our kernel has no
+  CONFIG_MTK_EMI, so that call is empty (as on chopin, where Wi-Fi works). The region is then
+  only protected by being no-map; the AP cannot be stopped from DMA-ing into it by a buggy
+  driver, but connsys access is not blocked either (INF from chopin; LK/ATF MPU setup UNK).
+- Firmware/NVRAM missing -> the driver retries NVRAM for 30 s, then gives up quietly; Wi-Fi
+  power-on is not attempted without NVRAM in autopower mode. Copy firmware first.
+- Pre-cal racing the probe: handled in wifi_pwr_on.c (waits for pre-cal); chopin saw
+  "WIFI pwr_on callback is not back" at boot when NVRAM was late - with the modules the NVRAM is
+  present at load, so pre-cal should run with everything in place (UNK whether it succeeds).
+- conninfra.cfg deliberately not installed (co_clock_flag, sec. 6 W1.4).
+
+## 11. Handoff (wifi15 agent, 2026-12-03)
+
+Done: approach decided (sec. 8, modules; mt76 not viable), branch rp4pro-wifi15 (3 commits,
+local only) builds Image + modules + dtb with the stack as 7 modules, nothing autoloads;
+tools/wifi-firmware.sh extracts the 11 firmware/NVRAM files (default /Volumes/rp4build/wifi-fw,
+outside git; sizes checked, BT_Addr reversed and checked unicast); tools/rootfs-reoverlay.sh
+takes EXTRA_OVERLAY=<dir> to add that tree to a rootfs; test plan sec. 10.
+Not done / next:
+1. Integrator: an image from rp4pro-wifi15 (queue note in handoff-integrator.md): add
+   `wlan_drv_gen4m_6893 bt_drv_6893` to the module WANT list and the wifi-fw tree to the
+   initramfs /lib/firmware; nothing in /init. Clean tree (release string), not -dirty.
+2. Rootfs: iw, rfkill, wireless-regdb, wpasupplicant, bluez (none in v7).
+3. Device test per sec. 10 (owner go-ahead). First run: steps 1-4 with autopower=0, then 5-6.
+4. If the image is built with MTK_COMBO=y somewhere: rebuild-check the =y path first.
+5. Unknowns to watch: pre-cal at wlan load (chopin failed it at boot); rmmod path (new);
+   rfkill vs connsys power; conninfra.cfg left out.

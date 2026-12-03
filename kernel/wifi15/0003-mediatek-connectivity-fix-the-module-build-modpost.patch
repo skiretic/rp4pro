@@ -1,0 +1,135 @@
+From 445b9071819dea10dea2d2f347b7863d61759dd5 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 11:46:37 -0500
+Subject: [PATCH 3/3] mediatek: connectivity: fix the module build (modpost)
+
+- wlan_drv_gen4m: build the object from CONFIG_MTK_COMBO_WIFI; the stock
+  MTK_WIFI_ONLY test is true when that symbol is empty and produced
+  obj-$(empty), which the old unconditional obj-y had hidden.
+- wlan mt6893 plat: kalSetTaskUtilMinPct() is a no-op in the module build
+  (sched_setattr/find_task_by_vpid are not exported; uclamp hint only).
+- conninfra: export conninfra_core_pre_cal_blocking for wmt_chrdev_wifi.
+- connfem: import the IIO_CONSUMER namespace.
+- bt_drv_6893: sched_set_fifo()/sched_set_normal() instead of the
+  unexported sched_setscheduler().
+---
+ .../mediatek/connectivity/bt/mt66xx/btif/btmtk_dbg.c   |  7 ++++++-
+ .../connectivity/bt/mt66xx/btif/btmtk_mt66xx.c         |  7 ++++---
+ .../mediatek/connectivity/connfem/connfem_module.c     |  1 +
+ .../connectivity/conninfra/core/conninfra_core.c       |  2 ++
+ .../misc/mediatek/connectivity/wlan_drv_gen4m/Makefile |  8 +++-----
+ .../wlan_drv_gen4m/os/linux/plat/mt6893/plat_priv.c    | 10 +++++++++-
+ 6 files changed, 25 insertions(+), 10 deletions(-)
+
+diff --git a/drivers/misc/mediatek/connectivity/bt/mt66xx/btif/btmtk_dbg.c b/drivers/misc/mediatek/connectivity/bt/mt66xx/btif/btmtk_dbg.c
+index f02204362..869a25f4f 100644
+--- a/drivers/misc/mediatek/connectivity/bt/mt66xx/btif/btmtk_dbg.c
++++ b/drivers/misc/mediatek/connectivity/bt/mt66xx/btif/btmtk_dbg.c
+@@ -315,7 +315,12 @@ int bt_dbg_set_rt_thread_runtime(int par1, int par2, int par3)
+ 	}
+ 	policy = par2;
+ 	params.sched_priority = par3;
+-	ret = sched_setscheduler(cif_dev->tx_thread, policy, &params);
++	/* sched_setscheduler() is not exported to modules: FIFO/RR -> the
++	 * exported sched_set_fifo() (fixed priority), anything else -> normal. */
++	if (policy == SCHED_FIFO || policy == SCHED_RR)
++		sched_set_fifo(cif_dev->tx_thread);
++	else
++		sched_set_normal(cif_dev->tx_thread, 0);
+ 	BTMTK_INFO("%s: ret[%d], policy[%d], sched_priority[%d]", __func__, ret, policy, params.sched_priority);
+ 
+ 	return 0;
+diff --git a/drivers/misc/mediatek/connectivity/bt/mt66xx/btif/btmtk_mt66xx.c b/drivers/misc/mediatek/connectivity/bt/mt66xx/btif/btmtk_mt66xx.c
+index 617171a06..21512af41 100644
+--- a/drivers/misc/mediatek/connectivity/bt/mt66xx/btif/btmtk_mt66xx.c
++++ b/drivers/misc/mediatek/connectivity/bt/mt66xx/btif/btmtk_mt66xx.c
+@@ -1584,7 +1584,6 @@ int32_t btmtk_set_power_on(struct hci_dev *hdev, u_int8_t for_precal)
+ 	int ret;
+ 	bool skip_up_sem = FALSE;
+ 	int sch_ret = -1;
+-	struct sched_param sch_param;
+ 	struct btmtk_dev *bdev = hci_get_drvdata(hdev);
+ 	struct btmtk_btif_dev *cif_dev = (struct btmtk_btif_dev *)g_sbdev->cif_dev;
+ 	bool is_wmt_power_on_error = false;
+@@ -1689,8 +1688,10 @@ int32_t btmtk_set_power_on(struct hci_dev *hdev, u_int8_t for_precal)
+ 	}
+ 
+ 	if(g_bt_dbg_st.rt_thd_enable) {
+-		sch_param.sched_priority = MAX_RT_PRIO - 20;
+-		sch_ret = sched_setscheduler(cif_dev->tx_thread, SCHED_FIFO, &sch_param);
++		/* sched_setscheduler() is not exported to modules: use the
++		 * exported helper (SCHED_FIFO, MAX_RT_PRIO / 2). */
++		sched_set_fifo(cif_dev->tx_thread);
++		sch_ret = 0;
+ 		BTMTK_INFO("sch_ret = %d", sch_ret);
+ 		if (sch_ret != 0)
+ 			BTMTK_INFO("set RT thread failed");
+diff --git a/drivers/misc/mediatek/connectivity/connfem/connfem_module.c b/drivers/misc/mediatek/connectivity/connfem/connfem_module.c
+index 27545f08b..3adbebddc 100644
+--- a/drivers/misc/mediatek/connectivity/connfem/connfem_module.c
++++ b/drivers/misc/mediatek/connectivity/connfem/connfem_module.c
+@@ -581,6 +581,7 @@ module_init(connfem_mod_init);
+ module_exit(connfem_mod_exit);
+ 
+ MODULE_LICENSE("GPL");
++MODULE_IMPORT_NS("IIO_CONSUMER");
+ MODULE_DESCRIPTION("Connsys FEM (Front-End-Module) Driver");
+ MODULE_AUTHOR("Dennis Lin <dennis.lin@mediatek.com>");
+ MODULE_AUTHOR("Brad Chou <brad.chou@mediatek.com>");
+diff --git a/drivers/misc/mediatek/connectivity/conninfra/core/conninfra_core.c b/drivers/misc/mediatek/connectivity/conninfra/core/conninfra_core.c
+index 3532c0f9d..9a1baadcd 100644
+--- a/drivers/misc/mediatek/connectivity/conninfra/core/conninfra_core.c
++++ b/drivers/misc/mediatek/connectivity/conninfra/core/conninfra_core.c
+@@ -2061,6 +2061,8 @@ void conninfra_core_pre_cal_blocking(void)
+ 	if (diff > BLOCKING_CHECK_MONITOR_THREAD)
+ 		pr_info("blocking spent [%lu]", diff);
+ }
++/* used by wmt_chrdev_wifi (wifi_pwr_on.c) when built as modules */
++EXPORT_SYMBOL(conninfra_core_pre_cal_blocking);
+ #endif
+ 
+ static void _conninfra_core_update_rst_status(enum chip_rst_status status)
+diff --git a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/Makefile b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/Makefile
+index eae8d09c4..53bf783a2 100644
+--- a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/Makefile
++++ b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/Makefile
+@@ -580,12 +580,10 @@ ifneq ($(PLATFORM_FLAGS), )
+     ccflags-y += $(PLATFORM_FLAGS)
+ endif
+ 
+-ifeq ($(CONFIG_MTK_WIFI_ONLY),$(filter $(CONFIG_MTK_WIFI_ONLY),m y))
+-obj-$(CONFIG_MTK_WIFI_ONLY) += $(MODULE_NAME).o
+-else
++# rp4pro: the stock test below is true when CONFIG_MTK_WIFI_ONLY is empty
++# (filter of nothing is nothing), which selected obj-$(empty); the old
++# unconditional obj-y hid that.  MTK_WIFI_ONLY does not exist here.
+ obj-$(CONFIG_MTK_COMBO_WIFI) += $(MODULE_NAME).o
+-#obj-y += $(MODULE_NAME).o
+-endif
+ 
+ # obj-$(CONFIG_MTK_COMBO_WIFI) above decides y or m.  The old obj-y lines
+ # here forced a built-in object; CONFIG_WLAN_DRV_BUILD_IN was never a Kconfig
+diff --git a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/plat/mt6893/plat_priv.c b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/plat/mt6893/plat_priv.c
+index 53b77e3f9..f9ae34400 100644
+--- a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/plat/mt6893/plat_priv.c
++++ b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/plat/mt6893/plat_priv.c
+@@ -90,7 +90,15 @@ int32_t kalCheckTputLoad(IN struct ADAPTER *prAdapter,
+ 
+ void kalSetTaskUtilMinPct(IN int pid, IN unsigned int min)
+ {
+-#if KERNEL_VERSION(5, 4, 0) <= CFG80211_VERSION_CODE
++#if defined(MODULE)
++	/*
++	 * rp4pro module build: sched_setattr() and find_task_by_vpid() are
++	 * not exported to modules.  This is only a uclamp boost hint for the
++	 * TX/RX/HIF threads under high throughput; skip it.
++	 */
++	(void)pid;
++	(void)min;
++#elif KERNEL_VERSION(5, 4, 0) <= CFG80211_VERSION_CODE
+ 	int ret = 0;
+ 	unsigned int blc_1024;
+ 	struct task_struct *p;
+-- 
+2.56.1
+

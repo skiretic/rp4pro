@@ -249,7 +249,7 @@ recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootl
 | Touch | rp4pro-touch | research/touch.md | IN image 9 (module). Next: orientation result -> maybe drop touchscreen-inverted-x |
 | cpufreq + fan | rp4pro-cpufreq | research/cpufreq-fan.md | Fan + trips + read-only MCUPM IN image 9. Next (stage C): image with mediatek_cpufreq_mcupm.mode=1 in the forced cmdline + the cooling maps from 45c5783eb (dropped in cefe37494); owner go needed |
 | UFS | rp4pro-ufs (wt-ufs): 6f304db82, 30f88ea35 | research/ufs-bringup.md | Write guard + read-only; stage 1 allows no writes. The base tree disables ufshci and ufs_mphy, so the branch must flip those |
-| Wi-Fi/BT | rp4pro-wifi (wt-wifi): a0db498fe | research/wifi-bt.md | rp4pro_wifi.config; needs firmware in the rootfs/initramfs |
+| Wi-Fi/BT | rp4pro-wifi15 (wt-wifi15): 820d4e361 f15e8dfe3 445b90718 (supersedes rp4pro-wifi) | research/wifi-bt.md s8-11 | MODULES, not autoloaded; rp4pro_wifi.config; firmware from tools/wifi-firmware.sh |
 | Audio | rp4pro-audio (wt-audio): 23e5483fa aab1353da f0300052d | research/audio.md | IN image 11 (modules + firmware in initramfs) |
 | Display stage B follow-up | rp4pro-display | research/display-bringup.md | After 8a: B2 blank/unblank, B3 vsync; then the panel orientation property |
 | GPU stage 3 | rp4pro-gpu | research/gpu-bringup.md | Mesa (/Volumes/rp4build/mesa-*); OPP/devfreq later |
@@ -432,3 +432,22 @@ Standalone diag image: `orb -m debian bash -c /Volumes/rp4build/out-rp4pro/build
 `orb -m debian bash -c 'cd /Volumes/rp4build/out-rp4pro && ./pack14.sh 15g obj-15g initramfs-15g.cpio'`
 (obj-15g, modstage-15g, initramfs-15g.cpio; marker stays firstboot14). BUILT: /Volumes/rp4build/out-rp4pro/boot-rp4pro-15g.img sha256 47760a54dea6fcd623db5e4d591083d80a52088d8bb9195e9fa7352cdad628ff, rel 7.3.4-rp4pro-g95463f31c268, embedded cpio matches, compare_hdr pass (dtb section IDENTICAL, FLG 0x00); no new panfrost warnings. Not flashed. Test plan:
 gpu-bringup.md s9 (T1-T6 on 14 without a new kernel, T7-T9 on 15g). Fallback: 14.
+
+Queue note (wifi15 agent, 2026-12-03; for the next image after 14) : Wi-Fi/BT as loadable modules, nothing at boot.
+Branch `rp4pro-wifi15` (worktree /Volumes/rp4build/wt-wifi15) = rp4pro-boot14 8fcddddac + 3 commits (kernel/wifi15/0001-0003):
+- 820d4e361 rp4pro-wifi a0db498fe cherry-picked (soc3_0 files for the RP4 firmware ABI, wifi dtsi with the consys/wifi
+  carve-outs at 0x8fb00000/0xbc000000, fragment). Conflict at the end of mt6893-retroid-rp4pro.dts: keep 14's block, append
+  the wifi include. The carve-outs (20.3 MB, no-map) apply to every variant built from this tree.
+- f15e8dfe3 MTK_COMBO/_WIFI/_BT tristate, per-directory modules, wlan `autopower` param + clean exitWlan.
+- 445b90718 modpost fixes.
+Build: `make rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config` (fragment LAST; it only adds =m options plus
+MTK_COMBO_CHIP_CONSYS_6893/DEDICATED_LOG_PATH=y; cfg80211/rfkill stay =y). Check build: /Volumes/rp4build/out-wifi15/build.sh +
+build2.sh (BUILD-OK, depmod -e clean). For the image, as build14.sh: append `wlan_drv_gen4m_6893 bt_drv_6893` to WANT (closure
+adds connadp conninfra connfem wmt_chrdev_wifi btif_drv bluetooth, ~3.2 MB stripped), and add the firmware tree:
+run `tools/wifi-firmware.sh` (writes /Volumes/rp4build/wifi-fw/lib/firmware, VENDOR BLOBS: never into git) and put its
+files into the initramfs /lib/firmware next to aw87390_acf.bin (mediatek/mt6893/ subdir included); netroot copies both into
+Debian. /init must NOT load any of these modules; no modalias exists, so udev will not either.
+Check: `modinfo -F alias` empty for all 7; embedded tree has consys-reserve-memory@8fb00000 + wifi-reserve-memory@bc000000
+(with `size`), consys/wifi okay. Test plan: research/wifi-bt.md section 10 (scan only first; owner go-ahead). Rootfs needs
+iw rfkill wireless-regdb (scan), wpasupplicant, bluez (handoff-rootfs).
+
