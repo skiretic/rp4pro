@@ -1,0 +1,22 @@
+[?2004lroot@rp4pro
+-----------
+OS: Debian GNU/Linux 13 (trixie) aarch64
+Host: Retroid Pocket 4 Pro
+Kernel: Linux 7.3.4-rp4pro-g0d6c1ef3ea44-dirty
+Uptime: 39 mins
+Packages: 386 (dpkg)
+Shell: bash 5.2.37
+Display (Unknown-1): 750x1334 @ 60 Hz in 16"
+Terminal: vt220
+CPU: mt6893 (8)
+GPU: Mesa llvmpipe (LLVM 19.1.7, 128 bits)
+Memory: 677.64 MiB / 7.69 GiB (9%)
+Swap: Disabled
+Disk (/): 9.96 MiB / 3.85 GiB (0%) - overlay
+Disk (/mnt/sd): 104.25 GiB / 119.05 GiB (88%) - exfat [Read-only]
+Local IP (usb0): 10.55.0.1/24
+Locale: C.UTF-8
+
+[40m   [41m   [42m   [43m   [44m   [45m   [46m   [47m   [m
+[5m[100m   [101m   [102m   [103m   [104m   [105m   [106m   [107m   [m
+[?2004hroot@rp4pro:~# 
