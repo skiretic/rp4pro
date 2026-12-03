@@ -8,7 +8,7 @@ push it. Commit with
 
 ## 1. Branch state
 
-Tree /Volumes/rp4build/mt6891-linux, branch `rp4pro-boot` (no upstream configured), HEAD 0dc7b4b4e.
+Tree /Volumes/rp4build/mt6891-linux, branch `rp4pro-boot` (no upstream configured), HEAD 67ebb1be5.
 
 | commit | what | origin |
 |---|---|---|
@@ -32,6 +32,10 @@ Tree /Volumes/rp4build/mt6891-linux, branch `rp4pro-boot` (no upstream configure
 | bd4a4e5a9 | hynitron probe: firmware info first, bootloader only as fallback | rp4pro-touch 491ab0124 |
 | 2a0a61608, bcd3d60d2, e6eb50dd7 | accdet id table, rp4pro sound card, audio stage 1 tree (_AUDIO, now also !_DRM_GPU) | rp4pro-audio 23e5483fa, aab1353da, f0300052d |
 | 0dc7b4b4e | image 11 tree: audio overrides in mt6893-retroid-rp4pro-audio.dtsi; mt6893-retroid-rp4pro-drm-gpu-audio.dts; Kconfig _DRM_GPU_AUDIO (on top of _DRM_GPU); rp4pro_drm_gpu_audio.config; marker firstboot11 | |
+| e3bde3f4c | audio 0004: speakers from the MT6359 HP buffer | rp4pro-audio-hp 0c8cd7016 |
+| 99e31a895, be4b09762 | GPU DVFS 350-836 MHz, gpu0/gpu1 thermal zones | rp4pro-gpu-dvfs 2022b654a, dec7950dc |
+| d07513c46 | touch 0005: vtp always-on, i2c0/EINT21 pinctrl | rp4pro-touch 9b783d787 |
+| 57d3646a4, 67ebb1be5 | image 12: marker firstboot12; CONFIG_INPUT_UINPUT=y in rp4pro_drm_gpu_audio.config | |
 
 Not taken from rp4pro-gpu: 9b3a3639d itself (it edits the base DTS; the 8c tree carries the same
 content at 600 mV instead of 550 mV). Worktrees /Volumes/rp4build/wt-* belong to other agents:
@@ -54,6 +58,7 @@ LK's FDT in setup_arch().
 | 9 (= 8c + fan/thermal + cpufreq read-only + touch) | rp4pro_defconfig rp4pro_gpu.config | rp4pro-gpu-board.dtb | out-rp4pro/obj-gpu |
 | 10 (= 9 + display stage B) | rp4pro_defconfig rp4pro_drm_gpu.config | rp4pro-drm-gpu-board.dtb | out-rp4pro/obj-drm-gpu (build10.sh) |
 | 11 (= 10 + audio) | rp4pro_defconfig rp4pro_drm_gpu_audio.config | rp4pro-drm-gpu-audio-board.dtb | out-rp4pro/obj-drm-gpu-audio (build11.sh, own initramfs-11.cpio / list-11.txt) |
+| 12 (= 11 + audio HP, GPU DVFS, touch 0005, uinput) | same as 11 | same as 11 | same dir (build12.sh, initramfs-12.cpio / list-12.txt; overrides INITRAMFS_SOURCE in the O= .config because the fragment pins initramfs-11.cpio) |
 
 Since 26d903274 the base dts (all variants) carries thermal, fan, MCUPM node and touch; the
 touch driver is =y in rp4pro_defconfig (8b-style builds) and =m with rp4pro_gpu.config.
@@ -168,12 +173,17 @@ recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootl
 - 11 untested: /Volumes/rp4build/out-rp4pro/boot-rp4pro-11.img sha256
   a6c9c80d4abe17367fa1380f6e050ed17efe40fa0dbce0a155048fb12f5f22b9 (plan: first-boot.md Run 11).
   alsa-utils debs + test tones in out-rp4pro/run11/ (rootfs v3 lacks alsa-utils). Fallback 10.
+- 11 RAN: display+GPU, sound card up, speakers work via the HP path (FINDINGS M21).
+- 12 untested: /Volumes/rp4build/out-rp4pro/boot-rp4pro-12.img sha256
+  3d8d6ea921ba91b54f17ea1c98ec94f31d71905b3a5d1a85c9bb27a135d00b5f (plan: first-boot.md Run 12).
+  No amixer in the initramfs: default speaker mixer state is a rootfs job (handoff-rootfs.md
+  queue note). Fallback 11 (GPU: pin max_freq 350000000).
 - 8a ran and failed (see Run 8a in first-boot.md / LOG); fixed in 10. 8b untested. Images in /Volumes/rp4build/out-rp4pro/, sha256 (full in first-boot.md Run 8):
   8a ee565e26e4063c0a075ba3b9488cd2c408858a7052315bd1f2c4b21e1ab2a524,
   8b 64ec28aaaf5a749339bf9911f2fc8783374bdb604372715aa34bb2f1dea3a353,
   8c 85718e54d74aa7f0ff13529f55404f8a2a9c625990d40bdc8cade0d6e329caa5.
   8a's vendor DRM probes during initcalls; a hang there also takes the ACM shell (no /init yet).
-- GPU: 600 mV/350 MHz fixed, no devfreq. The regulator core programs the voltages at boot.
+- GPU: 600 mV/350 MHz fixed, no devfreq up to image 11; image 12 adds DVFS 350-836 MHz.
 - The section-mismatch modpost warning (mtk_logstore_probe -> fb_probe_display) predates this work.
 - MT6360 adc/chg/led/tcpc "Failed to locate of_node": harmless (those drivers are off).
 - Gamepad auto_recenter never adopts a rest position beyond 2x deadzone; the right stick drifts
@@ -213,7 +223,7 @@ Keep touch =m for the next image. Before building, the main session should run t
 diagnostic in research/touch.md section 8 on image 9. Look for: "cst3xx firmware version
 0x01000003" after modprobe and an input device "Hynitron cst3xx Touchscreen".
 
-Queue note (touch agent, 2026-12-02): run 10 touch NACK (-6 at 0x1a). Apply rp4pro-touch 9b783d787
+Queue note (touch agent, 2026-12-02): run 10 touch NACK [DONE in image 12] (-6 at 0x1a). Apply rp4pro-touch 9b783d787
 (kernel/touch/0005-arm64-dts-mt6893-rp4pro-touch-keep-VTP-on-claim-i2c0.patch) on rp4pro-boot; DT only
 (mt6893-retroid-rp4pro.dts, so every board tree that includes it gets it), merge-tree clean on
 rp4pro-boot 0dc7b4b4e. Changes: MT6360 LDO2 vtp boot-on + always-on (stock regulator-default-on), i2c0
@@ -222,7 +232,7 @@ session can run the read-only diagnostic in research/touch.md section 9 on image
 log vtp enabled 2.8 V; `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" + input
 "Hynitron cst3xx Touchscreen". Still -6 -> run the section 9 diagnostic (valid after a failure now).
 
-Queue note (GPU DVFS agent, 2026-12-02; for image 12, after image 11 audio): GPU DVFS 350-836 MHz.
+Queue note (GPU DVFS agent, 2026-12-02; for image 12, after image 11 audio) [DONE in image 12]: GPU DVFS 350-836 MHz.
 Branch `rp4pro-gpu-dvfs` (wt-gpu), on bd4a4e5a9: cherry-pick, in order, 2022b654a (panfrost:
 MT6893 OPP config with VGPU+VSRAM, vendor order/settle, mfgpll park/relock as config_clks;
 core_clk_rate knob -EBUSY with DT rails) and dec7950dc (rp4pro-gpu.dtsi: 11-step OPP table,
@@ -238,7 +248,7 @@ this MT6891-SKU unit at 836 (research/gpu-bringup.md G26). Test recipe: gpu-brin
 (per-step pinned soak + thermals). Fallback if the GPU misbehaves: pin
 `/sys/class/devfreq/13000000.mali/max_freq` to 350000000 (= image 10/11 behaviour, 600 mV).
 
-Queue note (audio agent, 2026-12-02; run 11 speakers silent): the speakers are on the MT6359
+Queue note (audio agent, 2026-12-02; run 11 speakers silent) [DONE in image 12]: the speakers are on the MT6359
 HEADPHONE buffer, not LINEOUT L (stock AudioParamOptions.xml: MTK_AUDIO_SPEAKER_PATH=int_hp_buf,
 SPK_PATH_HP=yes; research/audio.md section 6). Branch `rp4pro-audio-hp` (wt-audio) on rp4pro-boot
 0dc7b4b4e: cherry-pick 0c8cd7016 (copy kernel/audio/0004-*). DT: Spk0/Spk1 IN routed from

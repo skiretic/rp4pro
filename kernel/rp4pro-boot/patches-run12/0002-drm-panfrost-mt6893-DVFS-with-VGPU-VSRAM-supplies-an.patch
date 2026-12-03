@@ -1,0 +1,316 @@
+From 99e31a895e2f50d31fe86a6add06114527ddf7da Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 22:08:58 -0500
+Subject: [PATCH 2/6] drm/panfrost: mt6893: DVFS with VGPU + VSRAM supplies and
+ mfgpll park/relock
+
+On MT6893 boards that describe the GPU rails (mali-supply, sram-supply) and
+an OPP table, register the OPP table with both supplies and two callbacks:
+
+- config_regulators: vendor gpufreq order (rising: VSRAM then VGPU;
+  falling: VGPU then VSRAM), vendor settle time (delta / 12.5 mV/us rising,
+  delta / 5 mV/us falling, + 9 us), and reject OPPs whose VSRAM - VGPU is
+  outside -100..+300 mV.  The OPP core's own handles are enabled once so
+  its put at remove is balanced; the rails stay held by
+  mt6893_gpu_dt_rails_on().
+- config_clks: retune through the chopin park/relock path (mfg_sel ->
+  clk26m, set mfgpll, mfg_sel -> mfgpll), now exported as
+  panfrost_mt6893_set_rate(); skipped when mfgpll already runs at the OPP.
+
+devfreq then runs simple_ondemand and registers the devfreq cooling device
+as on other SoCs.  The core_clk_rate knob refuses writes (-EBUSY) when the
+rails are in DT or devfreq is active, so the clock never moves without the
+voltage.  Boards without mali-supply (chopin) are unchanged.
+---
+ drivers/gpu/drm/panfrost/panfrost_devfreq.c | 160 +++++++++++++++++++-
+ drivers/gpu/drm/panfrost/panfrost_devfreq.h |   2 +
+ drivers/gpu/drm/panfrost/panfrost_device.c  |  36 ++++-
+ drivers/gpu/drm/panfrost/panfrost_device.h  |   3 +
+ 4 files changed, 194 insertions(+), 7 deletions(-)
+
+diff --git a/drivers/gpu/drm/panfrost/panfrost_devfreq.c b/drivers/gpu/drm/panfrost/panfrost_devfreq.c
+index b51c30778..ad9692343 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_devfreq.c
++++ b/drivers/gpu/drm/panfrost/panfrost_devfreq.c
+@@ -2,6 +2,7 @@
+ /* Copyright 2019 Collabora ltd. */
+ 
+ #include <linux/clk.h>
++#include <linux/delay.h>
+ #include <linux/devfreq.h>
+ #include <linux/devfreq_cooling.h>
+ #include <linux/nvmem-consumer.h>
+@@ -116,6 +117,160 @@ static int panfrost_read_speedbin(struct device *dev)
+ 	return devm_pm_opp_set_supported_hw(dev, &val, 1);
+ }
+ 
++/*
++ * MT6893 with the GPU rails in DT (Retroid Pocket 4 Pro): two supplies per
++ * OPP, "mali" (MT6315 VGPU buck) and "sram" (MT6359 vsram_others), and a
++ * clock that may only be retuned with the GPU parked off mfgpll.
++ *
++ * Voltages follow the vendor gpufreq driver (mt6893 __mt_gpufreq_volt_switch):
++ * rising = VSRAM first, then VGPU; falling = VGPU first, then VSRAM; the
++ * settle time is delta / 12.5 mV/us (rising) or delta / 5 mV/us (falling)
++ * + 9 us, and -100 mV <= VSRAM - VGPU <= +300 mV must hold in every OPP.
++ * The OPP core sets the voltages before the clock when scaling up and after
++ * it when scaling down.
++ */
++static void mt6893_settle(int old_uv, int new_uv)
++{
++	int delta = abs(new_uv - old_uv);
++
++	if (!delta)
++		return;
++	fsleep(new_uv > old_uv ? delta / 12500 + 9 : delta / 5000 + 9);
++}
++
++static int mt6893_set_supply(struct regulator *reg, int old_uv,
++			     const struct dev_pm_opp_supply *s)
++{
++	int ret = regulator_set_voltage_triplet(reg, s->u_volt_min, s->u_volt,
++						s->u_volt_max);
++
++	if (!ret)
++		mt6893_settle(old_uv, s->u_volt);
++	return ret;
++}
++
++static int mt6893_opp_config_regulators(struct device *dev,
++					struct dev_pm_opp *old_opp,
++					struct dev_pm_opp *new_opp,
++					struct regulator **regs,
++					unsigned int count)
++{
++	struct panfrost_device *pfdev = dev_get_drvdata(dev);
++	struct panfrost_devfreq *pfdevfreq = &pfdev->pfdevfreq;
++	struct dev_pm_opp_supply new[2];
++	int vgpu_old, vsram_old, ret, i;
++
++	if (count != 2)
++		return -EINVAL;
++
++	if (old_opp == new_opp && pfdevfreq->mt6893_regs_enabled)
++		return 0;
++
++	ret = dev_pm_opp_get_supplies(new_opp, new);
++	if (ret)
++		return ret;
++
++	if ((int)new[1].u_volt - (int)new[0].u_volt < -100000 ||
++	    (int)new[1].u_volt - (int)new[0].u_volt > 300000) {
++		dev_err(dev, "OPP %lu: vsram %lu - vgpu %lu outside -100..+300 mV\n",
++			dev_pm_opp_get_freq(new_opp), new[1].u_volt,
++			new[0].u_volt);
++		return -EINVAL;
++	}
++
++	vgpu_old = regulator_get_voltage(regs[0]);
++	vsram_old = regulator_get_voltage(regs[1]);
++	if (vgpu_old < 0 || vsram_old < 0)
++		return vgpu_old < 0 ? vgpu_old : vsram_old;
++
++	if (new[0].u_volt >= vgpu_old) {
++		ret = mt6893_set_supply(regs[1], vsram_old, &new[1]);
++		if (!ret)
++			ret = mt6893_set_supply(regs[0], vgpu_old, &new[0]);
++	} else {
++		ret = mt6893_set_supply(regs[0], vgpu_old, &new[0]);
++		if (!ret)
++			ret = mt6893_set_supply(regs[1], vsram_old, &new[1]);
++	}
++	if (ret) {
++		dev_err(dev, "OPP %lu: set vgpu %lu / vsram %lu uV failed: %d\n",
++			dev_pm_opp_get_freq(new_opp), new[0].u_volt,
++			new[1].u_volt, ret);
++		return ret;
++	}
++
++	/*
++	 * mt6893_gpu_dt_rails_on() already holds both rails on.  Enable the
++	 * OPP core's handles too (VGPU first), so its put at remove is
++	 * balanced; it never switches a rail off under the GPU.
++	 */
++	if (!pfdevfreq->mt6893_regs_enabled) {
++		for (i = 0; i < 2; i++) {
++			ret = regulator_enable(regs[i]);
++			if (ret) {
++				while (i--)
++					regulator_disable(regs[i]);
++				return ret;
++			}
++		}
++		pfdevfreq->mt6893_regs_enabled = true;
++		dev_info(dev, "GPU DVFS: vgpu %d uV, vsram %d uV\n",
++			 regulator_get_voltage(regs[0]),
++			 regulator_get_voltage(regs[1]));
++	}
++
++	return 0;
++}
++
++static int mt6893_opp_config_clks(struct device *dev,
++				  struct opp_table *opp_table,
++				  struct dev_pm_opp *opp, void *data,
++				  bool scaling_down)
++{
++	struct panfrost_device *pfdev = dev_get_drvdata(dev);
++	unsigned long freq = dev_pm_opp_get_freq(opp);
++	unsigned long cur = panfrost_mt6893_pll_rate(pfdev);
++
++	/* mfgpll lands within a few Hz of the OPP (26 MHz * pcw / postdiv). */
++	if (cur && abs((long)cur - (long)freq) < 1000000)
++		return 0;
++
++	return panfrost_mt6893_set_rate(pfdev, freq);
++}
++
++static const char * const mt6893_opp_supplies[] = { "mali", "sram", NULL };
++static const char * const mt6893_opp_clks[] = { NULL, NULL };
++
++static bool mt6893_dvfs_wanted(struct panfrost_device *pfdev)
++{
++	struct device_node *np = pfdev->base.dev->of_node;
++
++	return of_machine_is_compatible("mediatek,mt6893") &&
++	       of_property_present(np, "mali-supply") &&
++	       of_property_present(np, "sram-supply") &&
++	       of_property_present(np, "operating-points-v2");
++}
++
++static int mt6893_opp_set_config(struct panfrost_device *pfdev)
++{
++	struct device *dev = pfdev->base.dev;
++	struct dev_pm_opp_config config = {
++		.clk_names = mt6893_opp_clks,
++		.config_clks = mt6893_opp_config_clks,
++		.regulator_names = mt6893_opp_supplies,
++		.config_regulators = mt6893_opp_config_regulators,
++	};
++	int ret;
++
++	if (!panfrost_mt6893_can_set_rate(pfdev)) {
++		dev_err(dev, "GPU DVFS needs the core_pll and core_slow clocks\n");
++		return -ENODEV;
++	}
++
++	ret = devm_pm_opp_set_config(dev, &config);
++	return ret < 0 ? ret : 0;
++}
++
+ int panfrost_devfreq_init(struct panfrost_device *pfdev)
+ {
+ 	int ret;
+@@ -140,7 +295,10 @@ int panfrost_devfreq_init(struct panfrost_device *pfdev)
+ 	if (ret)
+ 		return ret;
+ 
+-	ret = devm_pm_opp_set_regulators(dev, pfdev->comp->supply_names);
++	if (mt6893_dvfs_wanted(pfdev))
++		ret = mt6893_opp_set_config(pfdev);
++	else
++		ret = devm_pm_opp_set_regulators(dev, pfdev->comp->supply_names);
+ 	if (ret) {
+ 		/* Continue if the optional regulator is missing */
+ 		if (ret != -ENODEV) {
+diff --git a/drivers/gpu/drm/panfrost/panfrost_devfreq.h b/drivers/gpu/drm/panfrost/panfrost_devfreq.h
+index 48dbe185f..f482794c5 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_devfreq.h
++++ b/drivers/gpu/drm/panfrost/panfrost_devfreq.h
+@@ -18,6 +18,8 @@ struct panfrost_devfreq {
+ 	struct thermal_cooling_device *cooling;
+ 	struct devfreq_simple_ondemand_data gov_data;
+ 	bool opp_of_table_added;
++	/* MT6893: the OPP core's own regulator handles have been enabled */
++	bool mt6893_regs_enabled;
+ 
+ 	unsigned long current_frequency;
+ 	unsigned long fast_rate;
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
+index 94d2c0634..e7ca0e5d1 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_device.c
++++ b/drivers/gpu/drm/panfrost/panfrost_device.c
+@@ -59,11 +59,26 @@ static struct panfrost_device *chopin_pfdev;
+ static struct clk *chopin_core_pll;
+ static struct clk *chopin_core_slow;
+ 
+-static int chopin_gpu_set_rate(struct panfrost_device *pfdev, unsigned long hz)
++bool panfrost_mt6893_can_set_rate(struct panfrost_device *pfdev)
++{
++	return chopin_core_pll && chopin_core_slow && pfdev->clock;
++}
++
++/* mfgpll rate if mfg_sel runs on it, else 0 (parked or not described). */
++unsigned long panfrost_mt6893_pll_rate(struct panfrost_device *pfdev)
++{
++	if (!panfrost_mt6893_can_set_rate(pfdev) ||
++	    !clk_is_match(clk_get_parent(pfdev->clock), chopin_core_pll))
++		return 0;
++	return clk_get_rate(chopin_core_pll);
++}
++
++/* Also the OPP config_clks path of the MT6893 devfreq (panfrost_devfreq.c). */
++int panfrost_mt6893_set_rate(struct panfrost_device *pfdev, unsigned long hz)
+ {
+ 	int ret;
+ 
+-	if (!chopin_core_pll || !chopin_core_slow || !pfdev->clock)
++	if (!panfrost_mt6893_can_set_rate(pfdev))
+ 		return -ENODEV;
+ 
+ 	/* Park the GPU on 26 MHz so the PLL is free. */
+@@ -99,6 +114,12 @@ static ssize_t core_clk_rate_store(struct device *dev,
+ 	if (!chopin_pfdev)
+ 		return -ENODEV;
+ 
++	/* With GPU rails in DT (RP4 Pro) the clock may only move together with
++	 * the voltage: that is the OPP/devfreq path, never this knob. */
++	if (chopin_pfdev->pfdevfreq.devfreq ||
++	    of_property_present(dev->of_node, "mali-supply"))
++		return -EBUSY;
++
+ 	ret = kstrtoul(buf, 0, &rate);
+ 	if (ret)
+ 		return ret;
+@@ -111,7 +132,7 @@ static ssize_t core_clk_rate_store(struct device *dev,
+ 	dev_info(dev, "chopin: GPU core %lu -> %lu Hz\n",
+ 		 clk_get_rate(chopin_pfdev->clock), rate);
+ 
+-	ret = chopin_gpu_set_rate(chopin_pfdev, rate);
++	ret = panfrost_mt6893_set_rate(chopin_pfdev, rate);
+ 	if (ret)
+ 		return ret;
+ 
+@@ -355,9 +376,12 @@ static void chopin_mtcmos_on(struct panfrost_device *pfdev)
+  * buck that feeds the GPU, sram-supply = its SRAM LDO), e.g. the Retroid
+  * Pocket 4 Pro, where vgpu11 is not a GPU rail.  Order as the vendor gpufreq
+  * driver's mt_gpufreq_buck_control(): VGPU first, then VSRAM_GPU.  The
+- * voltages are whatever the regulator constraints applied (no OPP table, so
+- * no devfreq on this SoC).  The rails are left on at remove, like the MTCMOS
+- * islands, so they never drop under a powered GPU.
++ * voltages are whatever the regulator constraints applied; with an OPP
++ * table, panfrost_devfreq.c then scales both through its own regulator
++ * handles (regulator-min-microvolt must cover the boot clock's OPP, so the
++ * rails come up at a safe level before the first OPP is set).  The rails are
++ * left on at remove, like the MTCMOS islands, so they never drop under a
++ * powered GPU.
+  *
+  * Returns 1 if the rails were taken from DT, 0 if not described, or an error
+  * (-EPROBE_DEFER until the SPMI/MT6315 regulator has probed).
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.h b/drivers/gpu/drm/panfrost/panfrost_device.h
+index b084b0ae3..60b3e284d 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_device.h
++++ b/drivers/gpu/drm/panfrost/panfrost_device.h
+@@ -257,6 +257,9 @@ static inline bool panfrost_model_eq(struct panfrost_device *pfdev, s32 id)
+ int panfrost_unstable_ioctl_check(void);
+ 
+ int panfrost_device_init(struct panfrost_device *pfdev);
++bool panfrost_mt6893_can_set_rate(struct panfrost_device *pfdev);
++unsigned long panfrost_mt6893_pll_rate(struct panfrost_device *pfdev);
++int panfrost_mt6893_set_rate(struct panfrost_device *pfdev, unsigned long hz);
+ void panfrost_device_fini(struct panfrost_device *pfdev);
+ void panfrost_device_reset(struct panfrost_device *pfdev, bool enable_job_int);
+ 
+-- 
+2.56.1
+

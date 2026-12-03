@@ -1,0 +1,125 @@
+From e3bde3f4c2db42bbd1991a01f399d9d75b96b593 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 22:26:35 -0500
+Subject: [PATCH 1/6] arm64: mt6893: rp4pro: speakers are on the MT6359
+ headphone buffer
+
+Run 11 (image 11) played into a fully powered LINEOUT L path (AFE DL1 ->
+ADDA_CH34 -> DAC_3RD -> LOL, both AW87390 on with the stock Music
+profile, DMA running) and the speakers stayed silent.
+
+The stock HAL is built with MTK_AUDIO_SPEAKER_PATH = int_hp_buf and
+SPK_PATH_HP = yes (vendor etc/audio_param/AudioParamOptions.xml); the
+speaker analog gain table it uses is the HP PGA table
+(PlaybackVolAna_ParamUnitDesc.xml), and the vendor card's Ext_Speaker_Amp
+widget takes "Headphone L/R Ext Spk Amp" as inputs.  So the amps hang off
+HPL/HPR (stereo, in parallel with the jack); the "speaker_output" LOL
+entry of audio_device.xml is not used on this board.
+
+Route Spk0 IN / Spk1 IN from "Headphone L Ext Spk Amp" / "Headphone R
+Ext Spk Amp" instead of LINEOUT L.  User space now selects HP Mux = Audio
+Playback with ADDA_DL_CH1 DL1_CH1 + ADDA_DL_CH2 DL1_CH2; the jack pins
+still switch the speakers off on plug.  Which amp is left/right is not
+proven yet.  Update the machine driver comments to match.
+---
+ .../mediatek/mt6893-retroid-rp4pro-audio.dtsi | 21 ++++++++++------
+ sound/soc/mediatek/mt8192/mt6893-rp4pro.c     | 25 ++++++++++---------
+ 2 files changed, 26 insertions(+), 20 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
+index 5cb022cce..7e3deb184 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
+@@ -8,9 +8,13 @@
+  * audio_device.xml):
+  *  - AFE mt6885-afe-pcm@11210000 (mainline: the fork's mt8192 AFE driver,
+  *    "mediatek,mt6893-audio").
+- *  - MT6359 PMIC codec over MTKAIF.  Headphones on HPL/HPR, speaker path on
+- *    LINEOUT L ("speaker_output": LOL Mux = Playback, i.e. DAC_3RD fed by
+- *    MTKAIF ch3 = AFE ADDA_CH34).
++ *  - MT6359 PMIC codec over MTKAIF.  Headphones AND speakers on HPL/HPR:
++ *    the stock HAL is built with MTK_AUDIO_SPEAKER_PATH = int_hp_buf /
++ *    SPK_PATH_HP (vendor etc/audio_param/AudioParamOptions.xml), i.e. the
++ *    speaker amps take their input from the headphone buffer and the stock
++ *    speaker gain table is the HP PGA table.  The "speaker_output" (LOL Mux)
++ *    entry in audio_device.xml is unused on this board; LINEOUT L drives
++ *    nothing (run 11: LOL path fully powered, amps on, silence).
+  *  - 2x Awinic AW87390 (chip id 0x76, "pid_76") on i2c7 0x58 / 0x5a,
+  *    analog input, no reset/enable GPIO in the stock tree; tuning comes from
+  *    the vendor ACF (aw87xxx_acf.bin, project A2076), converted to
+@@ -199,15 +203,16 @@ sound: sound {
+ 		aux-devs = <&spk_amp0>, <&spk_amp1>;
+ 
+ 		/*
+-		 * Both amplifiers hang off the mono LINEOUT L (stock
+-		 * "speaker_output" enables nothing else).  Which amp is the
+-		 * left/right speaker is not known yet.
++		 * Stock int_hp_buf: the amps sit on the MT6359 headphone
++		 * buffer (HPL/HPR), in parallel with the 3.5 mm jack; the
++		 * jack pins switch "Speakers" off on plug.  Which amp is on
++		 * HPL vs HPR is not proven yet (play a left-only file).
+ 		 */
+ 		audio-routing =
+ 			"Headphones", "Headphone L",
+ 			"Headphones", "Headphone R",
+-			"Spk0 IN", "LINEOUT L",
+-			"Spk1 IN", "LINEOUT L",
++			"Spk0 IN", "Headphone L Ext Spk Amp",
++			"Spk1 IN", "Headphone R Ext Spk Amp",
+ 			"Speakers", "Spk0 OUT",
+ 			"Speakers", "Spk1 OUT";
+ 
+diff --git a/sound/soc/mediatek/mt8192/mt6893-rp4pro.c b/sound/soc/mediatek/mt8192/mt6893-rp4pro.c
+index 6b815c128..b57048ac9 100644
+--- a/sound/soc/mediatek/mt8192/mt6893-rp4pro.c
++++ b/sound/soc/mediatek/mt8192/mt6893-rp4pro.c
+@@ -5,17 +5,18 @@
+  * Everything on this board is analog behind the MT6359 PMIC codec; the AFE
+  * talks to the PMIC over MTKAIF only, no I2S amplifier is involved:
+  *
+- *   AFE DL1 -> ADDA      (MTKAIF ch1/2) -> MT6359 DACL/DACR -> HP Mux -> jack
+- *   AFE DL1 -> ADDA_CH34 (MTKAIF ch3)   -> MT6359 DAC_3RD   -> LOL Mux
+- *           -> LINEOUT L -> 2x Awinic AW87390 (i2c7 0x58/0x5a) -> speakers
++ *   AFE DL1 -> ADDA (MTKAIF ch1/2) -> MT6359 DACL/DACR -> HP Mux -> HPL/HPR
++ *     HPL/HPR -> 3.5 mm jack
++ *     HPL/HPR -> 2x Awinic AW87390 (analog in, I2C control) -> speakers
+  *
+- * The stock Android HAL selects exactly these paths ("speaker_output":
+- * DAC In Mux = Normal Path, LOL Mux = Playback; "headphone_output":
+- * HPL/HPR Mux = Audio Playback, vendor audio_device.xml).  The AW87390s are
+- * analog-input class-K amplifiers: they are only switched and tuned over
+- * I2C (aw87390 driver + ACF profile), so they hang off the card as aux
+- * devices and are powered by DAPM through the "LINEOUT L" route given in
+- * the device tree.
++ * The stock HAL is built with MTK_AUDIO_SPEAKER_PATH = int_hp_buf
++ * (SPK_PATH_HP): the speakers are fed from the headphone buffer, not from
++ * LINEOUT L ("speaker_output" in audio_device.xml is unused on this board).
++ * The AW87390s are only switched and tuned over I2C (aw87390 driver + ACF
++ * profile), so they hang off the card as aux devices and are powered by
++ * DAPM through the "Headphone L/R Ext Spk Amp" routes given in the device
++ * tree.  The ADDA_CH34 link (MTKAIF ch3 -> DAC_3RD -> LINEOUT L) is kept
++ * for completeness but drives nothing on this board.
+  *
+  * Headset detection is the MT6359 ACCDET block (mediatek,accdet).
+  *
+@@ -187,7 +188,7 @@ static struct snd_soc_dai_link rp4pro_dai_links[] = {
+ 	},
+ 	/* Back ends */
+ 	{
+-		/* MTKAIF ch1/2 -> MT6359 AIF1 -> DACL/DACR -> headphones */
++		/* MTKAIF ch1/2 -> AIF1 -> DACL/DACR -> HPL/HPR (jack + amps) */
+ 		.name = "ADDA_BE",
+ 		.no_pcm = 1,
+ 		.playback_only = 1,
+@@ -197,7 +198,7 @@ static struct snd_soc_dai_link rp4pro_dai_links[] = {
+ 		SND_SOC_DAILINK_REG(adda),
+ 	},
+ 	{
+-		/* MTKAIF ch3/4 -> MT6359 AIF2 -> DAC_3RD -> LINEOUT L -> amps */
++		/* MTKAIF ch3/4 -> AIF2 -> DAC_3RD -> LINEOUT L (unused) */
+ 		.name = "ADDA_CH34_BE",
+ 		.no_pcm = 1,
+ 		.playback_only = 1,
+-- 
+2.56.1
+

@@ -818,3 +818,83 @@ Stop rules: hang during the /init modprobe (no new ACM output, panel frozen) -> 
 put `noaudio` on the SD (/mnt/sd/rp4pro/noaudio) or flash 10; read pstore. Oops in AFE/codec ->
 capture dmesg, `rmmod mt6893-rp4pro`, report. Never raise gain while a tone is not audible
 "because it might be off": find the routing fault first (status/hw_ptr, aud_afe, i2c 0x07).
+
+## Run 12 plan: boot-rp4pro-12.img (kernel 67ebb1be5, cmdline marker rp4pro=firstboot12)
+
+Image: /Volumes/rp4build/out-rp4pro/boot-rp4pro-12.img, 20779008 bytes, sha256
+3d8d6ea921ba91b54f17ea1c98ec94f31d71905b3a5d1a85c9bb27a135d00b5f. Release
+7.3.4-rp4pro-g67ebb1be5866. Same config and embedded tree as 11 (rp4pro_defconfig +
+rp4pro_drm_gpu_audio.config, rp4pro-drm-gpu-audio-board.dtb) plus:
+- e3bde3f4c audio 0004 (rp4pro-audio-hp 0c8cd7016): Spk0/Spk1 IN from "Headphone L/R Ext Spk
+  Amp"; LOL no longer feeds the amps.
+- 99e31a895, be4b09762 GPU DVFS (rp4pro-gpu-dvfs 2022b654a, dec7950dc; gpu-bringup.md section 7):
+  11 OPPs 350-836 MHz, simple_ondemand, 7_vbuck1 600-750 mV, gpu0/gpu1 zones (fan 50/60/70,
+  passive 85 -> mali devfreq, hot 95, crit 110).
+- d07513c46 touch 0005 (rp4pro-touch 9b783d787; touch.md section 9): vtp boot-on + always-on,
+  i2c0 pins GPIO204/205 func 1 pull-up, EINT21 pull-up.
+- 57d3646a4 marker firstboot12; 67ebb1be5 CONFIG_INPUT_UINPUT=y (built in; virtual gamepad
+  input for unattended tests).
+All four cherry-picks applied clean. Embedded tree checked: audio-routing "Spk0 IN", "Headphone L
+Ext Spk Amp", "Spk1 IN", "Headphone R Ext Spk Amp"; opp-table-gpu 350..836 (836 = 750/750 mV);
+7_vbuck1 min 600000 max 750000; mali operating-points-v2 + #cooling-cells; gpu0/gpu1-thermal;
+vtp boot-on/always-on; i2c0 pinctrl-0 = i2c0-pins (0xcc01 0xcd01 bias-pull-up; the only other
+nodes muxing 204/205 are the unreferenced xmusb350 states); EINT21 bias-pull-up.
+Header vs stock: only kernel_size, ramdisk_size, id differ; dtb section IDENTICAL; gzip FLG 0.
+Modules (same 17 as 11) vermagic 7.3.4-rp4pro-g67ebb1be5866; `depmod -e` empty; embedded cpio ==
+initramfs-12.cpio. Script build12.sh (= build11.sh; overrides INITRAMFS_SOURCE in the O= .config,
+since the fragment pins initramfs-11.cpio). /init, netroot and firmware unchanged from 11.
+Mixer: the initramfs has no amixer, so /init sets no mixer state; the rootfs does it
+(handoff-rootfs.md queue note, rp4-mixer-default oneshot). Until v5: set it by hand (step 2).
+
+Risks: DVFS is new (clock switch per OPP, /2 postdiv at 755+, no PTPOD) -> GPU job timeouts or a
+hang at a high step; fallback pin max_freq 350000000 (= image 11 GPU). vtp always-on changes the
+MT6360 boot state only. Fallback image = 11 (or 11 for GPU/touch, 12 for audio).
+
+Test (ACM shell first, then Debian):
+1. Boot + regressions: `grep -o firstboot12 /proc/cmdline; uname -r; grep -E "gpu:|audio:"
+   /tmp/firstboot.txt` (card up as in 11). `ls -l /dev/uinput` (char 10,223; uinput is built
+   in). Run 10/11 checks: DRM card1 + panfrost card0, panel/backlight, gamepad 5 s dump, `fan-status`,
+   `batt` (i2c numbering unchanged? vtp is MT6360 too), SD mount, usbnet + netroot, kiosk
+   (sway gles2, RetroArch), `cat /sys/kernel/debug/devices_deferred` empty.
+2. Audio auto-routing (Debian, alsa-utils side-loaded as run 11; jack UNPLUGGED). Without any
+   LOL setting, only the HP path:
+   ```
+   amixer -c rp4pro cset name='Headset Volume' 18,18      # 18 = QUIETEST (-10 dB)
+   amixer -c rp4pro cset name='ADDA_DL_CH1 DL1_CH1' 1
+   amixer -c rp4pro cset name='ADDA_DL_CH2 DL1_CH2' 1
+   amixer -c rp4pro cset name='DAC In Mux' 'Normal Path'
+   amixer -c rp4pro cset name='HP Mux' 'Audio Playback'
+   amixer -c rp4pro cset name='Speakers Switch' on
+   amixer -c rp4pro cget name='LOL Mux'                   # expect Open; leave it
+   ```
+   or `IMG11=0 W=/tmp tools/audio-diag.sh hp`. Pass: stereo tone from both speakers, -left.wav on
+   the left only, -right.wav right only; `i2cget -y -f 7 0x58 0x01` / `0x5a 0x01` -> 0x07 while
+   playing and the amps off (DAPM) when idle (`grep -l ": On" /sys/kernel/debug/asoc/rp4pro/*/dapm/*`
+   shows Spk0/Spk1 only during playback). Then plug the jack: speakers go silent, headphones play
+   after `Headphones Switch` on; unplug: speakers back. RetroArch alsa (run 11 step 7) with this state.
+3. GPU devfreq (gpu-bringup.md section 7, full recipe there):
+   `dmesg | grep -iE "panfrost|GPU DVFS|GPU rails|OPP|devfreq"` -> "GPU DVFS: vgpu 600000 uV, vsram
+   750000 uV", no "OPP not supported". D=/sys/class/devfreq/13000000.mali:
+   available_frequencies = 11 rates, governor simple_ondemand, cur_freq 350000000 idle.
+   Start the section 7 logger (f, gpu0/gpu1 temp, devfreq cdev, fan state, 7_vbuck1 uV) in a second
+   shell. Per step ascending (pin: write max first going up, min first going down; going up
+   max=min=F): check cur_freq, mfgpll clk_rate, vgpu = table row; `glmark2-es2-drm --off-screen`
+   score (or `kmscube` 60 s if glmark2 is missing; Mesa env from /opt/mesa-g77/env.sh), then a
+   10 min terrain soak; stop at the first "job timeout|mmu fault|gpu fault|panfrost reset".
+   Then SUSTAINED SOAK AT 836: 30 min of glmark2 terrain --run-forever or a heavy RetroArch GLES
+   core (flycast/ppsspp/mupen64plus); log max gpu0/gpu1 temp, fan state, whether the 85 C passive trip
+   engages (cdev > 0, cur_freq drops) and that 95 C is never reached. Release (min 350, max 836) and
+   check trans_stat moves both ways under a game and idles at 350.
+   Record per step: score, vgpu uV, mfgpll rate, max temps, fan state.
+4. Touch (touch.md section 9 "Expected"): boot log vtp enabled 2.8 V and no disable later;
+   before modprobe `i2cdetect -y -r 0 0x1a 0x1a` (may NACK: chip in reset until the driver);
+   `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" and an input "Hynitron cst3xx
+   Touchscreen"; after it `i2cdetect -y -r 0` shows 1a (UU if bound). `evtest` on it: slots,
+   X 0..749, Y 0..1333, IRQ count rising in /proc/interrupts; orientation check (touch.md section 5
+   step 5). Still -6: run the touch.md section 9 diagnostic (valid now, vtp stays on) and report.
+5. uinput: `ls -l /dev/uinput`; main-session virtual-pad injection test (python3-evdev UInput in
+   Debian) shows a new event device and RetroArch reacts.
+
+Stop rules: GPU fault/hang at a step -> pin max_freq one step lower (or 350000000), note the step,
+next image raises that row +12.5 mV; hard hang -> power off, flash 11. Audio: never raise gain
+(lower index) while a tone is inaudible; find the routing fault first. Touch: no manual i2c writes.
