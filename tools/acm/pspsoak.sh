@@ -19,7 +19,7 @@ sleep 20
 # PPSSPP renames RetroArch's main thread to "Main", so match on the command line, not the name.
 K=$(pgrep -of 'log-file=/run/rp4-retroarch.log'); P=$(pgrep -nf 'log-file=/run/ra-psp.log')
 echo "kiosk pid $K psp pid $P" >> $L
-swaymsg "[pid=$K] move scratchpad" >/dev/null
+swaymsg "[pid=$K] move to workspace 9" >/dev/null; swaymsg workspace 1 >/dev/null
 swaymsg "[pid=$P] focus" >/dev/null; swaymsg "[pid=$P] fullscreen enable" >/dev/null
 python3 /usr/local/bin/rp4-keys.py enter sleep:4000 enter sleep:4000 enter sleep:3000 x sleep:3000 enter sleep:12000 x sleep:2000 enter
 end=$(( $(date +%s) + ${1:-600} ))
