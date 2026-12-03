@@ -1,7 +1,7 @@
 From 6ede1bc456215968e954328df9952437b0f6bc12 Mon Sep 17 00:00:00 2001
 From: skiretic <110794507+skiretic@users.noreply.github.com>
 Date: Wed, 2 Dec 2026 20:36:18 -0500
-Subject: [PATCH 3/3] arm64: dts: mt6893: rp4pro: Hynitron touchscreen on i2c0
+Subject: [PATCH 3/4] arm64: dts: mt6893: rp4pro: Hynitron touchscreen on i2c0
 
 Enable i2c0 (400 kHz as stock) with the Hynitron CST3xx controller at
 0x1a: EINT21 falling edge, reset GPIO20 active low, supply MT6360 LDO2

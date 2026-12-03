@@ -123,3 +123,55 @@ OrbStack VM debian, gcc 14.2.0, `make O=/Volumes/rp4build/out-touch rp4pro_defco
 exit 0, hynitron_cstxxx.o has no W=1 warnings, and the decompiled dtb has `touchscreen@1a` under i2c0
 as intended. dtc warnings in the log are pre-existing (gic/audio, dts lines 231-243).
 dt_binding_check was NOT run (no dtschema in the VM); YAML syntax only.
+
+## 8. Run 9 analysis + fix
+
+Run 9 (image 9, hynitron_cstxxx =m): i2c-0 = 11015000.i2c, client 0-001a present; boot log
+"vtp: Bringing 1800000uV into 2800000-2800000uV" at 0.88 s; `modprobe hynitron_cstxxx` ->
+"cst3xx_bootloader_enter unable to enter bootloader mode", no input device.
+
+| ID | Tag | Finding | Source |
+|----|-----|---------|--------|
+| R1 | OBS | Stock probe sets vtouch to 2.8 V itself: regulator_get "vtouch", regulator_set_voltage(2800000, 2800000), regulator_enable. So 2.8 V is right; the 1.8 V seen at boot is what LK/the LDO default leaves, the regulator core raising it at boot is correct | Image 0xb6f640-0xb6f690 (movk 0x2a:0xb980 = 2800000) |
+| R2 | OBS | Stock reset: GPIO20 out high, out low, mdelay x20 (20 ms), out high, mdelay x60 (60 ms), then hyn_firmware_info. Mainline hyn_reset_proc(60) is the same timing | Image 0xb6f74c-0xb6f95c |
+| R3 | OBS | Stock calls the bootloader detect (0xb74008) ONLY when hyn_firmware_info fails ("hyn_firmware_info failed,start check boot."). Stock dmesg has "hyn_firmware_info success" and no bootloader line: stock never enters the bootloader on this board | Image 0xb6f958-0xb6f998; dmesg.txt:5528-5560 |
+| R4 | OBS | Stock bootloader detect: reset with 7..16 ms delay (10 tries), write A0 01 AA, 2 ms, read A0 02; expects 0xAC only when the config field at +406 == 0x12c, else 0x55. Mainline: 5 tries, 0xAC only | Image 0xb741a8-0xb74278 |
+| R5 | DER | Mainline probe order is the cause: it runs the bootloader handshake first and fails probe if it does not answer 0xAC, before ever reading the firmware info that stock reads successfully (check code 0xcaca000f, fw 0x1000003, both accepted by mainline firmware_info) | R3, R4, T6 |
+| R6 | UNK | Why the handshake failed (NACK in the bootloader window vs a 0x55 answer vs something else). The old code dropped the I2C error; the fix logs "last err %d, val 0x%02x" if the fallback path runs | - |
+| R7 | UNK | Whether the chip answers at all on mainline i2c-0 (bus/pins/power). The diagnostic below settles it before the next image |
+
+Fix (rp4pro-touch 491ab0124, kernel/touch/0004): probe does reset (20 ms + 60 ms) ->
+firmware_info first (as stock); only if that fails: bootloader_enter (accepts 0xAC or 0x55,
+logs last error/value) -> firmware_info again. Logs "cst3xx firmware version 0x%08x"
+(expect 0x01000003). init_input after the chip check. 0001-0003 unchanged (regenerated).
+DT unchanged (vdd 2.8 V, reset active-low, EINT21 falling are all as stock).
+Build: `Image.gz modules` + both rp4pro dtbs, W=1, exit 0, no hynitron warnings
+(log /Volumes/rp4build/out-touch/build-run9fix.log).
+
+### Read-only diagnostic (run on image 9 before image 10; no writes to the chip)
+
+The chip registers are 16-bit (sent low byte first: 0xD000 -> `0xd0 0x00`), so i2cget cannot
+address them; use i2ctransfer (rootfs i2c-tools, or busybox if it has i2ctransfer).
+Run after the failed modprobe (driver not bound, so no -f is needed):
+
+    ls /sys/bus/i2c/devices/0-001a/driver 2>&1          # expect: No such file (unbound)
+    for r in /sys/class/regulator/regulator.*; do [ "$(cat $r/name)" = vtp ] && echo $r $(cat $r/state) $(cat $r/microvolts); done
+                                                        # expect: enabled 2800000
+    mount -t debugfs none /sys/kernel/debug 2>/dev/null
+    grep -E 'gpio-(20|21) ' /sys/kernel/debug/gpio      # 20 out hi (reset released), 21 in
+    i2ctransfer -y 0 r1@0x1a                            # pure read: ACK test
+    i2ctransfer -y 0 w2@0x1a 0xd0 0x00 r7               # pointer + read of touch frame head
+    i2ctransfer -y 0 w2@0x1a 0xd0 0x00 r7               # again, while touching the screen
+
+Read:
+- r1 fails (Remote I/O error / No such device or address): chip not answering -> not the probe
+  order; check vtp state, GPIO20 level, i2c0 pinmux GPIO204/205 (debugfs pinctrl), and say so
+  before image 10.
+- r1 ACKs: the firmware is running; patch 0004 is expected to probe. A frame with byte 6 = 0xab
+  (touching) confirms the report path; untouched it may be junk or the previous frame
+  (no ack 0xD0 0x00 0xAB is sent by the recipe, that is a write).
+- The ID registers (0xD1FC/0xD204/0xD208) need the D1 01 mode command (a write): left to the driver.
+
+Expected dmesg with image 10 (modprobe): "cst3xx firmware version 0x01000003", no
+"checking bootloader" line, input device "Hynitron cst3xx Touchscreen"; then section 5 steps 3-6.
+If "firmware info failed (...)" appears, report the error code and the bootloader line after it.

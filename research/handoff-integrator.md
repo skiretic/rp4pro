@@ -180,3 +180,11 @@ secure GCE). They apply cleanly on rp4pro-boot 26d903274 (merge-tree check, no c
 Build as 8a: rp4pro_defconfig rp4pro_drm.config (MT6893_EMBEDDED_DTB_RP4PRO_DRM); bump the marker.
 Only the DRM tree changes; 8b/8c/9 trees are untouched. Check the embedded dtb has aliases ovl0/ovl3/..
 and gce_mbox_sec disabled. What to look for: research/display-bringup.md section 8 (end).
+
+Queue note (touch agent, 2026-12-02): run 9 touch fix. Apply rp4pro-touch 491ab0124
+(kernel/touch/0004-Input-hynitron_cstxxx-read-firmware-info-first-bootl.patch) on top of the
+image 9 tree (0001-0003 are already in 26d903274; driver-only change, no DT/config change).
+Probe now reads firmware info first and enters the bootloader only as a fallback (stock order).
+Keep touch =m for the next image. Before building, the main session should run the read-only
+diagnostic in research/touch.md section 8 on image 9. Look for: "cst3xx firmware version
+0x01000003" after modprobe and an input device "Hynitron cst3xx Touchscreen".
