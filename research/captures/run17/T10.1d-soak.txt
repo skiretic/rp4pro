@@ -1,0 +1,10 @@
+systemctl stop psp101d; cat /root/pspsoak.log; tail -20 /run/ra-psp.stderr | cut -c1-150
+[?2004lstart Mon Apr 13 19:41:51 UTC 2026 l2_slow_pwr=N legacy=N ptw_uncached=N rpm=auto
+kiosk pid 717 psp pid 866
+19:42:44 maxT=48247 pwm=77 gpu=350000000 faults=0 ra=2 psp=1
+19:43:14 maxT=48632 pwm=77 gpu=350000000 faults=0 ra=2 psp=1
+19:43:44 maxT=47846 pwm=0 gpu=350000000 faults=0 ra=2 psp=1
+19:44:14 maxT=47476 pwm=0 gpu=836000000 faults=120 ra=2 psp=1
+19:44:44 maxT=46844 pwm=0 gpu=836000000 faults=301 ra=2 psp=1
+19:45:14 maxT=47384 pwm=0 gpu=836000000 faults=484 ra=2 psp=1
+[?2004hroot@rp4pro:~# 
