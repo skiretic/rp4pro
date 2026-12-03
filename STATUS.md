@@ -22,8 +22,11 @@
   on workspace 9), acmklog.py live kernel log over `usbnet ecmlog`.
 
 ## Open
-- Gamepad: owner reports left/right reversed on the stick in GTA VCS (PSP). Kernel left stick is correct (right =
-  +ABS_X up to 1283/1400), so look at PPSSPP/RetroArch mapping. Right stick not yet checked (test was ambiguous).
+- Gamepad: left stick X is reversed at the driver (timeline capture: left = +1323, right = -1184, up = -1276 OK).
+  Live workaround on the device only (RetroArch autoconfig l_x +0/-0 swapped; owner confirmed MK64 steering good).
+  Proper fix: driver invert_x (default on) in the next image; do NOT also swap the autoconfig. Right stick unchecked.
+- Audio top step: stock max (rung 26) makes the speakers vibrate; owner settled on rung 20 (Headset Volume 11).
+  Cap the ladder at rung 20 in rp4-volkeys. N64 (MK64) does not hold 60 fps at the 350 MHz GPU cap.
 - Audio (owner ask 2026-12-03): volume curve so the lowest step is muted and the top step is loud but below speaker
   distortion (set a dB cap on the amp/codec path); add a mixer (PipeWire, as ROCKNIX) so a second RetroArch can play
   sound (test PSP instance got "Failed to initialize audio driver" while the kiosk RetroArch was running).
