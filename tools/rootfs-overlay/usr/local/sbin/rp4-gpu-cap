@@ -3,6 +3,7 @@
 # Started by rp4-gpu-cap.service (udev 64-rp4-gpu.rules) when 13000000.mali appears,
 # i.e. at coldplug when panfrost was loaded in the initramfs, or later on modprobe.
 # If min_freq is above the cap it is lowered first (min <= max keeps the window as asked).
+# GPU_MAX_FREQ=0 = no cap: max_freq = highest OPP, min_freq = lowest OPP.
 CONF=/etc/rp4pro/gpu.conf
 D=/sys/class/devfreq/13000000.mali
 GPU_MAX_FREQ=350000000
@@ -16,19 +17,36 @@ until [ -w $D/max_freq ]; do
 	i=$((i + 1)); [ $i -ge 20 ] && { log "$D not present"; exit 0; }
 	sleep 0.5
 done
+# write a devfreq limit; the QoS request is only live right after registration: retry a few times
+setf() {
+	i=0
+	until echo "$2" > $D/$1 2>/dev/null; do
+		i=$((i + 1)); [ $i -ge 10 ] && { log "writing $1 $2 failed"; return 1; }
+		sleep 0.5
+	done
+}
 if [ "$GPU_MAX_FREQ" = 0 ]; then
-	# 0 = devfreq's "no limit"
-	echo 0 > $D/max_freq 2>/dev/null
-	log "no cap (GPU_MAX_FREQ=0): max_freq $(cat $D/max_freq)"
+	# 0 = no cap: the full OPP table again (max = highest OPP, min = lowest OPP),
+	# also undoing an earlier cap set at runtime
+	lo=; hi=
+	for f in $(cat $D/available_frequencies 2>/dev/null); do
+		case "$f" in ''|*[!0-9]*) continue ;; esac
+		{ [ -z "$lo" ] || [ "$f" -lt "$lo" ]; } && lo=$f
+		{ [ -z "$hi" ] || [ "$f" -gt "$hi" ]; } && hi=$f
+	done
+	if [ -z "$hi" ]; then
+		# no OPP list: devfreq's own "no limit" values
+		log "no available_frequencies, writing 0 (no limit)"
+		lo=0; hi=0
+	fi
+	# raise max first so min <= max holds at every step
+	setf max_freq "$hi"
+	setf min_freq "$lo"
+	log "no cap (GPU_MAX_FREQ=0): max_freq $(cat $D/max_freq), min_freq $(cat $D/min_freq) (OPPs $lo..$hi), cur_freq $(cat $D/cur_freq)"
 	exit 0
 fi
 min=$(cat $D/min_freq 2>/dev/null)
-[ -n "$min" ] && [ "$min" -gt "$GPU_MAX_FREQ" ] && echo "$GPU_MAX_FREQ" > $D/min_freq 2>/dev/null
-# the QoS request is only live right after registration: retry a few times
-i=0
-until echo "$GPU_MAX_FREQ" > $D/max_freq 2>/dev/null; do
-	i=$((i + 1)); [ $i -ge 10 ] && { log "writing max_freq $GPU_MAX_FREQ failed"; exit 0; }
-	sleep 0.5
-done
+[ -n "$min" ] && [ "$min" -gt "$GPU_MAX_FREQ" ] && setf min_freq "$GPU_MAX_FREQ"
+setf max_freq "$GPU_MAX_FREQ" || exit 0
 log "max_freq $(cat $D/max_freq) (asked $GPU_MAX_FREQ), min_freq $(cat $D/min_freq), cur_freq $(cat $D/cur_freq)"
 exit 0

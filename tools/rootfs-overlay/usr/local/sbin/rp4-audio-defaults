@@ -6,6 +6,10 @@
 # 0..65535, driver default 63311 = -0.3 dB): start at 8000 (about -18 dB); 18 alone was too
 # loud (run 12). Needs kernel image 13+ for the value to survive stream starts (older kernels
 # reset it to 63311 per stream). rp4-volkeys steps both (see there).
+# 'Speakers Switch' follows the jack (research/audio.md s8, misc-hw.md MH15): the ACCDET jack
+# (image 18+, kcontrol 'Headphones Jack') already turned the Speakers pin off at boot when a
+# headset is plugged, so it is only forced on when the jack reads unplugged or is absent; it is
+# re-asserted after the asound.state restore, which could carry an old value.
 CARD=rp4pro
 STATE=/var/lib/alsa/asound.state
 i=0
@@ -21,10 +25,23 @@ set_ctl 'ADDA_DL_CH1 DL1_CH1' 1
 set_ctl 'ADDA_DL_CH2 DL1_CH2' 1
 set_ctl 'DAC In Mux' 'Normal Path'
 set_ctl 'HP Mux' 'Audio Playback'
-set_ctl 'Speakers Switch' on
+# on / off / empty (no jack control)
+jack() {
+	amixer -c $CARD cget name='Headphones Jack' 2>/dev/null | sed -n 's/^ *: values=//p' | tail -1
+}
+speakers() {
+	if [ "$(jack)" = on ]; then
+		set_ctl 'Speakers Switch' off
+		echo "rp4-audio-defaults: headphones plugged, speakers off"
+	else
+		set_ctl 'Speakers Switch' on
+	fi
+}
+speakers
 set_ctl 'ADDA_DL_GAIN' 8000
 if [ -s "$STATE" ]; then
 	alsactl -f "$STATE" restore $CARD || echo "rp4-audio-defaults: restore from $STATE incomplete"
+	speakers
 fi
 echo "rp4-audio-defaults: Headset Volume $(amixer -c $CARD cget name='Headset Volume' | grep -o 'values=.*' | tail -1)," \
 	"ADDA_DL_GAIN $(amixer -c $CARD cget name='ADDA_DL_GAIN' | grep -o 'values=.*' | tail -1)"
