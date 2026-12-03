@@ -73,3 +73,5 @@ Newest last. Record anything that changes device state.
 - Run 2: mainline kernel BOOTED to busybox init; USB ACM console enumerated; screen shows only logo; ACM shell respawn bug blocks commands (M4-M5). Agent reports in: research/linux-paths.md + stock-kernel-4.19.191.config, battery search.
 - Correction: run 2 screen shows fbcon kernel log + busybox prompt (owner photo, screen-run2.jpg); earlier "logo only" was a misread of a mid-message report.
 - Image 3 built (agent): getty on ttyGS0, rp4-diag -> pmsg, LK overlay clear; sha256 66fb1935...
+- 19:21 mtkclient w boot_a image3 via BROM: USB dropped at 0x800000/0x1129800 -> boot_a PARTIAL (image3 head + image2 tail). Retrying.
+- 19:22 Retry OK: mtkclient wrote boot-rp4pro-3.img (0x1129800 bytes) to boot_a. Note: fastboot key combo unknown (Vol-Down+Pwr, Vol-Up+Pwr both just boot); BROM (both vol) works as fallback.
