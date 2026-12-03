@@ -1,0 +1,3 @@
+# Mali-G77 devfreq device appears (panfrost probe; at coldplug when the initramfs loaded it)
+# -> apply GPU_MAX_FREQ from /etc/rp4pro/gpu.conf (rp4-gpu-cap.service).
+ACTION=="add", SUBSYSTEM=="devfreq", KERNEL=="13000000.mali", TAG+="systemd", ENV{SYSTEMD_WANTS}+="rp4-gpu-cap.service"

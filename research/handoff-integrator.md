@@ -584,3 +584,27 @@ aliases; wifi-fw SHA256SUMS ok; Image cmdline has ramoops.mem_address=0x20000000
 rp4pro=firstboot18; built dtb has rp4pro-ramoops@200000000 (1 MiB, no-map).
 Pair with rootfs v9 (handoff-rootfs.md). Test list: research/test-18-v9.md (A: pstore marker on the new region,
 B: Wi-Fi/BT/country/5 GHz/networkd/touch). Fallback 17 (+v8), 16d, 14.
+
+### Image 19 (queue note 2026-12-03; built, NOT flashed, nothing pushed)
+Branch rp4pro-boot19 (worktree /Volumes/rp4build/wt-boot19) = rp4pro-boot18 8730b00ab + clean cherry-picks of
+rp4pro-gpu18 0012-0016 (a27340073 fault audit, f6df55161 hard-stop before AS disable, 0ae50ad7a l2_pwr_max_mhz,
+96b22be12 mmu_kbase_flush/memattr_impl, 7cdcf8bf6 dvfs_log; defaults as 17g: fault_audit=8, fault_stop_first=1,
+l2_pwr_max_mhz=0, mmu_kbase_flush=0, memattr_impl=0, dvfs_log=200) + rp4pro-wifi19 (5856f352c country read-back /
+ignore cfg80211 hints, 3fbdb9d81 DBGLOG backend) + e676afe66 marker firstboot19. Series: kernel/rp4pro-boot/patches-run19
+(0001-0008). Nothing else in the kernel; config identical to 18 except cmdline marker + INITRAMFS_SOURCE; built dtb
+byte-identical to 18's.
+Build: `orb -m debian bash -c /Volumes/rp4build/out-rp4pro/build19.sh` (fresh obj-19; copy kernel/rp4pro-boot/build19.sh;
+adds checks: panfrost parms of 0012-0016 present, RP4-REG strings in wlan .ko), pack:
+`cd /Volumes/rp4build/out-rp4pro && orb -m debian bash -c './pack16.sh 19 obj-19 initramfs-19.cpio'`.
+Image: `/Volumes/rp4build/out-rp4pro/boot-rp4pro-19.img` sha256 658a48ac40ef0bf9401e7086ef43b9c7a02194f34b8ab57bd07f44c53ec0c8bc
+(27275264 B, rel 7.3.4-rp4pro-ge676afe66d59).
+initramfs: /init = kernel/rp4pro-boot/initramfs/init.v5 (= v4 + heartbeat "rp4pro-init: hb N" to /dev/pmsg0 only, so it no
+longer scrolls on the panel with loglevel=8; pstore summary shows the last 3 hb lines of the previous boot's
+pmsg-ramoops-0; VARIANT=19, "init v5" marks; everything else unchanged), /bin/usbnet = usbnet.v17, /bin/rp4-pstore-check =
+repo (copy initramfs-src/rp4-pstore-check.19). Same 28 modules + 12 firmware files (vendor blobs, not in git) as 18.
+Checks: compare_hdr vs dumps/fw167/boot_a.bin: only kernel_size, ramdisk_size, id differ; dtb section IDENTICAL; gzip FLG
+0x00. Embedded cpio = initramfs-19.cpio = packed ramdisk; /init, /bin/usbnet, /bin/rp4-pstore-check byte-identical to the
+repo sources (busybox sh -n ok); depmod -e clean; all 28 vermagic ge676afe66d59; 7 Wi-Fi/BT modules, no aliases;
+wifi-fw SHA256SUMS ok; Image cmdline rp4pro=firstboot19, ramoops.mem_address=0x200000000, pstore.compress=none; dtb has
+rp4pro-ramoops@200000000. Build warnings: only the pre-existing panfrost_device.c regulator_enable unused-result ones.
+Pair with rootfs v10 (handoff-rootfs.md). Tests: research/test-19-v10.md. Fallback 18 (+v9), 17, 14.

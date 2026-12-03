@@ -1,0 +1,34 @@
+#!/bin/sh
+# rp4-gpu-cap: apply GPU_MAX_FREQ from /etc/rp4pro/gpu.conf to the Mali devfreq device.
+# Started by rp4-gpu-cap.service (udev 64-rp4-gpu.rules) when 13000000.mali appears,
+# i.e. at coldplug when panfrost was loaded in the initramfs, or later on modprobe.
+# If min_freq is above the cap it is lowered first (min <= max keeps the window as asked).
+CONF=/etc/rp4pro/gpu.conf
+D=/sys/class/devfreq/13000000.mali
+GPU_MAX_FREQ=350000000
+[ -r $CONF ] && . $CONF
+log() { echo "rp4-gpu-cap: $*"; echo "rp4-gpu-cap: $*" > /dev/kmsg 2>/dev/null; }
+case "$GPU_MAX_FREQ" in
+''|*[!0-9]*) log "GPU_MAX_FREQ '$GPU_MAX_FREQ' is not a number, leaving devfreq alone"; exit 0 ;;
+esac
+i=0
+until [ -w $D/max_freq ]; do
+	i=$((i + 1)); [ $i -ge 20 ] && { log "$D not present"; exit 0; }
+	sleep 0.5
+done
+if [ "$GPU_MAX_FREQ" = 0 ]; then
+	# 0 = devfreq's "no limit"
+	echo 0 > $D/max_freq 2>/dev/null
+	log "no cap (GPU_MAX_FREQ=0): max_freq $(cat $D/max_freq)"
+	exit 0
+fi
+min=$(cat $D/min_freq 2>/dev/null)
+[ -n "$min" ] && [ "$min" -gt "$GPU_MAX_FREQ" ] && echo "$GPU_MAX_FREQ" > $D/min_freq 2>/dev/null
+# the QoS request is only live right after registration: retry a few times
+i=0
+until echo "$GPU_MAX_FREQ" > $D/max_freq 2>/dev/null; do
+	i=$((i + 1)); [ $i -ge 10 ] && { log "writing max_freq $GPU_MAX_FREQ failed"; exit 0; }
+	sleep 0.5
+done
+log "max_freq $(cat $D/max_freq) (asked $GPU_MAX_FREQ), min_freq $(cat $D/min_freq), cur_freq $(cat $D/cur_freq)"
+exit 0

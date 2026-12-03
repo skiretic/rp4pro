@@ -1,0 +1,139 @@
+From 5856f352c8f4d2772fee3f2aeb4a9a236b3096e4 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 15:58:24 -0500
+Subject: [PATCH 6/8] wlan: gen4m: rp4pro: true country read-back, no rtnl
+ self-deadlock on cfg80211 hints
+
+The RP4 soc3_0 firmware does not report TAG_CAP_SINGLE_SKU (stock
+Android dmesg runs rlmDomainGetDomainInfo, the legacy path), so the
+driver keeps its country in rWifiVar.u2CountryCode and the legacy
+domain table.  /proc/net/wlan/country read g_mtk_regd_control.alpha2,
+which only the single-SKU path updates, so it showed "00" (12336)
+whatever wifi.cfg or a proc write had set.  Report u2CountryCode there
+when single SKU is off (same 'U' | 'S' << 8 encoding) plus a mode line.
+
+mtk_reg_notify() -> mtk_apply_custom_regulatory() ->
+wiphy_apply_custom_regulatory() takes rtnl, but cfg80211 calls the
+notifier with rtnl held (reg_todo, wiphy_register): `iw reg set` or
+wpa_supplicant country= would self-deadlock rtnl once regulatory.db
+loads.  Ignore hints that come from cfg80211 (alpha2 set; the
+driver's own requests are zeroed) except CORE, which was already
+ignored for the custom-regulatory wiphy.
+
+Log the country applied from wifi.cfg and from the OID (RP4-REG:).
+---
+ .../wlan_drv_gen4m/common/wlan_lib.c          |  6 ++++++
+ .../wlan_drv_gen4m/common/wlan_oid.c          |  2 ++
+ .../wlan_drv_gen4m/os/linux/gl_cfg80211.c     | 19 +++++++++++++++++
+ .../wlan_drv_gen4m/os/linux/gl_proc.c         | 21 +++++++++++++++++++
+ 4 files changed, 48 insertions(+)
+
+diff --git a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/common/wlan_lib.c b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/common/wlan_lib.c
+index 1ae716d66..256af8fc5 100644
+--- a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/common/wlan_lib.c
++++ b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/common/wlan_lib.c
+@@ -8622,6 +8622,9 @@ void wlanCfgSetCountryCode(IN struct ADAPTER *prAdapter)
+ 
+ 		DBGLOG(INIT, TRACE, "u2CountryCode=0x%04x\n",
+ 		       prAdapter->rWifiVar.u2CountryCode);
++		pr_info("RP4-REG: wifi.cfg Country %c%c (%s)\n",
++			aucValue[0], aucValue[1], regd_is_single_sku_en() ?
++			"single SKU local DB" : "legacy domain table");
+ 
+ 		if (regd_is_single_sku_en()) {
+ 			rlmDomainOidSetCountry(prAdapter, aucValue, 2);
+@@ -8636,6 +8639,9 @@ void wlanCfgSetCountryCode(IN struct ADAPTER *prAdapter)
+ 		 * current country domain
+ 		 */
+ 		wlanUpdateChannelTable(prAdapter->prGlueInfo);
++	} else {
++		pr_info("RP4-REG: no Country in wifi.cfg, u2CountryCode 0x%04x\n",
++			prAdapter->rWifiVar.u2CountryCode);
+ 	}
+ }
+ 
+diff --git a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/common/wlan_oid.c b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/common/wlan_oid.c
+index 04a614af1..d87b2dbe6 100644
+--- a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/common/wlan_oid.c
++++ b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/common/wlan_oid.c
+@@ -12248,6 +12248,8 @@ wlanoidSetCountryCode(IN struct ADAPTER *prAdapter,
+ 
+ 	prAdapter->rWifiVar.u2CountryCode =
+ 		(((uint16_t) pucCountry[0]) << 8) | ((uint16_t) pucCountry[1]);
++	pr_info("RP4-REG: set country %c%c (legacy domain table)\n",
++		pucCountry[0], pucCountry[1]);
+ 
+ 	/* Force to re-search country code in regulatory domains */
+ 	prAdapter->prDomainInfo = NULL;
+diff --git a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/gl_cfg80211.c b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/gl_cfg80211.c
+index 41ed13795..a82ee7cf1 100644
+--- a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/gl_cfg80211.c
++++ b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/gl_cfg80211.c
+@@ -6041,6 +6041,25 @@ mtk_reg_notify(IN struct wiphy *pWiphy,
+ 		}
+ 	}
+ 
++	/*
++	 * rp4pro: a request with alpha2 set comes from cfg80211 (the driver's
++	 * own requests are zeroed): reg_todo() and wiphy_register() call the
++	 * notifier with rtnl held, and mtk_apply_custom_regulatory() ->
++	 * wiphy_apply_custom_regulatory() takes rtnl itself on this kernel,
++	 * so any USER / COUNTRY_IE / cfg80211 DRIVER hint (iw reg set,
++	 * wpa_supplicant country=) would self-deadlock rtnl.  With the RP4
++	 * firmware (no single SKU) the driver's regulatory state is
++	 * u2CountryCode anyway.  Set the country with wifi.cfg "Country" or
++	 * /proc/net/wlan/country instead.
++	 */
++	if (pRequest->alpha2[0] &&
++	    pRequest->initiator != NL80211_REGDOM_SET_BY_CORE) {
++		pr_info("RP4-REG: ignoring cfg80211 hint %c%c (initiator %d); use wifi.cfg Country or /proc/net/wlan/country\n",
++			pRequest->alpha2[0], pRequest->alpha2[1],
++			pRequest->initiator);
++		return;
++	}
++
+ 	/*
+ 	 * Ignore the CORE's WW setting when using local data base of regulatory
+ 	 * rules
+diff --git a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/gl_proc.c b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/gl_proc.c
+index 155b21151..e6a012c79 100644
+--- a/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/gl_proc.c
++++ b/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/os/linux/gl_proc.c
+@@ -942,6 +942,22 @@ static ssize_t procCountryRead(struct file *filp, char __user *buf,
+ 
+ 	country = rlmDomainGetCountryCode();
+ 
++	/*
++	 * rp4pro: rlmDomainGetCountryCode() is the single-SKU state
++	 * (g_mtk_regd_control.alpha2), which only the single-SKU path updates.
++	 * The RP4 firmware does not report TAG_CAP_SINGLE_SKU, so the driver
++	 * runs the legacy domain table keyed by rWifiVar.u2CountryCode (set by
++	 * wifi.cfg "Country" and by writes here) and the old read-back stayed
++	 * at "00" (12336) whatever was set.  Report u2CountryCode instead, in
++	 * the same encoding ('U' | 'S' << 8 = 21333).
++	 */
++	if (!regd_is_single_sku_en() && g_prGlueInfo_proc &&
++	    g_prGlueInfo_proc->prAdapter) {
++		uint16_t cc = g_prGlueInfo_proc->prAdapter->rWifiVar.u2CountryCode;
++
++		country = ((cc >> 8) & 0xff) | ((cc & 0xff) << 8);
++	}
++
+ 	kalMemZero(g_aucProcBuf, sizeof(g_aucProcBuf));
+ 	if (country)
+ 		kalSnprintf(g_aucProcBuf, sizeof(g_aucProcBuf),
+@@ -949,6 +965,11 @@ static ssize_t procCountryRead(struct file *filp, char __user *buf,
+ 	else
+ 		kalSnprintf(g_aucProcBuf, sizeof(g_aucProcBuf),
+ 			"Current Country Code: NULL\n");
++	kalSnprintf(g_aucProcBuf + kalStrLen(g_aucProcBuf),
++		sizeof(g_aucProcBuf) - kalStrLen(g_aucProcBuf),
++		"Regulatory mode: %s\n", regd_is_single_sku_en() ?
++		"single SKU (local regdomain DB)" :
++		"legacy domain table (fw single SKU off)");
+ 
+ 	u4CopySize = kalStrLen(g_aucProcBuf);
+ 	if (copy_to_user(buf, g_aucProcBuf, u4CopySize)) {
+-- 
+2.56.1
+

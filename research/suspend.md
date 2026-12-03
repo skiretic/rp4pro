@@ -151,3 +151,37 @@ a flag file (e.g. /etc/rp4pro/suspend = "s2idle"), default off:
 - on write error (EBUSY, abort) log `dmesg | grep CHOPIN-ABORT` lines and fall back to screen-off.
 - logind stays HandlePowerKey=ignore; leave HandleSuspendKey/IdleAction off (no idle auto-suspend yet).
 - add a oneshot rp4-cpuidle.service that enables the validated idle states (stage 1a/1d result).
+
+## 7. Image 18 s2idle: the ~10 "WARNING / call trace" lines per suspend (analysis 2026-12-03, source only)
+
+Observed (owner run, image 18 busybox, RTC 20 s and power-key wakes both PASS, captures not saved): about
+10 lines with a call trace around `wakeup_source_activate` on every suspend, plus a display line from
+`mi_dsi_display_wakeup_pending_doze_work`.
+
+Most likely source: NOT a WARN_ON, but the chopin diagnostic our base carries in
+drivers/base/power/wakeup.c (merged with MT6891-Mainline PR #9, see S13):
+- wakeup.c:568-576 `wakeup_source_activate()`: if `pm_suspend_target_state != PM_SUSPEND_ON`, print
+  `CHOPIN-WAKEUP: '<name>' activated during suspend` and `dump_stack()`. dump_stack prints
+  "CPU: n UID: 0 PID: ... Hardware name ... Call trace:" + ~10 frames (looks like a WARNING but has no
+  "WARNING:" / "cut here" line and does not taint).
+- kernel/power/suspend.c sets pm_suspend_target_state at line 512 and resets it only at `Close:` (546),
+  AFTER dpm_resume_end(). So every wakeup source that turns active from suspend entry to the end of
+  device resume prints one stack: the wake itself (RTC alarm: rtc/interface.c `pm_stay_awake(rtc->dev.parent)`
+  in rtc_update_irq / timer work; power key via the MT6359 IRQ), and resume-time stay_awake calls
+  (mtk_dsi.c:3118 `prim_panel_wakelock` in the display early resume; the CRTC wakelock once
+  mtk_drm_suspend_in_progress is cleared). The same applies to pm_system_wakeup() (CHOPIN-ABORT +
+  dump_stack, line 932) if any hard wakeup event fires. Wi-Fi/BT (conninfra osal wake locks, btif
+  `plock->ws`, btmtk eint/woble) print the same way once those modules are loaded (Debian/v9+), not in a
+  busybox run.
+- The only real WARN in that function is `WARN_ONCE(wakeup_source_not_usable(ws), "unusable wakeup
+  source")` (wakeup.c:558): it fires at most once per boot, so it cannot be the per-suspend trace.
+- `mi_dsi_display_wakeup_pending_doze_work` (mi_disp/mi_dsi_display.c:352, called from the DSI enable
+  path mtk_dsi.c:2952 on resume) only logs `pending_doze_cnt = 0` at info level; harmless.
+
+Does it matter: no. Informational, by design (chopin used it to name suspend blockers); suspend and both
+wake paths passed. Cost: console spam (loglevel=8 -> panel + UART, slows resume a little) and noise in
+pstore. Confirm on the next sleep run: `dmesg | grep -a -E 'CHOPIN-(WAKEUP|ABORT)|unusable wakeup|WARNING:'`
+- expect one CHOPIN-WAKEUP per source (names: rtc / power key / prim_panel_wakelock ...) and no
+"WARNING:". If a real `WARNING:` line appears, save it (it would be a different site). Optional for a
+later image: gate the two dump_stack() calls behind `pm_debug_messages` (keep the one-line names), or
+drop the stacks once suspend is in the rootfs.

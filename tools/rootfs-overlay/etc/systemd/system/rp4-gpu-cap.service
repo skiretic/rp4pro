@@ -1,0 +1,9 @@
+[Unit]
+Description=RP4 Pro GPU devfreq cap (/etc/rp4pro/gpu.conf)
+# Started by udev (64-rp4-gpu.rules) when the Mali devfreq device appears.
+ConditionPathExists=/sys/class/devfreq/13000000.mali
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/rp4-gpu-cap

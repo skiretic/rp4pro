@@ -233,3 +233,13 @@ Newest last. Record anything that changes device state.
   disk=LABEL=STORAGE`. Fan: ROCKNIX fancontrol rewrites the 6 active trips of the ONE zone bound to cdev
   "pwm-fan" (DT trips are RW in 7.3.4) -> rework our 4-zone x 3-trip binding. Gaps: Mesa 26.2.4 G77 patch,
   GPU top OPP, CPU DVFS, fuel gauge, jack, NM+iwd + `iw reg set` vs gen4m, SD rw, boot_a update.sh.
+- 2026-12-03 image 19 + rootfs v10 agent (no device commands, nothing pushed): rp4pro-boot19 (wt-boot19) = boot18 + gpu18
+  0012-0016 + wifi19 0001-0002 (clean cherry-picks) + marker firstboot19 (patches-run19). init v5 = v4 + heartbeat to
+  /dev/pmsg0 only (was kmsg -> panel at loglevel=8); summary shows last hb from pmsg-ramoops-0. build19.sh (fresh obj-19) +
+  pack16.sh 19 -> boot-rp4pro-19.img sha256 658a48ac40ef0bf9401e7086ef43b9c7a02194f34b8ab57bd07f44c53ec0c8bc (rel
+  ge676afe66d59). Checks pass (header vs stock, dtb section identical, depmod -e clean, 28 vermagic, cpio = repo sources,
+  cmdline/dtb as 18, panfrost new parms + wlan RP4-REG present). Rootfs v10 = v9 + overlay (touch fixes, rp4-wireless
+  country, new GPU cap: gpu.conf GPU_MAX_FREQ=350000000 -> udev 64-rp4-gpu.rules -> rp4-gpu-cap.service): sha256
+  377c35b78820c00d11af855db2f00fefc74285d140f2970385bb265394ec7df3. Checklist research/test-19-v10.md. s2idle trace
+  lines on 18 analysed (suspend.md s7): the chopin CHOPIN-WAKEUP pr_info + dump_stack in wakeup_source_activate (fires for
+  every wakeup source activated until device resume ends: RTC/power key/prim_panel_wakelock), not a WARN; harmless.

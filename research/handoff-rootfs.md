@@ -77,6 +77,26 @@ Full reference: research/rootfs.md. This file is the short version for the next 
     keys via sway to the focused window), written to $XDG_RUNTIME_DIR/retroarch-input.cfg and appended by
     rp4-sway-session.
   build-rootfs.sh (next full build) enables rp4-wireless.service and sets the regulatory.db alternative too.
+- v10 (built in the VM 2026-12-03, not run on the device): /Volumes/rp4build/rootfs/v10/rootfs.squashfs
+  474669056 B, sha256 377c35b78820c00d11af855db2f00fefc74285d140f2970385bb265394ec7df3 (.sha256 next to it).
+  = v9 + overlay only: `BASE=/Volumes/rp4build/rootfs/v9 IMG_DIR=/Volumes/rp4build/rootfs/v10 tools/rootfs-reoverlay.sh`
+  (CHROOT_CMD only printed checks; no ENABLE, no packages). Log /Volumes/rp4build/rootfs/build-v10.log. v9 untouched.
+  Pairs with image 19 (needs 19 for the wifi19 country read-back; works on 18 too). Changes vs v9:
+  - Touch (verified on image 18): rp4-kiosk touch_matrix identity, 63-rp4-touch.rules without
+    LIBINPUT_CALIBRATION_MATRIX (sway map_to_output already follows transform 90), kiosk.conf RA_INPUT=wayland,
+    retroarch-wayland.cfg menu_pointer_enable/menu_mouse_enable = true.
+  - rp4-wireless country(): uses the wifi19 /proc/net/wlan/country read-back (u2CountryCode + mode); wireless.conf,
+    README.wireless, wifi.cfg comments (commit 3f3609b).
+  - GPU devfreq cap (new): etc/rp4pro/gpu.conf GPU_MAX_FREQ=350000000 (0 = no cap; 553000000 / 675000000 to be
+    tested next), etc/udev/rules.d/64-rp4-gpu.rules (devfreq 13000000.mali add -> SYSTEMD_WANTS) ->
+    etc/systemd/system/rp4-gpu-cap.service (oneshot, RemainAfterExit; no [Install]) -> usr/local/sbin/rp4-gpu-cap
+    (waits for max_freq, lowers min_freq first if needed, writes max_freq with retries, logs to journal + kmsg).
+    Change at runtime: edit gpu.conf, `systemctl restart rp4-gpu-cap`. Reason: PSP faulted at the 350 -> 836 ramp on
+    every run; capped at 350: 0 faults 11+ min (gpu-bringup.md s11 V3).
+  - Checked: no vendor firmware in the squashfs (/lib/firmware/mediatek absent; it comes from the initramfs via
+    netroot), no SSID/psk (only README placeholders), regulatory.db alternative still upstream, rp4-wireless and
+    bluetooth enabled.
+  Test list: research/test-19-v10.md.
 - Committed in the local git repo only. No push.
 
 ## Build commands (Mac; the scripts re-exec themselves as root in OrbStack VM "debian")
