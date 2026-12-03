@@ -177,6 +177,10 @@ if ls "$CORES_DIR"/*_libretro.so >/dev/null 2>&1; then
 		mkdir -p "$ROOT/root/.local/share/retroarch/system"
 		cp -r "$CORES_DIR/system/." "$ROOT/root/.local/share/retroarch/system/"
 	fi
+	# Core data next to the core (PrBoom: prboom.wad, GPL, from the core repo) -> system_directory.
+	for w in "$CORES_DIR"/*.wad; do
+		[ -e "$w" ] && install -D -m 644 "$w" "$ROOT/root/.local/share/retroarch/system/$(basename "$w")"
+	done
 	for so in "$CORES_DIR"/*_libretro.so; do
 		i=$(basename "$so" .so).info
 		[ -e "$ROOT/usr/share/libretro/info/$i" ] || echo "WARN: no $i for $(basename "$so")"
@@ -237,7 +241,7 @@ echo 'LANG=C.UTF-8' > /etc/default/locale
 : > /etc/machine-id
 systemctl enable systemd-networkd.service dropbear.service seatd.service \
 	rp4-kiosk.service rp4-growfs.service rp4-powerkey.service rp4-volkeys.service \
-	rp4-wireless.service serial-getty@ttyGS0.service
+	rp4-wireless.service rp4-jack.service rp4-charge.service serial-getty@ttyGS0.service
 # cfg80211 only trusts the upstream (sforshee/wens) regulatory.db signature, not Debian's.
 update-alternatives --set regulatory.db /lib/firmware/regulatory.db-upstream
 systemctl disable systemd-networkd-wait-online.service 2>/dev/null || true

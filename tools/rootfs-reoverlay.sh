@@ -11,9 +11,13 @@
 # as it was). Keep build-rootfs.sh PKGS in step so a full rebuild has them too.
 # CHROOT_CMD="..." (optional): sh -c in the tree after the overlay + ENABLE (no mounts; for
 # update-alternatives and similar). Keep build-rootfs.sh in step.
+# CORES_ADD="name ..." (optional): install $CORES_DIR/<name>_libretro.so (tools/build-cores.sh
+# output, default /Volumes/rp4build/rootfs/cores) into the libretro dir and refresh the cores
+# MANIFEST copy; core data files $CORES_DIR/<name>.wad (PrBoom's prboom.wad) and
+# $CORES_DIR/system/* go to the RetroArch system_directory, as build-rootfs.sh does.
 set -euo pipefail
 if [ "$(uname -s)" != Linux ]; then
-	exec orb -m debian sudo env BASE="${BASE:-}" IMG_DIR="${IMG_DIR:-}" ENABLE="${ENABLE:-}" CHROOT_CMD="${CHROOT_CMD:-}" PKGS_ADD="${PKGS_ADD:-}" EXTRA_OVERLAY="${EXTRA_OVERLAY:-}" \
+	exec orb -m debian sudo env BASE="${BASE:-}" IMG_DIR="${IMG_DIR:-}" CORES_ADD="${CORES_ADD:-}" CORES_DIR="${CORES_DIR:-}" ENABLE="${ENABLE:-}" CHROOT_CMD="${CHROOT_CMD:-}" PKGS_ADD="${PKGS_ADD:-}" EXTRA_OVERLAY="${EXTRA_OVERLAY:-}" \
 		bash "$(cd "$(dirname "$0")" && pwd)/$(basename "$0")" "$@"
 fi
 [ "$(id -u)" = 0 ] || exec sudo -E bash "$0" "$@"
@@ -60,6 +64,24 @@ if [ -n "${EXTRA_OVERLAY:-}" ]; then
 	(cd "$EXTRA_OVERLAY" && find . -type f ! -name SHA256SUMS | sort)
 	tar -C "$EXTRA_OVERLAY" --exclude=SHA256SUMS --owner=0 --group=0 --no-xattrs -cf - . \
 		| tar -C "$ROOT" --no-overwrite-dir -xpf -
+fi
+if [ -n "${CORES_ADD:-}" ]; then
+	CD=${CORES_DIR:-/Volumes/rp4build/rootfs/cores}
+	LR=/usr/lib/aarch64-linux-gnu/libretro
+	SYS=/root/.local/share/retroarch/system
+	echo "== cores from $CD: $CORES_ADD"
+	for c in $CORES_ADD; do
+		test -s "$CD/${c}_libretro.so" || { echo "no $CD/${c}_libretro.so"; exit 1; }
+		install -m 644 -o 0 -g 0 "$CD/${c}_libretro.so" "$ROOT$LR/"
+		grep "^$c " "$CD/MANIFEST" || echo "WARN: $c not in $CD/MANIFEST"
+		[ -e "$ROOT/usr/share/libretro/info/${c}_libretro.info" ] || echo "WARN: no ${c}_libretro.info"
+		if [ -s "$CD/$c.wad" ]; then
+			install -D -m 644 -o 0 -g 0 "$CD/$c.wad" "$ROOT$SYS/$c.wad"
+			echo "core data: $SYS/$c.wad"
+		fi
+	done
+	install -D -m 644 -o 0 -g 0 "$CD/MANIFEST" "$ROOT/usr/share/doc/rp4pro/cores-MANIFEST"
+	if [ -d "$CD/system" ]; then mkdir -p "$ROOT$SYS"; cp -r "$CD/system/." "$ROOT$SYS/"; fi
 fi
 for u in $ENABLE; do chroot "$ROOT" systemctl enable "$u"; done
 if [ -n "${CHROOT_CMD:-}" ]; then

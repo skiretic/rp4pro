@@ -1,0 +1,128 @@
+#!/usr/bin/python3 -I
+"""rp4-jack: per-output volume for the 3.5 mm jack on card rp4pro (image 18m+).
+
+The kernel already switches the path: the "rp4pro Headset Jack" pins turn DAPM
+"Headphones" on and "Speakers" (both AW87390 amps, fed from the same MT6359 HP
+buffer) off on plug, and back on unplug.  What the kernel cannot do is keep two
+volumes: speakers and headphones share one gain chain ('Headset Volume' HP PGA +
+'ADDA_DL_GAIN'), and the speaker level (rung Headset 18 / DL 8000) is too loud
+for most headphones.  This daemon:
+  - saves the current (Headset Volume, ADDA_DL_GAIN) for the output being left
+    and restores the saved pair of the output being entered
+    (/var/lib/rp4pro/volume-speaker, volume-headphones; first-time defaults
+    speaker 18/8000, headphones 18/2828 = about -9 dB below the speaker rung);
+  - re-asserts 'Speakers Switch' / 'Headphones Switch' to match the jack, which
+    also repairs the boot case where rp4-audio-defaults turned 'Speakers Switch'
+    on while a headset was already plugged.
+rp4-volkeys keeps working unchanged (it reads the mixer before each step).
+Jack state source: ALSA control 'Headphones Jack' (no ioctl needed); events:
+SW_HEADPHONE_INSERT on the input device "rp4pro Headset Jack".
+"""
+import os, re, select, subprocess, sys, time
+import evdev
+from evdev import ecodes as e
+
+CARD = "rp4pro"
+JACK_NAME = "rp4pro Headset Jack"
+STATE_DIR = "/var/lib/rp4pro"
+DEFAULTS = {"speaker": (18, 8000), "headphones": (18, 2828)}
+
+
+def log(msg):
+    print("rp4-jack: " + msg, flush=True)
+
+
+def amixer(*args):
+    return subprocess.run(["amixer", "-c", CARD] + list(args), capture_output=True, text=True)
+
+
+def cget_int(name):
+    m = re.search(r": values=(\d+)", amixer("cget", "name=" + name).stdout)
+    return int(m.group(1)) if m else None
+
+
+def jack_plugged():
+    r = amixer("cget", "name=Headphones Jack")
+    m = re.search(r": values=(on|off)", r.stdout)
+    return None if not m else m.group(1) == "on"
+
+
+def cset(name, val):
+    if amixer("-q", "cset", "name=" + name, str(val)).returncode:
+        log("cset failed: %s = %s" % (name, val))
+
+
+def load(out):
+    try:
+        with open(os.path.join(STATE_DIR, "volume-" + out)) as f:
+            hs, dl = (int(x) for x in f.read().split())
+        if 0 <= hs <= 18 and 0 <= dl <= 65535:
+            return hs, dl
+    except (OSError, ValueError):
+        pass
+    return DEFAULTS[out]
+
+
+def save(out):
+    hs, dl = cget_int("Headset Volume"), cget_int("ADDA_DL_GAIN")
+    if hs is None or dl is None:
+        return
+    os.makedirs(STATE_DIR, exist_ok=True)
+    tmp = os.path.join(STATE_DIR, ".volume-" + out)
+    with open(tmp, "w") as f:
+        f.write("%d %d\n" % (hs, dl))
+    os.replace(tmp, os.path.join(STATE_DIR, "volume-" + out))
+
+
+def apply(plugged, previous):
+    new = "headphones" if plugged else "speaker"
+    if previous is not None and previous != new:
+        save(previous)
+    cset("Headphones Switch", "on" if plugged else "off")
+    cset("Speakers Switch", "off" if plugged else "on")
+    if previous != new:
+        hs, dl = load(new)
+        cset("Headset Volume", "%d,%d" % (hs, hs))
+        cset("ADDA_DL_GAIN", dl)
+        log("%s: Headset Volume %d, ADDA_DL_GAIN %d" % (new, hs, dl))
+    return new
+
+
+def find_jack():
+    for p in evdev.list_devices():
+        try:
+            d = evdev.InputDevice(p)
+        except OSError:
+            continue
+        if d.name == JACK_NAME:
+            return d
+        d.close()
+    return None
+
+
+def main():
+    # the boot-time output is whatever rp4-audio-defaults set: the speaker rung
+    current = None
+    while True:
+        dev = find_jack()
+        if dev is None:
+            time.sleep(2)
+            continue
+        log("using %s (%s)" % (dev.path, dev.name))
+        st = jack_plugged()
+        if st is not None:
+            current = apply(st, current if current else "speaker")
+        try:
+            for ev in dev.read_loop():
+                if ev.type == e.EV_SW and ev.code == e.SW_HEADPHONE_INSERT:
+                    current = apply(bool(ev.value), current)
+        except OSError as err:
+            log("input device gone (%s), rescanning" % err)
+            time.sleep(1)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(0)

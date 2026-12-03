@@ -6,7 +6,7 @@
 # GPU_MAX_FREQ=0 = no cap: max_freq = highest OPP, min_freq = lowest OPP.
 CONF=/etc/rp4pro/gpu.conf
 D=/sys/class/devfreq/13000000.mali
-GPU_MAX_FREQ=350000000
+GPU_MAX_FREQ=0
 [ -r $CONF ] && . $CONF
 log() { echo "rp4-gpu-cap: $*"; echo "rp4-gpu-cap: $*" > /dev/kmsg 2>/dev/null; }
 case "$GPU_MAX_FREQ" in

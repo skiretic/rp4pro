@@ -1,0 +1,11 @@
+[Unit]
+Description=MT6360 charger limits: AICR 1500 mA, ICHG 1500 mA (FINDINGS M15)
+After=systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/rp4-charge
+
+[Install]
+WantedBy=multi-user.target

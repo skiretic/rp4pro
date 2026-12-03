@@ -1,0 +1,12 @@
+[Unit]
+Description=Per-output volume for the 3.5 mm jack on card rp4pro (speaker/headphones)
+After=systemd-udev-trigger.service rp4-audio.service
+Wants=rp4-audio.service
+
+[Service]
+ExecStart=/usr/local/sbin/rp4-jack
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
