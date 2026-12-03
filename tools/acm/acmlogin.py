@@ -9,9 +9,16 @@ def rd(t,until=None):
             if b'\x1b[6n' in d: os.write(fd,b'\x1b[1;1R')
             if until and until in out: break
     return out
-os.write(fd,b'\n'); o=rd(2)
-if b'login:' in o:
-    os.write(fd,b'root\n'); rd(3,b'assword')
-    os.write(fd,b'rp4pro\n'); rd(4,b'#')
+os.write(fd,b'\n'); o=rd(3,b'# ')
+for _ in range(3):
+    if b'Password:' in o[-20:]:
+        os.write(fd,b'x\n'); o=rd(6,b'login: ')
+    if b'login: ' in o[-30:]:
+        time.sleep(1); rd(0.5)  # agetty probes the terminal first; input typed then is lost
+        os.write(fd,b'root\n'); o=rd(5,b'Password:')
+        if b'Password:' not in o: o=rd(1); continue
+        os.write(fd,b'rp4pro\n'); o=rd(6,b'# ')
+    if o.rstrip().endswith(b'#') or b'# ' in o[-10:]: break
+    os.write(fd,b'\n'); o=rd(3,b'login: ')
 os.write(fd,(sys.argv[1]+'\n').encode())
 sys.stdout.write(rd(float(sys.argv[2]) if len(sys.argv)>2 else 5).decode('utf-8','replace'))
