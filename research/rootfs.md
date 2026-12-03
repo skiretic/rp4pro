@@ -1,15 +1,15 @@
 # rootfs: Debian trixie arm64 userland for the RP4 Pro
 
-Status: v1 booted on the device 2026-12-02 (netroot over ECM ~37 MB/s, sway + RetroArch up,
+Status (v3): positional pad labels, quit-to-console kiosk. v1 booted on the device 2026-12-02 (netroot over ECM ~37 MB/s, sway + RetroArch up,
 NES runs; rotation fixed to 90). v2 (this doc): built and VM-checked, not yet on the device.
 
 ## Outputs
 - /Volumes/rp4build/rootfs/rootfs.squashfs (+ .sha256): netroot RAM boot. xz, 1 MiB blocks.
 - /Volumes/rp4build/rootfs/rootfs-ext4.simg (+ .sha256): only with `--ext4`. Android sparse
   ext4, label rp4root, 6 GiB fs, for `fastboot flash userdata`.
-- Sizes (v2): tree 1.4 GiB, squashfs 417 MiB (xz), ext4 sparse 1.32 GiB.
-  sha256 squashfs 667d3b8c91609ad32bf05ad4b0d47e12a09fad10e97e633d3b91d51b5b39603a,
-  simg 0594fcc0ffada8fc2bbe7e6d1a075bdb637238041e70e2fb402dec172face735 (unpinned build, 2026-12-02)
+- Sizes (v3): tree 1.4 GiB, squashfs 417 MiB (xz), ext4 sparse 1.32 GiB.
+  sha256 squashfs 7d11def37090605f125fbe2114baea144c3de6b98489679d557a6fe58938dc33,
+  simg 4f38e44cef29c0d8df7a58c279670f2802770f0ff49cf1fe96e2563b703047ee (unpinned build, 2026-12-02)
 - Build log: /Volumes/rp4build/rootfs/build.log. ROM cache: /Volumes/rp4build/rootfs/cache/.
 
 ## Build
@@ -77,10 +77,14 @@ RAM: squashfs file in tmpfs plus whatever the upper layer gets; 8 GB is plenty.
 
 ## Display path (rp4-kiosk, /etc/rp4pro/kiosk.conf)
 - MODE=auto tries, in order (a mode that dies in < 20 s is marked bad until reboot):
+  Quit RetroArch (exit 0) -> unit stops, OnSuccess= starts getty@tty1: login prompt on tty1.
+  Back to RetroArch: `systemctl start rp4-kiosk` (Conflicts= stops that getty).
+  RetroArch/sway dying after >= 20 s -> Restart=on-failure (2 s). Not Restart=always any more
+  (v2 looped and made quitting impossible).
   1. sway: WLR_RENDERER=pixman on /dev/dri/card0 (simpledrm, dumb buffers), `output *
      transform $SWAY_TRANSFORM`. RetroArch runs as a Wayland client, video gl (threaded)
-     on llvmpipe, menu ozone. The compositor rotates everything (menu and games). Exit RetroArch -> sway
-     exits -> systemd restarts the kiosk.
+     on llvmpipe, menu ozone. The compositor rotates everything (menu and games). rp4-sway-session runs RetroArch,
+     saves its exit code in /run/rp4-kiosk/retroarch.rc, then ends sway.
   2. kms: RetroArch alone, gl + "kms" context (GBM/EGL on card0 via kms_swrast),
      video_rotation=$KMS_ROTATION. Only the game image rotates; the menu (rgui) stays portrait.
   3. console: agetty on tty1.
@@ -112,8 +116,10 @@ RAM: squashfs file in tmpfs plus whatever the upper layer gets; 8 GB is plenty.
   SOUTH 0, EAST 1, NORTH 2, WEST 3, TL 4, TR 5, SELECT 6, START 7, MODE 8, THUMBL 9,
   THUMBR 10, DPAD up/down/left/right 11-14, KEY_BACK 15 (unbound). Axes X 0, Y 1, Z 2 (L2),
   RX 3, RY 4, RZ 5 (R2); triggers bound "+2"/"+5" (rest 0 -> RetroArch treats as -32767).
-- RetroPad by position: B = south, A = east, Y = west, X = north. Menu OK = east, back = south
-  (RetroArch default). Swap: Settings > Input > Menu Controls, or menu_swap_ok_cancel_buttons.
+- Positional, Nintendo layout (kernel driver v3 emits positional codes: physical A right =
+  BTN_EAST, B bottom = BTN_SOUTH, X top = BTN_NORTH, Y left = BTN_WEST). RetroPad A = EAST (1),
+  B = SOUTH (0), X = NORTH (2), Y = WEST (3); indices did not change from v2, only the labels.
+  menu_swap_ok_cancel_buttons left at default: OK = A (right), back = B (bottom), as on SNES.
 - Menu: Home (BTN_MODE = button 8, input_menu_toggle_btn in retroarch.cfg and the autoconfig)
   or Select+Start (input_menu_toggle_gamepad_combo = 4).
 - If the evdev codes do not match the printed labels, fix the cfg (index table above).

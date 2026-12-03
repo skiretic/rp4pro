@@ -10,4 +10,4 @@ for_window [app_id=".*"] fullscreen enable
 # USB keyboard, if any: Super+Return = terminal, Super+Shift+e = exit sway.
 bindsym Mod4+Return exec foot
 bindsym Mod4+Shift+e exit
-exec "/usr/local/bin/rp4-retroarch; swaymsg exit"
+exec /usr/local/bin/rp4-sway-session
