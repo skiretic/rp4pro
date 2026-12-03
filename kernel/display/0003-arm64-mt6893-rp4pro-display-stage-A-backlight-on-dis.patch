@@ -1,0 +1,99 @@
+From 1575f9f9a0a02853c25876206e6b09ca749d76e2 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 20:10:03 -0500
+Subject: [PATCH 3/4] arm64: mt6893: rp4pro: display stage A, backlight on
+ disp_pwm0
+
+pwm-backlight on disp_pwm0 (39385 ns, 0..255, default 255 = LK's level)
+with the mt6885 compatible and the real disp_pwm clocks.  The display pipe
+stays as LK set it.  PWM_MTK_DISP and BACKLIGHT_PWM built in.
+---
+ .../mt6893-retroid-rp4pro-backlight.dtsi      | 41 +++++++++++++++++++
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    |  3 ++
+ arch/arm64/configs/rp4pro_defconfig           |  4 +-
+ 3 files changed, 46 insertions(+), 2 deletions(-)
+ create mode 100644 arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-backlight.dtsi
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-backlight.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-backlight.dtsi
+new file mode 100644
+index 000000000..3c32e239c
+--- /dev/null
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-backlight.dtsi
+@@ -0,0 +1,41 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Retroid Pocket 4 Pro, display stage A: backlight control only.
++ *
++ * LK leaves disp_pwm0 running (backlight lit) and the display pipe scanning
++ * its framebuffer (simplefb).  This takes over only the PWM: no DSI, OVL,
++ * mmsys, SMI or power-domain node is enabled here, so the scanout LK set up is
++ * not touched.  Sources (rp4pro project): research/display-bringup.md.
++ *
++ * - Stock binds pwm-mtk-disp to "mediatek,mt6885-disp-pwm"; its match data is
++ *   {en BIT(0), con0 0x18, con1 0x1c, commit 0x0c} (decoded from the stock
++ *   kernel image), which mainline now carries as mt6885_pwm_data.
++ * - The dtsi's clock specifiers (infracfg_ao 0x37, topckgen 0x27/0x8a) are not
++ *   disp_pwm clocks in this tree's numbering; use the named ones.
++ * - Stock backlight: pwms = <&disp_pwm 0 39385> (25.4 kHz), 0..255 levels.
++ * - LK programs commit at 0x0c (expdb LK log "[DISP][PWM] set reg[0x1100e00c]")
++ *   and its CON_0/CON_1 read back as 0, so get_state cannot recover the duty.
++ */
++
++&disp_pwm {
++	compatible = "mediatek,mt6885-disp-pwm";
++	clocks = <&infracfg_ao CLK_INFRA_AO_DISP_PWM>,
++		 <&topckgen CLK_TOP_DISP_PWM_SEL>;
++	clock-names = "main", "mm";
++	status = "okay";
++};
++
++/ {
++	backlight: backlight {
++		compatible = "pwm-backlight";
++		pwms = <&disp_pwm 0 39385>;
++		brightness-levels = <0 255>;
++		num-interpolated-steps = <255>;
++		/*
++		 * LK leaves level 255: CON_1 = 0x03ff03ff (1023/1024 duty) on
++		 * disp_pwm_sel = clk26m, i.e. 26 MHz / 1024 = 39385 ns.  Keep
++		 * it so the handoff shows no step; userspace dims from here.
++		 */
++		default-brightness-level = <255>;
++	};
++};
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index e1de0f17b..8de087f36 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -497,3 +497,6 @@ &spmi_bus {
+ 
+ /* display/MM: left exactly as LK programmed it (see the generated list) */
+ #include "mt6893-retroid-rp4pro-disabled.dtsi"
++
++/* display stage A: backlight on disp_pwm0, pipe untouched */
++#include "mt6893-retroid-rp4pro-backlight.dtsi"
+diff --git a/arch/arm64/configs/rp4pro_defconfig b/arch/arm64/configs/rp4pro_defconfig
+index b2b3acf28..865644352 100644
+--- a/arch/arm64/configs/rp4pro_defconfig
++++ b/arch/arm64/configs/rp4pro_defconfig
+@@ -1052,7 +1052,7 @@ CONFIG_DRM_ZYNQMP_DPSUB_AUDIO=y
+ CONFIG_FB=y
+ # CONFIG_FB_EFI is not set
+ CONFIG_FB_SIMPLE=y
+-CONFIG_BACKLIGHT_PWM=m
++CONFIG_BACKLIGHT_PWM=y
+ CONFIG_BACKLIGHT_APPLE_DWI=m
+ CONFIG_BACKLIGHT_QCOM_WLED=m
+ CONFIG_BACKLIGHT_LP855X=m
+@@ -1700,7 +1700,7 @@ CONFIG_PWM_CROS_EC=m
+ CONFIG_PWM_IMX27=m
+ CONFIG_PWM_MEDIATEK=m
+ CONFIG_PWM_MESON=m
+-CONFIG_PWM_MTK_DISP=m
++CONFIG_PWM_MTK_DISP=y
+ CONFIG_PWM_RENESAS_RCAR=m
+ CONFIG_PWM_RENESAS_RZG2L_GPT=m
+ CONFIG_PWM_RENESAS_RZ_MTU3=m
+-- 
+2.56.1
+
