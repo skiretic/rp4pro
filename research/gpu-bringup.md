@@ -431,7 +431,7 @@ and "restart the kiosk" (test T6) separate the two.
 ### Image 15g (diagnostic + fix candidate)
 
 Branch rp4pro-gpu15 = rp4pro-boot14 + 4 panfrost commits (kernel/gpu/0008-0011); marker stays firstboot14,
-release string g<hash> differs. Build: `orb -m debian bash -c /Volumes/rp4build/out-rp4pro/build15g.sh`,
+release 7.3.4-rp4pro-g95463f31c268. Built: /Volumes/rp4build/out-rp4pro/boot-rp4pro-15g.img sha256 47760a54dea6fcd623db5e4d591083d80a52088d8bb9195e9fa7352cdad628ff (header check pass). Not flashed. Build: `orb -m debian bash -c /Volumes/rp4build/out-rp4pro/build15g.sh`,
 pack: `cd /Volumes/rp4build/out-rp4pro && orb -m debian bash -c './pack14.sh 15g obj-15g initramfs-15g.cpio'`.
 
 | # | commit | what | runtime switch (0644) |

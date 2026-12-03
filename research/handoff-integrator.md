@@ -430,5 +430,5 @@ rp4pro-boot14 8fcddddac, 4 commits, fast-forward from boot14, panfrost only (ker
 - 95463f31c GPU2017-1336 workaround: GPU clock parked on 26 MHz around L2 power transitions; `panfrost.l2_slow_pwr`.
 Standalone diag image: `orb -m debian bash -c /Volumes/rp4build/out-rp4pro/build15g.sh` then
 `orb -m debian bash -c 'cd /Volumes/rp4build/out-rp4pro && ./pack14.sh 15g obj-15g initramfs-15g.cpio'`
-(obj-15g, modstage-15g, initramfs-15g.cpio; marker stays firstboot14). Check build result below. Test plan:
+(obj-15g, modstage-15g, initramfs-15g.cpio; marker stays firstboot14). BUILT: /Volumes/rp4build/out-rp4pro/boot-rp4pro-15g.img sha256 47760a54dea6fcd623db5e4d591083d80a52088d8bb9195e9fa7352cdad628ff, rel 7.3.4-rp4pro-g95463f31c268, embedded cpio matches, compare_hdr pass (dtb section IDENTICAL, FLG 0x00); no new panfrost warnings. Not flashed. Test plan:
 gpu-bringup.md s9 (T1-T6 on 14 without a new kernel, T7-T9 on 15g). Fallback: 14.
