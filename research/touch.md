@@ -1,0 +1,125 @@
+# Touchscreen (Hynitron CST3xx) on mainline 7.3.4
+
+Branch `rp4pro-touch` (worktree /Volumes/rp4build/wt-touch, based on rp4pro-boot 11f83dfe5),
+patches in kernel/touch/. Build: OrbStack VM debian, O=/Volumes/rp4build/out-touch.
+No device was touched for this report.
+
+## 1. Hardware (stock fw 167)
+
+| ID | Tag | Finding | Source |
+|----|-----|---------|--------|
+| T1 | OBS | Controller on i2c0 @0x11015000, addr 0x1a, node `hynitron@1a` "mediatek,cap_touch", 5 touches, display-coords 750x1334 | live.dts:9331-9342 |
+| T2 | OBS | IRQ GPIO21 = EINT21, `interrupts = <21 IRQ_TYPE_EDGE_FALLING>`; reset GPIO20 | live.dts:9331-9342, 3799 |
+| T3 | OBS | Supply vtouch-supply = MT6360 LDO2 "vtp" (i2c5 0x64), 2.8 V enabled at runtime | live.dts:1663-1671, regulators.txt:48 |
+| T4 | OBS | Stock pin states: GPIO21 mode 0, input, bias-disable (state_eint_as_int); GPIO20 mode 0 output, low = reset, high = run | live.dts /touch pinctrl-0..5 (phandles 0x211-0x216) |
+| T5 | OBS | Preloader gpio_init: GPIO20 out/low/pull-down, GPIO21 in/pull-up, GPIO204/205 (SCL0/SDA0) mode 1 pull-up | dtbo_a_0.dts:2170 |
+| T6 | OBS | dmesg: config_chip_type 0x94, main_addr 0x1a, x_overturn=1, y_overturn=0, xy_exchange=0; chip_ic_type 0x94, project 0x4c57, fw 0x1000003, checksum 0x5045c560, module 0x0 | dmesg.txt:5488-5491, 5551-5555 |
+| T7 | OBS | Stock input device "mtk-tpd" (event2): ABS_MT_POSITION_X 0..750, Y 0..1334, INPUT_PROP_DIRECT | getevent_lp.txt:35-49 |
+| T8 | OBS | hyn_ts is built into the stock Image (strings and code), not a vendor module | strings stock-image/Image |
+| T9 | UNK | Exact part number behind chip type 0x94. Protocol is the CST3xx one (section 2); "CST3xx" is the family, the binding uses the protocol compatible "hynitron,cst340" | - |
+
+Correction (DER): our current kernel has i2c0 DISABLED (mt6893-retroid-rp4pro-disabled.dtsi:74).
+The bus with 0x34 plus 0x1a/0x4e/0x64 is i2c5 = MT6360 (PMU 0x34, PMIC 0x1a, TCPC 0x4e,
+LDO 0x64; research/mainline-gap.md 1.3). Its 0x1a is the MT6360 PMIC, NOT the touch IC.
+The touch IC is 0x1a on i2c0 (stock sysfs path 11015000.i2c0/i2c-0/0-001a, i2c_devices.txt:1).
+
+## 2. Stock hyn_ts protocol vs mainline hynitron_cstxxx.c
+
+Method: code xrefs to [HYN] strings in stock-image/Image (ADRP+ADD scan), then objdump of
+the functions (raw Image offsets below). Mainline driver = drivers/input/touchscreen/hynitron_cstxxx.c,
+itself a cleanup of the vendor hynitron_core driver.
+
+| ID | Tag | Step | Stock (Image offset) | Mainline | Match |
+|----|-----|------|----------------------|----------|-------|
+| P1 | OBS | Info mode enter: write D1 01 | 0xb73424 | CST3XX_FIRMWARE_INFO_START_CMD 0x01d1 | yes |
+| P2 | OBS | Check code: read 0xD1FC x4, high 16 bits == 0xCACA | 0xb734b8, cmp 0xcaca @0xb7351c | CST3XX_FIRMWARE_CHK_CODE_REG, ic_chkcode 0xcaca0000 | yes |
+| P3 | OBS | Chip type / project: read 0xD204 x4 | 0xb735a4 | not read | n/a (info only) |
+| P4 | OBS | FW version + checksum: read 0xD208 x8, version != 0xA5A5A5A5 | 0xb735f0, 0xb7362c | 0xD208 x4, same invalid value | yes |
+| P5 | OBS | Module id: read 0xD047 x1 | 0xb73640 | not read | n/a |
+| P6 | OBS | Info mode exit: write D1 09 | 0xb73674 | CST3XX_FIRMWARE_INFO_END_CMD 0x09d1 | yes |
+| P7 | OBS | Touch frame: read 0xD000 x7; invalid if buf[6] != 0xAB or buf[0] == 0xAB | 0xb6e1cc-0xb6e1fc | same checks on a 28-byte read of 0xD000 | yes |
+| P8 | OBS | Count = buf[5] & 0x7f, max 5; for n > 1 read 0xD007 x(5(n-1)+1) into &buf[5], last byte must be 0xAB | 0xb6e290-0xb6e2e0 | one 28-byte read, skips the 2 bytes after point 1, checks buf[5n+2] | yes (same bytes, other split) |
+| P9 | OBS | Point: id = b0>>4, state = (b0>>1)&7 (3 = down), x = b1<<4 \| b3>>4, y = b2<<4 \| b3&0xf, w = b4>>3 | 0xb6e498-0xb6e51c | identical | yes |
+| P10 | OBS | Ack: write D0 00 AB after each frame | 0xb6e210-0xb6e230, 0xb6e3ec | CST3XX_TOUCH_DATA_STOP_CMD | yes |
+| P11 | OBS | Stock also acks INVALID frames (error paths fall through to the ack at 0xb6e358) | 0xb6e340-0xb6e378 | mainline returned without ack | patched (0001) |
+| P12 | OBS | buf[5] == 0x80 = key frame; no touch keys used here (use-tpd-button 0) | 0xb6e200 | count 0 -> release all | fine |
+| P13 | OBS | Orientation applied after decode: xy_exchange, then x = max_x - x (x_overturn), y = max_y - y (y_overturn) | 0xb6e4c0-0xb6e504 | touchscreen_report_pos + DT props | see 3 |
+| P14 | OBS | Probe-time boot-mode detect: write A0 01 AA, read A0 02, 0xAC = cst3xx | 0xb74468-0xb7452c | cst3xx_bootloader_enter (same values), then reset | yes; no flash write |
+
+Result (DER): register map and report format are the same. The mainline driver needs no
+protocol change. Patch 0001 adds what the board needs:
+- optional `vdd-supply` (devm_regulator_get_enable_optional); this gives probe ordering
+  behind the MT6360 LDO2 instead of depending on LK leaving VTP on;
+- ack invalid frames as stock does (P11), with a ratelimited error.
+Firmware update: the mainline driver has no firmware upload code; nothing here writes flash.
+The stock blob path (hyn_boot_update_fw) is not ported.
+
+Not ported (fine for a first test): suspend/resume (sleep cmd), gesture, proc/sysfs debug.
+
+## 3. Coordinates and orientation
+
+- OBS: stock reports 0..750 x 0..1334 to Android, which maps it to the panel's natural
+  (portrait) orientation; stock flips raw X (x_overturn=1, T6).
+- DT: `touchscreen-size-x = <750>`, `touchscreen-size-y = <1334>`, `touchscreen-inverted-x`,
+  no swap. The input device then reports raw portrait panel coordinates. (Mainline flips as
+  749 - x, stock as 750 - x: 1 px difference.)
+- Landscape is done in userspace, like the display (fbcon rotate:1, sway transform 90).
+  INF: wlroots maps absolute touch to the output's layout box but does not apply the
+  output transform, so sway needs a calibration matrix. With the display rotated 90 deg
+  clockwise (D-pad left), logical u = panel y, logical v = 1 - panel x:
+
+      input type:touch map_to_output DSI-1        # use the name from `swaymsg -t get_outputs`
+      input type:touch calibration_matrix 0 1 0 -1 0 1
+
+  or system-wide via udev: `ENV{LIBINPUT_CALIBRATION_MATRIX}="0 1 0 -1 0 1"`.
+  If the test (step 6) shows the image mirrored along one axis, use `0 -1 1 1 0 0`.
+- If the raw X flip turns out wrong on the device (test step 5), drop `touchscreen-inverted-x`
+  (DT only, no rebuild of the driver).
+
+## 4. Patches (kernel/touch/)
+
+1. Input: hynitron_cstxxx - optional vdd supply, ack invalid frames
+2. dt-bindings: input: touchscreen: hynitron,cst340: own schema with vdd-supply
+3. arm64: dts: mt6893: rp4pro: Hynitron touchscreen on i2c0 (+ MT6360 LDO2 vtp, pins, defconfig)
+
+## 5. Test plan (owner runs; device commands are not run by Claude)
+
+Read-only first. The driver is built in, so the first boot keeps it from probing.
+
+1. Boot the new Image/dtb with `initcall_blacklist=hynitron_i2c_driver_init` added to the
+   cmdline. Find the bus: `ls -l /sys/bus/i2c/devices/ | grep 11015000` -> i2c-N.
+   Check VTP: `grep -r . /sys/class/regulator/*/name | grep vtp`, then the matching `state`
+   (it is "disabled" here if nothing claimed it: then skip to step 3).
+2. Presence, read only: `i2cdetect -y -r N 0x1a 0x1a` (read-byte probe, expect `1a`).
+   Then one touch frame, register-pointer write + read only:
+   `i2ctransfer -y N w2@0x1a 0xd0 0x00 r7` -> expect byte 6 = `0xab` when a frame is
+   pending, otherwise junk; no ack is sent, so the IRQ may stay low after it (harmless; reset
+   at the next probe clears it). The chip ID registers (0xD1FC/0xD204/0xD208) need the
+   D1 01 mode command, which is a write: leave that to the driver (step 3).
+3. Boot without the blacklist. Expect in dmesg no "ic mismatch" / "firmware missing" /
+   "unable to enter bootloader"; `cat /proc/interrupts | grep -i hynitron` counts up when
+   touched (about every 1.5 s idle per the driver comment).
+4. `evtest` -> pick "Hynitron cst3xx Touchscreen". One finger: ABS_MT_SLOT, TRACKING_ID,
+   POSITION_X 0..749, POSITION_Y 0..1333, TOUCH_MAJOR. Up to 5 slots.
+5. Orientation check in evtest, device held in portrait (panel scan-out top up): touch near
+   the top-left -> X and Y both small; top-right -> X large; bottom-left -> Y large.
+   If X is reversed: remove `touchscreen-inverted-x`. If X/Y are swapped: stock xy_exchange=0
+   says this should not happen; report it.
+6. sway: apply section 3, then touch the corner nearest the D-pad top in landscape; the
+   pointer/tap should land at logical top-left.
+7. Unhappy path: if probe fails with -ENODEV, read `dmesg | grep -i -E 'hynitron|cst3xx|i2c'`
+   and VTP state; do not retry writes by hand.
+
+## 6. Open
+
+- UNK: whether LK leaves VTP on (step 1 shows it).
+- UNK: exact CST part for chip type 0x94.
+- UNK (INF above): whether the running sway build applies the output transform to touch.
+
+## 7. Build check
+
+OrbStack VM debian, gcc 14.2.0, `make O=/Volumes/rp4build/out-touch rp4pro_defconfig` then
+`Image.gz modules mediatek/mt6893-retroid-rp4pro.dtb mediatek/mt6893-retroid-rp4pro-drm.dtb W=1`:
+exit 0, hynitron_cstxxx.o has no W=1 warnings, and the decompiled dtb has `touchscreen@1a` under i2c0
+as intended. dtc warnings in the log are pre-existing (gic/audio, dts lines 231-243).
+dt_binding_check was NOT run (no dtschema in the VM); YAML syntax only.

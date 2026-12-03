@@ -1,0 +1,100 @@
+From 433cdcb85c1b89e0b3ca18e3017301e57b38209f Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 20:36:17 -0500
+Subject: [PATCH 2/3] dt-bindings: input: touchscreen: hynitron,cst340: own
+ schema with vdd-supply
+
+Move hynitron,cst340 out of trivial-touch into its own schema so it can
+describe the controller supply used by the driver (vdd-supply).
+---
+ .../input/touchscreen/hynitron,cst340.yaml    | 64 +++++++++++++++++++
+ .../input/touchscreen/trivial-touch.yaml      |  2 -
+ 2 files changed, 64 insertions(+), 2 deletions(-)
+ create mode 100644 Documentation/devicetree/bindings/input/touchscreen/hynitron,cst340.yaml
+
+diff --git a/Documentation/devicetree/bindings/input/touchscreen/hynitron,cst340.yaml b/Documentation/devicetree/bindings/input/touchscreen/hynitron,cst340.yaml
+new file mode 100644
+index 000000000..57b6489ca
+--- /dev/null
++++ b/Documentation/devicetree/bindings/input/touchscreen/hynitron,cst340.yaml
+@@ -0,0 +1,64 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/input/touchscreen/hynitron,cst340.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Hynitron CST3xx series capacitive touchscreen controller
++
++maintainers:
++  - Chris Morgan <macromorgan@hotmail.com>
++
++description:
++  Hynitron CST3xx mutual-capacitance touch controllers on I2C. The touch
++  report format (register 0xd000, 0xab check bytes) is shared by the
++  CST3xx family.
++
++allOf:
++  - $ref: touchscreen.yaml#
++
++properties:
++  compatible:
++    const: hynitron,cst340
++
++  reg:
++    maxItems: 1
++
++  interrupts:
++    maxItems: 1
++
++  reset-gpios:
++    maxItems: 1
++
++  vdd-supply:
++    description: Analog/core supply of the controller.
++
++  wakeup-source: true
++
++required:
++  - compatible
++  - reg
++  - interrupts
++
++unevaluatedProperties: false
++
++examples:
++  - |
++    #include <dt-bindings/gpio/gpio.h>
++    #include <dt-bindings/interrupt-controller/irq.h>
++
++    i2c {
++        #address-cells = <1>;
++        #size-cells = <0>;
++
++        touchscreen@1a {
++            compatible = "hynitron,cst340";
++            reg = <0x1a>;
++            interrupt-parent = <&gpio4>;
++            interrupts = <9 IRQ_TYPE_EDGE_FALLING>;
++            reset-gpios = <&gpio4 6 GPIO_ACTIVE_LOW>;
++            vdd-supply = <&vcc_tp>;
++            touchscreen-size-x = <640>;
++            touchscreen-size-y = <480>;
++        };
++    };
+diff --git a/Documentation/devicetree/bindings/input/touchscreen/trivial-touch.yaml b/Documentation/devicetree/bindings/input/touchscreen/trivial-touch.yaml
+index 6316a8d32..c0c2e4854 100644
+--- a/Documentation/devicetree/bindings/input/touchscreen/trivial-touch.yaml
++++ b/Documentation/devicetree/bindings/input/touchscreen/trivial-touch.yaml
+@@ -20,8 +20,6 @@ properties:
+       - himax,hx83100a
+       # Himax hx83112b touchscreen controller
+       - himax,hx83112b
+-      # Hynitron cstxxx series touchscreen controller
+-      - hynitron,cst340
+       # Ilitek I2C Touchscreen Controller
+       - ilitek,ili2130
+       - ilitek,ili2131
+-- 
+2.56.1
+
