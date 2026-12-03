@@ -1,0 +1,156 @@
+#!/usr/bin/python3 -I
+"""rp4-powerkey: power button = screen-off "sleep" (no real suspend yet).
+
+Short press (< 1 s): toggle screen-off: backlight 0 (previous value kept),
+SIGSTOP retroarch + sway. Press again: restore backlight, SIGCONT.
+Hold 3 s: systemctl poweroff.
+Grabs the PMIC key device so RetroArch never sees KEY_POWER (logind ignores it too).
+"""
+import glob, os, select, signal, subprocess, sys, time
+import evdev
+from evdev import ecodes as e
+
+LONG = 3.0
+SHORT = 1.0
+PROCS = ("retroarch", "sway")
+
+
+def log(msg):
+    print("rp4-powerkey: " + msg, flush=True)
+
+
+def find_dev():
+    cands = []
+    for p in evdev.list_devices():
+        try:
+            d = evdev.InputDevice(p)
+        except OSError:
+            continue
+        keys = d.capabilities().get(e.EV_KEY, [])
+        if e.KEY_POWER in keys:
+            cands.append(d)
+    # prefer the PMIC key device by name
+    cands.sort(key=lambda d: 0 if "pmic" in d.name.lower() else 1)
+    return cands[0] if cands else None
+
+
+def backlight():
+    for name in ("backlight",):
+        p = "/sys/class/backlight/%s" % name
+        if os.path.isdir(p):
+            return p
+    g = sorted(glob.glob("/sys/class/backlight/*"))
+    return g[0] if g else None
+
+
+def pids():
+    out = []
+    for n in PROCS:
+        r = subprocess.run(["pgrep", "-x", n], capture_output=True, text=True)
+        out += [int(x) for x in r.stdout.split()]
+    return out
+
+
+class Screen:
+    def __init__(self):
+        self.off = False
+        self.saved = None
+        self.stopped = []
+
+    def toggle(self):
+        self.on() if self.off else self.sleep()
+
+    def sleep(self):
+        bl = backlight()
+        if bl:
+            try:
+                self.saved = open(bl + "/brightness").read().strip()
+                open(bl + "/brightness", "w").write("0")
+            except OSError as x:
+                log("backlight: %s" % x)
+        else:
+            log("no backlight device")
+        self.stopped = pids()
+        for p in self.stopped:
+            try:
+                os.kill(p, signal.SIGSTOP)
+            except OSError:
+                pass
+        self.off = True
+        log("screen off (brightness was %s, stopped %s)" % (self.saved, self.stopped))
+
+    def on(self):
+        for p in self.stopped:
+            try:
+                os.kill(p, signal.SIGCONT)
+            except OSError:
+                pass
+        bl = backlight()
+        if bl and self.saved not in (None, "0"):
+            try:
+                open(bl + "/brightness", "w").write(self.saved)
+            except OSError as x:
+                log("backlight: %s" % x)
+        elif bl:
+            try:
+                mx = open(bl + "/max_brightness").read().strip()
+                open(bl + "/brightness", "w").write(mx)
+            except OSError:
+                pass
+        log("screen on (continued %s)" % self.stopped)
+        self.stopped = []
+        self.off = False
+
+
+def main():
+    dev = None
+    for _ in range(60):
+        dev = find_dev()
+        if dev:
+            break
+        time.sleep(1)
+    if not dev:
+        log("no KEY_POWER device found")
+        return 1
+    log("using %s (%s)" % (dev.path, dev.name))
+    try:
+        dev.grab()
+    except OSError as x:
+        log("grab failed: %s (continuing)" % x)
+    scr = Screen()
+    down_at = None
+    fired = False
+
+    def term(*_):
+        if scr.off:
+            scr.on()
+        sys.exit(0)
+    signal.signal(signal.SIGTERM, term)
+
+    while True:
+        timeout = None
+        if down_at is not None and not fired:
+            timeout = max(0.0, down_at + LONG - time.monotonic())
+        r, _, _ = select.select([dev.fd], [], [], timeout)
+        if not r:
+            fired = True
+            log("long press: poweroff")
+            if scr.off:
+                scr.on()
+            subprocess.run(["systemctl", "poweroff"])
+            continue
+        for ev in dev.read():
+            if ev.type != e.EV_KEY or ev.code != e.KEY_POWER:
+                continue
+            if ev.value == 1:
+                down_at = time.monotonic()
+                fired = False
+            elif ev.value == 0 and down_at is not None:
+                held = time.monotonic() - down_at
+                down_at = None
+                if not fired and held < SHORT:
+                    scr.toggle()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

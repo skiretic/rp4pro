@@ -98,3 +98,4 @@ Newest last. Record anything that changes device state.
 - 20:14 Run 7: devmem reboot-to-fastboot from Debian -> flash boot_a boot-rp4pro-7.img (f44151a5...), reboot.
 - 20:23 MT6360 (i2c0 0x34) charger: AICR 0x13 0x22->0x72 (500->1500 mA), ICHG 0x17 0x10->0x38 (500->1500 mA), owner go.
 - Fanned out more (owner OK): agents for CPU DVFS+fan+thermal (wt-cpufreq), touchscreen CST3xx (wt-touch), audio (wt-audio), Wi-Fi/BT research (wt-wifi). Running: image 8a/8b/8c builder, Debian v2, UFS prep.
+- 20:35 rootfs v2 built (agent): squashfs 417M sha256 667d3b8c..., rootfs-ext4.simg sha256 0594fcc0...; +13 libretro cores (tools/build-cores.sh, pinned), /opt/mesa-g77 (disabled), rp4-powerkey, gl threaded, browser /mnt/sd/Roms, BIOS links. Not on device yet.

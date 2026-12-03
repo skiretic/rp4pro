@@ -1,7 +1,19 @@
 #!/bin/sh
 # RetroArch with the rp4pro config. Extra args are passed through.
 export HOME=/root
-mkdir -p /root/.local/share/retroarch/saves /root/.local/share/retroarch/states \
-	/root/.local/share/retroarch/screenshots /root/.local/share/retroarch/system \
-	/root/.local/share/retroarch/logs /tmp/retroarch-cache
+RA=/root/.local/share/retroarch
+SYS=$RA/system
+mkdir -p $RA/saves $RA/states $RA/screenshots $SYS $RA/logs /tmp/retroarch-cache
+
+# BIOS: link files from the (read-only) microSD into the system dir. Card first:
+# an existing link is replaced, a real file the user put in $SYS is kept.
+for b in /mnt/sd/Roms/bios /mnt/sd/Roms/BIOS /mnt/sd/Roms/Bios /mnt/sd/bios /mnt/sd/BIOS; do
+	[ -d "$b" ] || continue
+	for f in "$b"/* "$b"/.[!.]*; do
+		[ -e "$f" ] || continue
+		t="$SYS/$(basename "$f")"
+		if [ -L "$t" ] || [ ! -e "$t" ]; then ln -sfn "$f" "$t"; fi
+	done
+done
+
 exec retroarch --verbose --log-file=/run/rp4-retroarch.log "$@"

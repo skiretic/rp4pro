@@ -1,17 +1,19 @@
 # rootfs: Debian trixie arm64 userland for the RP4 Pro
 
-Status: built and checked in the VM only. Not yet booted on the device.
+Status: v1 booted on the device 2026-12-02 (netroot over ECM ~37 MB/s, sway + RetroArch up,
+NES runs; rotation fixed to 90). v2 (this doc): built and VM-checked, not yet on the device.
 
 ## Outputs
 - /Volumes/rp4build/rootfs/rootfs.squashfs (+ .sha256): netroot RAM boot. xz, 1 MiB blocks.
 - /Volumes/rp4build/rootfs/rootfs-ext4.simg (+ .sha256): only with `--ext4`. Android sparse
   ext4, label rp4root, 6 GiB fs, for `fastboot flash userdata`.
-- Sizes (this build): tree 1.2 GiB, squashfs 375 MiB (xz), ext4 sparse 1.13 GiB.
-  sha256 squashfs b419f0d7e60bb785ae7649123afe994af29f96bb4c2fb98fffe6f8330036878f,
-  simg a65701b6476183024ab26ee8328bdbb861073958d016787d276826e51e4a6da6 (unpinned build, 2026-12-02)
+- Sizes (v2): tree 1.4 GiB, squashfs 417 MiB (xz), ext4 sparse 1.32 GiB.
+  sha256 squashfs 667d3b8c91609ad32bf05ad4b0d47e12a09fad10e97e633d3b91d51b5b39603a,
+  simg 0594fcc0ffada8fc2bbe7e6d1a075bdb637238041e70e2fb402dec172face735 (unpinned build, 2026-12-02)
 - Build log: /Volumes/rp4build/rootfs/build.log. ROM cache: /Volumes/rp4build/rootfs/cache/.
 
 ## Build
+    tools/build-cores.sh             # extra libretro cores -> /Volumes/rp4build/rootfs/cores
     tools/build-rootfs.sh            # squashfs only
     tools/build-rootfs.sh --ext4     # squashfs + ext4 sparse image
 - On macOS it re-execs itself as root in OrbStack VM "debian". Tree: /var/tmp/rp4rootfs/root
@@ -23,17 +25,26 @@ Status: built and checked in the VM only. Not yet booted on the device.
   snapshot.debian.org and derives SOURCE_DATE_EPOCH; mksquashfs runs with fixed times, the
   root password hash has a fixed salt, no ssh host keys are baked in. Without SNAPSHOT the
   package set is "trixie today" and the epoch is the build time.
-- Knobs: COMP=zstd (faster unpack, bigger), EXT4_SIZE=6G, OUT=, WORK=.
+- Knobs: COMP=zstd (faster unpack, bigger), EXT4_SIZE=6G, OUT=, WORK=, CORES_DIR=, MESA_TGZ=.
+- build-rootfs.sh picks up $OUT/cores/*.so (missing -> WARN, Debian cores only) and
+  /Volumes/rp4build/mesa-out/mesa-g77-25.0.7-rp4pro.tar.gz (sha256-checked; missing -> WARN).
 
 ## What is in it
 - systemd (+ udev, networkd, logind, journald volatile), dbus, busybox, dropbear (+ sftp
   server), evtest, kmscube, fbset, htop, i2c-tools, pciutils, usbutils, strace, mesa-utils-bin
   (eglinfo), iproute2, ping, e2fsprogs, nano, less.
 - Graphics: Mesa (llvmpipe, kms_swrast), sway 1.10 + seatd + foot + grim.
-- RetroArch 1.20.0 + retroarch-assets + core info. Cores in trixie: nestopia (NES),
-  bsnes-mercury-performance (SNES), mgba (GBA), gambatte (GB/GBC), beetle-wswan,
-  beetle-vb, desmume (DS). Not in trixie: snes9x, genesisplusgx, beetle-pce-fast, picodrive.
-  (Upstream buildbot cores could be dropped in /usr/lib/aarch64-linux-gnu/libretro later.)
+- RetroArch 1.20.0 + retroarch-assets + core info (libretro-core-info has .info files for
+  every core below). All cores live in /usr/lib/aarch64-linux-gnu/libretro.
+  - Debian trixie packages: nestopia (NES), bsnes-mercury-performance (SNES), mgba (GBA),
+    gambatte (GB/GBC), beetle-wswan, beetle-vb, desmume (DS).
+  - Built by tools/build-cores.sh (native arm64 in the VM, gcc 14, upstream Makefile flags:
+    -O2/-O3, pcsx_rearmed -Ofast; pinned commits in the script and in
+    /usr/share/doc/rp4pro/cores-MANIFEST with sha256): fbneo (arcade, Neo Geo), mame2003_plus,
+    genesis_plus_gx, picodrive (MD/32X/CD/SMS), snes9x, pcsx_rearmed (PS1, ari64 arm64 dynarec,
+    NEON GPU), mednafen_pce_fast, mednafen_supergrafx, stella (2600), prosystem (7800),
+    handy (Lynx), mednafen_ngp, fceumm.
+  - Skipped (need a GPU context, revisit with panfrost): flycast, mupen64plus_next, ppsspp.
 - Free homebrew in /root/roms, playlist "RP4 Homebrew" on the RetroArch sidebar:
   ucity.gbc (uCity 1.3, GPLv3+, art CC BY-SA 4.0, github.com/AntonioND/ucity),
   thwaite.nes (Thwaite 0.04, GPLv3+, github.com/pinobatch/thwaite-nes),
@@ -53,11 +64,22 @@ Status: built and checked in the VM only. Not yet booted on the device.
 5. rp4-kiosk.service on tty1 (Conflicts getty@tty1): sway -> RetroArch.
 RAM: squashfs file in tmpfs plus whatever the upper layer gets; 8 GB is plenty.
 
+## Power key (rp4-powerkey.service, /usr/local/sbin/rp4-powerkey, python3-evdev)
+- Opens the input device with KEY_POWER (prefers a name with "pmic", i.e. mtk-pmic-keys) and
+  grabs it (EVIOCGRAB), so RetroArch never sees it. logind: HandlePowerKey=ignore (also
+  LongPress, Suspend, Lid) in /etc/systemd/logind.conf.d/rp4pro.conf.
+- Short press (< 1 s): screen off: backlight brightness -> 0 (/sys/class/backlight/backlight,
+  else the first backlight; old value kept), SIGSTOP retroarch and sway. Press again: SIGCONT,
+  restore brightness (max_brightness if the saved value was 0/unknown). 1-3 s: nothing.
+- Hold 3 s: restores the screen, then `systemctl poweroff` (fires while still held).
+- No real suspend. MCU screen state (cmd 07 01/02) is not exposed by the driver: not sent.
+- Logs: journalctl -u rp4-powerkey. VM-checked: unit verifies, evdev imports; not run on device.
+
 ## Display path (rp4-kiosk, /etc/rp4pro/kiosk.conf)
 - MODE=auto tries, in order (a mode that dies in < 20 s is marked bad until reboot):
   1. sway: WLR_RENDERER=pixman on /dev/dri/card0 (simpledrm, dumb buffers), `output *
-     transform $SWAY_TRANSFORM`. RetroArch runs as a Wayland client, video gl on llvmpipe,
-     menu ozone. The compositor rotates everything (menu and games). Exit RetroArch -> sway
+     transform $SWAY_TRANSFORM`. RetroArch runs as a Wayland client, video gl (threaded)
+     on llvmpipe, menu ozone. The compositor rotates everything (menu and games). Exit RetroArch -> sway
      exits -> systemd restarts the kiosk.
   2. kms: RetroArch alone, gl + "kms" context (GBM/EGL on card0 via kms_swrast),
      video_rotation=$KMS_ROTATION. Only the game image rotates; the menu (rgui) stays portrait.
@@ -68,13 +90,21 @@ RAM: squashfs file in tmpfs plus whatever the upper layer gets; 8 GB is plenty.
 - Stop: `systemctl stop rp4-kiosk`. Off for good (ext4 only): `touch /etc/rp4pro/no-kiosk`.
 
 ## Rotation
-- Default SWAY_TRANSFORM=270 = content turned 90 deg clockwise, same as fbcon=rotate:1
-  (DER: Steam Deck "right side up" panel uses rotate:1 / sway transform 270; wlroots maps
-  "Right Side Up" to 270). Upside down -> 90. Portrait -> normal.
+- SWAY_TRANSFORM=90, KMS_ROTATION=1: OBS correct on the device (run with v1; 270/3 was upside
+  down, so the earlier Steam Deck analogy was wrong). Upside down -> 270 / 3. Portrait -> normal / 0.
 - Change at runtime: edit /etc/rp4pro/kiosk.conf, `systemctl restart rp4-kiosk`; or live:
   `SWAYSOCK=$(ls /run/rp4-kiosk/sway-ipc.*) swaymsg output '*' transform 90`.
 - Permanent: change tools/rootfs-overlay/etc/rp4pro/kiosk.conf and rebuild.
-- kms fallback: KMS_ROTATION (RetroArch video_rotation, ccw quarter turns): 3 = 90 cw, 1 = 90 ccw.
+- kms fallback: KMS_ROTATION = RetroArch video_rotation (quarter turns); 1 is the device value.
+
+## Video driver choice (VM measurement, headless sway pixman, 1334x750, Thwaite/Nestopia,
+## vsync off, 1800 frames, uncapped)
+- gl: 405 fps unthreaded (~2.5 ms/frame video cost); threaded 3773 "fps" (frames dropped:
+  the video thread decouples, so the emulation thread no longer pays the video cost).
+- sdl2: 720 fps unthreaded, 372 threaded. Cheaper per frame, but the menu is RGUI only.
+- glcore: fails at video init (Wayland context). vulkan: no lavapipe installed.
+- Chosen: video_driver gl, video_threaded true (Ozone menu kept, video off the core thread).
+  If a heavy core still drops frames on the device, try `video_driver = "sdl2"` (+ menu rgui).
 
 ## Controls (RetroArch)
 - Autoconfig: /etc/rp4pro/autoconfig/udev/Retroid_Pocket_Controller.cfg (udev driver, matched
@@ -84,15 +114,32 @@ RAM: squashfs file in tmpfs plus whatever the upper layer gets; 8 GB is plenty.
   RX 3, RY 4, RZ 5 (R2); triggers bound "+2"/"+5" (rest 0 -> RetroArch treats as -32767).
 - RetroPad by position: B = south, A = east, Y = west, X = north. Menu OK = east, back = south
   (RetroArch default). Swap: Settings > Input > Menu Controls, or menu_swap_ok_cancel_buttons.
-- Menu: Home (BTN_MODE) or Select+Start (input_menu_toggle_gamepad_combo = 4).
+- Menu: Home (BTN_MODE = button 8, input_menu_toggle_btn in retroarch.cfg and the autoconfig)
+  or Select+Start (input_menu_toggle_gamepad_combo = 4).
 - If the evdev codes do not match the printed labels, fix the cfg (index table above).
 
 ## microSD
 - udev rule 60-rp4sd.rules: mmcblk[0-9]p1 -> /dev/rp4sd. fstab: `/dev/rp4sd /mnt/sd exfat,vfat
   ro,nofail,noatime,x-systemd.device-timeout=10s`. Mounted READ-ONLY, never written, no fsck.
-- RetroArch browser starts at /mnt/sd. Saves, states, screenshots, system, logs, playlists,
+- RetroArch browser starts at /mnt/sd/Roms and shows only extensions the cores support
+  (menu_navigation_browser_filter_supported_extensions_enable). Saves, states, screenshots, system, logs, playlists,
   config: /root/.local/share/retroarch, /root/.config/retroarch (RAM in netroot mode), cache /tmp.
   *_in_content_dir all false.
+- BIOS: system_directory = /root/.local/share/retroarch/system (RAM). rp4-retroarch links every
+  entry of /mnt/sd/Roms/bios (also Roms/BIOS, Roms/Bios, /mnt/sd/bios, /mnt/sd/BIOS) into it at
+  each start; links are refreshed, real files placed there by hand win. So BIOS files go in
+  /mnt/sd/Roms/bios on the card. Examples: pcsx_rearmed scph5501.bin (or HLE without),
+  fbneo/mame2003_plus neogeo.zip (also found next to the game zip, e.g. in the NeoGeo folder),
+  mednafen_pce_fast syscard3.pce (CD only), handy lynxboot.img, prosystem 7800 BIOS.bin (optional).
+
+## GPU Mesa (bundled, DISABLED)
+- /opt/mesa-g77 = /Volumes/rp4build/mesa-out/mesa-g77-25.0.7-rp4pro.tar.gz (Mesa 25.0.7 +
+  panfrost Mali-G77, see research/gpu-bringup.md). Not in ld.so.conf; Debian llvmpipe stays default.
+  Runtime deps and glmark2-es2-drm/-wayland are installed.
+- Per shell: `. /opt/mesa-g77/env.sh; eglinfo -B` (needs panfrost.ko from the GPU kernel).
+- System-wide: `echo /opt/mesa-g77/lib/aarch64-linux-gnu > /etc/ld.so.conf.d/00-mesa-g77.conf;
+  ldconfig`, then restart rp4-kiosk (for sway also drop WLR_RENDERER=pixman in rp4-kiosk).
+  Rollback: rm that file; ldconfig. On the netroot image this lasts until reboot.
 
 ## ext4 on userdata (later, permanent install)
 - `tools/build-rootfs.sh --ext4` -> rootfs-ext4.simg (fs size EXT4_SIZE, label rp4root, fixed
@@ -106,7 +153,11 @@ RAM: squashfs file in tmpfs plus whatever the upper layer gets; 8 GB is plenty.
 - UNK: whether LK/fastboot accepts a raw ext4 sparse image for userdata (it does for stock
   f2fs/ext4 userdata images; INF yes).
 
-## Checked in the VM (2026-12-02)
+## Checked in the VM (2026-12-02, v2 adds)
+- All 13 built cores present in the image, each with an .info file (no WARN in build.log);
+  /opt/mesa-g77 present, no mesa-g77 ld.so.conf entry; rp4-powerkey.service verifies.
+
+## Checked in the VM (2026-12-02, v1)
 - `retroarch --version` 1.20.0; `--features`: KMS, EGL, OpenGL, GLES, Wayland, UDEV, SDL2 = yes.
 - Headless sway (WLR_BACKENDS=headless, pixman, 750x1334 output, transform 270) + RetroArch:
   grim shows the Ozone menu upright at 1334x750; GL renderer llvmpipe (LLVM 19).

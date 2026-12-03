@@ -1,0 +1,11 @@
+[Unit]
+Description=Power button: short press = screen off/on, hold 3 s = poweroff
+After=systemd-udev-trigger.service
+
+[Service]
+ExecStart=/usr/local/sbin/rp4-powerkey
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -38,6 +38,8 @@ EXT4_SIZE=${EXT4_SIZE:-6G}
 SUITE=trixie
 ROOT="$WORK/root"
 CACHE="$OUT/cache"
+CORES_DIR=${CORES_DIR:-$OUT/cores}          # from tools/build-cores.sh
+MESA_TGZ=${MESA_TGZ:-/Volumes/rp4build/mesa-out/mesa-g77-25.0.7-rp4pro.tar.gz}
 ARCHLIB=aarch64-linux-gnu
 
 if [ -n "${SNAPSHOT:-}" ]; then
@@ -78,6 +80,12 @@ PKGS=(
 	retroarch retroarch-assets libretro-core-info
 	libretro-nestopia libretro-bsnes-mercury-performance libretro-mgba
 	libretro-gambatte libretro-beetle-wswan libretro-beetle-vb libretro-desmume
+	# power key daemon
+	python3-minimal python3-evdev
+	# runtime deps of the bundled GPU Mesa (/opt/mesa-g77, disabled) + GPU test tools
+	libglvnd0 libgl1 libglx0 libdrm2 libexpat1 libwayland-server0 libxcb-dri3-0 libxcb-glx0
+	libxcb-present0 libxcb-randr0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxshmfence1
+	libxext6 libxxf86vm1 glmark2-es2-drm glmark2-es2-wayland
 )
 
 # Free homebrew ROMs (URL, sha256). Licenses: see /root/roms/LICENSES.txt.
@@ -151,6 +159,28 @@ pl_item() { # path label core corename
 	echo '  ]'
 	echo '}'
 } > "$ROOT/root/.config/retroarch/playlists/RP4 Homebrew.lpl"
+# Extra cores built by tools/build-cores.sh (pinned commits, see $CORES_DIR/MANIFEST).
+if ls "$CORES_DIR"/*_libretro.so >/dev/null 2>&1; then
+	install -m 644 "$CORES_DIR"/*_libretro.so "$ROOT$LR/"
+	install -D -m 644 "$CORES_DIR/MANIFEST" "$ROOT/usr/share/doc/rp4pro/cores-MANIFEST"
+	for so in "$CORES_DIR"/*_libretro.so; do
+		i=$(basename "$so" .so).info
+		[ -e "$ROOT/usr/share/libretro/info/$i" ] || echo "WARN: no $i for $(basename "$so")"
+	done
+else
+	echo "WARN: no extra cores in $CORES_DIR (run tools/build-cores.sh)"
+fi
+
+# GPU Mesa (panfrost G77) in /opt/mesa-g77, DISABLED: not in ld.so.conf.
+# Enable: see /etc/rp4pro/README and research/rootfs.md.
+if [ -f "$MESA_TGZ" ]; then
+	[ -f "$MESA_TGZ.sha256" ] && (cd "$(dirname "$MESA_TGZ")" && sha256sum -c --quiet "$(basename "$MESA_TGZ").sha256")
+	tar -C "$ROOT" --no-same-owner -xzf "$MESA_TGZ" opt/mesa-g77
+	rm -f "$ROOT"/etc/ld.so.conf.d/*mesa-g77*
+else
+	echo "WARN: $MESA_TGZ missing, /opt/mesa-g77 not bundled"
+fi
+
 for c in gambatte nestopia mgba; do
 	[ -e "$ROOT$LR/${c}_libretro.so" ] || { echo "core $c missing at $LR"; exit 1; }
 done
@@ -162,6 +192,10 @@ tty1: rp4-kiosk.service (sway + RetroArch). Settings: /etc/rp4pro/kiosk.conf.
 Stop kiosk: systemctl stop rp4-kiosk; disable for good: touch /etc/rp4pro/no-kiosk.
 Menu: Home button, or Select+Start. microSD: /mnt/sd (read-only).
 Screenshot of the sway session: XDG_RUNTIME_DIR=/run/rp4-kiosk grim /tmp/s.png
+Power key: short press = screen off/on (RetroArch paused), hold 3 s = poweroff.
+BIOS: put files in /mnt/sd/Roms/bios (linked into RetroArch's system dir at start).
+GPU Mesa (panfrost, disabled): per shell `. /opt/mesa-g77/env.sh`; system-wide
+  echo /opt/mesa-g77/lib/aarch64-linux-gnu > /etc/ld.so.conf.d/00-mesa-g77.conf; ldconfig
 EOF
 ln -sf ../rp4pro/README "$ROOT/etc/motd" 2>/dev/null || true
 
@@ -173,7 +207,7 @@ ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime
 echo 'LANG=C.UTF-8' > /etc/default/locale
 : > /etc/machine-id
 systemctl enable systemd-networkd.service dropbear.service seatd.service \
-	rp4-kiosk.service rp4-growfs.service serial-getty@ttyGS0.service
+	rp4-kiosk.service rp4-growfs.service rp4-powerkey.service serial-getty@ttyGS0.service
 systemctl disable systemd-networkd-wait-online.service 2>/dev/null || true
 systemctl mask systemd-networkd-wait-online.service systemd-firstboot.service \
 	apt-daily.timer apt-daily-upgrade.timer e2scrub_all.timer e2scrub_reap.service \
