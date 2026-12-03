@@ -1,0 +1,154 @@
+# Handoff: rp4pro-boot integrator (boot images for the Retroid Pocket 4 Pro)
+
+Written 2026-12-02 by the first-boot/integrator agent at the end of its run. Read
+`research/first-boot.md` (runs 1-8) for the full history. Everything below is local only:
+nothing was pushed, and the kernel tree's origin is the PUBLIC MT6891-Mainline/linux, so never
+push it. Commit with
+`git -c user.name=skiretic -c user.email=skiretic@users.noreply.github.com commit ...`.
+
+## 1. Branch state
+
+Tree /Volumes/rp4build/mt6891-linux, branch `rp4pro-boot` (no upstream configured), HEAD a090e0c44.
+
+| commit | what | origin |
+|---|---|---|
+| 48783d25a | base 7.3.4-mt6893-xiaomi-chopin | origin |
+| fa130c307 | gamepad driver | cherry-pick |
+| 353d8674d, f7e1354e5, 0253c4efb, d14df5bcb | board tree, embedded-DTB hook, simplefb on 0x7e3b0000, overlay clear, reboot modes, microSD, landscape | first-boot |
+| b6e97e410, 06c87fd6f, a4d50af69 | mtk-sd probe errors, msdc1 R1R0 pulls, simpledrm, netroot config, panel link dropped | first-boot |
+| b27faa055, 5871e5f69 | display stage A (pwm-mtk-disp mt6885, pwm-backlight) | rp4pro-display 446024ef4, 1575f9f9a |
+| 7b50648dd, 0d6c1ef3e | GPU stage 1 (mt6893-pg MFG log/bus-prot, SPMI MT6315 usid 7 read-only) | rp4pro-gpu 6edf7b10b, f10a0596b |
+| a513e7f2e | cmdline marker firstboot7 | |
+| 144450f10, d2d9427f2 | panel driver, display stage B tree (embed switch MT6893_EMBEDDED_DTB_RP4PRO_DRM, rp4pro_drm.config) | rp4pro-display 7f7ea3d36, ede7afe98 |
+| f9e0e288e, e364c0cdb | gamepad deadzones/auto-recenter, positional face buttons; marker firstboot8 | |
+| 11f83dfe5 | panfrost DT rails | rp4pro-gpu fe2bac587 |
+| a090e0c44 | GPU stage 2 tree (MT6893_EMBEDDED_DTB_RP4PRO_GPU, rp4pro_gpu.config, vbuck1 600 mV) | from rp4pro-gpu 9b3a3639d, rewritten as a separate tree |
+
+Not taken from rp4pro-gpu: 9b3a3639d itself (it edits the base DTS; the 8c tree carries the same
+content at 600 mV instead of 550 mV). Worktrees /Volumes/rp4build/wt-* belong to other agents:
+cherry-pick from their branches, never edit them.
+
+Source copies for the project repo: /Volumes/external2/rp4pro/kernel/rp4pro-boot/ (DTS files,
+defconfig + fragments, format-patches, `patches-run8/`, `initramfs/`, build scripts).
+
+## 2. Variants (one tree, chosen by config)
+
+The cmdline is CONFIG_CMDLINE_FORCE: LK's bootargs are ignored, so anything that varies needs its
+own build. The embedded DTB (chopin-dtb.S, arch/arm64/kernel/Makefile `board-dtb-*`) replaces
+LK's FDT in setup_arch().
+
+| image | config | embedded tree | build dir |
+|---|---|---|---|
+| 8b (default/fallback) | rp4pro_defconfig | rp4pro-board.dtb = mt6893-retroid-rp4pro.dts | out-rp4pro/obj |
+| 8c (GPU stage 2) | rp4pro_defconfig rp4pro_gpu.config | rp4pro-gpu-board.dtb | out-rp4pro/obj-gpu |
+| 8a (display stage B) | rp4pro_defconfig rp4pro_drm.config | rp4pro-drm-board.dtb | out-rp4pro/obj-drm |
+
+Note: _DRM and _GPU are mutually exclusive (Kconfig). A stage-B + GPU image needs a tree that
+includes both overrides.
+
+## 3. Build and pack (exact)
+
+The build runs in the OrbStack VM (macOS make is 3.81): `orb -m debian bash -c '...'`. It is a
+native aarch64 gcc 14.2, so no CROSS_COMPILE. Paths are shared.
+
+1. Initramfs (embedded via CONFIG_INITRAMFS_SOURCE, so regenerate it BEFORE `make Image`):
+   ```
+   cd /Volumes/rp4build/out-rp4pro
+   ./gen_init_cpio initramfs-src/list.txt > initramfs.cpio            # 8a/8b
+   ./gen_init_cpio initramfs-src/list-gpu.txt > initramfs-gpu.cpio    # 8c (list.txt + /lib/modules)
+   ```
+   Source: /Volumes/rp4build/out-rp4pro/initramfs-src/ (init, list*.txt, busybox 1.37 static,
+   reboot-mode (static C, src in kernel/rp4pro-boot/reboot-mode.c), reboot-to, usbnet, netroot,
+   netroot-switch, rp4-shot, batt, gpu-test).
+2. Kernel:
+   ```
+   cd /Volumes/rp4build/mt6891-linux
+   make O=$O ARCH=arm64 rp4pro_defconfig [rp4pro_gpu.config|rp4pro_drm.config]
+   make O=$O ARCH=arm64 -j11 Image mediatek/<tree>.dtb
+   ```
+   For 8c see out-rp4pro/build8bc.sh and build8bc2.sh. The sequence: Image + the single-target
+   modules `drivers/gpu/drm/scheduler/gpu-sched.ko drivers/gpu/drm/panfrost/panfrost.ko
+   KBUILD_MODPOST_WARN=1` (single-target modpost cannot see the other module's exports; there is
+   no MODVERSIONS, so this is safe), then copy and `strip --strip-debug` into modstage-8c,
+   `depmod -b modstage-8c -F obj-gpu/System.map <release>`, append the files to list-gpu.txt,
+   regenerate initramfs-gpu.cpio, `make Image` again. The release string carries the git hash
+   (7.3.4-rp4pro-g<hash>): rebuild the modules after any commit.
+3. Pack:
+   ```
+   gzip -9 -n -c $O/arch/arm64/boot/Image > Image-N.gz      # FLG must be 0 (-n)
+   gzip -9 -n -c initramfs[-gpu].cpio > initramfs-N.cpio.gz
+   orb -m debian bash -c 'cd /Volumes/rp4build/out-rp4pro && mkbootimg --header_version 2 \
+     --kernel Image-N.gz --ramdisk initramfs-N.cpio.gz --dtb stock-boot/dtb --base 0 \
+     --kernel_offset 0x40080000 --ramdisk_offset 0x51100000 --second_offset 0 \
+     --tags_offset 0x47c80000 --dtb_offset 0x47c80000 --pagesize 2048 --os_version 12.0.0 \
+     --os_patch_level 2023-08 --cmdline "bootopt=64S3,32N2,64N2 buildvariant=userdebug" \
+     -o boot-rp4pro-N.img'
+   python3 -I tools/compare_hdr.py /Volumes/external2/rp4pro/dumps/fw167/boot_a.bin boot-rp4pro-N.img tools
+   shasum -a 256 boot-rp4pro-N.img
+   ```
+   Pass: only kernel_size, ramdisk_size and id differ; "dtb section bytes IDENTICAL"; kernel
+   gzip FLG 0x00. stock-boot/dtb is the stock DT-table section (210272 bytes). LK needs it
+   byte-identical, plus header v2 and bootopt.
+4. Check the embedded tree: `dtc -I dtb -O dts $O/arch/arm64/kernel/<variant>-board.dtb`. That
+   file, not the boot.img dtb, is what the kernel uses.
+5. Bump the cmdline marker `rp4pro=firstbootN` in rp4pro_defconfig CONFIG_CMDLINE for each image.
+
+Flashing: images must be FLASHED to boot_a; `fastboot boot` panics this LK (run 1). Device
+writes need the owner's go-ahead. The fastboot key combo does not work for the owner, so
+recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootloader`.
+
+## 4. /init features and flags (initramfs-src/init)
+
+- Mounts proc/sys/devtmpfs/devpts/configfs/pstore/debugfs/tmpfs. Banner and checks go to tty1,
+  kmsg and /tmp/firstboot.txt. `rp4-diag` copies them to /dev/pmsg0 at init and at +20 s; they
+  survive a warm reboot as /sys/fs/pstore/pmsg-ramoops-0 (ecc=0, so expect bit flips).
+- MT6360 charger raise (constant CHG_RAISE=1): AICR and ICHG 1500 mA via i2cset -f.
+- 5 s gamepad raw-event dump.
+- USB: ACM-only configfs gadget (1d6b:0104, MaxPower 500), getty on ttyGS0 (busybox init
+  respawn, gs-login). Background watcher: while the UDC is not "configured", re-pulse
+  soft_connect at 8/8/16/32/64 s (fixes no enumeration after fastboot reboot).
+- `usbnet [ecm|ncm]` (default ecm): detached rebind as ACM+ECM; reverts to ACM-only if the host
+  has not configured it within 30 s. The device is 10.55.0.1/24; udhcpd gives the host 10.55.0.2
+  (no router/dns). Works on macOS (en9). ACM+NCM at boot (image 5) never enumerated on the Mac.
+- microSD: mmcblk*p1 mounted read-only at /mnt/sd (exfat, then vfat, then auto).
+- `netroot [url]` (default http://10.55.0.2:8000/rootfs.squashfs; needs usbnet up): squashfs in
+  tmpfs, loop, overlay with a tmpfs upper, copies /lib/modules/$(uname -r) and the helpers into
+  /usr/local/bin, then `kill -QUIT 1` -> busybox init ::restart: -> netroot-switch (PID 1) moves
+  /dev /proc /sys /run and switch_roots to /sbin/init. Auto flags on the SD card:
+  /mnt/sd/rp4pro/usbnet (first line ecm|ncm) and /mnt/sd/rp4pro/netroot (first line = URL);
+  kernel rp4pro.netroot=1 is honoured too, but the forced cmdline carries =0.
+- Helpers: reboot-bootloader / reboot-recovery (RGU 0x10007024 nibble + syscon-reboot-mode),
+  rp4-shot, batt, gpu-test.
+- fbcon=rotate:1 = landscape, D-pad on the left.
+
+## 5. Open issues
+
+- 8a/8b/8c are untested at handoff. Images in /Volumes/rp4build/out-rp4pro/, sha256 (full in first-boot.md Run 8):
+  8a ee565e26e4063c0a075ba3b9488cd2c408858a7052315bd1f2c4b21e1ab2a524,
+  8b 64ec28aaaf5a749339bf9911f2fc8783374bdb604372715aa34bb2f1dea3a353,
+  8c 85718e54d74aa7f0ff13529f55404f8a2a9c625990d40bdc8cade0d6e329caa5.
+  8a's vendor DRM probes during initcalls; a hang there also takes the ACM shell (no /init yet).
+- GPU: 600 mV/350 MHz fixed, no devfreq. The regulator core programs the voltages at boot.
+- The section-mismatch modpost warning (mtk_logstore_probe -> fb_probe_display) predates this work.
+- MT6360 adc/chg/led/tcpc "Failed to locate of_node": harmless (those drivers are off).
+- Gamepad auto_recenter never adopts a rest position beyond 2x deadzone; the right stick drifts
+  mechanically, so tune deadzone_right at runtime.
+- `batt` reads iio:device0 by index; verify it stays the MT6359 auxadc when more IIO drivers
+  are enabled.
+- Panel physical orientation is not exported to userspace under simpledrm (the DT panel link
+  deferred simpledrm forever, run 5). Compositors need their own transform (sway: transform 90).
+
+## 6. Integration queue (other agents' branches; each needs the owner's go-ahead to test)
+
+| item | branch / worktree | doc | notes |
+|---|---|---|---|
+| Touch (Hynitron CST340 on i2c0) | rp4pro-touch (wt-touch): b43ae7750, 433cdcb85, 6ede1bc45 | research/touch.md | Based on 11f83dfe5 (in this branch's history). Check that i2c0 is not in the disabled list and that the MT6360 lookup by *-0034 in /init and batt still finds the right bus |
+| cpufreq + fan | rp4pro-cpufreq (wt-cpufreq): 3b39f08ef, 341905951 | research/cpufreq-fan.md | Stage A fan + thermal trips first. GPU stage 1 removed the CPU proc/sram supplies on purpose; cpufreq must not drive rails without its own staged plan |
+| UFS | rp4pro-ufs (wt-ufs): 6f304db82, 30f88ea35 | research/ufs-bringup.md | Write guard + read-only; stage 1 allows no writes. The base tree disables ufshci and ufs_mphy, so the branch must flip those |
+| Wi-Fi/BT | rp4pro-wifi (wt-wifi): a0db498fe | research/wifi-bt.md | rp4pro_wifi.config; needs firmware in the rootfs/initramfs |
+| Audio | rp4pro-audio (wt-audio): no commits yet | research/audio.md | Stage 0 needs modules + firmware |
+| Display stage B follow-up | rp4pro-display | research/display-bringup.md | After 8a: B2 blank/unblank, B3 vsync; then the panel orientation property |
+| GPU stage 3 | rp4pro-gpu | research/gpu-bringup.md | Mesa (/Volumes/rp4build/mesa-*); OPP/devfreq later |
+
+Merging more than one fragment needs a combined embedded tree (the Kconfig choices are
+exclusive): add a new board dts that includes the base and each stage's overrides.
