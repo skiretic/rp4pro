@@ -482,3 +482,51 @@ Conservative: the image 4 behaviour is the default; network is an opt-in that re
   background watcher that reads /sys/class/udc/<udc>/state; while it is not "configured" it
   re-pulses D+ via soft_connect (disconnect, 1 s, connect) after 8, 8, 16, 32, 64 s
   (5 tries), logging each try as "rp4pro-init: usb: ... re-pulse n/5" in dmesg.
+
+## Run 7 plan: boot-rp4pro-7.img (kernel a513e7f2e, cmdline marker rp4pro=firstboot7)
+
+sha256 f44151a5b810a9f7e5c5f112a1a8521efb480864df17dc8f839c7f346dc65d8d, 18708480 bytes.
+Header vs stock: only kernel_size, ramdisk_size, id differ; dtb section byte-identical; gzip FLG 0.
+Contents = image 6 plus:
+- Display stage A (cherry-picked from rp4pro-display: 446024ef4 -> b27faa055, 1575f9f9a ->
+  5871e5f69): pwm-mtk-disp mt6885 data (commit reg 0x0c) and clocks kept for a PWM found running;
+  disp_pwm0 okay; pwm-backlight 0..255, default 255 (LK's level). PWM_MTK_DISP=y,
+  BACKLIGHT_PWM=y. No DSI/OVL/mmsys node, so simpledrm stays; stage B (ede7afe98) and the panel
+  driver (7f7ea3d36) are NOT included. Stage A has no panel GPIO regulators.
+- GPU stage 1 (from rp4pro-gpu: 6edf7b10b -> 7b50648dd, f10a0596b -> 0d6c1ef3e): SPMI (PMIF
+  SWINF2) on, MT6315 usid 7 only (usid 6/3 deleted), vbuck1 0.3-1.19375 V with no always-on and
+  no fixed voltage, so binding writes nothing; vbuck3 node deleted; CPU/CCI proc/sram supplies
+  removed. mt6893-pg prints a read-only MFG/SPM/bus-protection snapshot at probe. The mali node
+  stays disabled (checked in the built DTB).
+- Not included: GPU stage 2 (fe2bac587, 9b3a3639d). Its DT sets 7_vbuck1 = 550 mV and
+  vsram_others = 750 mV with min == max, and the regulator core writes those voltages when the
+  regulator registers at boot, i.e. before and without modprobe. That breaks the rule that
+  nothing GPU-side happens until modprobe. So no panfrost module, and no /lib/modules in the
+  initramfs (every driver used is built in). netroot now copies /lib/modules/$(uname -r) into the
+  new root when the initramfs carries it (a no-op in image 7), so a later stage-2 image only needs
+  to add the files.
+- /init: soft_connect re-pulse watcher (run 6 bug: no enumeration after fastboot reboot).
+
+Test commands (ACM shell):
+```sh
+# boot / USB
+dmesg | grep -E "rp4pro-init: usb|soft_connect|re-pulse"; cat /sys/class/udc/*/state
+# backlight (stage A): expect no blink at probe; 0 = dark, 64 = dim, 255 = LK level
+dmesg | grep -iE "pwm|backlight"
+ls /sys/class/backlight/; cat /sys/class/backlight/*/max_brightness /sys/class/backlight/*/brightness
+echo 64 > /sys/class/backlight/*/brightness; sleep 2
+echo 0 > /sys/class/backlight/*/brightness; sleep 2
+echo 255 > /sys/class/backlight/*/brightness
+# GPU stage 1: SPMI / MT6315 usid 7, read-only
+dmesg | grep -iE "spmi|mt6315|pmif|mtcmos|PWR_STATUS|MFG[0-6]_PWR|bus prot"
+ls /sys/bus/spmi/devices/            # expect 0-07 only
+cat /sys/kernel/debug/regulator/regulator_summary
+for r in /sys/class/regulator/regulator.*; do echo $r $(cat $r/name $r/microvolts $r/state 2>/dev/null); done
+cat /sys/kernel/debug/clk/mfg_sel/clk_rate /sys/kernel/debug/clk/mfgpll/clk_rate 2>/dev/null
+# unchanged checks
+ls /dev/dri; cat /proc/fb; ls /mnt/sd
+```
+Pass: brightness steps visible and the console unaffected; SPMI/MT6315 probe without errors or
+SError; 7_vbuck1 readable; CPUs stable; reboot/poweroff behave. Stop: any SError/hang in the SPMI
+probe, display blink or black at PWM probe (go back to image 6).
+Note: `echo 0` makes the panel dark; the ACM shell still works, so `echo 255` brings it back.

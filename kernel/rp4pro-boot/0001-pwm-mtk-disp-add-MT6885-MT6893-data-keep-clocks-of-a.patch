@@ -1,0 +1,68 @@
+From b27faa055c71fbc69fe87c89f084676948668368 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 20:10:02 -0500
+Subject: [PATCH 1/5] pwm: mtk-disp: add MT6885/MT6893 data, keep clocks of a
+ running PWM
+
+The MT6885 generation (MT6893 included) uses the mt8183 CON_0/CON_1
+offsets (0x18/0x1c) but latches them through a commit register at 0x0c,
+as the stock RP4 Pro kernel's match data and LK's register log show.
+
+A PWM found enabled at get_state() time (backlight left lit by the
+bootloader) now keeps the clock references apply() would take, instead of
+gating the PWM until the consumer's first apply().
+---
+ drivers/pwm/pwm-mtk-disp.c | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+diff --git a/drivers/pwm/pwm-mtk-disp.c b/drivers/pwm/pwm-mtk-disp.c
+index b5409e15d..f7ceb4426 100644
+--- a/drivers/pwm/pwm-mtk-disp.c
++++ b/drivers/pwm/pwm-mtk-disp.c
+@@ -217,6 +217,17 @@ static int mtk_disp_pwm_get_state(struct pwm_chip *chip,
+ 	state->duty_cycle = DIV64_U64_ROUND_UP(high_width * (clk_div + 1) * NSEC_PER_SEC,
+ 					       rate);
+ 	state->polarity = PWM_POLARITY_NORMAL;
++
++	/*
++	 * A PWM the bootloader left running (a lit backlight) must keep its
++	 * clocks: dropping them here would gate the PWM until the consumer's
++	 * first apply().  Keep the references apply() would have taken.
++	 */
++	if (state->enabled && !mdp->enabled) {
++		mdp->enabled = true;
++		return 0;
++	}
++
+ 	clk_disable_unprepare(mdp->clk_mm);
+ 	clk_disable_unprepare(mdp->clk_main);
+ 
+@@ -284,6 +295,17 @@ static const struct mtk_pwm_data mt8173_pwm_data = {
+ 	.commit_mask = 0x1,
+ };
+ 
++/* MT6885/MT6893: mt8183 register layout, but with a commit register */
++static const struct mtk_pwm_data mt6885_pwm_data = {
++	.enable_mask = BIT(0),
++	.con0 = 0x18,
++	.con0_sel = 0x0,
++	.con1 = 0x1c,
++	.has_commit = true,
++	.commit = 0xc,
++	.commit_mask = 0x1,
++};
++
+ static const struct mtk_pwm_data mt8183_pwm_data = {
+ 	.enable_mask = BIT(0),
+ 	.con0 = 0x18,
+@@ -297,6 +319,7 @@ static const struct mtk_pwm_data mt8183_pwm_data = {
+ static const struct of_device_id mtk_disp_pwm_of_match[] = {
+ 	{ .compatible = "mediatek,mt2701-disp-pwm", .data = &mt2701_pwm_data },
+ 	{ .compatible = "mediatek,mt6595-disp-pwm", .data = &mt8173_pwm_data },
++	{ .compatible = "mediatek,mt6885-disp-pwm", .data = &mt6885_pwm_data },
+ 	{ .compatible = "mediatek,mt8173-disp-pwm", .data = &mt8173_pwm_data },
+ 	{ .compatible = "mediatek,mt8183-disp-pwm", .data = &mt8183_pwm_data },
+ 	{ }
+-- 
+2.56.1
+

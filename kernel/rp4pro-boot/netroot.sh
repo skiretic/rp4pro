@@ -30,6 +30,12 @@ mount -t overlay overlay -o lowerdir=$N/lower,upperdir=$N/rw/upper,workdir=$N/rw
 	|| fail "overlay mount"
 [ -x /newroot/sbin/init ] || [ -L /newroot/sbin/init ] || fail "no /sbin/init in the image"
 mkdir -p /newroot/dev /newroot/proc /newroot/sys /newroot/run
+# modules of this kernel, if the initramfs carries any (none while
+# everything needed is built in); lands in the tmpfs upper layer.
+if [ -d /lib/modules/$(uname -r) ]; then
+	mkdir -p /newroot/lib/modules
+	cp -a /lib/modules/$(uname -r) /newroot/lib/modules/ && log "copied /lib/modules/$(uname -r)"
+fi
 touch /tmp/netroot-ready
 log "rootfs ready on /newroot"
 [ -n "$PREP" ] && exit 0

@@ -1,0 +1,100 @@
+From 0d6c1ef3ea44795e43bdd4393a3cc5a81327c956 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 19:55:22 -0500
+Subject: [PATCH 4/5] arm64: dts: mt6893: rp4pro: SPMI with MT6315 usid 7, CPU
+ rails read-only
+
+Enable the PMIF/SPMI controller and describe only what the GPU needs.
+
+Stock fw 167 (live device tree + dmesg): the AP uses PMIF software
+channel 2 (ap_swinf_no = 2, the channel the mainline mt6893-spmi data
+drives); MT6315 usid 6 and 7 answer Chip ID 0x15, usid 3 does not exist
+on this board ("Failed to read Chip ID").  6_vbuck1 = vproc1 (L+B A78),
+7_vbuck3 = vproc2 (LL A55 + CCI), 7_vbuck1 = GPU (gpufreq _vgpu-supply,
+off while the GPU idles).
+
+- delete mt6315@6 (big CPUs) and mt6315@3 (absent): nothing binds them;
+- on mt6315@7 keep only the vbuck1 node, without regulator-always-on and
+  with the full 0.3-1.19375 V range, so binding writes nothing; vbuck3
+  and vbuck4 register without init data (no CHANGE_* permissions,
+  readable in regulator_summary only);
+- drop proc/sram supplies from the CPU and CCI nodes, so mediatek-cpufreq
+  and the CCI devfreq cannot drive the CPU rails (CPUs stay at LK's
+  operating point, as with SPMI disabled).
+
+GPU bring-up stage 1: read-only SPMI probe.
+---
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    | 52 ++++++++++++++++---
+ 1 file changed, 46 insertions(+), 6 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index 96d91478e..4ffdc7f8e 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -492,17 +492,57 @@ &wifi {
+ 	/delete-property/ memory-region;
+ };
+ 
++/* display/MM: left exactly as LK programmed it (see the generated list) */
++#include "mt6893-retroid-rp4pro-disabled.dtsi"
++
++/* ------------------------------------------------------------ SPMI/MT6315 */
++
+ /*
+- * SPMI / MT6315: the CPU/GPU/VCORE bucks.  Slave ids on the RP4 (6/7/3) are
+- * not yet checked against chopin; a wrong mapping would let the regulator core
+- * move a CPU rail.  Off: CPUs stay at LK's operating point.
++ * SPMI / MT6315 (research/gpu-bringup.md part 1).  Stock fw 167 (OBS):
++ *  - PMIF AP software channel ap_swinf_no = 2 (live.dts spmi node); the
++ *    mainline mt6893-spmi data drives SWINF2 (0xc80) as well.
++ *  - usid 6 and usid 7 answer Chip ID 0x15; usid 3 fails "Failed to read
++ *    Chip ID" (dmesg.txt:3075-3091): there is no third MT6315 on the RP4.
++ *  - 6_vbuck1 = vproc1 = L+B A78 clusters, 7_vbuck3 = vproc2 = LL A55 + CCI
++ *    (live.dts dvfsp proc1/proc2-supply; vendor mt6893 cpufreq table).
++ *  - 7_vbuck1 = GPU (gpufreq _vgpu-supply; off while the GPU idles).
++ *
++ * Linux gets the controller and MT6315 usid 7 only.  usid 6 (big CPUs) is not
++ * described, so nothing binds it.  On usid 7 only vbuck1 has a node; vbuck3
++ * (LL/CCI) and vbuck4 register without init data, i.e. without
++ * REGULATOR_CHANGE_* permissions: readable in regulator_summary, never
++ * written.  The CPU and CCI nodes lose their proc/sram supplies, so
++ * mediatek-cpufreq and the CCI devfreq cannot drive these rails (CPUs stay
++ * at LK's operating point, as before).
+  */
++&cpu0 { /delete-property/ proc-supply; /delete-property/ sram-supply; };
++&cpu1 { /delete-property/ proc-supply; /delete-property/ sram-supply; };
++&cpu2 { /delete-property/ proc-supply; /delete-property/ sram-supply; };
++&cpu3 { /delete-property/ proc-supply; /delete-property/ sram-supply; };
++&cpu4 { /delete-property/ proc-supply; /delete-property/ sram-supply; };
++&cpu5 { /delete-property/ proc-supply; /delete-property/ sram-supply; };
++&cpu6 { /delete-property/ proc-supply; /delete-property/ sram-supply; };
++&cpu7 { /delete-property/ proc-supply; /delete-property/ sram-supply; };
++&cci { /delete-property/ proc-supply; /delete-property/ sram-supply; };
++
++/delete-node/ &mt6315_6;
++/delete-node/ &mt6315_3;
++/delete-node/ &mt6315_7_vbuck3;
++
+ &spmi_bus {
+-	status = "disabled";
++	status = "okay";
+ };
+ 
+-/* display/MM: left exactly as LK programmed it (see the generated list) */
+-#include "mt6893-retroid-rp4pro-disabled.dtsi"
++/*
++ * GPU rail.  No always-on and no fixed voltage here: binding the regulator
++ * writes nothing to the PMIC (regulator_ignore_unused is on the cmdline, so
++ * an LK-enabled rail is not switched off either).
++ */
++&mt6315_7_vbuck1 {
++	regulator-min-microvolt = <300000>;
++	regulator-max-microvolt = <1193750>;
++	/delete-property/ regulator-always-on;
++};
+ 
+ /* display stage A: backlight on disp_pwm0, pipe untouched */
+ #include "mt6893-retroid-rp4pro-backlight.dtsi"
+-- 
+2.56.1
+
