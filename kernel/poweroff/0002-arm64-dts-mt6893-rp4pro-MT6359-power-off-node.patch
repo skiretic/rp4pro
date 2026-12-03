@@ -1,0 +1,33 @@
+From 5f4c56780e190bb099f4583185bf55a302be20bf Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 11:05:09 -0500
+Subject: [PATCH 2/2] arm64: dts: mt6893: rp4pro: MT6359 power-off node
+
+---
+ arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index ca0525de3..527f1eac5 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -299,6 +299,16 @@ u2port: usb-phy@0 {
+ 			status = "okay";
+ 		};
+ 	};
++
++	/*
++	 * Power off as stock: mt6358_power_off clears MT6359 RG_PWRHOLD (0xa08
++	 * bit 0) through the PMIC wrapper; PSCI SYSTEM_OFF stays as fallback.
++	 * research/poweroff.md.
++	 */
++	pmic-poweroff {
++		compatible = "mediatek,mt6359-pwrc";
++		mediatek,pwrap-pmic = <&main_pmic>;
++	};
+ };
+ 
+ /* ---------------------------------------------------------------- console */
+-- 
+2.56.1
+
