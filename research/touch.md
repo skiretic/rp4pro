@@ -343,3 +343,66 @@ Read:
   Image 13 + 0007 makes it permanent.
 - A/C unchanged and B still NACKs with EH 7 and RSEL 3: pads are not the cause; restore, report step 1 and the
   clk_summary lines (U11). 0007 is still the stock/reference pad state and harmless.
+
+## 12. Image 13: writes ACK, reads return no data - fix 0008/0009, tools/touch-i2c.py
+
+Image 13 (0006 split read + 0007 pads RSEL 3 / EH 7): `modprobe hynitron_cstxxx` -> "cst3xx_firmware_info ic
+mismatch, chkcode is 4294967047" (0xffffff07) -> "firmware info failed (-19), checking bootloader" -> "unable to
+enter bootloader mode (last err -6, val 0x00)". After that, raw i2ctransfer on bus 0 is erratic: r7 = ff ff.., then
+NACK, then 00 00..; pointer writes mostly NACK; one r8 after `w2 d2 08` = 7f ff ff ...
+
+| ID | Tag | Finding | Source |
+|----|-----|---------|--------|
+| V1 | OBS | Progress vs image 12: the D1 01 write and the D1 FC pointer write ACKed (else -6 with "register pointer"); the probe died on the DATA of the read | driver 0006 error path, run 13 dmesg |
+| V2 | DER | 0xffffff07 = bytes 07 ff ff ff (LE). Stock = 0f 00 ca ca (0xcaca000f, dmesg.txt:5536). Not lost leading bytes (would be 00 ca ca ..), not a 1-bit shift (would be 07 80 65 65). It is the image 12 signature again (1f ff.., 3f ff..; post-probe 7f ff..): a run of 1-5 zero bits after the address ACK, then SDA released for good. No chip data reaches the master; ACKs do | run 12/13 values |
+| V3 | OBS | After the failed probe the chip is NOT held in reset: reset-gpios = GPIO20 ACTIVE_LOW, requested GPIOD_OUT_LOW (raw high), hyn_reset_proc ends at logical 0 (raw high), devm release leaves the level (pinctrl-paris has no gpio_disable_free), pinctrl default of the pin is output-high. vtp is always-on (0005) | driver, pinctrl-paris.c:774, rp4pro dts |
+| V4 | OBS | But the last thing probe sent was the bootloader handshake: 5 x (reset, 7-11 ms, A0 01 AA, 2 ms, read A0 02), with no reset after the failure. If any A0 01 AA was taken, the chip sits in program mode. Post-probe raw transfers on 13 therefore probe an unknown chip mode and are not comparable to the probe's first read (fixed in 0008: reset after a failed handshake) | driver |
+| V5 | OBS | SCL rate. Stock i2c0: "clock src frequency 24960000", id 0 freq 400000 div 5 (124.8 MHz univpll_d5_d4 / 5). Stock i2c6 at 400 kHz from the same source (register dump): TIMING 0x405, LTIMING 0x23, EXT_CONF 0x1801, HS 0x8000, IO_CONFIG 3 (open drain), CONTROL 0x3e (CLK_EXT_EN set = clock stretching) | dmesg.txt:3264, 3274, 5069 |
+| V6 | DER | Mainline i2c-mt65xx (mt8192_compat: timing_adjust + ltiming_adjust) at 400 kHz from 24.96 MHz computes HTIMING 0x1b, LTIMING 0x23, EXT 0x1201, CLOCK_DIV 0: high 28 + low 36 cycles = 390 kHz. Stock: low identical (0x23), high 5x6 = 30, START setup 24 vs 18 cycles = 378 kHz. So the bus timing equals stock IF the mainline clk tree reports i2c_sel = 124.8 MHz (mux parents clk26m / mainpll_d4_d8 / univpll_d5_d4, read from hardware). Never captured on mainline (UNK). i2c5 working proves nothing here: the MT6360 takes up to 3.4 MHz. At 100 kHz mainline gives high 2x60, low 2x64 cycles (100.6 kHz) | simulation of mtk_i2c_set_speed/check_ac_timing (scratch), i2c-mt65xx.c:700-940 |
+| V7 | OBS | Other controller settings equal stock: open drain, clock stretching enabled, no push-pull in stock DT, clock-div 5. DELAY_LEN 2 vs stock 0xa only matters between messages of one transfer, which the split read (0006) no longer uses | i2c-mt65xx.c mtk_i2c_init_hw, live.dts:9309-9330 |
+| V8 | OBS | Read sequence/length equal stock: D1 01, 10 ms, pointer D1 FC with STOP, separate 4-byte read (S1-S3). Stock waits no longer after D1 01 | section 10 |
+| V9 | INF | Most likely: signal/timing margin on i2c0 at 400 kHz. 0007 (pad strength) turned NACKed writes into ACKed ones, so the pads matter and the bus is marginal; reads, where the chip must drive SDA and may stretch SCL, still fail. Ranked: (a) margin at 400 kHz -> 100 kHz (0009); (b) real SCL not 390 kHz (clk_summary, below); (c) chip mode leftovers, only for post-probe transfers (V4) |  - |
+| V10 | UNK | Physical cause (pull-up rail/strength of the touch FPC, chip IO voltage vs 1.8 V pads); not measurable without a scope. The pad sweep (touch-pad.py, owner go) + touch-i2c.py is the remote substitute | - |
+
+Fix (rp4pro-touch15 on rp4pro-boot14 8fcddddac, worktree /Volumes/rp4build/wt-touch15):
+- 0008 Input: hynitron_cstxxx: firmware info tried 3 times, each after a fresh reset, before the bootloader
+  handshake; chkcode mismatch logs hex + raw bytes; after a failed handshake the chip is reset again so it runs
+  its firmware (bus checks after a failure then see the probe's state). Writes only what stock writes.
+- 0009 arm64: dts: rp4pro: i2c0 clock-frequency 100 kHz (dtsi default; stock 400 kHz). 28-byte frame ~3 ms.
+Check build: /Volumes/rp4build/out-touch15/build.sh (see 12.2).
+
+### 12.1 Diagnostic on image 13/14 (owner-free; no new image)
+
+tools/touch-i2c.py (copy to /tmp on the device; Debian v5+ has python3 + i2c-tools). It sends only what stock
+sends: GPIO20 reset pulse (via /dev/mem DOUT set/clr, as the driver's reset), D1 01, pointer writes D1 FC/D2 04/
+D2 08, reads, D1 09; each as its own transfer with STOP. Never A0 01 AA, D0 00 AB or a program command.
+
+    modprobe -r hynitron_cstxxx 2>/dev/null
+    python3 /tmp/touch-i2c.py state        # GPIO20/21, vtp, clk_summary i2c lines, binding
+    python3 /tmp/touch-pad.py read         # 0007 applied? expect mode 1/1 di 1/1 pu 1 rsel 3/3 eh 7/7
+    python3 /tmp/touch-i2c.py info 5       # 5 x (reset + stock info sequence), 10 ms after D1 01
+    python3 /tmp/touch-i2c.py info 5 50    # same, 50 ms after D1 01
+    python3 /tmp/touch-i2c.py plain 20     # reset, 20 plain 4-byte reads, no write at all
+    dmesg | tail -20
+
+Read:
+- `state` clk line i2c_sel != 124800000: the real SCL is not 390 kHz (V6); report the rate. A lower rate makes
+  the 400 kHz setting slower than stock (harmless); a higher one (or a wrong mux index) is a cause by itself.
+- `info` d1fc = `0f 00 ca ca` every round: the chip answers after a clean reset; the remaining difference to the
+  driver is the bootloader leftover / timing; 0008 handles it. Report d204/d208.
+- `info` d1fc = varying `0x 0.. then ff`: reads fail even after a clean reset (V2), with or without 50 ms -> bus
+  margin; image 15 (100 kHz) is the next test. If the owner gives a go for SoC pad writes, repeat `info 3` after
+  `touch-pad.py rsel 0..3` / `eh 0..7` steps (reversible, `touch-pad.py restore`) and note which values give
+  `0f 00 ca ca`.
+- `plain` all `ff ff ff ff` (no zero lead-in) while `info` fails: the zero runs come with addressed reads after a
+  write; report it.
+- Errors E6 (NACK) on d101 again: pads not as 0007 (check touch-pad read).
+
+Expected with image 15 (0008 + 0009, touch =m): `modprobe hynitron_cstxxx` -> "cst3xx firmware version
+0x01000003" and "Hynitron cst3xx Touchscreen", then section 5 steps 3-6. If it still fails: dmesg shows the
+chkcode bytes for each of the 3 tries; run 12.1 (`info` now runs at 100 kHz) and report both.
+
+### 12.2 Build check
+/Volumes/rp4build/out-touch15/build.sh in the OrbStack VM: exit 0; W=1 hynitron_cstxxx.o has no warnings; the embedded
+drm-gpu-audio tree has `clock-frequency = <0x186a0>` in i2c0 (log run.log, i2c0.txt there). Commits ab33926c5 (0008),
+5859c4af7 (0009) on rp4pro-touch15. Not pushed (kernel origin is PUBLIC).
