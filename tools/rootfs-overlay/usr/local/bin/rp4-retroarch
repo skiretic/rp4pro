@@ -16,4 +16,7 @@ for b in /mnt/sd/Roms/bios /mnt/sd/Roms/BIOS /mnt/sd/Roms/Bios /mnt/sd/bios /mnt
 	done
 done
 
+# PS2 (ARMSX2): writable $SYS/pcsx2 with resources + BIOS links from the card.
+[ -x /usr/local/bin/rp4-armsx2-setup ] && /usr/local/bin/rp4-armsx2-setup "$SYS" || true
+
 exec retroarch --verbose --log-file=/run/rp4-retroarch.log "$@"

@@ -1,0 +1,25 @@
+#!/bin/sh
+# rp4-audio-defaults: speaker/jack path for card "rp4pro" (FINDINGS M21: the speaker amps hang
+# off the MT6359 headphone buffer), then restore /var/lib/alsa/asound.state if present.
+# Run by rp4-audio.service (started by udev when the card appears). Headset Volume: index
+# 0 = loudest (+8 dB), 18 = quietest; start at 18. rp4-volkeys steps it (4..18).
+CARD=rp4pro
+STATE=/var/lib/alsa/asound.state
+i=0
+until amixer -q -c $CARD cget name='HP Mux' >/dev/null 2>&1; do
+	i=$((i + 1)); [ $i -ge 20 ] && { echo "rp4-audio-defaults: card $CARD not ready"; exit 1; }
+	sleep 0.5
+done
+set_ctl() {
+	amixer -q -c $CARD cset name="$1" "$2" >/dev/null 2>&1 || echo "rp4-audio-defaults: failed: $1 = $2"
+}
+set_ctl 'Headset Volume' 18,18
+set_ctl 'ADDA_DL_CH1 DL1_CH1' 1
+set_ctl 'ADDA_DL_CH2 DL1_CH2' 1
+set_ctl 'DAC In Mux' 'Normal Path'
+set_ctl 'HP Mux' 'Audio Playback'
+set_ctl 'Speakers Switch' on
+if [ -s "$STATE" ]; then
+	alsactl -f "$STATE" restore $CARD || echo "rp4-audio-defaults: restore from $STATE incomplete"
+fi
+echo "rp4-audio-defaults: $(amixer -c $CARD cget name='Headset Volume' | grep ': values=')"

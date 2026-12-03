@@ -1,0 +1,11 @@
+[Unit]
+Description=Volume keys step ALSA 'Headset Volume' on card rp4pro (4..18)
+After=systemd-udev-trigger.service rp4-audio.service
+
+[Service]
+ExecStart=/usr/local/sbin/rp4-volkeys
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

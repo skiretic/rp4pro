@@ -1,7 +1,8 @@
 #!/bin/sh
 # Prepare <RetroArch system>/pcsx2 for the ARMSX2 core: a real, writable dir (inis, memcards,
 # cache live there) with resources -> /usr/share/armsx2/resources and bios/ holding links to
-# every PS2 BIOS image found on the read-only microSD. Idempotent; run before RetroArch
+# every PS2 BIOS image found on the read-only microSD (Roms/PS2/{ps2_bios,bios}, Roms/bios/...).
+# Idempotent; run before RetroArch
 # (rp4-retroarch). BIOS files are only linked, never copied or modified.
 SYS=${1:-/root/.local/share/retroarch/system}
 P=$SYS/pcsx2
@@ -11,7 +12,7 @@ card_pcsx2=
 if [ -L "$P" ]; then card_pcsx2=$(readlink -f "$P"); rm -f "$P"; fi
 mkdir -p "$P/bios" "$P/inis"
 ln -sfn /usr/share/armsx2/resources "$P/resources"
-for d in "$card_pcsx2/bios" /mnt/sd/Roms/bios/pcsx2/bios /mnt/sd/Roms/bios/pcsx2 /mnt/sd/Roms/bios/ps2 \
+for d in "$card_pcsx2/bios" /mnt/sd/Roms/PS2/ps2_bios /mnt/sd/Roms/PS2/bios /mnt/sd/Roms/bios/pcsx2/bios /mnt/sd/Roms/bios/pcsx2 /mnt/sd/Roms/bios/ps2 \
 	/mnt/sd/Roms/bios/PS2 /mnt/sd/Roms/bios /mnt/sd/Roms/BIOS /mnt/sd/Roms/Bios /mnt/sd/bios /mnt/sd/BIOS; do
 	[ -d "$d" ] || continue
 	for f in "$d"/*; do

@@ -42,6 +42,7 @@ ROOT="$WORK/root"
 CACHE="$OUT/cache"
 CORES_DIR=${CORES_DIR:-$OUT/cores}          # from tools/build-cores.sh
 MESA_TGZ=${MESA_TGZ:-/Volumes/rp4build/mesa-out/mesa-g77-25.0.7-rp4pro.tar.gz}
+ARMSX2_TGZ=${ARMSX2_TGZ:-/Volumes/rp4build/armsx2/armsx2-libretro-rp4pro-b97f4f1e499d.tar.gz}
 ARCHLIB=aarch64-linux-gnu
 
 if [ -n "${SNAPSHOT:-}" ]; then
@@ -71,6 +72,8 @@ PKGS=(
 	# base / init
 	systemd systemd-sysv udev dbus kmod procps iproute2 iputils-ping netbase
 	util-linux e2fsprogs busybox less nano
+	# audio (alsamixer/amixer/alsactl/aplay)
+	alsa-utils
 	# remote access
 	dropbear openssh-sftp-server
 	# debug tools
@@ -84,8 +87,8 @@ PKGS=(
 	libretro-gambatte libretro-beetle-wswan libretro-beetle-vb libretro-desmume
 	# power key daemon
 	python3-minimal python3-evdev
-	# runtime deps of built cores (flycast: OpenMP)
-	libgomp1
+	# runtime deps of built cores (flycast: OpenMP; armsx2: libcurl)
+	libgomp1 libcurl4t64
 	# runtime deps of the bundled GPU Mesa (/opt/mesa-g77, disabled) + GPU test tools
 	libglvnd0 libgl1 libglx0 libdrm2 libexpat1 libwayland-server0 libxcb-dri3-0 libxcb-glx0
 	libxcb-present0 libxcb-randr0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxshmfence1
@@ -190,6 +193,18 @@ else
 	echo "WARN: $MESA_TGZ missing, /opt/mesa-g77 not bundled"
 fi
 
+# PS2: ARMSX2 libretro core (GLES build, tools/build-armsx2.sh, research/ps2-armsx2.md):
+# core + .info + /usr/share/armsx2/resources. rp4-armsx2-setup from tools/armsx2 (newer than
+# the tarball copy), run by rp4-retroarch.
+if [ -f "$ARMSX2_TGZ" ]; then
+	[ -f "$ARMSX2_TGZ.sha256" ] && (cd "$(dirname "$ARMSX2_TGZ")" && sha256sum -c --quiet "$(basename "$ARMSX2_TGZ").sha256")
+	tar -C "$ROOT" --no-same-owner --no-overwrite-dir -xzf "$ARMSX2_TGZ"
+	install -m 755 "$HERE/armsx2/rp4-armsx2-setup" "$ROOT/usr/local/bin/"
+	chroot "$ROOT" ldd $LR/armsx2_libretro.so | grep "not found" && { echo "armsx2: missing libs"; exit 1; }
+else
+	echo "WARN: $ARMSX2_TGZ missing, no PS2 core"
+fi
+
 for c in gambatte nestopia mgba; do
 	[ -e "$ROOT$LR/${c}_libretro.so" ] || { echo "core $c missing at $LR"; exit 1; }
 done
@@ -203,6 +218,9 @@ Menu: Home button, or Select+Start. microSD: /mnt/sd (read-only).
 Screenshot of the sway session: XDG_RUNTIME_DIR=/run/rp4-kiosk grim /tmp/s.png
 Power key: short press = screen off/on (RetroArch paused), hold 3 s = poweroff.
 BIOS: put files in /mnt/sd/Roms/bios (linked into RetroArch's system dir at start).
+PS2 BIOS: /mnt/sd/Roms/PS2/ps2_bios, Roms/PS2/bios or Roms/bios (rp4-armsx2-setup links them).
+Audio: card rp4pro, defaults by rp4-audio.service; Vol+/Vol- step 'Headset Volume'
+  (0 = loudest, 18 = quietest; keys clamp 4..18). alsamixer -c rp4pro.
 GPU Mesa (panfrost, disabled): per shell `. /opt/mesa-g77/env.sh`; system-wide
   echo /opt/mesa-g77/lib/aarch64-linux-gnu > /etc/ld.so.conf.d/00-mesa-g77.conf; ldconfig
 EOF
@@ -216,11 +234,12 @@ ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime
 echo 'LANG=C.UTF-8' > /etc/default/locale
 : > /etc/machine-id
 systemctl enable systemd-networkd.service dropbear.service seatd.service \
-	rp4-kiosk.service rp4-growfs.service rp4-powerkey.service serial-getty@ttyGS0.service
+	rp4-kiosk.service rp4-growfs.service rp4-powerkey.service rp4-volkeys.service \
+	serial-getty@ttyGS0.service
 systemctl disable systemd-networkd-wait-online.service 2>/dev/null || true
 systemctl mask systemd-networkd-wait-online.service systemd-firstboot.service \
 	apt-daily.timer apt-daily-upgrade.timer e2scrub_all.timer e2scrub_reap.service \
-	fstrim.timer 2>/dev/null || true
+	fstrim.timer alsa-restore.service alsa-state.service 2>/dev/null || true
 systemctl set-default multi-user.target
 EOF
 # ttyGS0 getty at 115200 only.

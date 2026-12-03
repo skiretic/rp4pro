@@ -1,0 +1,2 @@
+# Shadows alsa-utils' rule: no alsactl restore/init from udev. rp4-audio.service applies the
+# rp4pro defaults first, then restores /var/lib/alsa/asound.state.

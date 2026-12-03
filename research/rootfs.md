@@ -31,7 +31,7 @@ NES runs; rotation fixed to 90). v2 (this doc): built and VM-checked, not yet on
 
 ## What is in it
 - systemd (+ udev, networkd, logind, journald volatile), dbus, busybox, dropbear (+ sftp
-  server), evtest, kmscube, fbset, htop, i2c-tools, pciutils, usbutils, strace, mesa-utils-bin
+  server), alsa-utils, evtest, kmscube, fbset, htop, i2c-tools, pciutils, usbutils, strace, mesa-utils-bin
   (eglinfo), iproute2, ping, e2fsprogs, nano, less.
 - Graphics: Mesa (llvmpipe, kms_swrast), sway 1.10 + seatd + foot + grim.
 - RetroArch 1.20.0 + retroarch-assets + core info (libretro-core-info has .info files for
@@ -50,6 +50,10 @@ NES runs; rotation fixed to 90). v2 (this doc): built and VM-checked, not yet on
     LIBRETRO USING_GLES2, no Vulkan; assets -> <system>/PPSSPP). Core options defaults:
     /root/.config/retroarch/config/{Mupen64Plus-Next,Flycast,PPSSPP}/*.opt (overlay).
     They need the GPU Mesa (llvmpipe would be too slow). Untested on the device.
+  - PS2 (v5): ARMSX2 libretro core, GLES build (tools/build-armsx2.sh, research/ps2-armsx2.md),
+    from $ARMSX2_TGZ; needs libcurl4t64 (in PKGS). rp4-retroarch runs rp4-armsx2-setup:
+    <system>/pcsx2 = writable dir, resources -> /usr/share/armsx2/resources, bios/ = links to
+    4/8 MiB dumps from /mnt/sd/Roms/PS2/{ps2_bios,bios}, /mnt/sd/Roms/bios[/pcsx2,/ps2,...].
 - Free homebrew in /root/roms, playlist "RP4 Homebrew" on the RetroArch sidebar:
   ucity.gbc (uCity 1.3, GPLv3+, art CC BY-SA 4.0, github.com/AntonioND/ucity),
   thwaite.nes (Thwaite 0.04, GPLv3+, github.com/pinobatch/thwaite-nes),
@@ -79,6 +83,17 @@ RAM: squashfs file in tmpfs plus whatever the upper layer gets; 8 GB is plenty.
 - Hold 3 s: restores the screen, then `systemctl poweroff` (fires while still held).
 - No real suspend. MCU screen state (cmd 07 01/02) is not exposed by the driver: not sent.
 - Logs: journalctl -u rp4-powerkey. VM-checked: unit verifies, evdev imports; not run on device.
+
+## Audio (v5; card rp4pro, FINDINGS M21: speakers on the MT6359 HP buffer)
+- udev etc/udev/rules.d/61-rp4-audio.rules: card id rp4pro added -> rp4-audio.service (oneshot)
+  -> /usr/local/sbin/rp4-audio-defaults: Headset Volume 18,18 (index 0 = loudest +8 dB,
+  18 = quietest), ADDA_DL_CH1 DL1_CH1=1, ADDA_DL_CH2 DL1_CH2=1, DAC In Mux=Normal Path,
+  HP Mux=Audio Playback, Speakers Switch on; then alsactl restore /var/lib/alsa/asound.state
+  if present. ExecStop stores it. alsa-utils' udev restore rule is shadowed (empty
+  /etc/udev/rules.d/90-alsa-restore.rules), alsa-restore/alsa-state services masked.
+- Volume keys: rp4-volkeys.service (/usr/local/sbin/rp4-volkeys, python3-evdev): any device
+  with KEY_VOLUMEUP/DOWN, no grab. Vol+ = index -1, Vol- = +1, clamp 4..18 (4 = stock music max).
+- RetroArch: audio_driver alsa, audio_device "plughw:rp4pro,0".
 
 ## Display path (rp4-kiosk, /etc/rp4pro/kiosk.conf)
 - MODE=auto tries, in order (a mode that dies in < 20 s is marked bad until reboot):

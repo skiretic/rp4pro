@@ -1,0 +1,2 @@
+# Card rp4pro appears -> apply the speaker path and volume defaults (rp4-audio.service).
+ACTION=="add", SUBSYSTEM=="sound", KERNEL=="card*", ATTR{id}=="rp4pro", TAG+="systemd", ENV{SYSTEMD_WANTS}+="rp4-audio.service"

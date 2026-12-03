@@ -1,4 +1,4 @@
-# Handoff: rootfs (Debian userland) - state after v4, 2026-12-02
+# Handoff: rootfs (Debian userland) - state after v5, 2026-12-02
 
 Full reference: research/rootfs.md. This file is the short version for the next agent.
 
@@ -14,6 +14,10 @@ Full reference: research/rootfs.md. This file is the short version for the next 
   (.sha256 next to it). v3 at /Volumes/rp4build/rootfs/rootfs.squashfs is unchanged.
   Serve v4: tools/serve-rootfs.sh /Volumes/rp4build/rootfs/v4 (same name, netroot unchanged).
   Build log: /Volumes/rp4build/rootfs/build-v4.log. No ext4 image for v4.
+- v5 (built in the VM, not run on the device): /Volumes/rp4build/rootfs/v5/rootfs.squashfs
+  450 MiB (471445504 B), sha256 e3bfa2ab2609323c3328d2a66fc7ff8a43f5a70b0508a941a31e9d2af0fb5170
+  (.sha256 next to it). Serve: tools/serve-rootfs.sh /Volumes/rp4build/rootfs/v5.
+  Build log: /Volumes/rp4build/rootfs/build-v5.log. v3/v4 untouched.
 - Committed in the local git repo only. No push.
 
 ## Build commands (Mac; the scripts re-exec themselves as root in OrbStack VM "debian")
@@ -79,6 +83,28 @@ Full reference: research/rootfs.md. This file is the short version for the next 
     - PPSSPP: backend opengl, JIT, 960x544, software rendering off.
   - All three resolve their libs in the chroot (ldd). Not run anywhere (VM has no GPU).
 
+## v5 changes (not yet on the device)
+- PKGS: + alsa-utils, libcurl4t64 (i2c-tools, evtest were already in).
+- ARMSX2 PS2 core: build-rootfs.sh unpacks $ARMSX2_TGZ (default
+  /Volumes/rp4build/armsx2/armsx2-libretro-rp4pro-b97f4f1e499d.tar.gz, sha256-checked): core,
+  .info, /usr/share/armsx2/resources; then installs tools/armsx2/rp4-armsx2-setup over the
+  tarball copy; fails the build if ldd shows a missing lib (0 in v5).
+- rp4-armsx2-setup also scans /mnt/sd/Roms/PS2/ps2_bios and /mnt/sd/Roms/PS2/bios (links only).
+  rp4-retroarch runs it before exec.
+- Audio: udev 61-rp4-audio.rules (card id rp4pro add) -> rp4-audio.service (oneshot) ->
+  usr/local/sbin/rp4-audio-defaults: waits for the controls, sets Headset Volume 18,18,
+  ADDA_DL_CH1 DL1_CH1=1, ADDA_DL_CH2 DL1_CH2=1, DAC In Mux=Normal Path, HP Mux=Audio Playback,
+  Speakers Switch on, then `alsactl restore` from /var/lib/alsa/asound.state if present.
+  ExecStop stores the state (only useful on a persistent rootfs). alsa-utils' own udev rule is
+  shadowed by an empty etc/udev/rules.d/90-alsa-restore.rules; alsa-restore/alsa-state masked.
+- Volume keys: usr/local/sbin/rp4-volkeys (rp4-volkeys.service, enabled): every input device
+  with KEY_VOLUMEUP/DOWN (mtk-kpd), no grab; Vol+ = index -1, Vol- = +1, clamp 4..18, repeats
+  step too. Logs to journal.
+- retroarch.cfg: audio_driver alsa, audio_device "plughw:rp4pro,0", audio_enable true.
+  Kiosk/quit/fps settings (retroarch-wayland.cfg) unchanged from v4.
+- Untested: card id string (assumed "rp4pro" from /proc/asound/cards), the udev trigger, the
+  'Speakers Switch' name, RetroArch ALSA latency/underruns, rp4-volkeys on mtk-kpd.
+
 ## v4 changes (not yet on the device)
 - GPU cores above, libgomp1, PPSSPP assets, per-core .opt files, global_core_options = false.
 - Overlay as of commit 313168f: rp4-kiosk display-card autodetect + sway gles2 when
@@ -115,6 +141,9 @@ Full reference: research/rootfs.md. This file is the short version for the next 
 - The build is not pinned unless SNAPSHOT= is set: Debian packages float with trixie.
 
 ## Next steps
+0. Netroot-boot v5 (includes everything below). Audio: `journalctl -u rp4-audio -u rp4-volkeys`,
+   `amixer -c rp4pro cget name='Headset Volume'` = 18,18 at boot, Vol keys step it; sound in
+   RetroArch. PS2: `ls -l /root/.local/share/retroarch/system/pcsx2/bios` shows the card BIOS links.
 1. Netroot-boot v3. Check:
    - pad labels vs actions (A = right = OK)
    - quit to console, then `systemctl start rp4-kiosk`
@@ -127,8 +156,35 @@ Full reference: research/rootfs.md. This file is the short version for the next 
    RetroArch must see the Mesa env (sway session sources /opt/mesa-g77/env.sh when gles2).
 4. Permanent install: `--ext4` image on userdata once the kernel has UFS and a root= cmdline.
 
-## Queue note (audio agent, 2026-12-02): alsa-utils in the rootfs
+## Queue note (audio agent, 2026-12-02): alsa-utils in the rootfs - DONE in v5 (asound.state/UCM: v5 uses rp4-audio-defaults instead)
 Add `alsa-utils` to PKGS in tools/build-rootfs.sh (pulls libatopology2t64; libasound is already
 in v3). Run 11 needed it side-loaded (out-rp4pro/run11/*.deb). Also wanted on the device for audio
 bring-up: `i2c-tools` (i2cget for the AW87390 amps, tools/audio-diag.sh). Later (not yet): an
 asound.state / UCM for card "rp4pro" with the HP-buffer speaker path (research/audio.md section 6).
+
+## Queue note (integrator, 2026-12-02; image 12): default speaker mixer state in the rootfs
+Image 12 (audio fix 0004) powers the AW87390 amps from the MT6359 headphone path; LOL is no
+longer used. The busybox initramfs has no amixer (busybox has none, alsa-utils is dynamic), so
+image 12's /init does NOT set mixer state: the card comes up with driver defaults (HP path off =
+silent). The rootfs must set the safe default once the card is up. Suggested v5 overlay (needs
+alsa-utils in PKGS, see the audio queue note above):
+- usr/local/sbin/rp4-mixer-default:
+  ```
+  #!/bin/sh
+  # Safe speaker default for card rp4pro (HP buffer -> AW87390 amps). Headset Volume index
+  # 18 = -10 dB = QUIETEST (0 = +8 dB loudest; amixer's dB labels are backwards).
+  C="amixer -c rp4pro -q cset"
+  for i in 1 2 3 4 5 6 7 8 9 10; do grep -q rp4pro /proc/asound/cards && break; sleep 1; done
+  $C name='Headset Volume' 18,18
+  $C name='ADDA_DL_CH1 DL1_CH1' 1
+  $C name='ADDA_DL_CH2 DL1_CH2' 1
+  $C name='DAC In Mux' 'Normal Path'
+  $C name='HP Mux' 'Audio Playback'
+  $C name='Speakers Switch' on
+  ```
+- etc/systemd/system/rp4-mixer-default.service: Type=oneshot, After=sound.target
+  alsa-restore.service, ExecStart=/usr/local/sbin/rp4-mixer-default, WantedBy=multi-user.target
+  (enable it in the chroot setup next to rp4-kiosk). Keep it after alsa-restore so a stale
+  asound.state with LOL on cannot win; or mask alsa-restore/alsa-state until a UCM exists.
+- Do not set 'Lineout Volume', 'LOL Mux' or 'ADDA_DL_CH3 DL1_CH1' (image 11 workaround only).
+  Jack plug-in switches the "Speakers" pin off via DAPM; headphones then need 'Headphones Switch' on.

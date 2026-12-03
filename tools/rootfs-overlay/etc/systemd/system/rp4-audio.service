@@ -1,0 +1,11 @@
+[Unit]
+Description=Audio defaults for card rp4pro (speakers on the HP buffer) + saved ALSA state
+# Started by udev (61-rp4-audio.rules) when the card appears.
+After=systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/rp4-audio-defaults
+# Keep the user's volume across reboots (only matters on a persistent rootfs).
+ExecStop=-/bin/sh -c 'mkdir -p /var/lib/alsa && alsactl -f /var/lib/alsa/asound.state store rp4pro'

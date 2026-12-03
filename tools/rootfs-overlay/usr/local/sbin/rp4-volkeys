@@ -1,0 +1,87 @@
+#!/usr/bin/python3 -I
+"""rp4-volkeys: Vol+/Vol- keys step ALSA 'Headset Volume' on card rp4pro.
+
+The speakers sit on the MT6359 headphone buffer (FINDINGS M21), so 'Headset Volume' is the
+master gain. Inverted scale: index 0 = loudest (+8 dB), 18 = quietest. Vol+ lowers the index
+by 1, Vol- raises it; clamped to 4..18 (4 = stock music maximum). Key repeat steps too.
+Listens on every input device with KEY_VOLUMEUP/DOWN (mtk-kpd, gpio-keys); no grab.
+"""
+import re, select, subprocess, sys, time
+import evdev
+from evdev import ecodes as e
+
+CARD = "rp4pro"
+CTL = "name=Headset Volume"
+LOUDEST, QUIETEST = 4, 18
+
+
+def log(msg):
+    print("rp4-volkeys: " + msg, flush=True)
+
+
+def find_devs():
+    out = []
+    for p in evdev.list_devices():
+        try:
+            d = evdev.InputDevice(p)
+        except OSError:
+            continue
+        keys = d.capabilities().get(e.EV_KEY, [])
+        if e.KEY_VOLUMEUP in keys or e.KEY_VOLUMEDOWN in keys:
+            out.append(d)
+    return out
+
+
+def get_vol():
+    r = subprocess.run(["amixer", "-c", CARD, "cget", CTL], capture_output=True, text=True)
+    m = re.search(r": values=(\d+)", r.stdout)
+    return int(m.group(1)) if m else None
+
+
+def set_vol(v):
+    r = subprocess.run(["amixer", "-q", "-c", CARD, "cset", CTL, "%d,%d" % (v, v)],
+                       capture_output=True, text=True)
+    return r.returncode == 0
+
+
+def step(delta):
+    cur = get_vol()
+    if cur is None:
+        log("no '%s' on card %s" % (CTL, CARD))
+        return
+    new = min(QUIETEST, max(LOUDEST, cur + delta))
+    if new != cur and set_vol(new):
+        log("Headset Volume %d -> %d" % (cur, new))
+
+
+def main():
+    devs = []
+    for _ in range(60):
+        devs = find_devs()
+        if devs:
+            break
+        time.sleep(1)
+    if not devs:
+        log("no KEY_VOLUMEUP/DOWN device found")
+        return 1
+    log("using " + ", ".join("%s (%s)" % (d.path, d.name) for d in devs))
+    fds = {d.fd: d for d in devs}
+    while True:
+        r, _, _ = select.select(list(fds), [], [])
+        for fd in r:
+            try:
+                evs = list(fds[fd].read())
+            except OSError as x:
+                log("read %s: %s" % (fds[fd].path, x))
+                return 1
+            for ev in evs:
+                if ev.type != e.EV_KEY or ev.value == 0:
+                    continue
+                if ev.code == e.KEY_VOLUMEUP:
+                    step(-1)
+                elif ev.code == e.KEY_VOLUMEDOWN:
+                    step(+1)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
