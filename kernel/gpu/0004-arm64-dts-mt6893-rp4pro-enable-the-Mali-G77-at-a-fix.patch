@@ -1,0 +1,73 @@
+From 9b3a3639d7c0f0fdb9b68ec81dadbd6b74e46539 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 19:55:36 -0500
+Subject: [PATCH 4/4] arm64: dts: mt6893: rp4pro: enable the Mali-G77 at a
+ fixed 350 MHz
+
+- mali: mali-supply = MT6315 usid 7 vbuck1, sram-supply = MT6359
+  vsram_others, status okay.  No operating-points-v2: panfrost registers
+  no devfreq and the GPU stays on the preloader's mfgpll rate (stock
+  "Preloader init freq is 349900").
+- 7_vbuck1 fixed at 550 mV and vsram_others at 750 mV: stock gpufreq
+  OPP 40 (350 MHz) of efuse segment 1, which this unit reports
+  ("efuse_id: 0x10, segment_id: 1").  Both rails are GPU-only here.
+
+MTCMOS islands still come from the scpsys MTCMOS clock provider (MFG0-6
+only); the SPM power-controller stays unbound, so LK's display power
+state is untouched.
+
+GPU bring-up stage 2.
+---
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    | 39 +++++++++++++++++++
+ 1 file changed, 39 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index 7abe2d9b2..0ddf0d215 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -538,3 +538,42 @@ &mt6315_7_vbuck1 {
+ 	/delete-property/ regulator-always-on;
+ };
+ 
++/* -------------------------------------------------------------------- GPU */
++
++/*
++ * Mali-G77 MC9 (research/gpu-bringup.md part 2).  Fixed 350 MHz: there is no
++ * operating-points-v2, so panfrost registers no devfreq and the GPU runs on
++ * the mfgpll rate the preloader programmed (stock "Preloader init freq is
++ * 349900", dmesg.txt:4418).  Voltages are the stock gpufreq OPP 40 of
++ * efuse segment 1 (this unit: "efuse_id: 0x10, segment_id: 1",
++ * dmesg.txt:4417): 350000 kHz, vgpu 550 mV, vsram_gpu 750 mV
++ * (mt6893 mtk_gpufreq_internal_plat.h g_opp_table_segment_1[40]).
++ * vsram - vgpu = 200 mV, inside the vendor's -100..+300 mV window.
++ *
++ * min == max makes the regulator core program the voltage when the regulator
++ * registers (before the GPU is touched); both rails are GPU-only on this
++ * board (stock: 7_vbuck1 and vsram_others are off while the GPU idles,
++ * regulators.txt, and gpufreq is their only DT consumer).
++ */
++&mt6315_7_vbuck1 {
++	regulator-min-microvolt = <550000>;
++	regulator-max-microvolt = <550000>;
++};
++
++&mt_pmic_vsram_others_ldo_reg {
++	regulator-min-microvolt = <750000>;
++	regulator-max-microvolt = <750000>;
++};
++
++/*
++ * MTCMOS islands come from the scpsys MTCMOS clock provider
++ * (clk-mt6893-pg.c, MFG0-6 PWR_CON only; the DIS island and every other
++ * index are no-op stubs), so the SPM power-controller stays unbound and LK's
++ * display power state is untouched.  The rails come from mali-supply /
++ * sram-supply (panfrost mt6893_gpu_dt_rails_on), not the chopin vgpu11 path.
++ */
++&mali {
++	mali-supply = <&mt6315_7_vbuck1>;
++	sram-supply = <&mt_pmic_vsram_others_ldo_reg>;
++	status = "okay";
++};
+-- 
+2.56.1
+

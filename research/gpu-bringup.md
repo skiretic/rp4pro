@@ -1,0 +1,195 @@
+# GPU bring-up: Panfrost on the Mali-G77 MC9 (RP4 Pro, MT6893)
+
+Written 2026-12-02. No device commands were run. Tags as in FINDINGS.md.
+Kernel: MT6891-Mainline 7.3.4 (base 48783d25a), branch `rp4pro-gpu` in worktree
+/Volumes/rp4build/wt-gpu, forked from `rp4pro-boot` d14df5bcb. Patches: kernel/gpu/.
+Vendor source used for cross-checks (EXT, read 2026-12-02): TALPAD-BOOM-Developers/
+TALIH-PD2-Kernel (same 4.19.191 MTK tree, MACH_MT6893, linux-paths.md A8):
+drivers/gpu/mediatek/gpufreq/v1/mt6893/*, drivers/gpu/mediatek/gpufreq/v1/include/mt6893/*,
+drivers/misc/mediatek/base/power/cpufreq_v1/src/mach/mt6893/mtk_cpufreq_platform.c,
+drivers/clk/mediatek/clk-mt6885-pg.c, drivers/spmi/mtk-pmif.c.
+Stock kernel config: MACH_MT6893=y, MTK_PLATFORM="mt6885" (research/stock-kernel-4.19.191.config).
+
+## 1. Buses and rails (stock fw 167)
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| G1 | OBS | SPMI controller: spmi@10027000, compatible "mediatek,mt6885-pmif", regs pmif 0x10027000 / pmifmpu 0x10027f00 / spmimst 0x10029000, irq GIC SPI 0xdd, ap_swinf_no = 2, swinf_ch_start = 4, grpid 0xb | device-snapshot/live.dts:6828-6842 |
+| G2 | OBS | MT6315 slaves probed by stock: usid 6 Chip ID 0x15 (6_vbuck3 fails to register: -22), usid 7 Chip ID 0x15, usid 3 "Failed to read Chip ID" -> probe -5 | dmesg.txt:3075-3091 |
+| G3 | DER | RP4 has MT6315 at usid 6 and 7 only; the DT's mt6315@3 is a reference-board leftover | G2 |
+| G4 | OBS | CPU rails: dvfsp proc1-supply = 6_vbuck1, proc2-supply = 7_vbuck3 | live.dts:9139-9149 |
+| G5 | EXT | Vendor mt6893 cpufreq: LL (cpu0-3) and CCI use VPROC2 = "7_vbuck3" + vsram_proc2; L (cpu4-6) and B (cpu7) use VPROC1 = "6_vbuck1" + vsram_proc1 | TALIH mtk_cpufreq_platform.c:74-121, 647-666 |
+| G6 | DER | 6_vbuck1 = big CPUs (L+B A78), 7_vbuck3 = LL A55 + CCI. Matches the mainline dtsi cpu/cci proc-supply. Never give Linux control of either | G4, G5, mt6893.dtsi:28-147, 6296 |
+| G7 | OBS | GPU supply: gpufreq _vgpu-supply = phandle 0xa5 = 7_vbuck1; _vsram_gpu-supply = 0xa6 = MT6359 ldo_vsram_others. Stock dmesg: "gpufreq: Linked as a consumer to regulator.44" (7_vbuck1) and "regulator.24" (vsram_others) | live.dts:3355-3364, 691, 6900-6906; dmesg.txt:4415-4416; regulators.txt:18,39 |
+| G8 | OBS | With Android up and the GPU idle: 7_vbuck1 disabled (uV=-22: vendor driver cannot read a disabled buck), vsram_others disabled 500000 uV | regulators.txt:18,39 |
+| G9 | DER | 7_vbuck1 and vsram_others are GPU-only: off at runtime idle, gpufreq is the only DT consumer of each | G7, G8, live.dts grep of 0xa5/0xa6 |
+| G10 | OBS | Other MT6315 bucks: 6_vbuck1 618750 uV on, 7_vbuck3 718750 on, 7_vbuck4 750000 on (no DT consumer; vendor driver refuses to disable it) | regulators.txt:38-41, dmesg.txt:13313-13321 |
+| G11 | UNK | What 7_vbuck4 feeds (always on, 750 mV). Linux leaves it alone either way | G10 |
+| G12 | OBS | MT6359 vgpu11 575000 uV on; consumers apusys_power vcore-supply and mmdvfs_pmqos vcore-supply. MT6359 "vcore" buck is disabled (506250 uV) | regulators.txt:13,45; live.dts:5141, 7792 |
+| G13 | DER | vgpu11 is VCORE (575 mV = lowest DVFSRC vcore OPP, dmesg.txt:1474), not a GPU rail. The chopin panfrost path that enables "vgpu11" by name does nothing for the RP4 GPU | G12 |
+| G14 | OBS | GPU SRAM rail = vsram_others (G7). No other GPU rail in the stock tree | live.dts:3355-3364 |
+| G15 | OBS | gpufreq: "efuse_id: 0x10, segment_id: 1", "Preloader init freq is 349900" | dmesg.txt:4417-4418 |
+| G16 | EXT | Vendor GPU OPP table segment 1, OPP 40 = 350000 kHz, vgpu 55000 (550 mV), vsram 75000 (750 mV), postdiv 8. Segment 2 has 600 mV at 350 MHz. vsram = 750 mV for every vgpu <= 750 mV; rule -100 mV <= vsram - vgpu <= +300 mV. Buck order: on = vgpu then vsram, off = vsram then vgpu | TALIH include/mt6893/mtk_gpufreq_internal_plat.h:32-63, 343-384, 387-428; mt6893/mtk_gpufreq_plat.c:798-822 |
+| G17 | OBS | Stock mali: interrupts GPU 0x16a, MMU 0x16b, JOB 0x16c (+ EVENT 0x16d, PWR 0x16e); "GPU identified as 0x0 arch 9.0.8 r0p1" | live.dts mali@13000000; dmesg.txt:4431 |
+| G18 | DER | Mainline AP channel = stock: spmi-mtk-pmif mt6893 data has soc_chan 2 -> SWINF2 (ACC 0xc80); vendor driver uses SWINF0 + 0x40 * ap_swinf_no(2) = 0xc80 | drivers/spmi/spmi-mtk-pmif.c:155-175, 806; TALIH mtk-pmif.c:621-972 |
+| G19 | EXT | On chopin (same SoC, this 7.3.4 tree) SPMI probes, MT6315@6/@7 bind and report correct voltages (PR #5). Older chopin notes saw SWINF_WFVLDCLR timeouts before that fix | github.com/MT6891-Mainline/linux/pull/5; docs chopin/linux/archive/GPU-HANDOFF.md |
+| G20 | EXT | Vendor MFG1 power-on clears infracfg_ao TOPAXI bus protection after the island is up (EN 0x220 bits 21-22, EN_2 0x710 bits 5-7, VDNR 0xbb4 bits 17/19, EN_1 0x250 bits 19-21); the mainline clk-mt6893-pg.c did not | TALIH clk-mt6885-pg.c:207-259, 295-316, 1504-1640 |
+
+## 2. Kernel changes (branch rp4pro-gpu, 4 commits on d14df5bcb)
+
+| # | Commit | What |
+|---|---|---|
+| 0001 | clk: mediatek: mt6893-pg: log MFG state, release MFG1 bus protection | At probe prints (read-only) SPM PWR_STATUS/2ND, DIS_PWR_CON, MFG0-6_PWR_CON and the 4 bus-protect EN/STA1 pairs. After MFG1 power-on clears the MFG1 protect bits in vendor order, only if one is set |
+| 0002 | arm64: dts: rp4pro: SPMI with MT6315 usid 7, CPU rails read-only | spmi_bus okay; mt6315@6 and @3 deleted; @7 keeps only vbuck1 (no always-on, 0.3-1.19375 V, so binding writes nothing); vbuck3 node deleted; proc/sram-supply removed from cpu0-7 and cci. **Stage 1 image** |
+| 0003 | drm/panfrost: mt6893: take the GPU rails from DT supplies when described | If the mali node has mali-supply: get mali + optional sram, enable vgpu then vsram, log uV before/after, propagate -EPROBE_DEFER. Chopin (no mali-supply) unchanged |
+| 0004 | arm64: dts: rp4pro: enable the Mali-G77 at a fixed 350 MHz | 7_vbuck1 fixed 550 mV, vsram_others fixed 750 mV (stock seg-1 OPP 40), mali okay with mali-supply/sram-supply. No OPP table. **Stage 2 image** |
+
+Why each piece is safe:
+- MT6315 usid 6 is not described -> no driver ever addresses it. usid 7 vbuck2/3/4 register without
+  init data: regulator core gives them no REGULATOR_CHANGE_* permission, so no consumer can
+  change or switch them, and late cleanup skips them. regulator_ignore_unused is on the cmdline.
+- mediatek-cpufreq calls regulator_get_optional(cpu, "proc"): without proc-supply it fails with
+  -ENODEV (before it was a permanent -EPROBE_DEFER); cpufreq-dt blocklists mt6893. CPUs stay at
+  LK's OPP in both cases. cci (mtk-cci-devfreq) is already disabled.
+- PMIF probe on SPMI v1 only enables its 3 clocks and registers the controller: no register
+  writes (spmi-mtk-pmif.c mtk_spmi_bus_probe). Reads go through SWINF2, the stock AP channel (G18).
+- mt6315-regulator's .shutdown writes the "power-off sequence enable" bit (TOP2_ELR7) on usid 7 at
+  reboot/poweroff. Upstream behaviour, same on chopin; listed as a risk (R5).
+
+### Display and the SPM power-controller (scpsys)
+
+- The GPU does not use the SPM power-controller (mtk-pm-domains). Its MTCMOS islands are clocks
+  of `scpsys@10001000` ("mediatek,mt6893-scpsys-clk", clk-mt6893-pg.c), which is already bound in
+  the first-boot image. That driver writes only SPM POWERON_CONFIG_EN (key | bclk enable) and
+  MFG0-6_PWR_CON (0x308-0x320). Every other index (DIS = 0x14 etc.) is a no-op stub whose
+  enable/disable do nothing and is_enabled returns 1; all clocks carry CLK_IGNORE_UNUSED and
+  clk_ignore_unused is on the cmdline. DIS_PWR_CON (0x350) is never written. (OBS, code)
+- The SPM power-controller (`syscon@10006000/power-controller`) stays disabled. Analysis if it
+  were enabled: the dtsi describes only power-domain@17 (audio); mtk-pm-domains creates genpd
+  domains only for described children, so DISP would not be touched. But any domain without
+  MTK_SCPD_KEEP_DEFAULT_OFF is powered ON at probe (scpsys_add_one_domain), and DISP lacks that
+  flag in mt6893-pm-domains.h; if DISP were ever described, probe would re-run its power-on
+  sequence (bus-protect clear, clocks) on the live pipe, and genpd could power it off when
+  unused (blocked only by pd_ignore_unused) or on a consumer's runtime suspend. (DER, code)
+- Rule if genpd is needed later: never describe DISP/MDP while LK owns the pipe, or add
+  MTK_SCPD_ALWAYS_ON to DISP, and keep pd_ignore_unused. Do not move MFG to genpd: chopin
+  tried SPM MFG domains with domain-supply and got -110 / hard resets (EXT G19 source).
+
+## 3. Mesa
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| G21 | EXT | MT6891-Mainline/mesa main: 4aaad1ebbe Mesa 25.0.7 tarball, 522df1ccf1 "panfrost: add the Mali-G77" (one MODEL line, 0x9080 "G77" "TTRx" HAS_ANISO tib 16384), b52e2e3a25 chopin build tooling (VERSION = 25.0.7-2+deb13u1) | gh api, 2026-12-02 |
+| G22 | EXT | Mesa main c0a91f4654 (2026-12-03): pan_model.c Valhall v9 has only (9,0,1)/(9,0,3) G57 and (9,2,4) G68; G77 = PAN_PROD_ID(9,0,0) absent | gitlab API raw file |
+| G23 | OBS | Our kernel reports GPU_PROD_ID 0x9080 (gpu_id >> 16; GPU_MODEL(g77, 0x9080)) = the fork's MODEL id, no 0x9001 remap | panfrost_gpu.c:246-253, 324; panfrost_drv.c:74 |
+| G24 | OBS | Debian trixie Mesa = 25.0.7-2+deb13u1 (same base) | apt-cache policy in the VM |
+
+Build (done, VM "debian", trixie arm64, native): source /Volumes/rp4build/mesa-src (fork, branch
+rp4pro-g77 = 522df1ccf1: 25.0.7 + G77 only), build dir /Volumes/rp4build/mesa-build, install
+tree /Volumes/rp4build/mesa-out/opt/mesa-g77 (22 MB: libgallium-25.0.7.so with "G77" in its
+model table, libEGL_mesa, libGLX_mesa, libgbm, dri/ kmsro aliases, env.sh) and
+mesa-g77-25.0.7-rp4pro.tar.gz (sha256 b303bb6d...c2c44e), see mesa-out/README.txt. Untested on
+hardware (the VM has no GPU); only linkage was checked.
+meson: prefix /opt/mesa-g77, libdir lib/aarch64-linux-gnu, release, gallium-drivers=panfrost,
+no Vulkan, platforms x11,wayland (+surfaceless, drm), egl, gbm, glx=dri, glvnd, gles2,
+llvm disabled. Patches: kernel/gpu/mesa/ (0001 for 25.0.7, g77-mesa-main.diff for main,
+untested; rates copied from G57).
+
+Self-contained tree, Debian's Mesa stays installed as fallback. Drop-in for the trixie rootfs:
+
+```sh
+# on the Mac, into the rootfs another agent builds
+sudo tar -C /Volumes/rp4build/rootfs -xzf /Volumes/rp4build/mesa-out/mesa-g77-25.0.7-rp4pro.tar.gz
+# runtime deps (already in a normal trixie desktop rootfs): see mesa-out/README.txt
+# per shell (test first):   . /opt/mesa-g77/env.sh
+# system-wide (after it works):
+echo /opt/mesa-g77/lib/aarch64-linux-gnu > /etc/ld.so.conf.d/00-mesa-g77.conf && ldconfig
+# rollback: rm /etc/ld.so.conf.d/00-mesa-g77.conf && ldconfig
+```
+Also needed in the rootfs: kernel modules of this branch (out-gpu/modroot, stage 2 below), and
+test tools mesa-utils, kmscube, glmark2-es2-drm, glmark2-es2-wayland, weston.
+
+## 4. Risks
+
+| ID | Risk | Mitigation |
+|---|---|---|
+| R1 | SPMI traffic collides with SSPM/MCUPM, which drive CPU DVFS through other PMIF channels | Same SWINF2 as stock (G18); PMIF probe writes nothing; chopin works on this code (G19). Stage 1 is reads only |
+| R2 | A CPU rail gets moved or switched | usid 6 not described; usid 7 vbuck3 has no node (no permissions); cpu/cci supplies removed; regulator_ignore_unused |
+| R3 | 7_vbuck1 off at kernel entry and the MFG islands powered with no rail, or LK leaves the GPU in a state the vendor never hands over | Stage 1 reads rail and SPM state first; stage 2 enables the rail before any MTCMOS write |
+| R4 | MFG1 bus protection set by LK -> first GPU register/AXI access hangs the bus | Patch 0001 dumps and clears it like the vendor; stage 1 dump says if it is set |
+| R5 | mt6315 .shutdown hook writes TOP2_ELR7 on usid 7 at reboot/poweroff; vendor behaviour on RP4 unknown | Watch stage-1 reboot and poweroff; if odd, drop .shutdown for usid 7 |
+| R6 | 550 mV too low for this unit at 350 MHz (stock adds PTPOD/aging margins at runtime) or mfgpll not at 350 MHz | Stage 2 checks "clock rate =" first; fallback 600 mV (seg-2 value, still < the 800 mV max) by editing the two vbuck1 lines |
+| R7 | vsram_others voltage write at boot affects another SRAM | Only consumer in stock DT is gpufreq and it is off at idle (G9) |
+| R8 | G77 r0p1 errata not handled: TTRX_3485 dummy-job WA flagged but not implemented; compiler-side TTRX errata absent from Mesa | Possible rare GPU hangs/misrender; panfrost job timeout recovers; collect dmesg |
+| R9 | Reading MFG registers with MFG off hangs the bus: e.g. debugfs clk_summary queries the mfgcfg_bg3d gate (0x13fbf000) | Stage 1: no clk_summary; read only clk_rate of mfg_sel/mfgpll |
+| R10 | No KMS driver for the panel yet: simplefb has no DRM; simpledrm is not a Mesa kmsro target, so on-screen GL may fall back to kms_swrast | Stage 3 starts headless (render node); on-screen via simpledrm + MESA_LOADER_DRIVER_OVERRIDE=kmsro is a test, not a claim (UNK) |
+| R11 | Mesa tree built against trixie libs; a rootfs from another suite breaks it | Rootfs is trixie (same as the VM) |
+| R12 | 350 MHz only (no devfreq/voltage scaling): ~40% of 886 MHz | Later: OPP table + chopin's mfg_sel park/relock + mali-supply voltage via OPP |
+
+## 5. Staged test plan (each stage = owner's go-ahead first; flashing per device-safety rules)
+
+### Stage 1: SPMI read-only probe (commit 0002, f10a0596b)
+Image: /Volumes/rp4build/out-gpu/artifacts/Image-stage1-f10a0596b.gz (patches 0001+0002, mali
+still disabled, release 7.3.4-rp4pro-gf10a0596bb26; embedded DTB rp4pro-board-stage1.dtb).
+Package it with the first-boot agent's mkbootimg/initramfs recipe; no modules needed.
+Read (all read-only):
+```sh
+dmesg | grep -iE "spmi|mt6315|pmif|mtcmos|PWR_STATUS|MFG[0-6]_PWR|bus prot"
+mount -t debugfs none /sys/kernel/debug 2>/dev/null
+cat /sys/kernel/debug/regulator/regulator_summary
+for r in /sys/class/regulator/regulator.*; do echo $r $(cat $r/name $r/microvolts $r/state 2>/dev/null); done
+ls /sys/bus/spmi/devices/          # expect 0-07 only
+cat /sys/kernel/debug/clk/mfg_sel/clk_rate /sys/kernel/debug/clk/mfgpll/clk_rate
+# optional, after the above worked: full MT6315 usid-7 register dump (SPMI reads only)
+cat /sys/kernel/debug/regmap/0-07/registers > /tmp/mt6315-7.txt
+```
+Pass: SPMI/MT6315 probe without errors or SError; 7_vbuck1 readable; vbuck3 voltage plausible for
+LL (stock 718750 uV under Android load); vbuck4 ~750000; CPUs, console and display unchanged;
+reboot and poweroff behave (R5). Record: 7_vbuck1 on/off + uV at kernel entry, MFG0-6 PWR_CON,
+PWR_STATUS bits 2-8, bus-protect EN/STA, mfg_sel/mfgpll rate (expect ~350 MHz).
+Stop if: any SError/hang during SPMI probe, any CPU instability, display glitch.
+
+### Stage 2: GPU power-on + panfrost probe (HEAD 9b3a3639d)
+Image: /Volumes/rp4build/out-gpu/artifacts/Image-stage2-9b3a3639d.gz (release
+7.3.4-rp4pro-g9b3a3639d7c0); modules: /Volumes/rp4build/out-gpu/modroot/lib/modules/
+7.3.4-rp4pro-g9b3a3639d7c0 (copy into the rootfs/initramfs: panfrost.ko, gpu-sched.ko,
+drm_shmem_helper.ko + modules.*). Checksums: artifacts/SHA256SUMS.
+Boot (panfrost is a module, nothing GPU-side runs at boot). Check regulator_summary: 7_vbuck1
+550000, vsram_others 750000. Then over the console:
+```sh
+modprobe panfrost
+dmesg | grep -iE "panfrost|mali|GPU rails|mtcmos|bus prot|MFG AXI"
+ls -l /dev/dri/
+```
+Expect: "GPU rails before/on: vgpu 550000 uV, vsram 750000 uV", "clock rate = ~350000000",
+"chopin MFG AXI/CG configured", "mali-g77 id 0x9080 major 0x0 minor 0x1", "shader_present=0x660067"
+(or another 9-core mask), "[drm] Initialized panfrost", /dev/dri/renderD128.
+Stop if modprobe hangs: reboot, compare the MFG/bus-prot dump in pstore; retry once with
+vbuck1 at 600000 (R6). Display must keep running after modprobe.
+
+### Stage 3: userspace (Mesa tree + rootfs)
+```sh
+. /opt/mesa-g77/env.sh
+eglinfo -B                         # surfaceless/device sections: expect "Mali-G77 (Panfrost)", GLES 3.1
+# headless benchmark: Weston headless with the GL renderer on the render node
+weston --backend=headless --renderer=gl --width=750 --height=1334 --socket=wl-g77 &
+WAYLAND_DISPLAY=wl-g77 glmark2-es2-wayland -s 750x1334
+# on-screen, needs simpledrm (other agent's kernel) - experimental (R10)
+MESA_LOADER_DRIVER_OVERRIDE=kmsro kmscube -D /dev/dri/card0
+MESA_LOADER_DRIVER_OVERRIDE=kmsro glmark2-es2-drm
+```
+Reference: chopin glmark2-es2-wayland 800x600 = 1919 at 350 MHz (linux-paths.md B5).
+Watch dmesg for "job timeout"/MMU faults (R8).
+
+## 6. Build reproduction (VM "debian")
+```sh
+# kernel
+cd /Volumes/rp4build/wt-gpu
+make O=/Volumes/rp4build/out-gpu rp4pro_defconfig
+make O=/Volumes/rp4build/out-gpu -j11 Image.gz modules mediatek/mt6893-retroid-rp4pro.dtb
+make O=/Volumes/rp4build/out-gpu modules_install INSTALL_MOD_PATH=/Volumes/rp4build/out-gpu/modroot
+# Mesa: meson setup as in section 3, then
+ninja -C /Volumes/rp4build/mesa-build && DESTDIR=/Volumes/rp4build/mesa-out ninja -C /Volumes/rp4build/mesa-build install
+```
+The boot image itself (mkbootimg, initramfs) is the first-boot agent's recipe
+(research/first-boot.md); this branch only changes Image.gz (embedded DTB) and modules.
