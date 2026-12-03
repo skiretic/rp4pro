@@ -1,4 +1,4 @@
-# Handoff: rootfs (Debian userland) - state after v3, 2026-12-02
+# Handoff: rootfs (Debian userland) - state after v4, 2026-12-02
 
 Full reference: research/rootfs.md. This file is the short version for the next agent.
 
@@ -9,11 +9,17 @@ Full reference: research/rootfs.md. This file is the short version for the next 
   - rootfs.squashfs: 417 MiB, sha256 7d11def37090605f125fbe2114baea144c3de6b98489679d557a6fe58938dc33
   - rootfs-ext4.simg: sha256 4f38e44cef29c0d8df7a58c279670f2802770f0ff49cf1fe96e2563b703047ee
   - Each has a .sha256 file next to it.
+- v4 (built in the VM, not run on the device): /Volumes/rp4build/rootfs/v4/rootfs.squashfs
+  437 MiB (457535488 B), sha256 734d0b942eb27bf86a232abd2b9a879e76762155a6f9daa5eeaf778db7782d99
+  (.sha256 next to it). v3 at /Volumes/rp4build/rootfs/rootfs.squashfs is unchanged.
+  Serve v4: tools/serve-rootfs.sh /Volumes/rp4build/rootfs/v4 (same name, netroot unchanged).
+  Build log: /Volumes/rp4build/rootfs/build-v4.log. No ext4 image for v4.
 - Committed in the local git repo only. No push.
 
 ## Build commands (Mac; the scripts re-exec themselves as root in OrbStack VM "debian")
     tools/build-cores.sh [core ...]   # libretro cores -> /Volumes/rp4build/rootfs/cores (+ MANIFEST)
     tools/build-rootfs.sh [--ext4]    # rootfs.squashfs (+ rootfs-ext4.simg)
+    IMG_DIR=/Volumes/rp4build/rootfs/v4 tools/build-rootfs.sh   # images into another dir
     tools/serve-rootfs.sh             # http.server 10.55.0.2:8000, fallback 0.0.0.0
 - Build log: /Volumes/rp4build/rootfs/build.log.
 - Work tree: /var/tmp/rp4rootfs/root (VM disk). It is wiped on every build.
@@ -59,9 +65,28 @@ Full reference: research/rootfs.md. This file is the short version for the next 
 - build-cores.sh: 13 cores at pinned commits, with upstream Makefile flags, stripped.
   build-rootfs.sh installs them into /usr/lib/aarch64-linux-gnu/libretro. The .info files
   come from Debian's libretro-core-info, and the build warns if one is missing.
-- Skipped until the GPU works: flycast, mupen64plus_next, ppsspp.
+- GPU cores (v4), GLES builds (Debian's arm64 RetroArch is built against GLES; G77 = GLES 3.1):
+  - mupen64plus_next develop 8623e490, `make platform=unix FORCE_GLES3=1`, aarch64 dynarec. 3.7M.
+  - flycast v2.7 (5aa091fd), cmake -DLIBRETRO=ON -DUSE_GLES=ON -DUSE_VULKAN=OFF. 34M. Needs libgomp1
+    (added to PKGS).
+  - ppsspp v1.20.4 (fa50bb19), cmake -DLIBRETRO=ON -DUSING_GLES2=ON -DVULKAN=OFF. 19M.
+    Its assets (22M) go to $OUT/cores/system/PPSSPP -> /root/.local/share/retroarch/system/PPSSPP.
+  - build-cores.sh installs cmake, pkg-config, libgles-dev, libegl-dev, libgl-dev in the VM.
+  - Core option defaults (overlay, root/.config/retroarch/config/<Core>/<Core>.opt;
+    retroarch.cfg sets global_core_options = false):
+    - Mupen64Plus-Next: rdp gliden64, rsp hle, cpucore dynamic_recompiler, 4:3 640x480.
+    - Flycast: 640x480, alpha sorting per-triangle, anisotropic off, threaded rendering on.
+    - PPSSPP: backend opengl, JIT, 960x544, software rendering off.
+  - All three resolve their libs in the chroot (ldd). Not run anywhere (VM has no GPU).
 
-## v3 changes (not yet on the device)
+## v4 changes (not yet on the device)
+- GPU cores above, libgomp1, PPSSPP assets, per-core .opt files, global_core_options = false.
+- Overlay as of commit 313168f: rp4-kiosk display-card autodetect + sway gles2 when
+  /opt/mesa-g77 and renderD128 exist; etc/rp4pro/retroarch-wayland.cfg (wayland GL context,
+  fps on, network commands on).
+- build-rootfs.sh: IMG_DIR knob.
+
+## v3 changes
 - Autoconfig is positional for the fixed kernel driver: A = BTN_EAST (1), B = SOUTH (0),
   X = NORTH (2), Y = WEST (3). The indices are the same as v2; only labels and comments
   changed. menu_swap_ok_cancel_buttons is at its default, so OK = A (right button).
@@ -97,6 +122,7 @@ Full reference: research/rootfs.md. This file is the short version for the next 
    - BIOS links from /mnt/sd/Roms/bios
    - a few built cores: fbneo NeoGeo, pcsx_rearmed, genesis_plus_gx, snes9x
 2. If cores drop frames: try video_driver sdl2 with the rgui menu, or per-core frameskip.
-3. GPU phase: enable /opt/mesa-g77 (rootfs.md has the steps). Then try sway without
-   WLR_RENDERER=pixman, and flycast / mupen64plus_next / ppsspp.
+3. GPU cores on v4: load an N64 / DC / PSP game and check the core gets a GLES3 context
+   (/run/rp4-retroarch.log: "Requesting OpenGLES3 context"), fps, and the .opt defaults.
+   RetroArch must see the Mesa env (sway session sources /opt/mesa-g77/env.sh when gles2).
 4. Permanent install: `--ext4` image on userdata once the kernel has UFS and a root= cmdline.

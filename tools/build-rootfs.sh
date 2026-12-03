@@ -7,6 +7,7 @@
 #
 # Env knobs:
 #   OUT=/Volumes/rp4build/rootfs  WORK=/var/tmp/rp4rootfs
+#   IMG_DIR=$OUT                  where the squashfs/ext4 go (e.g. $OUT/v4 to keep an older build)
 #   SNAPSHOT=20261202T000000Z     use snapshot.debian.org (reproducible input)
 #   SOURCE_DATE_EPOCH=<int>       fixed timestamps (default: from SNAPSHOT, else now)
 #   COMP=xz|zstd                  squashfs compressor (default xz)
@@ -14,7 +15,7 @@
 set -euo pipefail
 
 if [ "$(uname -s)" != Linux ]; then
-	exec orb -m debian sudo env OUT="${OUT:-}" WORK="${WORK:-}" SNAPSHOT="${SNAPSHOT:-}" \
+	exec orb -m debian sudo env OUT="${OUT:-}" IMG_DIR="${IMG_DIR:-}" WORK="${WORK:-}" SNAPSHOT="${SNAPSHOT:-}" \
 		SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-}" COMP="${COMP:-}" EXT4_SIZE="${EXT4_SIZE:-}" \
 		bash "$(cd "$(dirname "$0")" && pwd)/$(basename "$0")" "$@"
 fi
@@ -24,7 +25,7 @@ WANT_EXT4=0
 for a in "$@"; do
 	case "$a" in
 		--ext4) WANT_EXT4=1 ;;
-		-h|--help) sed -n 2,15p "$0"; exit 0 ;;
+		-h|--help) sed -n 2,14p "$0"; exit 0 ;;
 		*) echo "unknown arg $a"; exit 2 ;;
 	esac
 done
@@ -33,6 +34,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 OVERLAY="$HERE/rootfs-overlay"
 OUT=${OUT:-/Volumes/rp4build/rootfs}
 WORK=${WORK:-/var/tmp/rp4rootfs}
+IMG_DIR=${IMG_DIR:-$OUT}
 COMP=${COMP:-xz}
 EXT4_SIZE=${EXT4_SIZE:-6G}
 SUITE=trixie
@@ -82,6 +84,8 @@ PKGS=(
 	libretro-gambatte libretro-beetle-wswan libretro-beetle-vb libretro-desmume
 	# power key daemon
 	python3-minimal python3-evdev
+	# runtime deps of built cores (flycast: OpenMP)
+	libgomp1
 	# runtime deps of the bundled GPU Mesa (/opt/mesa-g77, disabled) + GPU test tools
 	libglvnd0 libgl1 libglx0 libdrm2 libexpat1 libwayland-server0 libxcb-dri3-0 libxcb-glx0
 	libxcb-present0 libxcb-randr0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxshmfence1
@@ -98,7 +102,7 @@ ROMS=(
 )
 
 echo "== rp4pro rootfs: suite $SUITE, mirror $MIRROR, SOURCE_DATE_EPOCH $SOURCE_DATE_EPOCH"
-mkdir -p "$OUT" "$CACHE/roms" "$WORK"
+mkdir -p "$OUT" "$IMG_DIR" "$CACHE/roms" "$WORK"
 rm -rf "$ROOT"
 
 mmdebstrap --mode=root --variant=minbase --architectures=arm64 --format=directory \
@@ -163,6 +167,11 @@ pl_item() { # path label core corename
 if ls "$CORES_DIR"/*_libretro.so >/dev/null 2>&1; then
 	install -m 644 "$CORES_DIR"/*_libretro.so "$ROOT$LR/"
 	install -D -m 644 "$CORES_DIR/MANIFEST" "$ROOT/usr/share/doc/rp4pro/cores-MANIFEST"
+	# Core data (PPSSPP assets) -> RetroArch system_directory.
+	if [ -d "$CORES_DIR/system" ]; then
+		mkdir -p "$ROOT/root/.local/share/retroarch/system"
+		cp -r "$CORES_DIR/system/." "$ROOT/root/.local/share/retroarch/system/"
+	fi
 	for so in "$CORES_DIR"/*_libretro.so; do
 		i=$(basename "$so" .so).info
 		[ -e "$ROOT/usr/share/libretro/info/$i" ] || echo "WARN: no $i for $(basename "$so")"
@@ -229,7 +238,7 @@ find "$ROOT" -name __pycache__ -type d -prune -exec rm -rf {} +
 find "$ROOT" -newermt "@$SOURCE_DATE_EPOCH" -print0 | xargs -0r touch --no-dereference --date="@$SOURCE_DATE_EPOCH"
 
 echo "== squashfs ($COMP)"
-SQ="$OUT/rootfs.squashfs"
+SQ="$IMG_DIR/rootfs.squashfs"
 rm -f "$SQ"
 case "$COMP" in
 	xz) COPTS=(-comp xz -b 1M) ;;
@@ -238,9 +247,9 @@ case "$COMP" in
 esac
 env -u SOURCE_DATE_EPOCH mksquashfs "$ROOT" "$SQ" "${COPTS[@]}" -noappend -no-progress -reproducible \
 	-mkfs-time "$SOURCE_DATE_EPOCH" -all-time "$SOURCE_DATE_EPOCH"
-(cd "$OUT" && sha256sum rootfs.squashfs > rootfs.squashfs.sha256)
+(cd "$IMG_DIR" && sha256sum rootfs.squashfs > rootfs.squashfs.sha256)
 du -sh --apparent-size "$ROOT" "$SQ"
-cat "$OUT/rootfs.squashfs.sha256"
+cat "$IMG_DIR/rootfs.squashfs.sha256"
 
 if [ $WANT_EXT4 = 1 ]; then
 	echo "== ext4 ($EXT4_SIZE, label rp4root) -> sparse"
@@ -252,9 +261,9 @@ if [ $WANT_EXT4 = 1 ]; then
 		-U 2f2a4b1e-7c2d-4e55-9a0f-0000000004f0 -E root_owner=0:0,hash_seed=2f2a4b1e-7c2d-4e55-9a0f-0000000004f1 \
 		-d "$ROOT" "$RAW"
 	sed -i '/^LABEL=rp4root /d' "$ROOT/etc/fstab"
-	img2simg "$RAW" "$OUT/rootfs-ext4.simg"
+	img2simg "$RAW" "$IMG_DIR/rootfs-ext4.simg"
 	rm -f "$RAW"
-	(cd "$OUT" && sha256sum rootfs-ext4.simg > rootfs-ext4.simg.sha256)
-	ls -la "$OUT/rootfs-ext4.simg"; cat "$OUT/rootfs-ext4.simg.sha256"
+	(cd "$IMG_DIR" && sha256sum rootfs-ext4.simg > rootfs-ext4.simg.sha256)
+	ls -la "$IMG_DIR/rootfs-ext4.simg"; cat "$IMG_DIR/rootfs-ext4.simg.sha256"
 fi
 echo "== done"

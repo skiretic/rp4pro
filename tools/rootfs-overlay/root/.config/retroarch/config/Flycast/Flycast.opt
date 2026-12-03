@@ -1,0 +1,4 @@
+reicast_internal_resolution = "640x480"
+reicast_alpha_sorting = "per-triangle (normal)"
+reicast_anisotropic_filtering = "off"
+reicast_threaded_rendering = "enabled"

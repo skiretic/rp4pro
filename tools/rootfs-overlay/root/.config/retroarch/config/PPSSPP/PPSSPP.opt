@@ -1,0 +1,4 @@
+ppsspp_backend = "opengl"
+ppsspp_cpu_core = "JIT"
+ppsspp_internal_resolution = "960x544"
+ppsspp_software_rendering = "disabled"

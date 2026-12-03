@@ -44,7 +44,12 @@ NES runs; rotation fixed to 90). v2 (this doc): built and VM-checked, not yet on
     genesis_plus_gx, picodrive (MD/32X/CD/SMS), snes9x, pcsx_rearmed (PS1, ari64 arm64 dynarec,
     NEON GPU), mednafen_pce_fast, mednafen_supergrafx, stella (2600), prosystem (7800),
     handy (Lynx), mednafen_ngp, fceumm.
-  - Skipped (need a GPU context, revisit with panfrost): flycast, mupen64plus_next, ppsspp.
+  - GPU cores (v4, GLES; Debian's arm64 RetroArch is built against GLES, Panfrost G77 = GLES 3.1):
+    mupen64plus_next (develop 8623e490, platform=unix FORCE_GLES3=1, aarch64 dynarec,
+    GLideN64), flycast (v2.7, cmake LIBRETRO USE_GLES, no Vulkan), ppsspp (v1.20.4, cmake
+    LIBRETRO USING_GLES2, no Vulkan; assets -> <system>/PPSSPP). Core options defaults:
+    /root/.config/retroarch/config/{Mupen64Plus-Next,Flycast,PPSSPP}/*.opt (overlay).
+    They need the GPU Mesa (llvmpipe would be too slow). Untested on the device.
 - Free homebrew in /root/roms, playlist "RP4 Homebrew" on the RetroArch sidebar:
   ucity.gbc (uCity 1.3, GPLv3+, art CC BY-SA 4.0, github.com/AntonioND/ucity),
   thwaite.nes (Thwaite 0.04, GPLv3+, github.com/pinobatch/thwaite-nes),

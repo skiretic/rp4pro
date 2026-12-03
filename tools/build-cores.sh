@@ -31,8 +31,11 @@ CORES=(
 "mednafen_ngp|https://github.com/libretro/beetle-ngp-libretro|a50d5ac288a81f2104ddf43195a4efdd15c72227|make -j$JOBS|mednafen_ngp_libretro.so"
 "fceumm|https://github.com/libretro/libretro-fceumm|fb919fb6fa881aaa6279b765d480220579e5c606|make -f Makefile.libretro -j$JOBS|fceumm_libretro.so"
 "mame2003_plus|https://github.com/libretro/mame2003-plus-libretro|a4df20aee7e101304ee094c75a6fdf0c19782f65|make -j$JOBS|mame2003_plus_libretro.so"
+# GPU cores: GLES (Debian's arm64 RetroArch is built against GLES; Panfrost G77 = GLES 3.1, no Vulkan).
+"mupen64plus_next|https://github.com/libretro/mupen64plus-libretro-nx|8623e490a8773fcb6c10f424cebbdb0ac44e88ea|make -j$JOBS platform=unix FORCE_GLES3=1|mupen64plus_next_libretro.so"
+"flycast|https://github.com/flyinghead/flycast|5aa091fde632fb332c8d8c34e280d62dc951954c|cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DLIBRETRO=ON -DUSE_GLES=ON -DUSE_VULKAN=OFF && cmake --build build -j$JOBS|build/flycast_libretro.so"
+"ppsspp|https://github.com/hrydgard/ppsspp|fa50bb1976065c4f8b1b47af227d367fe9771555|cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DLIBRETRO=ON -DUSING_GLES2=ON -DUSING_EGL=OFF -DVULKAN=OFF -DUSE_DISCORD=OFF -DUSE_MINIUPNPC=OFF && cmake --build build -j$JOBS|build/lib/ppsspp_libretro.so"
 )
-# Not built (need a GPU context; revisit with panfrost): flycast, mupen64plus_next, ppsspp.
 
 need=()
 for p in git make gcc g++ strip; do command -v $p >/dev/null || need+=($p); done
@@ -41,6 +44,10 @@ if [ ${#need[@]} -gt 0 ]; then
 fi
 # zlib for a few cores (they mostly bundle it).
 dpkg -s zlib1g-dev >/dev/null 2>&1 || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq zlib1g-dev >/dev/null
+# GPU cores: cmake + GLES/EGL headers and link stubs (libglvnd).
+for p in cmake pkg-config libgles-dev libegl-dev libgl-dev; do
+	dpkg -s $p >/dev/null 2>&1 || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $p >/dev/null
+done
 
 mkdir -p "$OUT" "$SRC"
 want=" $* "
@@ -61,6 +68,11 @@ for e in "${CORES[@]}"; do
 		install -m 644 "$d/$out" "$OUT/${name}_libretro.so"
 		strip --strip-unneeded "$OUT/${name}_libretro.so"
 		echo "   ok $(du -h "$OUT/${name}_libretro.so" | cut -f1)"
+		# PPSSPP reads its assets (fonts, ppge atlas, shaders) from <system>/PPSSPP.
+		if [ "$name" = ppsspp ]; then
+			rm -rf "$OUT/system/PPSSPP"; mkdir -p "$OUT/system"
+			cp -r "$d/assets" "$OUT/system/PPSSPP"
+		fi
 	else
 		echo "   FAILED (log $SRC/$name.log)"; tail -5 "$SRC/$name.log"; fail+=("$name")
 	fi
