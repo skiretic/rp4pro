@@ -11610,7 +11610,7 @@
 [   22.324392] (1)[1270:main_thread][wlan][1270]kalPerMonUpdate:(SW4 INFO) <1202ms> Tput: 0(0.000mbps) [0:0:0:0][0:0:0:0][0:0:0:0][0:0:0:0] Pending:0/1024 [0:0:0:0][0:0:0:0][0:0:0:0][0:0:0:0] Used:0/2048/1024 [0][0][0][0][0] LQ[0:0:0] lv:0 th:5 fg:0x5 Mo:[0:0:0:0] TxDp[ST:BS:FO:QM:DP]:0:0:0:0:0
 [   22.324403] (1)[1270:main_thread][wlan][1270]kalPerMonUpdate:(SW4 INFO) ndevdrp:[0:0:0:0][0:0:0:0][0:0:0:0][0:0:0:0] drv[RM,IL,RI,RT,RM,RW,RA,RB,DT,NS,IB,HS,LS,DD,ME,BD,NI,DR,TE,CE,DN,FE,DE,IE,TME]:29,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 [   22.324416] (1)[1270:main_thread][wlan][1270]aisFsmRunEventScanDone:(AIS INFO) ScanDone 1, status(0) native req(1)
-[   22.324704] -(1)[1270:main_thread][wlan][1270]SCANLOG:(SCN INFO) [SCN:600:D2K] Total:4/4  roflmayo; roflmayo 5ghz; sunrise; AT_301_WLRGL5825F_183b;
+[   22.324704] -(1)[1270:main_thread][wlan][1270]SCANLOG:(SCN INFO) [SCN:600:D2K] Total:4/4  <ssid>; <ssid-5g>; sunrise; AT_301_WLRGL5825F_183b;
 [   22.324783] -(1)[1270:main_thread][wlan][1270]SCANLOG:(SCN INFO) [SCN:600:D2K] 4: c245512d7e570261e2000f42ba524dea70914cbce910183b
 [   22.324792] (1)[1270:main_thread][wlan][1270]SCANLOG:(SCN INFO) [SCN:600:D2K] Call cfg80211_scan_done (aborted=0)
 [   22.324828] (1)[1270:main_thread][wlan][1270]aisFsmSteps:(AIS STATE) [AIS0] TRANSITION: [SCAN] -> [IDLE]
@@ -11655,9 +11655,9 @@
 [   22.442424] (2)[1307:wpa_supplicant][wlan][1307]kalIoctlByBssIdx:(OID WARN) ret(c0010014) time: 287 us
 [   22.442785] (2)[1270:main_thread][wlan][1270]wlanoidSetEncryptionStatus:(REQ INFO) ENCRYPTION_STATUS 6
 [   22.442797] (2)[1270:main_thread][wlan][1270]wlanoidSetEncryptionStatus:(RSN INFO) Enable Encryption3
-[   22.443042] (2)[1270:main_thread][wlan][1270]wlanoidSetConnect:(INIT INFO) ucBssIndex 0, ssid roflmayo 5ghz, bssid 00:00:00:00:00:00, bssid_hint 02:61:e2:00:0f:42, conn policy 4, disc reason 4
+[   22.443042] (2)[1270:main_thread][wlan][1270]wlanoidSetConnect:(INIT INFO) ucBssIndex 0, ssid <ssid-5g>, bssid 00:00:00:00:00:00, bssid_hint 02:61:e2:00:0f:42, conn policy 4, disc reason 4
 [   22.443146] (2)[1270:main_thread][wlan][1270]aisFsmRunEventAbort:(AIS STATE) [0] EVENT-ABORT: Current State IDLE, ucReasonOfDisconnect:4
-[   22.443163] (2)[1270:main_thread][wlan][1270]scanGetCurrentEssChnlList:(SCN INFO) Find roflmayo 5ghz in 4 BSSes, result 1
+[   22.443163] (2)[1270:main_thread][wlan][1270]scanGetCurrentEssChnlList:(SCN INFO) Find <ssid-5g> in 4 BSSes, result 1
 [   22.443173] (2)[1270:main_thread][wlan][1270]aisFsmInsertRequestToHead:(AIS INFO) eCurrentState=0, eReqType=1, u4NumElem=1
 [   22.443182] (2)[1270:main_thread][wlan][1270]aisFsmStateAbort:(AIS STATE) [0] aisFsmStateAbort DiscReason[4], CurState[0], delayIndi[0]
 [   22.443209] (2)[1270:main_thread][wlan][1270]rlmFillSyncCmdParam:(RLM INFO) N=0 closed
@@ -11674,7 +11674,7 @@
 [   22.443324] (2)[1270:main_thread][wlan][1270]aisFsmSteps:(AIS STATE) [AIS0] TRANSITION: [IDLE] -> [SEARCH]
 [   22.443336] (2)[1270:main_thread][wlan][1270]scanSearchBssDescByScoreForAis:(SCN INFO) ConnectionPolicy = 4, reason = 0
 [   22.443362] (2)[1270:main_thread][wlan][1270]scanSearchBssDescByScoreForAis:(SCN INFO) 02:61:e2:00:0f:42 match bssid_hint
-[   22.443372] (2)[1270:main_thread][wlan][1270]scanSearchBssDescByScoreForAis:(SCN INFO) Selected 02:61:e2:00:0f:42, cRSSI[-48] Band[5G] Score 0 when find roflmayo 5ghz, 00:00:00:00:00:00 in 1 BSSes, fix channel 0.
+[   22.443372] (2)[1270:main_thread][wlan][1270]scanSearchBssDescByScoreForAis:(SCN INFO) Selected 02:61:e2:00:0f:42, cRSSI[-48] Band[5G] Score 0 when find <ssid-5g>, 00:00:00:00:00:00 in 1 BSSes, fix channel 0.
 [   22.443380] (2)[1270:main_thread][wlan][1270]cnmDbdcPreConnectionEnableDecision:(CNM INFO) [DBDC] BSS 0 Rf 2
 [   22.443384] (2)[1270:main_thread][wlan][1270]cnmDbdcIsAGConcurrent:(CNM INFO) [DBDC] BSS AG[0.0.0.0][2], DBDC = 0
 [   22.443395] (2)[1270:main_thread][wlan][1270]cnmDbdcFsmSteps:(CNM INFO) [DBDC] event 0 state 0->0
@@ -11919,7 +11919,7 @@
 [   22.930081] (2)[1270:main_thread][wlan][1270]cnmDumpStaRec:(SW4 INFO) [31][0],[32][0],[33][0],[34][0/0],[35][0:0:0:0],[36][0/0],[37][0],[38][0/0],[39][0xff][0xff]
 [   22.930089] (2)[1270:main_thread][wlan][1270]cnmDumpStaRec:(SW4 INFO) ============= DUMP END ===========
 [   22.930107] (2)[1270:main_thread][wlan][1270]aisIndicationOfMediaStateToHost:(AIS INFO) [0] Current state: 7, connection state indicated: 1
-[   22.930171] (2)[1270:main_thread][wlan][1270]kalIndicateStatusAndComplete:(INIT INFO) [wifi] wlan0 netif_carrier_on [ssid:roflmayo 5ghz 02:61:e2:00:0f:42], Mac:98:fc:84:c8:1a:bd
+[   22.930171] (2)[1270:main_thread][wlan][1270]kalIndicateStatusAndComplete:(INIT INFO) [wifi] wlan0 netif_carrier_on [ssid:<ssid-5g> 02:61:e2:00:0f:42], Mac:98:fc:84:c8:1a:bd
 [   22.930233] (2)[1270:main_thread][wlan][1270]wlanUpdateDfsChannelTable:(INIT INFO) r: 255, chnl 52, b: 1, s: 1, freq: 5290
 [   22.930250] (2)[1270:main_thread][wlan][1270]wlanUpdateDfsChannelTable:(INIT INFO) ch (52), force NL80211_DFS_AVAILABLE.
 [   22.930262] (2)[1270:main_thread][wlan][1270]wlanUpdateDfsChannelTable:(INIT INFO) ch (56), force NL80211_DFS_AVAILABLE.

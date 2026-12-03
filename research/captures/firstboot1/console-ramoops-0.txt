@@ -1189,7 +1189,7 @@ DumpWfsyscpupcr:(HAL INFO) wm lp=1888.674360/0x00104af8;1888.674364/0xf03827ec;1
 [ 1931.334585]  (0)[1270:main_thread][wlan][1270]kalIndicateStatusAndComplete:(INIT INFO) [wifi] wlan0 netif_carrier_off
 [ 1931.334625]  (0)[1270:main_thread][wlan][1270]kalIndicateStatusAndComplete:(INIT INFO) [wifi]Indicate disconnection: Reason=0 Locally[1]
 [ 1931.334789]  (0)[1270:main_thread][wlan][1270]aisFsmRunEventAbort:(AIS STATE) [0] EVENT-ABORT: Current State NORMAL_TR, ucReasonOfDisconnect:8
-[ 1931.334807]  (0)[1270:main_thread][wlan][1270]scanGetCurrentEssChnlList:(SCN INFO) Find roflmayo 5ghz in 4 BSSes, result 1
+[ 1931.334807]  (0)[1270:main_thread][wlan][1270]scanGetCurrentEssChnlList:(SCN INFO) Find <ssid-5g> in 4 BSSes, result 1
 [ 1931.334817]  (0)[1270:main_thread][wlan][1270]aisFsmStateAbort:(AIS STATE) [0] aisFsmStateAbort DiscReason[8], CurState[11], delayIndi[0]
 [ 1931.334832]  (0)[1270:main_thread][wlan][1270]aisFsmSteps:(AIS STATE) [AIS0] TRANSITION: [NORMAL_TR] -> [DISCONNECTING]
 [ 1931.334850]  (0)[1270:main_thread][wlan][1270]authSendDeauthFrame:(SAA INFO) ucTxSeqNum=244 ucStaRecIndex=0 u2ReasonCode=3
