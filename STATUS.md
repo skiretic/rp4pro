@@ -16,7 +16,7 @@
 - Audio: speakers via MT6359 HP buffer, stereo; ADDA_DL_GAIN holds 8000 across streams (image 13+ DT default).
 - swiotlb "buffer is full" FIXED (image 13+; one informational "PRIME import refused" line by design).
 - Watchdog + panic=10 + hung/softlockup panic (image 14+): sysrq-c panic -> self-reboot ~10 s, panic saved in pstore.
-  Real hangs also self-recovered today (16d freeze, PSP panic).
+  Real hangs also self-recovered today (16d freeze, PSP-run reset; its cause unknown, see pstore below).
 - cpufreq mode=0 logging (14+): MT6359P, vproc1 650 mV / vsram1 750, vproc2 1000/1000 (vsram bug fixed).
 - Remote control: tools/acm/rp4-keys.py (uinput keyboard: enter=Start, x=A...), tools/acm/acmshot.py (grim screenshot over
   ACM), launch extra RetroArch via `swaymsg exec`, park kiosk window: `swaymsg "[pid=K] move scratchpad"` then
@@ -30,8 +30,10 @@
     hang. 553 MHz cap does not help. Analysis gpu-bringup.md s9.
   - gpu15 L2 slow-clock (37ce05892, l2_slow_pwr=1 default) FREEZES at panfrost probe = cause of the 15g/16 boot loops.
   - AArch64 page tables (gpu15, l2_slow_pwr=0): menu fine, 0 faults, but PPSSPP exits silently in the intro (x2), third
-    run -> kernel panic (pstore "Panic#1", body corrupt) -> watchdog reboot.
-  - pstore: dmesg record corrupt even with ecc=16; console-ramoops stale across boots. Being fixed (image 17 agent).
+    run -> device reset. The pstore "Panic#1" is NOT from that run: it is the stale image-14 sysrq-c record (already listed
+    before any PPSSPP run); reset cause unknown. Hypotheses + A/B plan: gpu-bringup.md s10.
+  - pstore: since the 16 loop NO boot's writes (console, pmsg, dmesg) show up in the next boot; old content stays and
+    decays (watchdog-pstore.md s7, W19-W24). Image 17 has the live check (rp4-pstore-check mark) and a live klog port.
 - Touch: pads + 400 kHz clock match stock, chip still NACKs/returns junk; 16 has 100 kHz + retry (untested because of loop).
 - Power-off: kernel already powers off (PSCI); comes back because USB present -> LK charger boot, or key held.
   16 has MT6359 PWRHOLD driver + boot reason log; v8 powerkey waits for release. Owner decision pending: "charger-only"
@@ -42,8 +44,8 @@
 - UFS read-only: image 13u (based on 13, no watchdog) untested.
 
 ## In flight
-- Agent: image 17 = 16 with l2_slow_pwr default 0 + init v2 + reliable pstore (no compression / fix ecc / fresh console)
-  + analysis of the PPSSPP exit/panic with AArch64 tables (gpu-bringup.md s10). Then test: PSP with legacy_pgtable=0 vs 1.
+- Image 17 BUILT, not flashed (see Images). Next: flash, run watchdog-pstore.md s7 test plan B (pstore persistence,
+  busybox only), then gpu-bringup.md s10 T10.1-T10.5 (PSP silent exit A/B) with `usbnet ecmlog` + acmklog.py.
 
 ## Boot / netroot recipe
 - ACM helpers refuse to touch the port unless USB product is "RP4 Pro mainline console" (the preloader's port prints
@@ -70,6 +72,9 @@
 - 13 (0f21afd3), 13u UFS ro (15ef48be), 13b CPU DVFS mode=1 (a7e2914c, owner present).
 - 15g (47760a54): 14 + gpu15 -> loops (l2_slow_pwr). Don't use.
 - 16 (85e2c724): loops (l2_slow_pwr). 16d/16n/16g/16s bisect images with init v2. 16n = panfrost l2_slow_pwr=0 by default.
+- 17 (ed57c67f, rp4pro-boot17 g47f34af16111): 16 + l2_slow_pwr default 0 + panfrost.ptw_uncached + plain-text 64 KiB
+  pstore records + ramoops attach log + init v3 (shell first, rp4-pstore-check, `usbnet ecmlog` live kernel log on a 2nd
+  ACM port read by tools/acm/acmklog.py). Queue note handoff-integrator.md "Image 17". Fallback 16d/14.
 - Rootfs: v8 (c012d227) current = v7 + Wi-Fi/BT tools + powerkey release; v7 watchdog/pstore; v5/v6 older.
 
 ## Later
