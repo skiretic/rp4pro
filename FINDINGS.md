@@ -63,6 +63,8 @@ on MT6891-Mainline.
 | P1 | OBS | Perf modes: SystemUI tile -> persist.vendor.debug.mode; root pservice applies via echo. 0 Normal: CPU floors ~1.35 GHz, GPU floor 492 MHz. 1 Performance: CPU fixed 1725/2507/3000, GPU floor 675, dvfsrc OPP0. 2 High: CPU fixed 2000/2600/3000, GPU floor 886, dvfsrc OPP0 | research/perf-modes.md |
 | P2 | OBS | Prop unset -> pservice defaults to mode 1; snapshot shows PPM fixed 2/1/0 (Performance) | research/perf-modes.md, dmesg.txt:13554 |
 | P3 | OBS | Fan tied to mode: High=SPORT, Performance=QUIET unless SMART, Normal=off | FanTile.java:56-89 |
+| P4 | DER | Stock CPU DVFS = MCUPM "CPU HVFS": kernel writes OPP table to CSRAM 0x0011bc00 + IPI init over MCUPM mbox 1, then OPP index per cluster; not cpufreq-hw. Stock table FY_26G26G (efuse 0x10, level 0): B max 2600 MHz, not 3000 (live.dts tables are FY_30G26G) -> Performance/High B = 2600 | research/cpufreq-fan.md section 3 |
+| P5 | INF | Fan PWM = legacy PWM block @0x11006000 channel PWM_1 (GPIO148 f1), mt8183 layout; stock levels 0..520 (QUIET 30 %, SPORT 50 %, max 80 %, SMART 30 % <65 C then T-35 %) | research/cpufreq-fan.md section 1 |
 | B1 | OBS | Battery sysfs: charge_full 5000000 (nominal const), charge_full_design 500000 (bogus, 10x off), cycle_count 50, health "Good", temp 250 | adb /sys/class/power_supply/battery, 2026-12-02 |
 | B2 | OBS | MT6359 gauge (fuelgauged, closed daemon): Qmax 5080 mAh x4 (profile), aging 10000 (=100%), ag[0..] all 0 -> aging never learned; bat_cycle 50 | dmesg MTK_BH lines |
 | B3 | INF | Battery temp is fixed at 25.0 C in every gauge line (T:[25 V 25 C 25]) -> no NTC wired or fixed-temp config; no real temp-based charge protection | dmesg MTK_BH |

@@ -1,0 +1,390 @@
+From 341905951fbf3e642cb19223783832dcd0a4ec9d Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 21:04:40 -0500
+Subject: [PATCH 2/2] arm64: dts: mt6893: rp4pro: PWM fan as thermal cooling
+ device
+
+Stock: fan power on GPIO18, PWM on GPIO148 func1 (PWM_1) of the legacy
+PWM block at 0x11006000.  Bind that block with the mainline pwm-mediatek
+mt8183 data (same channel layout), fix its clocks to this fork's
+infracfg_ao binding, and add a pwm-fan (GPIO18 as fan-supply, 40 us
+period, levels off/30/55/100 %) cooled by active trips at 50/60/70 C on
+the four big-core LVTS zones.
+
+mt6893-retroid-rp4pro-fan-gpio.dtsi is an on/off fallback (gpio-fan on
+GPIO18, GPIO148 hogged high, trip 60 C / 10 C hysteresis) to include
+instead if the PWM block does not work.
+
+rp4pro_defconfig: PWM_MEDIATEK, SENSORS_PWM_FAN, SENSORS_GPIO_FAN =y.
+---
+ .../mt6893-retroid-rp4pro-fan-gpio.dtsi       |  89 ++++++++
+ .../mt6893-retroid-rp4pro-fan-pwm.dtsi        | 216 ++++++++++++++++++
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    |   7 +
+ arch/arm64/configs/rp4pro_defconfig           |   6 +-
+ 4 files changed, 315 insertions(+), 3 deletions(-)
+ create mode 100644 arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-fan-gpio.dtsi
+ create mode 100644 arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-fan-pwm.dtsi
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-fan-gpio.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-fan-gpio.dtsi
+new file mode 100644
+index 000000000..055c2ab0b
+--- /dev/null
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-fan-gpio.dtsi
+@@ -0,0 +1,89 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Retroid Pocket 4 Pro fan, on/off fallback (use instead of
++ * mt6893-retroid-rp4pro-fan-pwm.dtsi when the PWM block does not work).
++ *
++ * GPIO18 (stock mid_custom fan-gpios) switches fan power through gpio-fan;
++ * GPIO148 is held as a GPIO driven high, so the fan's PWM input sees 100 %
++ * duty [INF: a 4-wire fan runs at full speed with PWM high].  Two states:
++ * 0 off, 1 on (full).  Active trip at 60 C on the four big-core LVTS zones,
++ * 10 C hysteresis so it does not chatter (on at 60, off below 50).
++ */
++
++/ {
++	fan: gpio-fan {
++		compatible = "gpio-fan";
++		gpios = <&pio 18 GPIO_ACTIVE_HIGH>;
++		gpio-fan,speed-map = <0 0>, <5000 1>;	/* rpm is nominal */
++		#cooling-cells = <2>;
++	};
++};
++
++&pio {
++	fan-pwm-high-hog {
++		gpio-hog;
++		gpios = <148 GPIO_ACTIVE_HIGH>;
++		output-high;
++		line-name = "fan-pwm-full";
++	};
++};
++
++&{/thermal-zones/cpu-big0-thermal/trips} {
++	cpu_big0_fan_on: trip-fan-on {
++		temperature = <60000>;
++		hysteresis = <10000>;
++		type = "active";
++	};
++};
++
++&{/thermal-zones/cpu-big0-thermal/cooling-maps} {
++	map-fan-on {
++		trip = <&cpu_big0_fan_on>;
++		cooling-device = <&fan 1 1>;
++	};
++};
++
++&{/thermal-zones/cpu-big1-thermal/trips} {
++	cpu_big1_fan_on: trip-fan-on {
++		temperature = <60000>;
++		hysteresis = <10000>;
++		type = "active";
++	};
++};
++
++&{/thermal-zones/cpu-big1-thermal/cooling-maps} {
++	map-fan-on {
++		trip = <&cpu_big1_fan_on>;
++		cooling-device = <&fan 1 1>;
++	};
++};
++
++&{/thermal-zones/cpu-big2-thermal/trips} {
++	cpu_big2_fan_on: trip-fan-on {
++		temperature = <60000>;
++		hysteresis = <10000>;
++		type = "active";
++	};
++};
++
++&{/thermal-zones/cpu-big2-thermal/cooling-maps} {
++	map-fan-on {
++		trip = <&cpu_big2_fan_on>;
++		cooling-device = <&fan 1 1>;
++	};
++};
++
++&{/thermal-zones/cpu-big3-thermal/trips} {
++	cpu_big3_fan_on: trip-fan-on {
++		temperature = <60000>;
++		hysteresis = <10000>;
++		type = "active";
++	};
++};
++
++&{/thermal-zones/cpu-big3-thermal/cooling-maps} {
++	map-fan-on {
++		trip = <&cpu_big3_fan_on>;
++		cooling-device = <&fan 1 1>;
++	};
++};
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-fan-pwm.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-fan-pwm.dtsi
+new file mode 100644
+index 000000000..e0ce11292
+--- /dev/null
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-fan-pwm.dtsi
+@@ -0,0 +1,216 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Retroid Pocket 4 Pro fan, PWM variant (default).
++ *
++ * Stock fw 167 (OBS, device-snapshot/live.dts):
++ *  - odm/mid_custom: fan-gpios = <&pio 18 0> (fan power enable), pinctrl
++ *    "fan_pwm" = pinmux 0x9401 = GPIO148 function 1 = PWM_1
++ *    (pinctrl-mtk-mt6893.h: GPIO148 func1 "PWM_1").
++ *  - The PWM block is the legacy "mediatek,pwm" at 0x11006000 (4 channels,
++ *    clocks PWM1..4 + HCLK + main).  It is the same register layout as
++ *    mt8183 (channel base 0x10, stride 0x40, CK_26M_SEL 0x210) [INF: vendor
++ *    pwm-mtk mt6885 layout]; PWM_1 = hardware channel 1 [INF: PWM_0..3
++ *    pins exist, 0-based].
++ *  - RP3Settings drives /sys/.../mid_custom/fan_pwm on a 0..520 scale
++ *    (ro.config.fan.pwm.max.value, default 520); live value 156 = 30 %
++ *    (QUIET).  Stock levels [OBS RP3Settings j1/b.java class f]: off,
++ *    QUIET 30 %, SPORT 50 %, max 80 %, SMART 30 % below 65 C then
++ *    (T - 35) % up to 75 % at 110 C.
++ *  - PWM frequency UNK; 40 us (25 kHz) is the usual 4-wire fan rate and
++ *    matches 13 MHz / 520 [INF].
++ *
++ * Linux: pwm-fan with GPIO18 as a fixed regulator ("fan-supply") and
++ * cooling levels off / 30 % / 55 % / 100 %, bound with active trips to the
++ * four big-core LVTS zones at 50 / 60 / 70 C (5 C hysteresis).
++ */
++
++/ {
++	fan_vdd: regulator-fan-vdd {
++		compatible = "regulator-fixed";
++		regulator-name = "fan-vdd";
++		gpio = <&pio 18 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++	};
++
++	fan: pwm-fan {
++		compatible = "pwm-fan";
++		pwms = <&fan_pwm 1 40000>;	/* PWM_1, 40 us */
++		fan-supply = <&fan_vdd>;
++		/* 0..255: off, 30 % (stock QUIET), 55 %, 100 % */
++		cooling-levels = <0 77 140 255>;
++		#cooling-cells = <2>;
++	};
++};
++
++&pio {
++	fan_pwm_pins: fan-pwm-pins {
++		pins-pwm {
++			pinmux = <0x9401>;	/* GPIO148 func1 PWM_1 */
++		};
++	};
++};
++
++/* legacy MTK PWM block: mainline pwm-mediatek, mt8183 data */
++fan_pwm: &{/pwm@11006000} {
++	compatible = "mediatek,mt8183-pwm";
++	clocks = <&infracfg_ao CLK_INFRA_AO_PWM_HCLK>,
++		 <&infracfg_ao CLK_INFRA_AO_PWM>,
++		 <&infracfg_ao CLK_INFRA_AO_PWM1>,
++		 <&infracfg_ao CLK_INFRA_AO_PWM2>,
++		 <&infracfg_ao CLK_INFRA_AO_PWM3>,
++		 <&infracfg_ao CLK_INFRA_AO_PWM4>;
++	clock-names = "top", "main", "pwm1", "pwm2", "pwm3", "pwm4";
++	#pwm-cells = <2>;
++	pinctrl-names = "default";
++	pinctrl-0 = <&fan_pwm_pins>;
++	/delete-property/ interrupts;
++	status = "okay";
++};
++
++&{/thermal-zones/cpu-big0-thermal/trips} {
++	cpu_big0_fan_low: trip-fan-low {
++		temperature = <50000>;
++		hysteresis = <5000>;
++		type = "active";
++	};
++
++	cpu_big0_fan_mid: trip-fan-mid {
++		temperature = <60000>;
++		hysteresis = <5000>;
++		type = "active";
++	};
++
++	cpu_big0_fan_full: trip-fan-full {
++		temperature = <70000>;
++		hysteresis = <5000>;
++		type = "active";
++	};
++};
++
++&{/thermal-zones/cpu-big0-thermal/cooling-maps} {
++	map-fan-low {
++		trip = <&cpu_big0_fan_low>;
++		cooling-device = <&fan 1 1>;
++	};
++
++	map-fan-mid {
++		trip = <&cpu_big0_fan_mid>;
++		cooling-device = <&fan 2 2>;
++	};
++
++	map-fan-full {
++		trip = <&cpu_big0_fan_full>;
++		cooling-device = <&fan 3 3>;
++	};
++};
++
++&{/thermal-zones/cpu-big1-thermal/trips} {
++	cpu_big1_fan_low: trip-fan-low {
++		temperature = <50000>;
++		hysteresis = <5000>;
++		type = "active";
++	};
++
++	cpu_big1_fan_mid: trip-fan-mid {
++		temperature = <60000>;
++		hysteresis = <5000>;
++		type = "active";
++	};
++
++	cpu_big1_fan_full: trip-fan-full {
++		temperature = <70000>;
++		hysteresis = <5000>;
++		type = "active";
++	};
++};
++
++&{/thermal-zones/cpu-big1-thermal/cooling-maps} {
++	map-fan-low {
++		trip = <&cpu_big1_fan_low>;
++		cooling-device = <&fan 1 1>;
++	};
++
++	map-fan-mid {
++		trip = <&cpu_big1_fan_mid>;
++		cooling-device = <&fan 2 2>;
++	};
++
++	map-fan-full {
++		trip = <&cpu_big1_fan_full>;
++		cooling-device = <&fan 3 3>;
++	};
++};
++
++&{/thermal-zones/cpu-big2-thermal/trips} {
++	cpu_big2_fan_low: trip-fan-low {
++		temperature = <50000>;
++		hysteresis = <5000>;
++		type = "active";
++	};
++
++	cpu_big2_fan_mid: trip-fan-mid {
++		temperature = <60000>;
++		hysteresis = <5000>;
++		type = "active";
++	};
++
++	cpu_big2_fan_full: trip-fan-full {
++		temperature = <70000>;
++		hysteresis = <5000>;
++		type = "active";
++	};
++};
++
++&{/thermal-zones/cpu-big2-thermal/cooling-maps} {
++	map-fan-low {
++		trip = <&cpu_big2_fan_low>;
++		cooling-device = <&fan 1 1>;
++	};
++
++	map-fan-mid {
++		trip = <&cpu_big2_fan_mid>;
++		cooling-device = <&fan 2 2>;
++	};
++
++	map-fan-full {
++		trip = <&cpu_big2_fan_full>;
++		cooling-device = <&fan 3 3>;
++	};
++};
++
++&{/thermal-zones/cpu-big3-thermal/trips} {
++	cpu_big3_fan_low: trip-fan-low {
++		temperature = <50000>;
++		hysteresis = <5000>;
++		type = "active";
++	};
++
++	cpu_big3_fan_mid: trip-fan-mid {
++		temperature = <60000>;
++		hysteresis = <5000>;
++		type = "active";
++	};
++
++	cpu_big3_fan_full: trip-fan-full {
++		temperature = <70000>;
++		hysteresis = <5000>;
++		type = "active";
++	};
++};
++
++&{/thermal-zones/cpu-big3-thermal/cooling-maps} {
++	map-fan-low {
++		trip = <&cpu_big3_fan_low>;
++		cooling-device = <&fan 1 1>;
++	};
++
++	map-fan-mid {
++		trip = <&cpu_big3_fan_mid>;
++		cooling-device = <&fan 2 2>;
++	};
++
++	map-fan-full {
++		trip = <&cpu_big3_fan_full>;
++		cooling-device = <&fan 3 3>;
++	};
++};
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index f1c258711..ff81e4b57 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -549,3 +549,10 @@ &mt6315_7_vbuck1 {
+ 
+ /* thermal: hot 95 C / critical 110 C on the CPU LVTS zones */
+ #include "mt6893-retroid-rp4pro-thermal.dtsi"
++
++/*
++ * fan: GPIO18 power + PWM_1 on GPIO148, active trips 50/60/70 C.
++ * Fallback without the PWM block: include mt6893-retroid-rp4pro-fan-gpio.dtsi
++ * here instead (GPIO18 on/off, GPIO148 held high).
++ */
++#include "mt6893-retroid-rp4pro-fan-pwm.dtsi"
+diff --git a/arch/arm64/configs/rp4pro_defconfig b/arch/arm64/configs/rp4pro_defconfig
+index af11dff25..98b3d5c2c 100644
+--- a/arch/arm64/configs/rp4pro_defconfig
++++ b/arch/arm64/configs/rp4pro_defconfig
+@@ -744,12 +744,12 @@ CONFIG_CHARGER_BQ25980=m
+ CONFIG_CHARGER_RK817=m
+ CONFIG_SENSORS_ARM_SCMI=y
+ CONFIG_SENSORS_ARM_SCPI=y
+-CONFIG_SENSORS_GPIO_FAN=m
++CONFIG_SENSORS_GPIO_FAN=y
+ CONFIG_SENSORS_JC42=m
+ CONFIG_SENSORS_MACSMC_HWMON=m
+ CONFIG_SENSORS_LM75=m
+ CONFIG_SENSORS_LM90=m
+-CONFIG_SENSORS_PWM_FAN=m
++CONFIG_SENSORS_PWM_FAN=y
+ CONFIG_SENSORS_RASPBERRYPI_HWMON=m
+ CONFIG_SENSORS_SL28CPLD=m
+ CONFIG_SENSORS_AMC6821=m
+@@ -1698,7 +1698,7 @@ CONFIG_PWM_BCM2835=m
+ CONFIG_PWM_BRCMSTB=m
+ CONFIG_PWM_CROS_EC=m
+ CONFIG_PWM_IMX27=m
+-CONFIG_PWM_MEDIATEK=m
++CONFIG_PWM_MEDIATEK=y
+ CONFIG_PWM_MESON=m
+ CONFIG_PWM_MTK_DISP=y
+ CONFIG_PWM_RENESAS_RCAR=m
+-- 
+2.56.1
+
