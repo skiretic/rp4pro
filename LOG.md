@@ -114,3 +114,4 @@ Newest last. Record anything that changes device state.
 - 21:27 Run 9: flash boot_a boot-rp4pro-9.img (1f4a7f73..., fan/thermal/touch), reboot.
 - Run 9 touch: modprobe hynitron_cstxxx -> "cst3xx_bootloader_enter unable to enter bootloader mode"; vtp raised 1.8->2.8 V at boot. Fix delegated.
 - Prepare for compaction: STATUS rewritten (device on image 9, image 10 building, touch fix in flight, ready-untested list), ACM helper scripts copied to tools/acm/.
+- Touch diag on 9 (after failed probe): 0x1a NACK, but vtp disabled (num_users 0) and GPIO20/21 unclaimed after probe failure -> NACK expected, not conclusive. Fix 0004 (491ab0124: fw-info read first, bootloader fallback) queued into image 10.
