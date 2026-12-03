@@ -1,0 +1,19 @@
+systemctl stop rp4-kiosk; . /opt/mesa-g77/env.sh; timeout 60 glmark2-es2-drm --off-screen -b build:duration=3 -b texture:duration=3 -b shading:shading=phong:duration=3 2>&1 | grep -v "^$" | head -30
+[?2004lWarning: DRM_CAP_ASYNC_PAGE_FLIP not supported, falling back to 'mailbox' mode for SwapInterval(0).
+=======================================================
+    glmark2 2023.01
+=======================================================
+    OpenGL Information
+    GL_VENDOR:      Mesa
+    GL_RENDERER:    Mali-G77 (Panfrost)
+    GL_VERSION:     OpenGL ES 3.1 Mesa 25.0.7 (git-522df1ccf1)
+    Surface Config: buf=32 r=8 g=8 b=8 a=8 depth=24 stencil=0 samples=0
+    Surface Size:   750x1334 fullscreen
+=======================================================
+[build] duration=3: FPS: 2031 FrameTime: 0.493 ms
+[texture] duration=3: FPS: 2157 FrameTime: 0.464 ms
+[shading] duration=3:shading=phong: FPS: 1375 FrameTime: 0.728 ms
+=======================================================
+                                  glmark2 Score: 1853 
+=======================================================
+[?2004hroot@rp4pro:~# 

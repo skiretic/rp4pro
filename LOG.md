@@ -105,3 +105,4 @@ Newest last. Record anything that changes device state.
 - fastfetch + btop (Debian debs pushed over ACM) running on device tty1.
 - 2026-12-02 touch agent: kernel branch rp4pro-touch (worktree /Volumes/rp4build/wt-touch on rp4pro-boot 11f83dfe5): hynitron_cstxxx vdd-supply + invalid-frame ack, cst340 binding, i2c0 touch node + MT6360 LDO2 vtp + pins + defconfig; build /Volumes/rp4build/out-touch exit 0; patches kernel/touch/; research/touch.md (stock hyn_ts protocol RE'd from stock-image/Image = mainline cst3xx). No device commands.
 - 21:05 Run 8c: flash boot_a boot-rp4pro-8c.img (85718e54..., GPU stage 2, vbuck1 600 mV / vsram 750 mV), reboot.
+- GPU render test: glmark2 score 1853 on Mali-G77 (Panfrost, 350 MHz) offscreen.
