@@ -451,3 +451,20 @@ Check: `modinfo -F alias` empty for all 7; embedded tree has consys-reserve-memo
 (with `size`), consys/wifi okay. Test plan: research/wifi-bt.md section 10 (scan only first; owner go-ahead). Rootfs needs
 iw rfkill wireless-regdb (scan), wpasupplicant, bluez (handoff-rootfs).
 
+
+Queue note (suspend agent, 2026-12-03; for the next image after 14): suspend stage 1 groundwork, research/suspend.md.
+Branch `rp4pro-suspend` (worktree /Volumes/rp4build/wt-suspend) on rp4pro-boot14 8fcddddac, 5 commits, fast-forward
+(copies kernel/suspend/0001-0005):
+- 72520be9a cpuidle: dt_idle_states honours `linux,cpuidle-default-off` (local) -> state registered but disabled.
+- 5df7c2752 dts (base rp4pro.dts, every tree): the six stock idle states get "arm,idle-state" + default-off. Today
+  cpuidle-psci registers none (only "mediatek,idle-state"), so CPUs only WFI.
+- 03e35ead4 mtk_wdt: stop/restart a kernel-fed running watchdog (WDOG_HW_RUNNING, no opener) across system sleep.
+- 60368d105 ASoC rp4pro card: snd_soc_pm_ops (snd-soc-mt6893-rp4pro .ko changes).
+- 406a6027a rp4pro_defconfig: CMDLINE `mem_sleep_default=s2idle` (TF-A advertises SYSTEM_SUSPEND, so "mem" would be deep),
+  PM_DEBUG + PM_SLEEP_DEBUG. CONFLICT EXPECTED on CONFIG_CMDLINE with a marker bump: keep both.
+Check build PASSED: /Volumes/rp4build/out-suspend/build.sh (rp4pro_defconfig + rp4pro_drm_gpu_audio.config, Image +
+modules + drm-gpu-audio dtb, W=1 on the 3 touched .o). Rebuild modules after the commits (release hash).
+Check the embedded tree: `dtc -I dtb -O dts .../rp4pro-drm-gpu-audio-board.dtb | grep -c cpuidle-default-off` = 6
+and `grep mem_sleep_default obj/.config`.
+Boot behaviour unchanged with no user action (states disabled, nothing suspends by itself). Test: suspend.md section 3
+(stage 0 read-only on any image; 1a idle states at runtime; 1b-1d s2idle with pm_test + rtcwake). Fallback: image 14.

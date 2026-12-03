@@ -1,0 +1,35 @@
+From 406a6027a8e91fccf15379e075fe557bfba858af Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 11:04:42 -0500
+Subject: [PATCH 5/5] arm64: configs: rp4pro: s2idle as default mem sleep,
+ PM_DEBUG
+
+mem_sleep_default=s2idle: TF-A advertises PSCI SYSTEM_SUSPEND, so without
+it "mem" (and systemctl suspend) would pick the untested deep path.
+PM_DEBUG/PM_SLEEP_DEBUG give /sys/power/pm_test and pm_print_times.
+---
+ arch/arm64/configs/rp4pro_defconfig | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/configs/rp4pro_defconfig b/arch/arm64/configs/rp4pro_defconfig
+index 20bf13858..5fe46607e 100644
+--- a/arch/arm64/configs/rp4pro_defconfig
++++ b/arch/arm64/configs/rp4pro_defconfig
+@@ -87,7 +87,7 @@ CONFIG_ARCH_ZYNQMP=y
+ CONFIG_NUMA=y
+ CONFIG_XEN=y
+ CONFIG_COMPAT=y
+-CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 rp4pro=firstboot14 rp4pro.netroot=0"
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot14 rp4pro.netroot=0"
+ CONFIG_CMDLINE_FORCE=y
+ # CONFIG_HIBERNATION is not set
+ CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y
+@@ -2054,3 +2054,5 @@ CONFIG_FW_LOADER=y
+ CONFIG_INPUT_EVDEV=y
+ CONFIG_USB_CONFIGFS_NCM=y
+ CONFIG_CRYPTO_USER_API_HASH=y
++CONFIG_PM_DEBUG=y
++CONFIG_PM_SLEEP_DEBUG=y
+-- 
+2.56.1
+
