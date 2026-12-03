@@ -546,3 +546,140 @@ Setup each boot (busybox console): `touch /tmp/hold` inside 15 s; `rp4-pstore-ch
 Stop rule: after any panfrost fault, wedge line or device reset, reboot before the next variant and read the
 next boot's /tmp/pstore-summary.txt (now plain text) plus the klog file. Record per run: variant, time to exit,
 exit status, last 20 klog lines.
+
+## 11. Image 17 clean PSP run: permission fault at the DVFS ramp, fault storm; image 17g
+
+Written 2026-12-03, no device commands. Inputs: research/captures/run17/klog-T10.1d-clean.txt (live kmsg from
+seq 866 = 289 s), T10.1d-soak.txt (30 s samples), T10.1d-b.png; kernel rp4pro-boot17 (panfrost, io-pgtable-arm.c);
+stock kbase r32p1 (TALIH-PD2-Kernel `susfs+resukisu`, .../mali-r32p1/drivers/gpu/arm/midgard: mmu/mali_kbase_mmu.c,
+mmu/mali_kbase_mmu_hw_direct.c, mmu/backend/mali_kbase_mmu_jm.c, mmu/mali_kbase_mmu_mode_aarch64.c,
+include/uapi/.../gpu/backend/mali_kbase_gpu_regmap_jm.h); Mesa tree /Volumes/rp4build/mesa-src 522df1c.
+Kernel branch `rp4pro-gpu18` (worktree /Volumes/rp4build/wt-gpu18) on rp4pro-boot17 47f34af16; patches kernel/gpu/0012-0016.
+
+### Timeline (klog seq/time, soak samples)
+
+| time | event |
+|---|---|
+| 289 s | "T10.1d clean start" (19:41:51); soak samples 19:42:44-19:43:44: GPU 350 MHz, 0 faults |
+| 403.6 s | rp4-test-keyboard input6 created (key presses: intro -> gameplay) |
+| 414.326 | `fault AS2 VA 0xa7c3200 status 0x1cb: owner Main[866], CPU page table MAPS it (pa 0x18ac2f200)` |
+| 414.431 | `AS_ACTIVE bit stuck (AS2 status 0x1)` = exactly the 100 ms wait_ready() timeout of panfrost_mmu_disable() (LOCK + FLUSH_MEM) issued by the fault handler while the faulting job was still active (JS0 status 0x08 in the wedge dump); wedge dump: core clk 835999817 Hz |
+| 414.441 | soft reset timed out -> hard reset |
+| 414.44-420 s+ | every ~0.5 s: translation faults (several on VAs the CPU table MAPS, incl. sway's AS), JOB_BUS_FAULT / DATA_INVALID_FAULT, sched timeouts; faults 120 at 19:44:14, 301, 484 |
+| 19:44:14 sample | GPU 836 MHz (it ramped between the 19:43:44 sample, ~402 s, and the fault; the wedge dump proves 836 at 414.3 s) |
+
+### Decode
+
+`AS_FAULTSTATUS` = [7:0] exception, [9:8] access (0 atomic, 1 execute, 2 read, 3 write), bit 10 decoder fault
+(panfrost prints "SLAVE FAULT" when clear), [31:16] source id. Exception 0xC0-0xC3 translation L0-L3, 0xC8-0xCB
+permission L0-L3, 0xD8-0xDB access flag, 0xE0-0xE7 address size (in/out).
+
+| status | exception | access | src | VA | CPU table |
+|---|---|---|---|---|---|
+| 0x000001cb | 0xCB PERMISSION_FAULT, level 3 (leaf page descriptor) | EXECUTE (instruction fetch) | 0x0000 | 0xa7c3200 | MAPS (pa 0x18ac2f200) |
+| 0x224002c2 | 0xC2 translation L2 | READ | 0x2240 | 0x139f46a0 | MAPS |
+| 0x00f002c3 | 0xC3 translation L3 | READ | 0x00f0 | 0xb866900 (sway) | MAPS |
+| 0x2ca003e6 | 0xE6 ADDRESS_SIZE_FAULT_OUT level 2 | WRITE | 0x2ca0 | 0x1181e900 | MAPS: the walker got a descriptor whose output address exceeds 40 bits = garbage descriptor |
+| 0x000001c0 | 0xC0 translation L0 | EXECUTE | 0 | 0x116bff141100 | none (garbage PC) |
+| 0x226002c0 etc. | 0xC0 | READ | various | 0xffffd380ad00, 0xffff92ea0b80 | none (AArch64 user CPU pointers = garbage descriptors, as G44) |
+
+`transcfg 0x420001c6` (low word): [3:0]=6 ADRMODE_AARCH64_4K; [10:6]=7 INA_BITS (55-48: 48-bit VA); [21:14]=0
+OUTA_BITS; bit 22 SL_CONCAT 0; [25:24]=2 PTW_MEMATTR write-back; [29:28]=0 PTW_SH non-shareable; bit 30 PTW_RA
+(read-allocate). High word 0 (no DISABLE_HIER_AP, DISABLE_AF_FAULT, WXN, XREADABLE). This is exactly what kbase
+r32p1 programs on a non-coherent system (kbase_mmu_hw_configure: PTW_MEMATTR_WRITE_BACK + R_ALLOCATE, PTW_SH only
+when coherent). AS0/AS1 `faultstatus 0x661003c2` (translation L2, WRITE, src 0x6610, VAs 0x21f5a00/0x21f5500) are
+older faults: AS_FAULTSTATUS keeps the last value and nothing in the capture (from seq 866) printed them (UNK: earlier
+in this boot before the pump started, check `dmesg` from boot next time).
+
+### Findings
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| G67 | OBS | First event = level-3 permission fault on an instruction fetch at a VA that the CPU-side table maps; then the wedge; the storm only after the hard reset | klog 414.33-414.44 |
+| G68 | EXT | PTE encoding: io-pgtable ARM_64_LPAE_S1 for panfrost's prot (always IOMMU_READ\|WRITE\|CACHE, +NOEXEC per BO): nG, AP[7:6]=01 (AP_UNPRIV, read-write), AttrIndx 1 (MAIR cache slot -> AS_MEMATTR byte 1 = 0x8f), SH=3, AF=1, XN = bits 53+54 when NOEXEC. kbase AArch64 mode: RW = bit 6 (same), RO = bits 6+7, AF bit 10, NX = bit 54 only, AttrIndx per allocation (default index 0 = 0x88 IMPL_DEF). Panfrost never maps read-only. The legacy format (ARM_MALI_LPAE) also sets bits 53/54 for NOEXEC (HAP_READ/HAP_WRITE at 6/7, no AF), so XN is not new with AArch64 | io-pgtable-arm.c:513-580; panfrost_mmu.c:495-516; kbase mmu_mode_aarch64.c:33-44 |
+| G69 | DER | A permission fault can therefore only mean "execute from a NOEXEC page" (or a garbage descriptor with bits 53/54 set). Mesa allocates every shader binary from PAN_BO_EXECUTE pools (pan_screen.c:973 bin pool, pan_context.c:1100 ctx->shaders, :210) and everything else NOEXEC (panfrost_kmod.c:230); the same Mesa runs upstream on MT8192/MT8188 G57 with AArch64 tables (XN honoured). So the GPU fetched instructions through a wrong shader pointer or a wrong translation: the same corruption class as run 13's INSTR_INVALID_ENC/garbage pointers (G43/G44), now caught by XN | Mesa src, G43-G45 |
+| G70 | OBS | The MMU setup is identical to kbase and to upstream MT8188/MT8192 (TRANSCFG above; MEMATTR via mair_to_memattr). Remaining differences to kbase: (a) cached-memory attribute 0x8f vs kbase's default 0x88; (b) unmap flushes with FLUSH_PT, kbase tears down with FLUSH_MEM (sync=true) and frees PGD pages only after the flush, while io-pgtable frees a cleared table page inside unmap_pages() before panfrost's flush (tlb_flush_walk is a no-op); (c) on an unhandled fault panfrost disables the AS with the job still running, kbase hard-stops the context's jobs first (kbase_mmu_report_fault_and_kill) | kbase mali_kbase_mmu.c:1690-1790, 1990-2045; mali_kbase_mmu_jm.c:107-195 |
+| G71 | DER | The wedge is panfrost's own fault handling: the AS disable (LOCK + FLUSH_MEM) waits for an access that is stalled on the fault, wait_ready() times out at exactly +100 ms, the soft reset cannot drain, and the hard reset powers the L2 up again at 836 MHz. That turns one fault into a storm (not the root cause) | G67, panfrost_mmu.c irq thread, panfrost_mmu_disable |
+| G72 | OBS | The clean single-instance run was fault-free for ~2 min at 350 MHz; the first fault came at 836 MHz, seconds after the gameplay start pushed simple_ondemand to the top OPP (it jumps straight to max above the up-threshold). Run 13a (legacy) also faulted at clk 835999817; 13b (cap 553) failed too, later. The DVFS log in 17g will time-stamp the switch | soak, wedge dump, s9 |
+| G73 | DER | After the hard reset sway's context also faults (translation L3 at a mapped VA): the corruption is not confined to the client that faulted first, i.e. GPU-side state (L2/walker) or DRAM page tables, not one client's descriptors | klog 416.07 |
+| G74 | INF | 836 MHz runs at 750 mV = signoff, rail ceiling 750 mV, no PTPOD: only the aging margin (s7). Every 50 ms idle gap still power-cycles the L2 at the current OPP (l2_slow_pwr=0), which is what GPU2017-1336 forbids; stock avoids it with WA1 (L2 kept on) | s7, s9 G54/G55 |
+| G75 | UNK | Whether the GPU's view of the page tables differs from the CPU's at the faulting VA (17g audit prints both, DRAM via a Normal-NC alias), whether the faulting VA's BO is NOEXEC (audit prints it), whether the VA was unmapped/remapped shortly before (audit history) | |
+
+### Hypotheses (ranked)
+
+1. **H11a: GPU2017-1336, L2 power transitions at high clock (most likely).** Clean at 350, fault within seconds at 836
+   (G72); every runtime resume and every reset powers the L2 up at 836 (G74); the storm keeps going exactly while
+   resets keep re-powering the L2 at 836 (G71, G73). Stock never does this (WA1). Discriminators: `power/control=on`
+   (no idle L2 cycling), new `l2_pwr_max_mhz=350`, pin 350.
+2. **H11b: 836 MHz at 750 mV without PTPOD is marginal.** Same timing evidence; separated from H11a by pinning 836 with
+   `power/control=on` (no L2 cycling): faults there = voltage/timing, clean = H11a.
+3. **H11c: the switch itself** (mfg_sel parked on 26 MHz + mfgpll relock while jobs run, R14/R15). 17g logs each
+   retune; a fault right after a "dvfs ... up" line and none with a pinned rate points here.
+4. **H11d: stale/garbage table walks** (G65/G70b: table pages freed before the GPU flush, FLUSH_PT vs FLUSH_MEM,
+   walks through the L2). Audit "DIFFERS" lines or a history hit (VA unmapped/remapped within ms) point here;
+   A/B `mmu_kbase_flush=1`, `ptw_uncached=1`.
+5. **H11e: memory attribute difference** (0x8f vs kbase 0x88, G70a): A/B `memattr_impl=1`. Low.
+6. **H11f: Mesa/compiler gap**: would not depend on the clock and would fault from the first frames. Low.
+
+Independent of the root cause, G71 is a panfrost bug that turns one fault into a wedge; 17g fixes it by default.
+
+### Image 17g (branch rp4pro-gpu18, kernel/gpu/0012-0016)
+
+| # | commit | what | switch (all 0644 unless noted) |
+|---|---|---|---|
+| 0012 | 8dfd925c4 | fault audit: walk L0-L3 for the faulting VA, each descriptor via the CPU map and via a Normal-NC vmap alias ("DIFFERS"), leaf decode (AttrIndx/AP/SH/AF/nG/PXN/UXN), BO at the VA (range, size, noexec, heap, active, gpu_usecount), last map/unmap events of that client near the VA (256-entry ring) | `fault_audit` = faults left to audit (default 8) |
+| 0013 | 8b75fda28 | kbase order on an unhandled fault: hard-stop the slot whose current job runs on the AS, then disable the AS (G71); log "hard-stopped slots 0x.. before AS disable" | `fault_stop_first` (default 1) |
+| 0014 | c3f1a43c2 | GPU2017-1336 WA3 without the 26 MHz park: retune mfgpll to `l2_pwr_max_mhz` around soft reset + L2 power-on and around the runtime-suspend power-off when it runs faster, under the devfreq lock, then back. No-op at 350 MHz (probe safe) | `l2_pwr_max_mhz` (default 0 = off), `l2_pwr_count` (0444) |
+| 0015 | 017a6886a | kbase-parity MMU maintenance: unmap with FLUSH_MEM, real flush in tlb_flush_walk before io-pgtable frees a table page; cached memattr 0x88 for new AArch64 contexts | `mmu_kbase_flush` (default 0), `memattr_impl` (default 0, new contexts) |
+| 0016 | b9db7ed6b | log each real GPU clock change "dvfs A -> B MHz (up/down)" | `dvfs_log` = lines left (default 200) |
+
+Built: /Volumes/rp4build/out-rp4pro/boot-rp4pro-17g.img sha256 a56bb682c12176e7cb8aa31332702e0e5b376c3bc5aecd8a2634091dd23765dd,
+rel 7.3.4-rp4pro-gb9db7ed6b191 (marker stays firstboot17; `uname -r` tells 17 and 17g apart), obj-17g (copy of obj-17,
+which is untouched), build: `orb -m debian bash -c /Volumes/rp4build/out-rp4pro/build17g.sh` (copy in kernel/gpu/),
+pack: `./pack16.sh 17g obj-17g initramfs-17g.cpio`. Checks: build exit 0 (no new panfrost warnings), modinfo lists
+the new params, all staged modules vermagic gb9db7ed6b191, depmod -e clean, embedded cpio matches, dtb = stock-boot/dtb.
+Not a module drop-in (different release string): flash the whole image. Not flashed, nothing pushed.
+
+Defaults = image 17 behaviour + audit + kbase fault order + DVFS log. Earlier switches unchanged (`legacy_pgtable`,
+`ptw_uncached`, `l2_slow_pwr` - never set l2_slow_pwr=1). The DVFS cap needs no new code:
+D=/sys/class/devfreq/13000000.mali, `$D/min_freq` / `$D/max_freq` (Hz; lowering: min first, then max; raising: max
+first, then min).
+
+### Test plan for 17g (main session; one variant per boot; owner go-ahead for the flash; fallback image 17)
+
+Flash boot-rp4pro-17g.img like image 17. Each boot (busybox console, s10 setup): `touch /tmp/hold` inside 15 s;
+`rp4-pstore-check mark`; `usbnet ecmlog`; on the Mac `python3 tools/acm/acmklog.py research/captures/run17g/klog-<V>.txt`;
+then `rp4-modules`, `netroot`. In Debian (acmlogin.py), before RetroArch starts:
+
+```
+setsid sh -c 'while :; do cat /dev/kmsg > /dev/ttyGS1; sleep 2; done' </dev/null >/dev/null 2>&1 &
+echo 1 > /proc/sys/kernel/print-fatal-signals
+echo 0 > /proc/sys/kernel/hung_task_panic; echo 0 > /proc/sys/kernel/softlockup_panic
+P=/sys/module/panfrost/parameters; D=/sys/class/devfreq/13000000.mali
+R=/sys/bus/platform/devices/13000000.mali/power
+uname -r; grep . $P/*                       # expect the 17g rel and fault_audit=8 fault_stop_first=Y
+# <variant switches here>
+grep . $P/* $D/cur_freq $D/min_freq $D/max_freq $R/control | tee /root/v-<V>.txt
+```
+
+then tools/acm/pspsoak.sh (GTA VCS, 2x), into gameplay with the same key sequence as T10.1d, soak 15 min in-game or
+until the first fault. After the run (or the first fault): `cat $D/trans_stat; cat $P/l2_pwr_count`,
+`dmesg | grep -aE 'panfrost|rp4pro-test' > /root/v-<V>-dmesg.txt`. Stop rule as s10: after any fault/wedge/reset,
+reboot before the next variant. Read per variant: time of first fault vs the last "dvfs ... up" line, the audit block
+(DIFFERS? BO noexec? history hit?), and whether "AS_ACTIVE bit stuck" still appears.
+
+| V | switches (Debian, before RetroArch) | reading |
+|---|---|---|
+| V0 | none (17g defaults) | repro + diagnostics. Expect the fault after the 836 ramp; with fault_stop_first the fault should end in "hard-stopped slots" + a cancelled job, without AS_ACTIVE stuck / hard reset / storm. Audit answers G75 |
+| V1 | `echo on > $R/control` | H11a via WA1 (L2 stays on, devfreq still ramps to 836). Clean 15 min = L2 power cycling is the trigger |
+| V2 | `echo 350 > $P/l2_pwr_max_mhz` | H11a via WA3-lite (keeps runtime PM). `l2_pwr_count` must grow once at 836. Clean = fix candidate for the default |
+| V3 | `echo 350000000 > $D/min_freq; echo 350000000 > $D/max_freq` | no ramp: clean = clock-related (H11a-c); faults at 350 = H11d/H11f |
+| V4 | `echo 836000000 > $D/max_freq; echo 836000000 > $D/min_freq; echo on > $R/control` | 836 without switches and without L2 cycling: faults = H11b (voltage/timing at 836); clean + V1 clean = H11a |
+| V5 | `echo 836000000 > $D/max_freq; echo 836000000 > $D/min_freq` (runtime PM on) | 836 without switches, with L2 cycling: faults here but not in V4 = H11a; compare with V0 for H11c |
+| V6 | `echo 1 > $P/mmu_kbase_flush` | H11d (only if V0 audit shows DIFFERS or a history hit, or V3 faults) |
+| V7 | `echo 1 > $P/ptw_uncached; echo 1 > $P/memattr_impl; systemctl restart rp4-kiosk` | H11d/H11e (new contexts only, hence the kiosk restart) |
+
+Order: V0, V1, V2, then V3-V5 to split clock/voltage/switching, V6/V7 only as the audit suggests. If V1 or V2 is
+clean for 15 min, repeat it once (30 min) and run the N64 regression (Mario Kart 64, 5 min) before proposing it as the
+default for the next image (V2 -> `l2_pwr_max_mhz=350` default; V1 -> runtime PM off or autosuspend_delay -1 from
+a udev rule).
