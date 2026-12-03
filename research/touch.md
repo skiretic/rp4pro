@@ -175,3 +175,65 @@ Read:
 Expected dmesg with image 10 (modprobe): "cst3xx firmware version 0x01000003", no
 "checking bootloader" line, input device "Hynitron cst3xx Touchscreen"; then section 5 steps 3-6.
 If "firmware info failed (...)" appears, report the error code and the bootloader line after it.
+
+## 9. Run 10: NACK at 0x1a - root-cause analysis + fix 0005
+
+Run 10 (image 10, bd4a4e5a9 incl. 491ab0124): `modprobe hynitron_cstxxx` -> "firmware info failed
+(-6), checking bootloader" -> "cst3xx_bootloader_enter unable to enter bootloader mode (last err -6,
+val 0x00)". -6 = ENXIO = i2c-mt65xx ACKERR: the controller ran the transfer and saw no ACK on the
+address byte. A controller without clock would give -ETIMEDOUT, not -ENXIO.
+
+| ID | Tag | Finding | Source |
+|----|-----|---------|--------|
+| N1 | OBS | Bus/address right: stock touch is 11015000.i2c0 addr 0x1a (dmesg main_addr 0x1a; chip has one addr for app + bootloader in the stock code, R4 uses the same client) | live.dts:9309-9342, dmesg.txt:5488 |
+| N2 | OBS | Controller config = the working i2c5 bus: compat mt8192-i2c, clock-div 5, main clock an infra_ao gate with parent i2c_sel, open drain, 400 kHz. i2c5 runs the MT6360 fine this way | img10 dtb (decompiled), mt6893.dtsi:5601/5726 |
+| N3 | OBS | Stock i2c0 clocks are imp_iic_wrap_c index 0 + infra apdma; mainline uses infra_ao_i2c0 (stock gates that one as unused: "disable_unused - ifrao_i2c0"). clk_ignore_unused is on our cmdline, so the real gate keeps the LK state; -ENXIO says the engine runs. Not changed | dmesg.txt:5413, live.dts:9309, run8a cmdline |
+| N4 | OBS | Stock i2c driver only READS eh_cfg/pu_cfg/rsel_cfg (IOCFG_LT +0x20/+0x80/+0xd0) for an error dump; it does not program the I2C pads. Pad state in stock = preloader state | Image 0xb8d61c-0xb8d6a4 (parse), 0xb89608-0xb896c0 (dump only) |
+| N5 | OBS | Mainline never touches GPIO204/205: i2c0 had no pinctrl, no other node claims them (chopin xmusb350 states unreferenced) | mt6893.dtsi:1463-1500, grep |
+| N6 | OBS | Stock power: vtp node has regulator-default-on; vtp enabled 2.8 V at runtime. Touch probe: regulator_get/set 2.8 V/enable at ~6.68 s, reset ~6.80 s (high, low 20 ms, high, 60 ms), firmware_info 6.86 s ok. The chip is powered (at the LK voltage) long before its reset | live.dts mt6360_ldo_dts ldo2, dmesg.txt:5356-5560, Image 0xb6f640-0xb6f95c |
+| N7 | OBS | Mainline: vtp only enabled by the probe (devm), reset immediately after; on probe failure devm disables it again (run 9 diag: vtp disabled, num_users 0) | driver, LOG.md run 9 diag |
+| N8 | OBS | Stock tpd: "Cannot find pinctrl default -19", so stock never applies a touch pin state; EINT21 keeps the preloader input + pull-up. Ours set bias-disable | dmesg.txt:5342 |
+| N9 | OBS | Stock reset/IRQ GPIO = DT pins 20/21 (stock global numbers 49/50 via of_get_named_gpio, same pins); reset raw low = reset, as our GPIO_ACTIVE_LOW | Image 0xb6f148-0xb6f20c |
+| N10 | OBS | Embedded img10 tree: touch node, vdd-supply ldo2 2.8 V, reset <&pio 20 ACTIVE_LOW>, EINT21 falling, pins as the dts | rp4pro-drm-gpu-board.dtb |
+| N11 | INF | Most likely cause: chip side power/pin state, not protocol. Ranked: (a) vtp not on at boot as stock (N6/N7), chip powered and reset back to back; (b) GPIO204/205 not in SCL0/SDA0 + pull-up at kernel time (N5); (c) a second supply (panel lcm-vdd28 GPIO13 / vdd18 GPIO14, research/panel-nt36672a.md) | - |
+| N12 | UNK | Which of (a)-(c). The diagnostic below separates them on image 10 without a new image | - |
+
+Fix (rp4pro-touch 9b783d787, kernel/touch/0005, DT only, no driver change):
+- MT6360 LDO2 vtp: regulator-boot-on + regulator-always-on (stock default-on). The chip is powered
+  from 0.88 s, and a failed probe no longer cuts the rail (bus scans after a failure now mean something).
+- i2c0: pinctrl GPIO204/205 function 1 (SCL0/SDA0), bias-pull-up (keeps the boot RSEL; the
+  RSEL-type pins fall back to plain PU/PD when no RSEL value is given).
+- EINT21: bias-pull-up instead of bias-disable (N8).
+Build: both rp4pro dtbs, W=1, exit 0, no new warnings (log /Volumes/rp4build/out-touch/build-nack.log).
+Applies cleanly on rp4pro-boot (merge-tree check). Reaches the image 10/11 trees via the base dts include.
+Not done (fallbacks if 0005 does not help): i2c0 clocks to <&imp_iic_wrap_c CLK_IMP_IIC_WRAP_C_AP_I2C0>
+as stock (N3); clock-frequency 100000.
+
+### Read-only diagnostic (image 10, main session; reads only)
+
+Fresh boot, BEFORE modprobe, then the same again AFTER the failed modprobe:
+
+    mount -t debugfs none /sys/kernel/debug 2>/dev/null
+    ls /sys/kernel/debug/pinctrl/
+    grep -E '^pin (20|21|204|205) ' /sys/kernel/debug/pinctrl/*/pins
+      # after "NNN: ": mode dir out in drv(2 digits) smt ies pullen pullup [(r1 r0) or (rsel)]
+    for r in /sys/class/regulator/regulator.*; do [ "$(cat $r/name)" = vtp ] && \
+      echo $r state=$(cat $r/state) status=$(cat $r/status 2>/dev/null) uV=$(cat $r/microvolts) users=$(cat $r/num_users); done
+    cat /sys/kernel/debug/gpio | grep -iE 'reset|irq|hyn|-001a'   # claimed lines only (global numbers)
+    grep -iE 'i2c0|iic_wrap_c|i2c_sel' /sys/kernel/debug/clk/clk_summary
+    i2cdetect -y -r 0          # read-probe scan of the whole i2c-0 (touch is the only device)
+    dmesg | grep -iE 'i2c-0|11015000|hynitron|cst3|vtp'
+
+Read:
+- 204/205 mode != 1, or pullen 0: pin state is the cause (b) -> 0005 fixes it.
+- vtp state disabled / status off before modprobe: (a) confirmed in part -> 0005 fixes it.
+- Before modprobe GPIO20 is still the preloader output low (chip held in reset), so a NACK at 0x1a
+  in the BEFORE scan is expected; it is not evidence on its own.
+- 204/205 mode 1 + pull-up and vtp on and still NACK after probe: (c) or reset. Next step needs a
+  pin write (owner go): with vtp on, `gpioset` GPIO20 high, wait 100 ms, `i2cdetect -y -r 0 0x1a 0x1a`.
+  If that still NACKs, compare the panel rails GPIO13/GPIO14 (`grep -E '^pin (13|14) '` in pins).
+
+Expected with an image containing 0005 (touch =m): boot log vtp enabled 2.8 V, no regulator
+disable on probe failure; `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" and
+"Hynitron cst3xx Touchscreen"; then section 5 steps 3-6. If it still fails with -6: run the
+diagnostic above (AFTER scan is now valid, vtp stays on) and report it.

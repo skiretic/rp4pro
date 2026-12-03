@@ -1,0 +1,100 @@
+From 9b783d787783e4839bcce912872fb35604ed28f2 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 22:12:41 -0500
+Subject: [PATCH] arm64: dts: mt6893: rp4pro: touch: keep VTP on, claim i2c0
+ and EINT pins
+
+Run 10: the Hynitron controller NACKs its address (-ENXIO) on both the
+firmware-info read and the bootloader handshake, so the chip is not
+answering at all.  The controller side matches the working i2c5 bus
+(same compatible, clock parent, clock-div, open drain, 400 kHz), so look
+at what differs from stock on the chip side:
+
+- Stock marks LDO2 "vtp" regulator-default-on: the touch IC is powered
+  from boot and only reset by its driver ~2 s later.  Here the rail was
+  only switched on by the probe, then reset immediately, and dropped
+  again when the probe failed, which also made every later bus scan
+  meaningless.  Mark it boot-on + always-on.
+
+- i2c0 SCL0/SDA0 (GPIO204/205) had no pinctrl and depended on the
+  preloader pin state.  Claim them in function 1 with pull-up (as the
+  preloader gpio_init table); plain bias-pull-up keeps the boot RSEL.
+
+- EINT21: stock tpd never applies a pinctrl state, so the line keeps
+  the preloader input + pull-up.  Use pull-up instead of bias-disable.
+---
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    | 32 ++++++++++++++++---
+ 1 file changed, 27 insertions(+), 5 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index fc4e64fd2..a6ed32b96 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -400,12 +400,17 @@ regulator {
+ 			 * LDO2 "VTP" = touch controller supply (stock
+ 			 * live.dts:1663 mt_pmic_vtp_ldo_reg, consumer
+ 			 * hynitron@1a vtouch-supply; stock runtime 2.8 V,
+-			 * device-snapshot/regulators.txt:48).
++			 * device-snapshot/regulators.txt:48).  Stock marks it
++			 * regulator-default-on: the controller is powered from
++			 * boot, long before its driver resets it.  Keep it on
++			 * here too, so a probe failure does not cut the rail.
+ 			 */
+ 			mt6360_ldo2: ldo2 {
+ 				regulator-name = "vtp";
+ 				regulator-min-microvolt = <2800000>;
+ 				regulator-max-microvolt = <2800000>;
++				regulator-boot-on;
++				regulator-always-on;
+ 			};
+ 			mt6360_ldo3: ldo3 {
+ 				regulator-name = "vmc";
+@@ -572,17 +577,32 @@ &mt6315_7_vbuck1 {
+  * (X un-mirrored, no swap); the landscape rotation is done by the compositor
+  * (sway output transform 90 + map_to_output), as for the display itself.
+  *
+- * i2c0 SCL0/SDA0 = GPIO204/205 mode 1, pulled up by the preloader gpio_init
+- * (stock i2c0 node has no pinctrl either).  Stock bus speed 400 kHz.
++ * i2c0 SCL0/SDA0 = GPIO204/205 mode 1 with pull-up, as the preloader
++ * gpio_init table sets them (the stock i2c0 node has no pinctrl and relies
++ * on that).  The pins are claimed explicitly here so the bus does not depend
++ * on boot-loader pin state; plain bias-pull-up keeps the boot RSEL value.
++ * Stock bus speed 400 kHz.
+  * The controller firmware is never updated by the mainline driver.
+  */
+ &pio {
++	i2c0_pins: i2c0-pins {
++		pins-bus {
++			/* GPIO204 = SCL0, GPIO205 = SDA0 (function 1) */
++			pinmux = <0xcc01>, <0xcd01>;
++			bias-pull-up;
++		};
++	};
++
+ 	touch_pins: touch-pins {
+ 		pins-irq {
+-			/* GPIO21 = EINT21; stock state_eint_as_int */
++			/*
++			 * GPIO21 = EINT21.  Stock tpd finds no pinctrl state at
++			 * runtime ("Cannot find pinctrl default"), so the line
++			 * keeps the preloader input + pull-up; do the same.
++			 */
+ 			pinmux = <0x1500>;
+ 			input-enable;
+-			bias-disable;
++			bias-pull-up;
+ 		};
+ 		pins-reset {
+ 			/* GPIO20; stock state_rst_output1 (reset released) */
+@@ -595,6 +615,8 @@ pins-reset {
+ &i2c0 {
+ 	status = "okay";
+ 	clock-frequency = <400000>;
++	pinctrl-names = "default";
++	pinctrl-0 = <&i2c0_pins>;
+ 
+ 	touchscreen@1a {
+ 		compatible = "hynitron,cst340";
+-- 
+2.56.1
+

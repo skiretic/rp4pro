@@ -212,3 +212,12 @@ Probe now reads firmware info first and enters the bootloader only as a fallback
 Keep touch =m for the next image. Before building, the main session should run the read-only
 diagnostic in research/touch.md section 8 on image 9. Look for: "cst3xx firmware version
 0x01000003" after modprobe and an input device "Hynitron cst3xx Touchscreen".
+
+Queue note (touch agent, 2026-12-02): run 10 touch NACK (-6 at 0x1a). Apply rp4pro-touch 9b783d787
+(kernel/touch/0005-arm64-dts-mt6893-rp4pro-touch-keep-VTP-on-claim-i2c0.patch) on rp4pro-boot; DT only
+(mt6893-retroid-rp4pro.dts, so every board tree that includes it gets it), merge-tree clean on
+rp4pro-boot 0dc7b4b4e. Changes: MT6360 LDO2 vtp boot-on + always-on (stock regulator-default-on), i2c0
+pinctrl GPIO204/205 SCL0/SDA0 pull-up, EINT21 pull-up. Keep touch =m. Before building, the main
+session can run the read-only diagnostic in research/touch.md section 9 on image 10. Look for: boot
+log vtp enabled 2.8 V; `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" + input
+"Hynitron cst3xx Touchscreen". Still -6 -> run the section 9 diagnostic (valid after a failure now).
