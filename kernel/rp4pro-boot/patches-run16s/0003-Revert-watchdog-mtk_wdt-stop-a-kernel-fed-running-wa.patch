@@ -1,0 +1,44 @@
+From 067975b97b108070baf86ccacbd1793d9e651d0a Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 13:21:00 -0500
+Subject: [PATCH 3/6] Revert "watchdog: mtk_wdt: stop a kernel-fed running
+ watchdog across system sleep"
+
+This reverts commit 0614208bf42db1355e317731d959c2b2ca109c1a.
+---
+ drivers/watchdog/mtk_wdt.c | 12 ++----------
+ 1 file changed, 2 insertions(+), 10 deletions(-)
+
+diff --git a/drivers/watchdog/mtk_wdt.c b/drivers/watchdog/mtk_wdt.c
+index 05bd87c32..6dbd84184 100644
+--- a/drivers/watchdog/mtk_wdt.c
++++ b/drivers/watchdog/mtk_wdt.c
+@@ -482,14 +482,7 @@ static int mtk_wdt_suspend(struct device *dev)
+ {
+ 	struct mtk_wdt_dev *mtk_wdt = dev_get_drvdata(dev);
+ 
+-	/*
+-	 * rp4pro: also stop a watchdog that only the kernel feeds
+-	 * (WDOG_HW_RUNNING after a bootloader start, no /dev/watchdog user):
+-	 * the core's ping worker does not run while the system sleeps, so
+-	 * the TOPRGU counter would expire and reset the device mid-suspend.
+-	 */
+-	if (watchdog_active(&mtk_wdt->wdt_dev) ||
+-	    watchdog_hw_running(&mtk_wdt->wdt_dev))
++	if (watchdog_active(&mtk_wdt->wdt_dev))
+ 		mtk_wdt_stop(&mtk_wdt->wdt_dev);
+ 
+ 	return 0;
+@@ -499,8 +492,7 @@ static int mtk_wdt_resume(struct device *dev)
+ {
+ 	struct mtk_wdt_dev *mtk_wdt = dev_get_drvdata(dev);
+ 
+-	if (watchdog_active(&mtk_wdt->wdt_dev) ||
+-	    watchdog_hw_running(&mtk_wdt->wdt_dev)) {
++	if (watchdog_active(&mtk_wdt->wdt_dev)) {
+ 		mtk_wdt_start(&mtk_wdt->wdt_dev);
+ 		mtk_wdt_ping(&mtk_wdt->wdt_dev);
+ 	}
+-- 
+2.56.1
+

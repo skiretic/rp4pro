@@ -75,6 +75,10 @@
   rel 7.3.4-rp4pro-g05323335b91f) = 14 + gpu15 (AArch64 page tables, wedge guard, L2 slow clock) + touch15 (retry,
   i2c0 100 kHz) + poweroff (MT6359 PWRHOLD) + wifi15 (Wi-Fi/BT modules + firmware in the initramfs, nothing loaded)
   + suspend (idle states default-off, wdt stop/restart across sleep, s2idle default). Pair with rootfs v8. Fallback 14.
+- Image 16 BOOT-LOOPS (ACM silent, reset ~25 s). Bisect images (handoff-integrator "image 16 boot loop"), /init v2 (getty
+  first, modules 15 s later, `touch /tmp/hold`, pstore summary in /tmp/pstore-summary.txt): 16n (panfrost l2_slow_pwr=0,
+  top suspect gpu15 37ce05892) 1b1de048..., 16g (no panfrost) 3b8ade70..., 16d (as 16, diag) 7f71711a..., 16s (16 minus
+  suspend branch) f29bb0d6...; all /Volumes/rp4build/out-rp4pro/boot-rp4pro-16?.img. Fallback 14.
 - Rootfs v8 `/Volumes/rp4build/rootfs/v8` sha256 c012d227... = v7 + iw rfkill wireless-regdb wpasupplicant bluez,
   rp4-powerkey powers off on key RELEASE after the 3 s hold.
 

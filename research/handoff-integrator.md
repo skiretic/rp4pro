@@ -502,3 +502,46 @@ Check the embedded tree: `dtc -I dtb -O dts .../rp4pro-drm-gpu-audio-board.dtb |
 and `grep mem_sleep_default obj/.config`.
 Boot behaviour unchanged with no user action (states disabled, nothing suspends by itself). Test: suspend.md section 3
 (stage 0 read-only on any image; 1a idle states at runtime; 1b-1d s2idle with pm_test + rtcwake). Fallback: image 14.
+
+Queue note (boot-loop agent, 2026-12-03; image 16 boot loop, offline analysis, no device commands): 16 = enumerates "RP4 Pro
+mainline console" ~18 s after the preloader, ACM silent, reset ~25 s later, loop. Diff 16 vs 14 by what actually RUNS before
+the busybox getty:
+- /init (unchanged since 11, identical in 14/15g/16 cpio) binds the ACM gadget, mounts SD, then SYNCHRONOUSLY `modprobe panfrost`
+  + the 5 sound modules (+10 s card wait), and only then `exec busybox init`, which starts the ttyGS0 getty. So "enumerated
+  but zero bytes" = /init never got past the module stage; a reset ~25 s later = hard stall (buddy hardlockup 10 s + panic=10,
+  or the 31 s TOPRGU watchdog), not a deadlock (hung-task is 120 s).
+- gpu15: only 37ce05892 (L2 slow clock) changes the probe path: panfrost_device_reset() at the end of probe (and every runtime
+  resume/suspend, first one 50 ms after probe) now parks mfg_sel on 26 MHz (clk_set_parent) and holds devfreq->lock across the
+  soft reset + L2 power-on/off. AArch64 pgtable (b4a6ac94a) only acts at context creation (no client in busybox), wedge guard
+  and fault-owner only on resets/faults. 15g (= 14 + gpu15 only) also never gave a console (confounded run). -> TOP SUSPECT.
+- suspend branch: mtk_wdt change (0614208bf) only in mtk_wdt_suspend/resume (system sleep), nothing at boot; the ASoC pm_ops
+  only at sleep; idle states are registered with CPUIDLE_FLAG_OFF (core sets DISABLED_BY_USER in __cpuidle_register_device),
+  only WFI runs, but cpuidle-psci now registers and the TIMER_STOP states turn tick broadcast on. -> second.
+- wifi15: no built-in consys code (System.map), modules never loaded; carve-outs 0x8fb00000+0x450000 and 0xbc000000+0xf20000
+  overlap no other reserved region; kernel _end 0x43290000 phys (0x40080000 + 52.9 MB) far below the 0x47c80000 dtb/tags and
+  0x48090000 pstore; initramfs gzip 4.7 MB embedded, unpack < 1 s. Gadget appears, so the kernel boots. -> unlikely.
+- touch15: hynitron is =m and not loaded by /init (100 kHz only matters once bound). poweroff: probe only reads 5 PMIC regs and
+  registers a sys-off handler. -> unlikely.
+Bisect images (all /init v2: getty first, module stage in the background 15 s later, `touch /tmp/hold` skips it,
+`rp4-modules` runs it by hand; progress + uptime to kmsg AND /dev/pmsg0, heartbeat every 2 s for 150 s; previous boot's
+pstore copied to /tmp/pstore-prev + summary in /tmp/pstore-summary.txt; per-image /etc/rp4-bisect). Sources:
+initramfs-src/init.v2 + bisect/rp4-bisect-<tag>, list-<tag>.txt; build16x.sh (16d/16n/16g, image-16 kernel, only the
+embedded cpio differs, obj-16 restored afterwards) + pack16x.sh; build16s.sh (branch rp4pro-boot16s, wt-boot16s,
+obj-16s) + pack16.sh 16s obj-16s initramfs-16s.cpio. Copies in kernel/rp4pro-boot/ (initramfs/init.v2, initramfs/bisect,
+patches-run16s). In likelihood order:
+1. `boot-rp4pro-16n.img` sha256 1b1de048deb3c45296cfb742855aa012e2eda7dcdd74a018afe66dd8ab34ef59 - 16 kernel, panfrost loaded
+   with `l2_slow_pwr=0`: tests the L2 slow-clock WA 37ce05892. Boots + GPU up = that commit (fix: default 0 or rework).
+2. `boot-rp4pro-16g.img` sha256 3b8ade70ed2b3e90de46053f3df2bf6c79e79f4723403b7ca9e4668173abf2e4 - 16 kernel, panfrost NOT
+   auto-loaded (audio still is): tests "panfrost probe at all". 16g ok + 16n loops = other gpu15 code at probe.
+3. `boot-rp4pro-16d.img` sha256 7f71711a9eff5423a49f368d2ac9909f0dcdea05557dd6b79ecb8cb41a128515 - 16 kernel, defaults
+   (as 16) with /init v2: reproduces with logs. Expect a prompt ~2 s after enumeration; if it dies ~10-25 s after
+   "gpu: modprobe panfrost (BEGIN)" the module stage is it. On the NEXT boot, inside the 15 s window: `touch /tmp/hold;
+   cat /tmp/pstore-summary.txt`. Then by hand: `modprobe panfrost l2_slow_pwr=0` (or `rp4-modules`).
+4. `boot-rp4pro-16s.img` sha256 f29bb0d60c507cd1ea921361a2fe30239102ec78eac10e607ddca5ad611b3e58 - 16 WITHOUT the 5
+   rp4pro-suspend commits (branch rp4pro-boot16s a738203dc, rel g a738203dce17, marker firstboot16s, no mem_sleep_default,
+   no idle states in the embedded tree), defaults: tests cpuidle registration / wdt / pm_ops.
+All four: compare_hdr pass (dtb section IDENTICAL, FLG 0x00), embedded cpio matches, depmod -e clean (16s). Suggested
+order on the device: 16d first if a read of the 16 pstore is wanted (the first 16d boot shows the last 16 loop's
+console-ramoops in /tmp/pstore-summary.txt, if DRAM survived the flash path), else 16n. Fallback 14. Note: v2 /init loads
+modules 15 s after the console instead of before it; netroot right away may start before panfrost is loaded (wait for
+"rp4pro-init: ... modules: done" in dmesg, or run rp4-modules first). Auto-netroot (SD flag) still loads them first.

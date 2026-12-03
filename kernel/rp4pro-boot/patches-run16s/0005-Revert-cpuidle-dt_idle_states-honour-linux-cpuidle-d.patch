@@ -1,0 +1,34 @@
+From 396d9f37b5e6c3b90d7a4ab720a7501f20a10389 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 13:21:00 -0500
+Subject: [PATCH 5/6] Revert "cpuidle: dt_idle_states: honour
+ linux,cpuidle-default-off (rp4pro local)"
+
+This reverts commit c3ee0562061bbb80d634aec16c1bf87cbffcc5ae.
+---
+ drivers/cpuidle/dt_idle_states.c | 9 ---------
+ 1 file changed, 9 deletions(-)
+
+diff --git a/drivers/cpuidle/dt_idle_states.c b/drivers/cpuidle/dt_idle_states.c
+index 383f61909..558d49838 100644
+--- a/drivers/cpuidle/dt_idle_states.c
++++ b/drivers/cpuidle/dt_idle_states.c
+@@ -79,15 +79,6 @@ static int init_state_node(struct cpuidle_state *idle_state,
+ 	idle_state->flags = CPUIDLE_FLAG_RCU_IDLE;
+ 	if (of_property_read_bool(state_node, "local-timer-stop"))
+ 		idle_state->flags |= CPUIDLE_FLAG_TIMER_STOP;
+-	/*
+-	 * rp4pro: a state marked "linux,cpuidle-default-off" is registered
+-	 * but starts disabled (CPUIDLE_FLAG_OFF); user space enables it with
+-	 * /sys/devices/system/cpu/cpuN/cpuidle/stateM/disable = 0.  Lets a
+-	 * board ship firmware idle states that were never run under this
+-	 * kernel without risking a hang before user space is up.
+-	 */
+-	if (of_property_read_bool(state_node, "linux,cpuidle-default-off"))
+-		idle_state->flags |= CPUIDLE_FLAG_OFF;
+ 	/*
+ 	 * TODO:
+ 	 *	replace with kstrdup and pointer assignment when name
+-- 
+2.56.1
+

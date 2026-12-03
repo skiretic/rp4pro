@@ -1,0 +1,27 @@
+From c287b84f4014cc8590dbb4dd3435ad23647ae861 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 13:21:00 -0500
+Subject: [PATCH 2/6] Revert "ASoC: mediatek: mt6893-rp4pro: suspend the card
+ with the system"
+
+This reverts commit b922bdccb7166920a826b685c9c91c43c44b050a.
+---
+ sound/soc/mediatek/mt8192/mt6893-rp4pro.c | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/sound/soc/mediatek/mt8192/mt6893-rp4pro.c b/sound/soc/mediatek/mt8192/mt6893-rp4pro.c
+index bd88d89a0..b57048ac9 100644
+--- a/sound/soc/mediatek/mt8192/mt6893-rp4pro.c
++++ b/sound/soc/mediatek/mt8192/mt6893-rp4pro.c
+@@ -337,8 +337,6 @@ static struct platform_driver rp4pro_driver = {
+ 	.driver = {
+ 		.name = DRIVER_NAME,
+ 		.of_match_table = rp4pro_dt_match,
+-		/* suspend/resume open PCMs and DAPM with the system, as mt8192-mt6359 */
+-		.pm = &snd_soc_pm_ops,
+ 	},
+ };
+ module_platform_driver(rp4pro_driver);
+-- 
+2.56.1
+
