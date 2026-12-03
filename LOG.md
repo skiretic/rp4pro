@@ -94,3 +94,4 @@ Newest last. Record anything that changes device state.
 - 20:05 rootfs built (agent): /Volumes/rp4build/rootfs/rootfs.squashfs 375M sha256 b419f0d7..., rootfs-ext4.simg sha256 a65701b6...; tools/build-rootfs.sh, tools/serve-rootfs.sh, tools/rootfs-overlay/, research/rootfs.md. VM: installed mmdebstrap squashfs-tools android-sdk-libsparse-utils python3-evdev dosfstools. Not on device yet.
 - netroot Debian boot OK (375 MB in ~10 s, ~37 MB/s). RetroArch on screen but upside down -> SWAY_TRANSFORM 90 / KMS_ROTATION 1 (live + overlay source).
 - 2026-12-02 20:10 GPU agent: kernel branch rp4pro-gpu (worktree /Volumes/rp4build/wt-gpu, 4 commits on rp4pro-boot d14df5bcb; patches kernel/gpu/), stage-1/2 Images in /Volumes/rp4build/out-gpu/artifacts, Mesa 25.0.7+G77 tree /Volumes/rp4build/mesa-out; research/gpu-bringup.md; FINDINGS G2-G15. No device commands.
+- Owner: NES game runs in RetroArch (nestopia, software render) on mainline netroot Debian.
