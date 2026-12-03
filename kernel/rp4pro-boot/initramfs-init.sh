@@ -93,6 +93,25 @@ if [ -n "$UDC" ] && [ -d /sys/kernel/config/usb_gadget ]; then
 	ln -s $G/functions/acm.usb0 $G/configs/c.1/
 	if echo "$UDC" > $G/UDC; then
 		say "usb: ACM gadget bound to $UDC (host: /dev/ttyACM0 or cu.usbmodem*)"
+		# runs 5/6: after LK fastboot -> Linux the Mac sometimes never
+		# enumerates until a replug.  Re-pulse D+ (soft_connect) while the
+		# UDC is not "configured": 8 s, then 8/16/32/64 s backoff.  In the
+		# background so boot is not held up; each try goes to dmesg.
+		(
+			W=8; n=0
+			while [ $n -lt 5 ]; do
+				sleep $W
+				st=$(cat /sys/class/udc/$UDC/state 2>/dev/null)
+				[ "$st" = configured ] && { [ $n -gt 0 ] && echo "rp4pro-init: usb: configured after $n re-pulse(s)" > /dev/kmsg; exit 0; }
+				n=$((n + 1))
+				echo "rp4pro-init: usb: state '$st' after ${W} s, soft_connect re-pulse $n/5" > /dev/kmsg
+				echo disconnect > /sys/class/udc/$UDC/soft_connect
+				sleep 1
+				echo connect > /sys/class/udc/$UDC/soft_connect
+				[ $n -gt 1 ] && W=$((W * 2))
+			done
+			echo "rp4pro-init: usb: still '$(cat /sys/class/udc/$UDC/state)' after 5 re-pulses; replug the cable" > /dev/kmsg
+		) < /dev/null > /dev/null 2>&1 &
 	else
 		say "usb: binding gadget to $UDC failed"
 	fi

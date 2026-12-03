@@ -471,3 +471,14 @@ Conservative: the image 4 behaviour is the default; network is an opt-in that re
    Auto netroot (SD flag /mnt/sd/rp4pro/netroot or rp4pro.netroot=1) runs the usbnet worker
    first.
 5. Kernel: unchanged from image 5 besides the DTS (msdc fix, simpledrm, systemd/overlay config).
+
+## Run 6 (2026-12-02): boot-rp4pro-6.img results (coordinator)
+
+- OK: simpledrm card0 + fbcon landscape (8 tux), SD mounted ro, `usbnet ecm` -> Mac en9
+  10.55.0.2 via udhcpd, ping 0.4 ms, ACM stays up.
+- Bug (runs 5 and 6, not run 4): after `fastboot reboot` -> Linux the gadget binds ("pullup D+")
+  but the Mac never enumerates until a cable replug (then udc state = configured).
+  Fix queued for the next image (initramfs only, not built yet): after binding, /init runs a
+  background watcher that reads /sys/class/udc/<udc>/state; while it is not "configured" it
+  re-pulses D+ via soft_connect (disconnect, 1 s, connect) after 8, 8, 16, 32, 64 s
+  (5 tries), logging each try as "rp4pro-init: usb: ... re-pulse n/5" in dmesg.
