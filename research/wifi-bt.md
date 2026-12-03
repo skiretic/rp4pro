@@ -388,3 +388,72 @@ the custom channels, so it is done first). Unverified on device: whether the fw 
 whether US opens ch 149-165 and the owner's AP, wifi.cfg customer-cfg side effects in fw.
 Boot integration: rp4-wireless.service (sec. 10 sequence, kill switch, never fatal), wpa_supplicant@wlan0 via udev,
 networkd 30-wlan0.network (metric 600; usb0 default route metric 2048), bluetooth.service after hci0.
+
+## 13. Country stays "00" and the 5 GHz AP is not seen (image 18 + v9, 2026-12-03, offline)
+
+Device report (image 18 + v9): `/proc/net/wlan/country` = 12336 (0x3030 "00") before and after
+`printf US > /proc/net/wlan/country` (rc 0); wifi.cfg present, no wifi.cfg line in dmesg; `iw reg get`
+global 00, phy#0 "99"; `iw phy` 5180 "Maximum TX power: 0.0 dBm"; 5 GHz scans only return BSSs on 5220 MHz,
+the owner's 5 GHz AP never; 2.4 GHz AP at -44 dBm.
+
+| # | tag | finding | source |
+|---|---|---|---|
+| WC1 | OBS | The RP4 firmware does NOT enable single SKU: stock Android dmesg runs the legacy path (`rlmDomainGetDomainInfo: No matched country code, use the default regulatory domain`, `rlmDomainGetChnlList: Not support ch169`); `regd_is_single_sku_en()` is only set by the fw capability TAG_CAP_SINGLE_SKU (rlmDomainExtractSingleSkuInfoFromFirmware), and GetChnlList/GetDomainInfo are only reached with it off | device-snapshot/dmesg.txt 10721, 11875; mgmt/rlm_domain.c 1452, 7496; nic/nic_cmd_event.c 88 |
+| WC2 | OBS | Legacy mode keeps the country in `rWifiVar.u2CountryCode` (wifi.cfg Country -> wlanCfgSetCountryCode; proc write -> wlanoidSetCountryCode: both set it, re-send domain info + passive-scan info to fw and rebuild the wiphy channel table). `/proc/net/wlan/country` reads `rlmDomainGetCountryCode()` = `g_mtk_regd_control.alpha2`, which only the single-SKU path writes; rlmDomainResetCtrlInfo sets it to COUNTRY_CODE_WW. So 12336 is a read-back artifact: US was most likely applied both by wifi.cfg and by the proc write | common/wlan_lib.c wlanCfgSetCountryCode, common/wlan_oid.c 12228, os/linux/gl_proc.c procCountryRead, mgmt/rlm_domain.c 7067 |
+| WC3 | OBS | No wifi.cfg line is expected on success: request_firmware() only prints on failure; kalRequestFirmware's "OK" is a DBGLOG and (WC6) all DBGLOG is compiled out. A "Direct firmware load for wifi_sigma.cfg failed" line (tried first) and no wifi.cfg line = wifi.cfg loaded. wifi.cfg is read in wlanAdapterStart's pre-start and applied in wlanOnWhenProbeSuccess, after the NVRAM country (wlanLoadManufactureData), so it wins. Format/parse checked (tokenizer, '#' comments, 2-arg line) | os/linux/gl_init.c 3682 wlanGetConfig, 4885; common/wlan_lib.c 9577 wlanCfgParse, wlanCfgFindNextToken |
+| WC4 | OBS | Legacy US (g_u2CountryGroup17) = 2.4 GHz ch 1-11; 5 GHz 36-48, 52-64 DFS, 100-144 DFS, 149-165. Default (no match, what stock ran with) = ch 1-13 and the SAME 5 GHz set. Passive-scan table (both): 52-64, 100-144. So US vs 00 only removes 2.4 GHz ch 12/13; the country cannot be what hides a 5 GHz AP. Live proof of US: `iw phy` shows 2467/2472 MHz [12]/[13] disabled | mgmt/rlm_domain.c 807 (US), default group, arSupportedRegDomains_Passive; os/linux/gl_init.c wlanUpdateChannelFlagByBand |
+| WC5 | OBS | "phy#0 country 99" = the driver's local default regd (default_regdom_ww, alpha2 "99", applied by cfg80211_regd_set_wiphy at wiphy creation; covers 2.4 + all 5 GHz, no NO_IR). REG_RULE_LIGHT has max_eirp 0, so every channel shows "Maximum TX power: 0.0 dBm": cosmetic, the fullmac fw uses its own power tables (stock log: "LM: Set Max Tx Power Limit 20") | mgmt/rlm_domain.c 347-380, include/mgmt/rlm_domain.h 611 |
+| WC6 | OBS | Every DBGLOG is compiled out on images 16-18: the connectivity Makefile exports TARGET_BUILD_VARIANT=user (for conninfra), the wlan Makefile then sets BUILD_QA_DBG=0 and gl_kal.h defines kalPrint() empty; the image-18 .ko has no DBGLOG strings, so `/proc/net/wlan/dbgLevel` does nothing (only the chopin pr_info "CHOPIN-*" lines print) | drivers/misc/mediatek/connectivity/Makefile, wlan_drv_gen4m/Makefile 427, gl_kal.h 931; strings of obj-18 .ko |
+| WC7 | OBS | rtnl self-deadlock hazard: cfg80211 calls wiphy->reg_notifier with rtnl held (reg_todo, wiphy_register); for any non-CORE hint mtk_reg_notify -> mtk_apply_custom_regulatory -> wiphy_apply_custom_regulatory, which in this kernel does rtnl_lock(). With regulatory.db now loaded (v9 `iw reg reload`), `iw reg set XX` or wpa_supplicant `country=` would hang all networking on the image-18 driver (on image 17 the hint died earlier for lack of a db, WB2). COUNTRY_IE hints are skipped (wiphy sets REGULATORY_COUNTRY_IE_IGNORE, reg.c 3641). Supersedes WB7's "invalid transition" | net/wireless/reg.c 3237 reg_todo, wiphy_apply_custom_regulatory; gl_cfg80211.c mtk_reg_notify |
+| WC8 | OBS | Stock Android (device-snapshot) connected to the owner's 5 GHz AP on **ch 52** (5260 MHz, DFS, 80 MHz, "ChGrant ch=52 sco=1", RSSI -48), found by a 38-channel active scan in which ch 52 is passive (per-channel beacon/probe count 2 there, 0 on ch 44 at that time). DFS channels are passive in the fw table: only the AP's beacons can reveal it. Our scans see BSSs only on ch 44 | device-snapshot/dmesg.txt 11436-11608, 11677-11683, 11852 |
+| WC9 | UNK | Why ch 52 is not found now. Candidates, in order: (a) the AP moved (DFS radar events move APs; ch 44 was empty at stock time and now has BSSs -> ask/check the router's current channel); (b) passive dwell/beacon timing on DFS channels (fw default dwell, same as stock unless the scan request differs - compare the ScanReqV2 line with stock's `ScanType=1 ... ChannelType=4,Num=32,Ext=6 ... Dw=0,Min=0,Func=0x11`); (c) 5 GHz RX path weaker than stock (connfem/eLNA) - compare RSSI of the ch-44 BSSs and of the AP from another device. Not (d) country (WC4) nor cfg80211 filtering (nl80211_trigger_scan only drops DISABLED channels; DFS channels carry RADAR, not DISABLED) | net/wireless/nl80211.c nl80211_trigger_scan; mgmt/scan_fsm.c 355 (fgSkipDFS default 0) |
+
+Kernel branch rp4pro-wifi19 (worktree /Volumes/rp4build/wt-wifi19, local, on rp4pro-boot18 8730b00ab;
+kernel/wifi19/0001-0002):
+- 3ab4ca539: /proc/net/wlan/country reports u2CountryCode when single SKU is off (same 21333 = US encoding) +
+  a "Regulatory mode:" line; mtk_reg_notify ignores hints that come from cfg80211 (alpha2 set; the driver's own
+  requests are zeroed) except CORE -> no rtnl deadlock; "RP4-REG:" pr_info when wifi.cfg / proc sets the country.
+- 6cf1c29f4: DBGLOG printk backend kept in the user build (CFG_RP4_WLAN_LOG; default level ERROR only), so
+  `/proc/net/wlan/dbgLevel` works (RLM 0x0e, SCN 0x13, REQ 0x03, AIS 0x0d, CNM 0x10).
+- Module only, no new boot image: kernel/wifi19/build19.sh (orb) builds against obj-18's .config +
+  Module.symvers with CONFIG_LOCALVERSION="-rp4pro-g8730b00ab852", LOCALVERSION_AUTO off -> kernel release
+  identical to image 18. /Volumes/rp4build/out-wifi19/wlan_drv_gen4m_6893.ko (stripped, 4126824 B, sha256
+  43d8f91ac95af9924d47ddad5a3bddda6411e469323f56cb7fbc32594b46c814), vermagic "7.3.4-rp4pro-g8730b00ab852 SMP
+  preempt mod_unload aarch64" = image 18's, same depends, no MODVERSIONS/module signing. Not loaded on a device yet.
+
+Rootfs (tools/rootfs-overlay, for the next rootfs): rp4-wireless country(): with the wifi19 driver it trusts the
+read-back; with the image-18 driver it just re-applies COUNTRY via proc (harmless) and logs the ch-13 state;
+README.wireless / wireless.conf / wifi.cfg comments corrected (legacy mode, `iw reg set` deadlock warning).
+
+### 13.1 Live test plan (image 18 + v9, no rebuild), in order
+
+Never run `iw reg set` or a wpa_supplicant `country=` on image 18 (WC7).
+
+A. Is US in effect already (expected yes)?
+1. `iw phy | grep -E '\[(11|12|13)\]'` -> [12] and [13] "(disabled)" = US table active (00/default would enable them).
+2. `echo GET_COUNTRY > /proc/net/wlan/driver; cat /proc/net/wlan/driver` -> "Not Supported." = single SKU off (WC1).
+3. `cat /proc/net/wlan/cfg | grep -i country` -> `Country|US` = wifi.cfg parsed.
+4. `dmesg | grep -iE 'wifi(_sigma)?\.cfg'` -> only the wifi_sigma.cfg failure (wifi.cfg loaded silently).
+5. If [12]/[13] are still enabled: `printf US > /proc/net/wlan/country` and repeat 1.
+B. 5 GHz AP:
+6. Ask the owner which channel the 5 GHz AP uses now (router UI or a phone app). Stock saw it on ch 52 (DFS).
+7. `iw phy | grep -E '52[68]0|5300|5320'` -> enabled (radar detection is normal), not "(disabled)".
+8. `for i in 1 2 3; do iw dev wlan0 scan freq 5260 5280 5300 5320 | grep -E '^BSS|freq|signal|SSID'; done`
+   (targeted DFS scan, repeated: passive, beacon timing).
+9. `iw dev wlan0 scan | grep -E '^BSS|freq|signal'` and note the ch-44 RSSIs; `dmesg | grep CHOPIN-SCN | tail`
+   (n_channels should be 36 = 11 + 25 under US).
+C. With the wifi19 module (still image 18, no reflash):
+10. Host: `cd /Volumes/rp4build/out-wifi19 && python3 -m http.server 8019` (leave :8000 alone).
+11. Device: `touch /mnt/sd/rp4pro/no-wireless; reboot` (stack must not be loaded; unload is untested). After boot:
+    `wget -O /tmp/wlan19.ko http://10.55.0.2:8019/wlan_drv_gen4m_6893.ko; sha256sum /tmp/wlan19.ko` (43d8f91a...),
+    `cp /tmp/wlan19.ko /lib/modules/$(uname -r)/kernel/drivers/misc/mediatek/connectivity/wlan_drv_gen4m/wlan_drv_gen4m_6893.ko`
+    (netroot rootfs is in RAM), `rm /mnt/sd/rp4pro/no-wireless; rp4-wireless start`.
+12. `cat /proc/net/wlan/country` -> "Current Country Code: 21333" + "Regulatory mode: legacy domain table (fw single
+    SKU off)"; `dmesg | grep RP4-REG` -> "wifi.cfg Country US (legacy domain table)".
+13. `echo 0x13:0x3f,0x0e:0x3f,0x03:0x3f > /proc/net/wlan/dbgLevel; iw dev wlan0 scan >/dev/null; dmesg | grep -E
+    'SCANLOG|ScanReqV2|scnFsmDumpScanDoneInfo' | tail -20` -> scan channel list sent to fw and per-channel
+    "BAndPCnt" (beacons + probe responses heard). ch 52 BAndPCnt > 0 but no BSS in `iw scan` = host-side drop;
+    0 = the fw heard nothing there (AP elsewhere, or RX). Compare with stock (WC8). Set back with
+    `echo 0xff:0x01 > /proc/net/wlan/dbgLevel`.
+14. Optional, only with the wifi19 module: `iw reg set US` must print "RP4-REG: ignoring cfg80211 hint US" and
+    networking must stay responsive (`ip link` returns).

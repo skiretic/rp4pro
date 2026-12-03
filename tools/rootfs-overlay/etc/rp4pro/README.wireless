@@ -9,10 +9,15 @@ wlan_drv_gen4m_6893 autopower=0, echo 1 > /dev/wmtWifi; btif_drv, bt_drv_6893).
 Settings: /etc/rp4pro/wireless.conf (COUNTRY, WIFI, BT, POWERSAVE).
 
 Country: /lib/firmware/wifi.cfg ("Country US") is read by the driver at Wi-Fi power-on.
-  cat /proc/net/wlan/country        21333 = US ('U' | 'S' << 8)
+The RP4 firmware has no single SKU: the driver uses its legacy domain table (US = 2.4 GHz
+ch 1-11; 5 GHz 36-48, 52-64 DFS, 100-144 DFS, 149-165; DFS channels are passive scan).
+  cat /proc/net/wlan/country        image-18 driver: always 12336 (unused single-SKU
+                                    state); rp4pro-wifi19 driver: 21333 = US + mode line
+  iw phy | grep '\[13\]'            US in effect: 2472 MHz [13] (disabled)
   printf US > /proc/net/wlan/country   set it at runtime
-Do not use `iw reg set` and do not put country= in wpa_supplicant configs: the vendor
-driver keeps its own regulatory state and rejects a user hint after its own (WARN).
+NEVER use `iw reg set` and do not put country= in wpa_supplicant configs: with
+regulatory.db loaded the hint reaches the vendor driver with rtnl held and the image-18
+driver takes rtnl again (all networking hangs); the wifi19 driver ignores such hints.
 
 Adding a network (wpa_supplicant@wlan0 runs once wlan0 exists):
   wpa_passphrase 'MySSID' >> /etc/wpa_supplicant/wpa_supplicant-wlan0.conf
@@ -34,5 +39,6 @@ Addresses: systemd-networkd, /etc/systemd/network/30-wlan0.network (DHCP, route 
 Wi-Fi is the default route when connected.  networkctl status wlan0.
 Fallback if networkd leaves wlan0 unmanaged: rp4-wireless dhcp (busybox udhcpc, foreground).
 
-Scan: iw dev wlan0 scan | grep -E 'SSID|freq'     5 GHz: expect channels above 5240 (US).
+Scan: iw dev wlan0 scan | grep -E 'SSID|freq|signal'   DFS channels (5260-5720) are passive:
+  an AP there is only found from its beacons; scan several times.
 Bluetooth: bluetoothctl (show, scan on, pair, connect); bluetooth.service starts once hci0 exists.
