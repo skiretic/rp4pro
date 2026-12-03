@@ -1,0 +1,85 @@
+dir /bin 0755 0 0
+dir /sbin 0755 0 0
+dir /usr 0755 0 0
+dir /usr/bin 0755 0 0
+dir /usr/sbin 0755 0 0
+dir /dev 0755 0 0
+dir /proc 0555 0 0
+dir /sys 0555 0 0
+dir /tmp 1777 0 0
+dir /run 0755 0 0
+dir /etc 0755 0 0
+dir /root 0700 0 0
+nod /dev/console 0600 0 0 c 5 1
+nod /dev/null 0666 0 0 c 1 3
+nod /dev/tty1 0620 0 0 c 4 1
+file /init /Volumes/rp4build/out-rp4pro/initramfs-src/init 0755 0 0
+file /bin/busybox /Volumes/rp4build/out-rp4pro/initramfs-src/busybox 0755 0 0
+slink /bin/sh busybox 0777 0 0
+dir /mnt 0755 0 0
+dir /mnt/sd 0755 0 0
+file /bin/reboot-mode /Volumes/rp4build/out-rp4pro/initramfs-src/reboot-mode 0755 0 0
+file /bin/reboot-to /Volumes/rp4build/out-rp4pro/initramfs-src/reboot-to 0755 0 0
+slink /bin/reboot-bootloader reboot-to 0777 0 0
+slink /bin/reboot-recovery reboot-to 0777 0 0
+file /bin/netroot /Volumes/rp4build/out-rp4pro/initramfs-src/netroot 0755 0 0
+file /bin/netroot-switch /Volumes/rp4build/out-rp4pro/initramfs-src/netroot-switch 0755 0 0
+dir /newroot 0755 0 0
+dir /netroot 0755 0 0
+file /bin/usbnet /Volumes/rp4build/out-rp4pro/initramfs-src/usbnet 0755 0 0
+file /bin/rp4-shot /Volumes/rp4build/out-rp4pro/initramfs-src/rp4-shot 0755 0 0
+file /bin/batt /Volumes/rp4build/out-rp4pro/initramfs-src/batt 0755 0 0
+file /bin/gpu-test /Volumes/rp4build/out-rp4pro/initramfs-src/gpu-test 0755 0 0
+file /bin/fan-status /Volumes/rp4build/out-rp4pro/initramfs-src/fan-status 0755 0 0
+file /bin/fan-test /Volumes/rp4build/out-rp4pro/initramfs-src/fan-test 0755 0 0
+dir /lib 0755 0 0
+dir /lib/firmware 0755 0 0
+file /lib/firmware/aw87390_acf.bin /Volumes/rp4build/out-rp4pro/fw-11/lib/firmware/aw87390_acf.bin 0644 0 0
+dir /lib/modules 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers/gpu 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers/gpu/drm 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers/gpu/drm/panfrost 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers/gpu/drm/scheduler 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers/input 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers/input/touchscreen 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/core 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/codecs 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/mediatek 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/mediatek/common 0755 0 0
+dir /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/mediatek/mt8192 0755 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers/gpu/drm/panfrost/panfrost.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers/gpu/drm/panfrost/panfrost.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers/gpu/drm/scheduler/gpu-sched.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers/gpu/drm/scheduler/gpu-sched.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers/input/touchscreen/hynitron_cstxxx.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/drivers/input/touchscreen/hynitron_cstxxx.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/core/snd-compress.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/core/snd-compress.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/core/snd.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/core/snd.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/core/snd-pcm-dmaengine.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/core/snd-pcm-dmaengine.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/core/snd-pcm.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/core/snd-pcm.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/core/snd-timer.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/core/snd-timer.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/codecs/mt6359-accdet.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/codecs/mt6359-accdet.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/codecs/snd-soc-aw87390.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/codecs/snd-soc-aw87390.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/codecs/snd-soc-aw88395-lib.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/codecs/snd-soc-aw88395-lib.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/codecs/snd-soc-mt6359.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/codecs/snd-soc-mt6359.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/mediatek/common/snd-soc-mtk-common.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/mediatek/common/snd-soc-mtk-common.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/mediatek/mt8192/mt6893-rp4pro.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/mediatek/mt8192/mt6893-rp4pro.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/mediatek/mt8192/snd-soc-mt8192-afe.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/mediatek/mt8192/snd-soc-mt8192-afe.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/snd-soc-core.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soc/snd-soc-core.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soundcore.ko /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/kernel/sound/soundcore.ko 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.alias /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.alias 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.alias.bin /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.alias.bin 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.builtin /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.builtin 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.builtin.alias.bin /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.builtin.alias.bin 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.builtin.bin /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.builtin.bin 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.builtin.modinfo /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.builtin.modinfo 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.dep /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.dep 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.dep.bin /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.dep.bin 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.devname /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.devname 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.order /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.order 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.softdep /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.softdep 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.symbols /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.symbols 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.symbols.bin /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.symbols.bin 0644 0 0
+file /lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.weakdep /Volumes/rp4build/out-rp4pro/modstage-11/lib/modules/7.3.4-rp4pro-g0dc7b4b4edd4/modules.weakdep 0644 0 0

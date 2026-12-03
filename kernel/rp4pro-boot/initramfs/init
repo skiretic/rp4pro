@@ -164,6 +164,38 @@ else
 	say "sd: no mmcblk*p1 after 10 s"
 fi
 
+# --- modules (image 11), after the ACM gadget and the SD mount so a probe
+#     problem still leaves the shell.  panfrost: renderD128 for the Debian
+#     kiosk (netroot keeps loaded modules).  Sound: AFE, MT6359 codec,
+#     ACCDET, AW87390 amps, then the rp4pro card; the amps read
+#     /lib/firmware/aw87390_acf.bin at card bind.  SD flag files
+#     /mnt/sd/rp4pro/nogpu and /mnt/sd/rp4pro/noaudio skip a group.
+if [ -f /mnt/sd/rp4pro/nogpu ]; then
+	say "gpu: panfrost skipped (sd flag nogpu)"
+else
+	modprobe panfrost > /tmp/modprobe-gpu.txt 2>&1
+	say "gpu: modprobe panfrost rc=$? ($(ls /dev/dri 2>/dev/null | tr '\n' ' '))"
+fi
+if [ -f /mnt/sd/rp4pro/noaudio ]; then
+	say "audio: skipped (sd flag noaudio)"
+else
+	for m in snd-soc-mt8192-afe snd-soc-mt6359 mt6359-accdet snd-soc-aw87390 mt6893-rp4pro; do
+		modprobe $m >> /tmp/modprobe-audio.txt 2>&1 || say "audio: modprobe $m failed: $(tail -n 1 /tmp/modprobe-audio.txt)"
+	done
+	i=0
+	while [ $i -lt 10 ] && ! grep -q rp4pro /proc/asound/cards 2>/dev/null; do
+		sleep 1
+		i=$((i + 1))
+	done
+	if grep -q rp4pro /proc/asound/cards 2>/dev/null; then
+		say "audio: card up: $(grep -m 1 rp4pro /proc/asound/cards)"
+	else
+		say "audio: no rp4pro card after 10 s"
+		dmesg | grep -iE 'afe|mt6359|accdet|aw87390|rp4pro-sound|asoc|snd' | tail -n 12 > /tmp/audio-dmesg.txt
+		while read -r l; do say "$l"; done < /tmp/audio-dmesg.txt
+	fi
+fi
+
 say "reboot to LK fastboot: reboot-bootloader   recovery: reboot-recovery"
 say "USB network (opt-in, auto-reverts to ACM-only): usbnet [ecm|ncm]"
 say "rootfs over USB: netroot [url]  (default $NETROOT_URL; runs usbnet first)"
