@@ -18,6 +18,7 @@ mount -t pstore pstore /sys/fs/pstore 2>/dev/null
 mount -t debugfs debugfs /sys/kernel/debug 2>/dev/null
 mount -t tmpfs tmpfs /tmp
 
+NETROOT_URL=http://10.55.0.2:8000/rootfs.squashfs
 OUT=/dev/tty1
 [ -c $OUT ] || OUT=/dev/console
 LOG=/tmp/firstboot.txt
@@ -40,8 +41,8 @@ say "fb: $(cat /proc/fb 2>/dev/null | tr '\n' ' ')"
 say "mem: $(grep MemTotal /proc/meminfo)"
 say "cpus online: $(cat /sys/devices/system/cpu/online)"
 say "pstore (previous boot): $(ls /sys/fs/pstore 2>/dev/null | tr '\n' ' ')"
-dmesg | grep -E '\[mtk-fb\]|simple-framebuffer|simplefb|ramoops|gamepad|retroid|mtu3|udc' \
-	| tail -n 20 > /tmp/dmesg-key.txt
+dmesg | grep -E '\[mtk-fb\]|simple-framebuffer|simplefb|simpledrm|\[drm\]|ramoops|gamepad|retroid|mtu3|udc|msdc|mmc|mt6360' \
+	| tail -n 30 > /tmp/dmesg-key.txt
 say "--- key dmesg lines ---"
 while read -r l; do say "$l"; done < /tmp/dmesg-key.txt
 
@@ -83,6 +84,8 @@ if [ -n "$UDC" ] && [ -d /sys/kernel/config/usb_gadget ]; then
 	echo "rp4pro-firstboot" > $G/strings/0x409/serialnumber
 	echo "Retroid" > $G/strings/0x409/manufacturer
 	echo "RP4 Pro mainline console" > $G/strings/0x409/product
+	# Image-4 gadget, unchanged: ACM only (image 5's ACM+NCM composite
+	# never showed up on the Mac).  Network is an opt-in extra: usbnet.
 	mkdir -p $G/configs/c.1/strings/0x409
 	echo "ACM" > $G/configs/c.1/strings/0x409/configuration
 	echo 250 > $G/configs/c.1/MaxPower
@@ -126,6 +129,8 @@ else
 fi
 
 say "reboot to LK fastboot: reboot-bootloader   recovery: reboot-recovery"
+say "USB network (opt-in, auto-reverts to ACM-only): usbnet [ecm|ncm]"
+say "rootfs over USB: netroot [url]  (default $NETROOT_URL; runs usbnet first)"
 say "console rotation: echo N > /sys/class/graphics/fbcon/rotate_all (0-3)"
 
 # --- diagnostics that survive a warm reboot (stock Android:
@@ -152,6 +157,7 @@ chmod 755 /bin/rp4-diag
 
 cat > /etc/inittab <<'TAB'
 ::sysinit:/bin/true
+::restart:/bin/netroot-switch
 tty1::respawn:-/bin/sh
 TAB
 # only when the ACM port exists: busybox init does not throttle respawns
@@ -165,6 +171,35 @@ exec /bin/sh -l
 GS
 chmod 755 /bin/gs-login
 echo 'export PS1="rp4pro# "; export PATH=/bin:/sbin:/usr/bin:/usr/sbin' > /etc/profile
+
+# --- netroot auto-run: kernel cmdline rp4pro.netroot=1, or a flag file on
+#     the SD card (/mnt/sd/rp4pro/netroot; a URL inside overrides the
+#     default).  Default off; any failure falls through to busybox init.
+# usbnet auto: SD flag file /mnt/sd/rp4pro/usbnet (first line: ecm or ncm).
+if [ -f /mnt/sd/rp4pro/usbnet ] && [ ! -f /mnt/sd/rp4pro/netroot ]; then
+	say "usbnet: auto (sdcard)"
+	/bin/usbnet --worker "$(head -n 1 /mnt/sd/rp4pro/usbnet)"
+fi
+AUTO=""
+grep -q 'rp4pro.netroot=1' /proc/cmdline && AUTO=cmdline
+[ -f /mnt/sd/rp4pro/netroot ] && AUTO=sdcard
+if [ -n "$AUTO" ]; then
+	U=$(head -n 1 /mnt/sd/rp4pro/netroot 2>/dev/null)
+	[ -n "$U" ] || U=$NETROOT_URL
+	say "netroot: auto ($AUTO), usbnet then fetch $U (retry 60 s)"
+	/bin/usbnet --worker "$(head -n 1 /mnt/sd/rp4pro/usbnet 2>/dev/null)"
+	i=0
+	while [ $i -lt 12 ]; do
+		/bin/netroot --prepare "$U" && break
+		sleep 5
+		i=$((i + 1))
+	done
+	if [ -f /tmp/netroot-ready ]; then
+		/bin/rp4-diag netroot
+		exec /bin/netroot-switch
+	fi
+	say "netroot: auto failed, staying in the initramfs"
+fi
 
 exec /bin/busybox init
 

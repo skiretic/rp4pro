@@ -375,3 +375,99 @@ is identical and the kernel gzip FLG is 0x00.
    Check: `dmesg | grep -i -e mmc -e mt6360 -e msdc`, `cat /proc/partitions`, `ls /mnt/sd`.
 4. Unchanged: UFS disabled, display/MM untouched, SPMI off, overlay clear, getty ACM shell,
    pmsg diagnostics.
+
+## Run 4 (2026-12-02): boot-rp4pro-4.img results (owner/coordinator)
+
+- OK: landscape (fbcon rotate 1 correct), fbcon console, ACM getty shell, reboot-bootloader.
+- MT6360 adc/chg/led/tcpc "Failed to locate of_node": harmless (drivers off/unused).
+  Regulators vmc 3000000 / vmch 2950000 registered, disabled, unused (msdc never probed).
+- Gamepad 5 s test: 0 events (nobody pressing; expected).
+- SD FAIL: 11240000.msdc present, no driver bound, no mmcblk. Manual bind -> EINVAL with
+  "mt6893-pinctrl 10005000.pinctrl: Invalid pull argument" / "pin_config_group_set op failed
+  for group 52". OBS (pinctrl-mt6893.c mt6893_pull_type): GPIO10-15 and 46-56 are
+  MTK_PULL_PUPD_R1R0_TYPE; mtk_pinconf_bias_set_pupd_r1_r0() accepts only MTK_DISABLE or
+  MTK_PUPD_SET_R1R0_00..11 (100..103), so a bare bias-pull-up (arg 1) is rejected. The pinctrl
+  core applies the "default" state before probe, so mtk-sd printed nothing.
+  Fix (image 5): cmd/dat bias-pull-up = <MTK_PUPD_SET_R1R0_01> (0x65), clk bias-pull-down =
+  <MTK_PUPD_SET_R1R0_10> (0x66), = stock live.dts values. drive-strength 4 mA is valid for
+  mtk_pinconf_drive_set_rev1. msdc_drv_probe is wrapped so every failure ends in
+  dev_err_probe("msdc probe failed") and success logs "msdc probed".
+
+## Run 5 plan: boot-rp4pro-5.img (kernel 06c87fd6f, cmdline marker rp4pro=firstboot5)
+
+sha256 1d442594ae5aa10a6763b4a145cbeff45b94e3c35555c893cb6508a2f9dff060, 18702336 bytes.
+Header vs stock: only kernel_size, ramdisk_size, id differ; dtb section byte-identical;
+gzip FLG 0. Commits: b6e97e410 (mtk-sd probe errors), 06c87fd6f (DTS + defconfig).
+
+1. microSD: pinctrl fix above. Check: `dmesg | grep -i -e msdc -e mmc`, `cat /proc/partitions`,
+   `ls /mnt/sd`.
+2. Display: simplefb replaced by simpledrm (same /chosen framebuffer@7e3b0000 node, a8r8g8b8,
+   750x1334, stride 3072) + DRM_FBDEV_EMULATION, default client fbdev. Expect /dev/dri/card0
+   and /dev/fb0 ("simpledrmdrmfb"). The framebuffer node has panel = <&rp4_panel>, a bare
+   /panel node with rotation = <90>. DER (drm_of.c, drm_client_modeset.c, drm_fb_helper.c):
+   90 -> "Right Side Up" -> DRM_MODE_ROTATE_270 -> fbcon hint FB_ROTATE_CW = rotate 1, so the
+   hint agrees with fbcon=rotate:1 (the cmdline wins anyway). Compositors see the connector's
+   "panel orientation" = Right Side Up. Risk: simpledrm copies a shadow buffer on damage; if
+   the console stays at the LK picture, the fbdev client did not start (check dmesg [drm]).
+3. USB: composite gadget (class EF/02/01) ACM + NCM, fixed MACs dev 02:52:50:34:00:01 host
+   02:52:50:34:00:02. Device usb0 = 10.55.0.1/24; busybox udhcpd leases exactly 10.55.0.2 to
+   the host, subnet only, no router/dns (the Mac keeps its default route). macOS: CDC-NCM class
+   driver, interface shows up as "RP4 Pro mainline console" / enX; no sudo needed.
+   Test: `ping 10.55.0.1` from the Mac.
+4. netroot (in the initramfs): `netroot [url]`, default http://10.55.0.2:8000/rootfs.squashfs
+   (Mac: `python3 -m http.server 8000` in the folder with rootfs.squashfs). It wgets into its
+   own tmpfs (size cap 7g), loop-mounts the squashfs read-only, tmpfs upper, overlayfs on
+   /newroot, checks /newroot/sbin/init, then `kill -QUIT 1`: busybox init's ::restart: action
+   execs /bin/netroot-switch as PID 1, which moves /dev /proc /sys (/run if mounted) and
+   execs switch_root /newroot /sbin/init. Any failure before the switch unmounts and stays in
+   the initramfs; netroot-switch without a ready root falls back to busybox init.
+   Auto mode: kernel cmdline rp4pro.netroot=1, OR a file /mnt/sd/rp4pro/netroot on the SD card
+   (its first line, if any, is the URL). NOTE: the cmdline is CONFIG_CMDLINE_FORCE (LK's
+   bootargs are ignored), so image 5 carries rp4pro.netroot=0 and the SD flag file is the
+   practical switch. Auto mode retries 12 x 5 s, then falls back to busybox init.
+   After switch_root: busybox init and udhcpd are killed; the gadget (configfs, kernel) and
+   usb0's address stay. The rootfs must start its own getty on ttyGS0
+   (serial-getty@ttyGS0.service) and must not reconfigure usb0 (or must reproduce
+   10.55.0.1/24); the Mac's lease is 10 days. All drivers are built in (no modules).
+5. Kernel config for that rootfs: OVERLAY_FS=y (was m), SQUASHFS + XZ/ZSTD/LZ4/LZO/XATTR,
+   BLK_DEV_LOOP, TMPFS(+XATTR), CGROUPS (+memcg, pids, bpf), NAMESPACES (uts/ipc/user/pid/net),
+   FHANDLE, AUTOFS, INOTIFY_USER, SIGNALFD, TIMERFD, EPOLL, EVENTFD, SECCOMP_FILTER, UNIX,
+   INET, IPV6, PACKET, FW_LOADER, INPUT_EVDEV, CRYPTO_USER_API_HASH, DEVTMPFS.
+6. Unchanged: UFS disabled, display/MM hardware untouched, SPMI off, overlay clear, getty ACM
+   shell, pmsg diagnostics (key dmesg grep now also covers simpledrm/[drm]/msdc/mmc/mt6360).
+
+## Run 5 (2026-12-02): boot-rp4pro-5.img results (pstore captures in captures/run5/, ecc=0 bit flips)
+
+- OK: SD (msdc probed, mmc0 high-speed SDXC 119 GiB, mmcblk0p1 mounted ro on /mnt/sd), gamepad
+  events (121 records), init complete, gadget bound ("pullup D+"), usb0 + udhcpd up.
+- FAIL display: "platform 7e3b0000.framebuffer: deferred probe pending: platform: wait for
+  supplier /panel". fw_devlink turned framebuffer.panel into a supplier link, and /panel has
+  no driver, so simpledrm never probed and fbcon never started (owner saw stripes over the logo).
+- FAIL USB on the Mac: nothing in ioreg, no cu.usbmodem, no network interface, although the
+  device logged the same "gadget (high-speed) pullup D+" as image 4. The device logs nothing
+  on enumeration, so the cause is UNK (candidates: class EF/02/01 + NCM descriptor set,
+  macOS NCM matching, or host side). No further data in the captures.
+
+## Run 6 plan: boot-rp4pro-6.img (kernel a4d50af69, cmdline marker rp4pro=firstboot6)
+
+sha256 8704e5e01f58541e15fbe64701d7d490656b0da12f3d2f21ff062260a1e6a0b5, 18706432 bytes. Header vs stock: only
+kernel_size, ramdisk_size, id differ; dtb section byte-identical; gzip FLG 0.
+
+Conservative: the image 4 behaviour is the default; network is an opt-in that reverts itself.
+1. Display: framebuffer node keeps simpledrm, panel phandle and /panel node removed; rotation
+   only via fbcon=rotate:1 (as images 4/5). No other supplier properties on the node.
+2. USB at boot: exactly the image 4 gadget (ACM only, class 0, same strings/ids); no NCM, no
+   udhcpd at boot. The /init gadget block diffs clean against image 4's.
+3. `usbnet [ecm|ncm]` (default ecm; macOS has CDC-ECM and CDC-NCM class drivers) from the ACM
+   shell: detaches with setsid (the ACM session drops), unbinds, adds ecm.usb0 (MACs dev
+   02:52:50:34:00:01, host 02:52:50:34:00:02), class EF/02/01, rebinds, and polls
+   /sys/class/udc/<udc>/state for "configured" for 30 s. Not configured -> unlink the function,
+   class 0, rebind ACM only (image 4 again; reconnect the serial port). Configured -> usb0
+   10.55.0.1/24 + udhcpd (host gets 10.55.0.2, subnet only). Progress lines go to dmesg and
+   tty1 ("usbnet: ..."). If ECM also fails, `usbnet ncm` tries NCM; each failure reverts.
+   Auto: SD flag file /mnt/sd/rp4pro/usbnet (first line ecm|ncm) runs the worker from /init
+   before busybox init (blocks <= 31 s; the ACM getty starts afterwards either way).
+4. netroot: unchanged, but refuses to run unless 10.55.0.1 is up ("run usbnet first").
+   Auto netroot (SD flag /mnt/sd/rp4pro/netroot or rp4pro.netroot=1) runs the usbnet worker
+   first.
+5. Kernel: unchanged from image 5 besides the DTS (msdc fix, simpledrm, systemd/overlay config).

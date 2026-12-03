@@ -27,6 +27,7 @@
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/interrupt-controller/irq.h>
 #include <dt-bindings/phy/phy.h>
+#include <dt-bindings/pinctrl/mt65xx.h>
 #include "mt6893.dtsi"
 
 / {
@@ -66,6 +67,11 @@
 			height = <1334>;
 			stride = <3072>;
 			format = "a8r8g8b8";
+			/*
+			 * No "panel" phandle: fw_devlink turned it into a supplier
+			 * link and simpledrm deferred forever on a /panel node no
+			 * driver binds (run 5).  Rotation stays fbcon=rotate:1.
+			 */
 			status = "okay";
 		};
 	};
@@ -419,12 +425,12 @@
 		pins-cmd-dat {
 			pinmux = <0x3401>, <0x3501>, <0x3601>, <0x3701>, <0x3801>;
 			input-enable;
-			bias-pull-up;
+			bias-pull-up = <MTK_PUPD_SET_R1R0_01>;
 			drive-strength = <4>;
 		};
 		pins-clk {
 			pinmux = <0x3301>;
-			bias-pull-down;
+			bias-pull-down = <MTK_PUPD_SET_R1R0_10>;
 			drive-strength = <4>;
 		};
 	};

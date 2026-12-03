@@ -1,0 +1,44 @@
+From b6e97e410e2a1dd3bb6d0d08d776a72939d8a66c Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 19:45:16 -0500
+Subject: [PATCH 1/2] mmc: mtk-sd: report every probe failure (rp4pro bring-up)
+
+Wrap msdc_drv_probe so the silent early returns (regulator, clocks, ioremap, irq) end in dev_err_probe.
+---
+ drivers/mmc/host/mtk-sd.c | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/mmc/host/mtk-sd.c b/drivers/mmc/host/mtk-sd.c
+index 5b160fdad..2e1b6c857 100644
+--- a/drivers/mmc/host/mtk-sd.c
++++ b/drivers/mmc/host/mtk-sd.c
+@@ -2979,7 +2979,7 @@ static int msdc_of_clock_parse(struct platform_device *pdev,
+ 	return 0;
+ }
+ 
+-static int msdc_drv_probe(struct platform_device *pdev)
++static int __msdc_drv_probe(struct platform_device *pdev)
+ {
+ 	struct mmc_host *mmc;
+ 	struct msdc_host *host;
+@@ -3204,6 +3204,17 @@ static int msdc_drv_probe(struct platform_device *pdev)
+ 	return ret;
+ }
+ 
++/* RP4 Pro bring-up: report every probe failure, including the silent early returns. */
++static int msdc_drv_probe(struct platform_device *pdev)
++{
++	int ret = __msdc_drv_probe(pdev);
++
++	if (ret)
++		return dev_err_probe(&pdev->dev, ret, "msdc probe failed\n");
++	dev_info(&pdev->dev, "msdc probed\n");
++	return 0;
++}
++
+ static void msdc_drv_remove(struct platform_device *pdev)
+ {
+ 	struct mmc_host *mmc;
+-- 
+2.56.1
+

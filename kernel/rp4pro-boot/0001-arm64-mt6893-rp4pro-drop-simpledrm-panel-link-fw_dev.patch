@@ -1,0 +1,58 @@
+From a4d50af695a2a01933e3f004ba7aac59b2eb7472 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 19:57:55 -0500
+Subject: [PATCH] arm64: mt6893: rp4pro: drop simpledrm panel link (fw_devlink
+ deferral)
+
+framebuffer.panel became a supplier link to a driverless /panel node, so simpledrm deferred forever (run 5). Rotation stays fbcon=rotate:1. Cmdline marker rp4pro=firstboot6.
+---
+ .../boot/dts/mediatek/mt6893-retroid-rp4pro.dts    | 14 +++-----------
+ arch/arm64/configs/rp4pro_defconfig                |  2 +-
+ 2 files changed, 4 insertions(+), 12 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index 7d286ce12..dedd686cf 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -68,22 +68,14 @@ framebuffer@7e3b0000 {
+ 			stride = <3072>;
+ 			format = "a8r8g8b8";
+ 			/*
+-			 * simpledrm reads the panel's mounting from here:
+-			 * rotation 90 = "Right Side Up", which the DRM fbdev
+-			 * client turns into FB_ROTATE_CW, the same as
+-			 * fbcon=rotate:1 (D-pad on the left).  Compositors read
+-			 * it from the connector's "panel orientation" property.
++			 * No "panel" phandle: fw_devlink turned it into a supplier
++			 * link and simpledrm deferred forever on a /panel node no
++			 * driver binds (run 5).  Rotation stays fbcon=rotate:1.
+ 			 */
+-			panel = <&rp4_panel>;
+ 			status = "okay";
+ 		};
+ 	};
+ 
+-	/* Physical panel description for simpledrm (no driver binds it). */
+-	rp4_panel: panel {
+-		rotation = <90>;
+-	};
+-
+ 	/*
+ 	 * LK patches /memory (live: reg = <0 0x40000000 2 0>, 8 GiB = 2 ranks
+ 	 * x 4 GiB) and setup_machine_fdt() reads it from LK's tree before the
+diff --git a/arch/arm64/configs/rp4pro_defconfig b/arch/arm64/configs/rp4pro_defconfig
+index ebf32207a..7e035f1af 100644
+--- a/arch/arm64/configs/rp4pro_defconfig
++++ b/arch/arm64/configs/rp4pro_defconfig
+@@ -87,7 +87,7 @@ CONFIG_ARCH_ZYNQMP=y
+ CONFIG_NUMA=y
+ CONFIG_XEN=y
+ CONFIG_COMPAT=y
+-CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot5 rp4pro.netroot=0"
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot6 rp4pro.netroot=0"
+ CONFIG_CMDLINE_FORCE=y
+ # CONFIG_HIBERNATION is not set
+ CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y
+-- 
+2.56.1
+

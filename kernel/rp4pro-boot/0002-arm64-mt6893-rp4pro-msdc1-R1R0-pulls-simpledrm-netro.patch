@@ -1,0 +1,145 @@
+From 06c87fd6f77183c039b33afb5244a150e5b9f602 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 19:45:17 -0500
+Subject: [PATCH 2/2] arm64: mt6893: rp4pro: msdc1 R1R0 pulls, simpledrm,
+ netroot config
+
+GPIO51-56 are MTK_PULL_PUPD_R1R0_TYPE: bias args must be MTK_PUPD_SET_R1R0_* (stock 0x65/0x66); plain bias-pull-up failed with 'Invalid pull argument'. Replace simplefb with simpledrm + fbdev emulation, panel rotation 90 (= fbcon rotate 1). Overlayfs/squashfs/namespaces etc. for an overlay rootfs with systemd. Cmdline marker rp4pro=firstboot5.
+---
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    | 18 +++++++-
+ arch/arm64/configs/rp4pro_defconfig           | 43 +++++++++++++++++--
+ 2 files changed, 55 insertions(+), 6 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index e1de0f17b..7d286ce12 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -27,6 +27,7 @@
+ #include <dt-bindings/gpio/gpio.h>
+ #include <dt-bindings/interrupt-controller/irq.h>
+ #include <dt-bindings/phy/phy.h>
++#include <dt-bindings/pinctrl/mt65xx.h>
+ #include "mt6893.dtsi"
+ 
+ / {
+@@ -66,10 +67,23 @@ framebuffer@7e3b0000 {
+ 			height = <1334>;
+ 			stride = <3072>;
+ 			format = "a8r8g8b8";
++			/*
++			 * simpledrm reads the panel's mounting from here:
++			 * rotation 90 = "Right Side Up", which the DRM fbdev
++			 * client turns into FB_ROTATE_CW, the same as
++			 * fbcon=rotate:1 (D-pad on the left).  Compositors read
++			 * it from the connector's "panel orientation" property.
++			 */
++			panel = <&rp4_panel>;
+ 			status = "okay";
+ 		};
+ 	};
+ 
++	/* Physical panel description for simpledrm (no driver binds it). */
++	rp4_panel: panel {
++		rotation = <90>;
++	};
++
+ 	/*
+ 	 * LK patches /memory (live: reg = <0 0x40000000 2 0>, 8 GiB = 2 ranks
+ 	 * x 4 GiB) and setup_machine_fdt() reads it from LK's tree before the
+@@ -419,12 +433,12 @@ mmc1_pins_default: mmc1-default {
+ 		pins-cmd-dat {
+ 			pinmux = <0x3401>, <0x3501>, <0x3601>, <0x3701>, <0x3801>;
+ 			input-enable;
+-			bias-pull-up;
++			bias-pull-up = <MTK_PUPD_SET_R1R0_01>;
+ 			drive-strength = <4>;
+ 		};
+ 		pins-clk {
+ 			pinmux = <0x3301>;
+-			bias-pull-down;
++			bias-pull-down = <MTK_PUPD_SET_R1R0_10>;
+ 			drive-strength = <4>;
+ 		};
+ 	};
+diff --git a/arch/arm64/configs/rp4pro_defconfig b/arch/arm64/configs/rp4pro_defconfig
+index b2b3acf28..ebf32207a 100644
+--- a/arch/arm64/configs/rp4pro_defconfig
++++ b/arch/arm64/configs/rp4pro_defconfig
+@@ -87,7 +87,7 @@ CONFIG_ARCH_ZYNQMP=y
+ CONFIG_NUMA=y
+ CONFIG_XEN=y
+ CONFIG_COMPAT=y
+-CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot4"
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot5 rp4pro.netroot=0"
+ CONFIG_CMDLINE_FORCE=y
+ # CONFIG_HIBERNATION is not set
+ CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y
+@@ -1051,7 +1051,7 @@ CONFIG_DRM_ZYNQMP_DPSUB=m
+ CONFIG_DRM_ZYNQMP_DPSUB_AUDIO=y
+ CONFIG_FB=y
+ # CONFIG_FB_EFI is not set
+-CONFIG_FB_SIMPLE=y
++# CONFIG_FB_SIMPLE is not set
+ CONFIG_BACKLIGHT_PWM=m
+ CONFIG_BACKLIGHT_APPLE_DWI=m
+ CONFIG_BACKLIGHT_QCOM_WLED=m
+@@ -1888,7 +1888,7 @@ CONFIG_QUOTA=y
+ CONFIG_AUTOFS_FS=y
+ CONFIG_FUSE_FS=m
+ CONFIG_CUSE=m
+-CONFIG_OVERLAY_FS=m
++CONFIG_OVERLAY_FS=y
+ CONFIG_VFAT_FS=y
+ CONFIG_TMPFS_POSIX_ACL=y
+ CONFIG_HUGETLBFS=y
+@@ -1992,7 +1992,6 @@ CONFIG_RD_GZIP=y
+ CONFIG_INITRAMFS_SOURCE="/Volumes/rp4build/out-rp4pro/initramfs.cpio"
+ CONFIG_LOCALVERSION="-rp4pro"
+ CONFIG_SERIAL_EARLYCON=y
+-# CONFIG_DRM_SIMPLEDRM is not set
+ # CONFIG_MTK_IOMMU is not set
+ # CONFIG_MTK_SMI is not set
+ CONFIG_EXFAT_FS=y
+@@ -2001,3 +2000,39 @@ CONFIG_MFD_MT6360=y
+ CONFIG_REGULATOR_MT6360=y
+ CONFIG_MMC_MTK=y
+ CONFIG_SYSCON_REBOOT_MODE=y
++# run 5: simpledrm + fbdev emulation, netroot rootfs, systemd basics
++CONFIG_DRM_SIMPLEDRM=y
++CONFIG_DRM_CLIENT_SELECTION=y
++CONFIG_DRM_FBDEV_EMULATION=y
++CONFIG_DRM_CLIENT_DEFAULT_FBDEV=y
++CONFIG_SQUASHFS_XZ=y
++CONFIG_SQUASHFS_ZSTD=y
++CONFIG_SQUASHFS_LZ4=y
++CONFIG_SQUASHFS_LZO=y
++CONFIG_SQUASHFS_XATTR=y
++CONFIG_TMPFS=y
++CONFIG_TMPFS_XATTR=y
++CONFIG_CGROUPS=y
++CONFIG_NAMESPACES=y
++CONFIG_UTS_NS=y
++CONFIG_IPC_NS=y
++CONFIG_USER_NS=y
++CONFIG_PID_NS=y
++CONFIG_NET_NS=y
++CONFIG_FHANDLE=y
++CONFIG_INOTIFY_USER=y
++CONFIG_SIGNALFD=y
++CONFIG_TIMERFD=y
++CONFIG_EPOLL=y
++CONFIG_EVENTFD=y
++CONFIG_AUTOFS_FS=y
++CONFIG_SECCOMP=y
++CONFIG_SECCOMP_FILTER=y
++CONFIG_UNIX=y
++CONFIG_INET=y
++CONFIG_IPV6=y
++CONFIG_PACKET=y
++CONFIG_FW_LOADER=y
++CONFIG_INPUT_EVDEV=y
++CONFIG_USB_CONFIGFS_NCM=y
++CONFIG_CRYPTO_USER_API_HASH=y
+-- 
+2.56.1
+

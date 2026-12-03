@@ -78,6 +78,7 @@ on MT6891-Mainline.
 | M9 | OBS | Reboot to fastboot from mainline WORKS: `busybox devmem 0x10007024 32 0x40002003; reboot -f` (TOPRGU nonrst2 @0x10007024, mask 0xf, bootloader=3; recovery=2, meta=7). Was 0x40002000 | stock live.dts:7907-7918; tested 2026-12-02 |
 | M10 | OBS | Run 4: fbcon=rotate:1 gives correct landscape (D-pad left). SD not bound: mtk-msdc bind -> EINVAL, "mt6893-pinctrl: Invalid pull argument ... group 52". MT6360 regulators vmc/vmch register (SD supplies are MT6360 LDO3/LDO5 on i2c5, not MT6359 -> H11 corrected) | ACM shell 2026-12-02 |
 | M11 | OBS | rp4demo (static fb app) runs on mainline: 54 fps full-frame rotated blit, triggers analog OK. Owner: right stick drifts (known RP4 issue). Stock rest samples RX 10-13, RY 4-18 (inside driver flat=64) -> drift likely intermittent/larger at times; Owner: hard push opposite direction clears it (mechanical, stick not fully re-centering). TODO driver: per-stick runtime deadzone param + slow auto-recenter when still and near center (both switchable) | owner; padtest-20261202-183504.json |
+| M12 | OBS | Run 6: simpledrm up (card0, fb0 simpledrmdrmfb, 8 tux, landscape), SD ro at /mnt/sd (104G used), ACM gadget bound+pullup but Mac did NOT enumerate after fastboot->Linux reboot (also run 5); cable replug fixed it (udc state configured). `usbnet ecm` -> Mac en9 gets 10.55.0.2 via udhcpd automatically, ping 10.55.0.1 0.4 ms, ACM stays up | research/captures/run5/screen-run6.jpg; ACM shell |
 | C15 | OBS | Triggers inverted: rest ~1780-1810, fully pressed ~376 (R2) / ~538 (L2). Sticks ~ -1310..+1310, rest within ~60 of 0 | research/captures/padtest-20261202-183504.json, rscom-10s.bin |
 | C16 | OBS | MCU also sends cmd 0x01 len 1 payload 00 (~1/s while host app paused, 45 in 38 s) and cmd 0x01 len 2 "06 16" once. Input frame gap median 16 ms this run (8 ms earlier) | padtest-20261202-183504.bin |
 | H1 | OBS | Panel nt36672a + rt4801 bias, video mode 750x1334@60, DSI0; bias ocp2131 i2c6 0x3e; backlight disp_pwm0 | device-snapshot/SUMMARY.md |
@@ -106,6 +107,16 @@ on MT6891-Mainline.
 | F4 | DER | Older layout than the device's 167 firmware (D2, D4) -> not a restore image for it | F3 vs D2/D4 |
 | F5 | UNK | Whether MTK anti-rollback blocks flashing its preloader/lk. Until known: don't. | - |
 | F6 | OBS | Bootloader `lk` supports `flashing unlock/lock/get_unlock_ability`, `oem lks`, `oem usb2jtag`, mrdump | `strings lk.img` |
+
+## GPU rails / SPMI (details: research/gpu-bringup.md G1-G24)
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| G2 | OBS | SPMI: MT6315 usid 6 and 7 present (Chip ID 0x15); usid 3 absent ("Failed to read Chip ID"). AP PMIF channel ap_swinf_no 2 | dmesg.txt:3075-3091, live.dts:6828 |
+| G6 | DER | 6_vbuck1 = big CPUs (L+B), 7_vbuck3 = LL CPUs + CCI. Never under Linux control | live.dts dvfsp proc1/2-supply + vendor cpufreq (EXT) |
+| G7 | OBS | GPU vgpu = MT6315 usid 7 vbuck1, GPU SRAM = MT6359 vsram_others; both off while the GPU idles | live.dts gpufreq, dmesg.txt:4415-4416, regulators.txt |
+| G13 | DER | MT6359 vgpu11 (575 mV) is VCORE, not a GPU rail | regulators.txt, live.dts apusys/mmdvfs vcore-supply |
+| G15 | OBS | GPU efuse segment 1, preloader GPU freq 349900 kHz; vendor seg-1 350 MHz OPP = vgpu 550 mV / vsram 750 mV (EXT) | dmesg.txt:4417-4418 |
 
 ## External research
 

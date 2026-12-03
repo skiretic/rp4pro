@@ -22,3 +22,8 @@ file /bin/reboot-mode /Volumes/rp4build/out-rp4pro/initramfs-src/reboot-mode 075
 file /bin/reboot-to /Volumes/rp4build/out-rp4pro/initramfs-src/reboot-to 0755 0 0
 slink /bin/reboot-bootloader reboot-to 0777 0 0
 slink /bin/reboot-recovery reboot-to 0777 0 0
+file /bin/netroot /Volumes/rp4build/out-rp4pro/initramfs-src/netroot 0755 0 0
+file /bin/netroot-switch /Volumes/rp4build/out-rp4pro/initramfs-src/netroot-switch 0755 0 0
+dir /newroot 0755 0 0
+dir /netroot 0755 0 0
+file /bin/usbnet /Volumes/rp4build/out-rp4pro/initramfs-src/usbnet 0755 0 0
