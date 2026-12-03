@@ -457,3 +457,77 @@ C. With the wifi19 module (still image 18, no reflash):
     `echo 0xff:0x01 > /proc/net/wlan/dbgLevel`.
 14. Optional, only with the wifi19 module: `iw reg set US` must print "RP4-REG: ignoring cfg80211 hint US" and
     networking must stay responsive (`ip link` returns).
+
+## 14. 5 GHz AP seen but never joined (image 18 + v9, 2026-12-03, offline)
+
+Device report: country US in effect (ch 12/13 disabled). 2.4 GHz BSS of the owner's router (ch 1, -38 dBm) works
+(WPA2-PSK CCMP, DHCP). The router's 5 GHz BSS 02:61:e2:00:0f:42 (ch 52 = 5260 MHz, DFS, -49 dBm) appears in some
+scans only. `wpa_cli bssid 0 02:61:e2:00:0f:42` + reconnect: wpa_supplicant's own scan_results contained the BSS,
+but in 20-25 s there was no "Trying to associate"/auth line, wpa_state stayed SCANNING. freq_list/scan_freq 5260
+on network 0 did nothing either.
+
+| # | tag | finding | source |
+|---|---|---|---|
+| WD1 | OBS | **The 5 GHz BSS has its own SSID, different from the 2.4 GHz one.** Stock Android joined it with `wlanoidSetConnect: ... ssid <the 5 GHz SSID>, bssid_hint 02:61:e2:00:0f:42`; that SSID is not the 2.4 GHz network's name (it carries a 5 GHz suffix; not repeated here, see the stock line) | device-snapshot/dmesg.txt 11658 |
+| WD2 | INF | So `bssid 0 <5 GHz BSSID>` pins network 0 (2.4 GHz SSID) to a BSSID that never carries that SSID: wpa_supplicant's BSS match drops it ("skip - SSID mismatch" at debug level), finds no candidate, rescans forever = wpa_state SCANNING with no association attempt. freq_list=5260 on network 0 fails the same way (only the other SSID lives there). Fits every observation | wpa_supplicant events.c wpa_scan_res_match (SSID check precedes BSSID/freq checks); ctrl_iface BSSID (00:00:00:00:00:00 clears) |
+| WD3 | OBS | Nothing below wpa_supplicant was even asked: without "Trying to associate" no NL80211_CMD_CONNECT was sent, so cfg80211, the DFS flag and gen4m are not in the path of this failure | wpa_supplicant sme/driver_nl80211 flow |
+| WD4 | OBS | cfg80211 does not block a STA connect on ch 52: the driver registers 52-64/100-144 with IEEE80211_CHAN_RADAR only (no NO_IR, not DISABLED; wlanUpdateChannelFlagByBand only toggles DISABLED/RADAR); nl80211_connect rejects only DISABLED channels; wpa_supplicant skips only DISABLED freqs. A fullmac driver does its own join | os/linux/gl_init.c 295-303, 2085-2135, 2285-2305; net/wireless/nl80211.c |
+| WD5 | OBS | The same gen4m driver joined this BSS on ch 52 under stock (REQ_CHANNEL_JOIN -> ChGrant ch=52 sco=1 -> SAA auth/assoc in 30 ms -> 4-way, RSSI -49), with WPA2-PSK: auth_type 0, wpa_versions 2, pairwise CCMP (fac04), AKM 00-0f-ac:2 (fac02), "Assign client PMF flag = 0". So no SAE/WPA3 and no PMF requirement (as of the stock capture) and no DFS restriction for STA join in this driver; nothing in ais_fsm/scan.c tests DFS for AIS | dmesg.txt 11649-11930, 11951; mgmt/ais_fsm.c, mgmt/scan.c (grep dfs/radar: none on the AIS path) |
+| WD6 | OBS | Why the BSS shows in only some scans: DFS channels are passive (beacons only); while connected to 2.4 GHz the scan is an online (off-channel) scan, and gen4m's Full2Partial (CFG_SUPPORT_FULL2PARTIAL_SCAN=1) turns every full scan within 60 s of the last full scan into a partial scan of only the channels where that full scan found BSSs. If the full scan missed ch 52, ch 52 is not scanned at all for the next 60 s. Plus the scan cache (CFG_SUPPORT_SCAN_CACHE_RESULT=1): while connected, a scan within 7 s of the last one returns the cached list without scanning. Not the association blocker, but it makes 5 GHz discovery slow while associated on 2.4 GHz | mgmt/scan.c 405-500, mgmt/scan_cache.c 222-290, include/config.h 1138-1146 |
+| WD7 | INF | No driver change is needed for this. A second network block with the 5 GHz SSID (and its passphrase, which may differ from the 2.4 GHz one) is the fix; optional `priority` makes wpa_supplicant prefer it when both are visible | - |
+
+Ranked hypotheses for "no association attempt":
+1. SSID mismatch (WD1/WD2): very likely; one command proves it (step 2 below).
+2. Network 0 temp-disabled/blocklisted from earlier failed tries, or still pinned/limited by the earlier `bssid`,
+   `freq_list`, `scan_freq` edits (all live in the running wpa_supplicant until restart): check list_networks flags,
+   clear them.
+3. Key management mismatch if the router changed since the stock capture (5 GHz BSS now SAE-only/WPA3 or PMF
+   required while the block has WPA-PSK): compare `flags=` of both BSSs.
+4. BSS aged out of wpa_supplicant's table by the time it selects (passive DFS + Full2Partial, WD6): only if the debug
+   log shows the BSS missing from the candidate list rather than skipped.
+5. Driver join on a DFS channel (only if wpa_supplicant does print "Trying to associate" and then times out):
+   very unlikely given WD5; diagnose with the wifi19 module's AIS/SAA/CNM logs against stock lines 11649-11930.
+
+### 14.1 Live sequence (image 18 + v9, as root, no rebuild)
+
+Never paste SSIDs or passphrases into the repo or captures; the comparisons below print SAME/DIFFERENT only.
+`B=02:61:e2:00:0f:42`.
+
+1. State: `wpa_cli -i wlan0 status | grep -E 'wpa_state|bssid|freq|key_mgmt'; wpa_cli -i wlan0 list_networks`
+   (look for [TEMP-DISABLED] / [DISABLED]).
+2. SSID test: `A=$(wpa_cli -i wlan0 bss $B | sed -n 's/^ssid=//p'); S=$(wpa_cli -i wlan0 get_network 0 ssid | tr -d '"'); [ -n "$A" ] && { [ "$A" = "$S" ] && echo SAME || echo DIFFERENT; } || echo "BSS not in table, scan first"`.
+   (If missing: `wpa_cli -i wlan0 scan; sleep 6; wpa_cli -i wlan0 scan_results | grep -ci 5260` and repeat.)
+3. Security: `wpa_cli -i wlan0 bss $B | grep -E '^(flags|freq|level|age)='` and the same for the 2.4 GHz BSSID
+   (`wpa_cli -i wlan0 status | sed -n 's/^bssid=//p'`). Expected `[WPA2-PSK-CCMP][ESS]` on both (WD5). SAE/`-SAE`
+   or `[RSN-...SAE...]` only = needs `key_mgmt SAE` + `ieee80211w 2` in the new block.
+4. Undo the earlier test edits: `systemctl restart wpa_supplicant@wlan0` (bssid/freq_list/scan_freq set via
+   wpa_cli live only in the running process unless save_config ran; check the conf for them if it did), or at
+   least `wpa_cli -i wlan0 bssid 0 00:00:00:00:00:00` (all-zero clears the pin). Re-run step 2's scan after.
+5. Debug on: `wpa_cli -i wlan0 log_level DEBUG` (wpa_supplicant runs without -s, so it goes to the journal);
+   second shell: `journalctl -fu wpa_supplicant@wlan0 | grep -E 'skip|Trying|SME|Associat|CTRL-EVENT|selected|5260'`;
+   third shell: `iw event -t`.
+6. If step 2 said DIFFERENT, add the 5 GHz network (owner types the passphrase; nothing lands in shell history):
+   `N=$(wpa_cli -i wlan0 add_network | tail -n1); wpa_cli -i wlan0 set_network $N ssid "\"$A\""`;
+   `stty -echo; read P; stty echo; wpa_cli -i wlan0 set_network $N psk "\"$P\""; unset P`;
+   `wpa_cli -i wlan0 set_network $N priority 5; wpa_cli -i wlan0 select_network $N`.
+   Expect in the journal "Trying to associate with 02:61:e2:00:0f:42 (SSID=... freq=5260 MHz)" then
+   CTRL-EVENT-CONNECTED; `iw event` shows connected/ch 5260. Then `iw dev wlan0 link`,
+   `networkctl status wlan0 | head`, `ping -c 5 -I wlan0 1.1.1.1`.
+   Then `wpa_cli -i wlan0 enable_network all` (select_network disables the others).
+   If step 2 said SAME: the debug lines from step 5 after `wpa_cli -i wlan0 reassociate` name the skip reason
+   (hyp. 2-4).
+7. Driver path (only if "Trying to associate" appears but no CONNECTED), needs the wifi19 module (s13.1 C.10-11):
+   `echo 0x0d:0x3f,0x14:0x3f,0x11:0x3f,0x10:0x3f,0x13:0x3f,0x03:0x3f > /proc/net/wlan/dbgLevel` (AIS, SAA, RSN,
+   CNM, SCN, REQ), retry, `dmesg | grep -E 'aisFsm|saaFsm|ChGrant|SCANLOG|mtk_cfg80211_connect|scanSearchBssDesc' | tail -60`,
+   compare with stock 11649-11930; reset with `echo 0xff:0x01 > /proc/net/wlan/dbgLevel`.
+8. Optional DFS join test without wpa_supplicant (proves the driver can auth on ch 52; the AP will refuse or drop
+   an unencrypted association, any auth/assoc status is a PASS for the channel):
+   `systemctl stop wpa_supplicant@wlan0; iw dev wlan0 connect -w "$A" 5260 $B; iw dev wlan0 disconnect;
+   systemctl start wpa_supplicant@wlan0`.
+9. Debug off: `wpa_cli -i wlan0 log_level INFO`.
+10. Persist (RAM rootfs): append a block for the 5 GHz SSID to /mnt/sd/rp4pro/wifi.conf (as README.wireless,
+    `wpa_passphrase`, add `priority=5`, delete the `#psk=` line); never to git.
+
+No driver patch and no rp4pro-wifi20 branch: nothing in the driver blocks this (WD3-WD5). README.wireless now notes
+separate 2.4/5 GHz SSIDs. Hygiene note: device-snapshot/dmesg.txt (tracked) contains the 5 GHz SSID (line 11658);
+the repo is private.

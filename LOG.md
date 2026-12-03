@@ -217,3 +217,11 @@ Newest last. Record anything that changes device state.
   - SLEEP (s2idle, WFI-depth, image 18 busybox): RTC wake 20 s PASS (all resume callbacks rc 0, "PM: suspend exit"); power-key wake PASS (slept 28 s, owner tap woke it). ~10 WARNING/call-trace lines around wakeup_source_activate per run: to analyse (captures /tmp/s2idle*.txt on device, not saved).
   - 13b CPU DVFS (mode=1): refused safely: "vsram1 750000 uV outside 850000..1120000 -> outside vendor limits, not starting MCUPM DVFS". CPUs untouched. Capture research/captures/run13b/mcupm.txt. Restored image 18.
 - 2026-12-03 evening: owner allowed more agents. Started (all offline): image 19 + v10 build, gpu20 (GPU DVFS vs stock), cpufreq20 (vsram limit), wifi20 (5 GHz DFS assoc), ufs20 (UFS ro on 18), misc20 (fuel gauge, jack, vibration, LED), ROCKNIX research (research/rocknix.md). README.md added. Owner feedback saved: never emojis, American English. Compaction prep: STATUS rewritten, FINDINGS M1-M10.
+- 2026-12-03 wifi20 agent (no device commands, nothing pushed, no driver change): 5 GHz BSS 02:61:e2:00:0f:42 (ch 52 DFS)
+  seen but never joined, analysed (wifi-bt.md s14, WD1-WD7). Stock dmesg shows that BSS has its OWN SSID (different from
+  the 2.4 GHz one, line 11658); `wpa_cli bssid 0 <5 GHz BSSID>` pins the 2.4 GHz network to a BSSID that never carries
+  its SSID -> "skip - SSID mismatch", SCANNING forever, no CONNECT ever reaches cfg80211/gen4m (same for freq_list 5260).
+  DFS is not a blocker: channels are RADAR-only (no NO_IR), nl80211_connect only refuses DISABLED, and the same driver
+  joined it on ch 52 under stock (WPA2-PSK CCMP, AKM 2, PMF 0). Intermittent visibility = passive DFS + gen4m
+  Full2Partial (partial scans for 60 s after a full scan) + 7 s scan cache while connected. Fix = second network block
+  with the 5 GHz SSID/passphrase (priority 5); live sequence s14.1 (prints SAME/DIFFERENT, no SSIDs). README.wireless note.

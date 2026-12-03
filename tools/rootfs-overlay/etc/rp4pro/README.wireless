@@ -41,4 +41,8 @@ Fallback if networkd leaves wlan0 unmanaged: rp4-wireless dhcp (busybox udhcpc, 
 
 Scan: iw dev wlan0 scan | grep -E 'SSID|freq|signal'   DFS channels (5260-5720) are passive:
   an AP there is only found from its beacons; scan several times.
+Dual-band routers often use a different SSID on 5 GHz: that needs its own network block
+(wpa_cli bss <BSSID> shows its ssid=).  Pinning a 2.4 GHz network to a 5 GHz BSSID
+(wpa_cli bssid N ...) can never match and leaves wpa_supplicant SCANNING; clear it with
+wpa_cli bssid N 00:00:00:00:00:00.  priority=5 in the 5 GHz block makes it preferred.
 Bluetooth: bluetoothctl (show, scan on, pair, connect); bluetooth.service starts once hci0 exists.
