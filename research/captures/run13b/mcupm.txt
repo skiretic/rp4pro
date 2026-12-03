@@ -1,0 +1,59 @@
+dmesg | grep -a -iE "mcupm|cpufreq"; cat /sys/kernel/debug/mtk-mcupm-cpu
+freq/csram 2>&1 | head -40
+[    0.000000] CHOPIN-LKDT: rm mblock-11-MCUPM-reserved [no-map] reg: 00000000 7f500000 00000000 00100000
+[    0.000000] CHOPIN-LKDT: rm reserve-memory-mcupm_share [no-map] reg:
+[    0.000000] OF: reserved mem: 0x000000007f500000..0x000000007f5fffff (1024 KiB) nomap non-reusable mblock-11-MCUPM-reserved@7f500000
+[    0.000000] Kernel command line: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot13b mediatek_cpufreq_mcupm.mode=1 rp4pro.netroot=0
+[    1.104154] mtk-mcupm-cpufreq 11bc00.cpufreq: csram guard 2dd02c93 4e016808 tbl[0] 92ccf0f0 data f3c3bf1a sched_dis 3249738211
+[    1.107011] mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 0: cur idx 874594129 req idx 2086907940 ppm 8f507cb9 onoff 68aa6837
+[    1.108935] mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 1: cur idx 1803012013 req idx 1167167286 ppm 5512f7d3 onoff 63dea07f
+[    1.110996] mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 2: cur idx 3581812774 req idx 1115990028 ppm fd9126f0 onoff 6dcf8cf4
+[    1.113010] mtk-mcupm-cpufreq 11bc00.cpufreq: mbox at probe: send sta 0x00000000 recv sta 0x00000000
+[    1.114759] mtk-mcupm-cpufreq 11bc00.cpufreq: pmic hwcid 0x5930 (MT6359P)
+[    1.115874] mtk-mcupm-cpufreq 11bc00.cpufreq: rails (read-only): vproc1 650000 uV vsram1 750000 uV (rg 750000), vproc2 1000000 uV vsram2 1000000 uV (rg 1000000)
+[    1.117986] mtk-mcupm-cpufreq 11bc00.cpufreq: vsram1 750000 uV (rg 750000) outside 850000..1120000
+[    1.119149] mtk-mcupm-cpufreq 11bc00.cpufreq: outside vendor limits, not starting MCUPM DVFS
+[    1.120335] mtk-mcupm-cpufreq 11bc00.cpufreq: MCUPM DVFS not started; CPUs stay at the boot loader's clocks
+[    1.448302] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot13b mediatek_cpufreq_mcupm.mode=1 rp4pro.netroot=0
+[    1.596296] rp4pro-init: [    1.448302] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=0 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 ramoops.mem_address=0x48090000 ramoops.mem_size=0xe0000 ramoops.record_size=0x1000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=0 rp4pro=firstboot13b mediatek_cpufreq_mcupm.mode=1 rp4pro.netroot=0
+0000 = 0x2dd02c93
+0004 = 0x4e016808
+0008 = 0x39ae0439
+000c = 0x1b776e23
+0010 = 0x92ccf0f0
+0014 = 0x7d09ba02
+0018 = 0xff81a05f
+001c = 0x9afc794e
+0020 = 0x740a7e1d
+0024 = 0xdcc4774b
+0028 = 0xce25d64d
+002c = 0xbde92978
+0030 = 0x7152fb58
+0034 = 0x5c0207a5
+0038 = 0xbf9ef923
+003c = 0xd389e08f
+0040 = 0x2405053f
+0044 = 0x11407f5b
+0048 = 0x38f2e14a
+004c = 0x57f7ac90
+0050 = 0xa4f2d3d2
+0054 = 0xc35449bc
+0058 = 0x357fa7b3
+005c = 0x1d1e4c03
+0060 = 0xf700fd99
+0064 = 0x8b3d7f52
+0068 = 0x0e7c9aa7
+006c = 0xc4ef4db9
+0070 = 0xc2d6b9da
+0074 = 0xca9c6147
+0078 = 0xa8ceb27c
+007c = 0xb0eba37b
+0080 = 0xa27dbf8e
+0084 = 0xe0976e97
+0088 = 0x81fd151f
+008c = 0xd28750c7
+0090 = 0x0360f73a
+0094 = 0x34205eda
+0098 = 0xd4666000
+009c = 0x70662f4f
+rp4pro# [6n
