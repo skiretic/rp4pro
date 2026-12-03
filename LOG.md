@@ -113,3 +113,4 @@ Newest last. Record anything that changes device state.
 - 2026-12-02 integrator 2: rp4pro-boot 26d903274 = 8c + cpufreq 0001-0003 + 0004 without cooling maps + touch 0001-0003 (+ firstboot9, touch =m); built /Volumes/rp4build/out-rp4pro/boot-rp4pro-9.img sha256 1f4a7f73829454039ce48d116c527fac399a3bfa6a36094400457e0e5e2aabc0 (header check pass); initramfs fan-status/fan-test; research/first-boot.md Run 9 plan; handoff-integrator.md updated. No device commands.
 - 21:27 Run 9: flash boot_a boot-rp4pro-9.img (1f4a7f73..., fan/thermal/touch), reboot.
 - Run 9 touch: modprobe hynitron_cstxxx -> "cst3xx_bootloader_enter unable to enter bootloader mode"; vtp raised 1.8->2.8 V at boot. Fix delegated.
+- Prepare for compaction: STATUS rewritten (device on image 9, image 10 building, touch fix in flight, ready-untested list), ACM helper scripts copied to tools/acm/.
