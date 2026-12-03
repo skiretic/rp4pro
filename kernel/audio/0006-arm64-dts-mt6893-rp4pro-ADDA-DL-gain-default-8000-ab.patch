@@ -1,0 +1,38 @@
+From 25858884f7ab653818b8ca5b4033b46f47990edd Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 23:10:46 -0500
+Subject: [PATCH 6/6] arm64: dts: mt6893: rp4pro: ADDA DL gain default 8000
+ (about -18 dB)
+
+The speakers hang off the MT6359 HP buffer and are too loud even at the
+quietest HP PGA step. Start the ADDA downlink digital gain at 8000/65535
+instead of the driver default 63311; ADDA_DL_GAIN still adjusts it.
+---
+ .../dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi     | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
+index 7e3deb184..46221573d 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
+@@ -32,6 +32,17 @@
+ 	status = "okay";
+ };
+ 
++/*
++ * ADDA DL digital gain default: 8000 of 65535 (about -18 dB) instead of the
++ * driver's 63311 (-0.3 dB).  The speakers sit on the HP buffer and are too
++ * loud even at the quietest HP PGA step (Headset Volume 18 = -10 dB, run 12,
++ * owner).  ADDA_DL_GAIN still changes it at runtime and now keeps its value
++ * across streams.
++ */
++&{/syscon@11210000/audio-controller} {
++	mediatek,adda-dl-gain = <8000>;
++};
++
+ &main_pmic {
+ 	#sound-dai-cells = <1>;
+ 
+-- 
+2.56.1
+

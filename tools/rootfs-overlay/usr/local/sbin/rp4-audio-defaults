@@ -2,7 +2,10 @@
 # rp4-audio-defaults: speaker/jack path for card "rp4pro" (FINDINGS M21: the speaker amps hang
 # off the MT6359 headphone buffer), then restore /var/lib/alsa/asound.state if present.
 # Run by rp4-audio.service (started by udev when the card appears). Headset Volume: index
-# 0 = loudest (+8 dB), 18 = quietest; start at 18. rp4-volkeys steps it (4..18).
+# 0 = loudest (+8 dB), 18 = quietest; start at 18. ADDA_DL_GAIN (AFE digital gain, linear
+# 0..65535, driver default 63311 = -0.3 dB): start at 8000 (about -18 dB); 18 alone was too
+# loud (run 12). Needs kernel image 13+ for the value to survive stream starts (older kernels
+# reset it to 63311 per stream). rp4-volkeys steps both (see there).
 CARD=rp4pro
 STATE=/var/lib/alsa/asound.state
 i=0
@@ -19,7 +22,9 @@ set_ctl 'ADDA_DL_CH2 DL1_CH2' 1
 set_ctl 'DAC In Mux' 'Normal Path'
 set_ctl 'HP Mux' 'Audio Playback'
 set_ctl 'Speakers Switch' on
+set_ctl 'ADDA_DL_GAIN' 8000
 if [ -s "$STATE" ]; then
 	alsactl -f "$STATE" restore $CARD || echo "rp4-audio-defaults: restore from $STATE incomplete"
 fi
-echo "rp4-audio-defaults: $(amixer -c $CARD cget name='Headset Volume' | grep ': values=')"
+echo "rp4-audio-defaults: Headset Volume $(amixer -c $CARD cget name='Headset Volume' | grep -o 'values=.*' | tail -1)," \
+	"ADDA_DL_GAIN $(amixer -c $CARD cget name='ADDA_DL_GAIN' | grep -o 'values=.*' | tail -1)"

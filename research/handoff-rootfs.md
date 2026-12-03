@@ -18,6 +18,8 @@ Full reference: research/rootfs.md. This file is the short version for the next 
   450 MiB (471445504 B), sha256 e3bfa2ab2609323c3328d2a66fc7ff8a43f5a70b0508a941a31e9d2af0fb5170
   (.sha256 next to it). Serve: tools/serve-rootfs.sh /Volumes/rp4build/rootfs/v5.
   Build log: /Volumes/rp4build/rootfs/build-v5.log. v3/v4 untouched.
+- v6 pending: overlay changes only (ADDA_DL_GAIN default + two-stage volume keys), not built;
+  see the fix13 queue note at the end.
 - Committed in the local git repo only. No push.
 
 ## Build commands (Mac; the scripts re-exec themselves as root in OrbStack VM "debian")
@@ -188,3 +190,17 @@ alsa-utils in PKGS, see the audio queue note above):
   asound.state with LOL on cannot win; or mask alsa-restore/alsa-state until a UCM exists.
 - Do not set 'Lineout Volume', 'LOL Mux' or 'ADDA_DL_CH3 DL1_CH1' (image 11 workaround only).
   Jack plug-in switches the "Speakers" pin off via DAPM; headphones then need 'Headphones Switch' on.
+
+## Queue note (fix13 agent, 2026-12-02): v6 pending - quieter default + two-stage volume keys
+Overlay changed (not built; v5 untouched):
+- usr/local/sbin/rp4-audio-defaults: + `ADDA_DL_GAIN 8000` (AFE DL digital gain, linear 0..65535,
+  driver default 63311; 8000 = about -18 dB), set before the asound.state restore; the final log line
+  prints both Headset Volume and ADDA_DL_GAIN.
+- usr/local/sbin/rp4-volkeys: one ladder of 27 rungs, quietest first: Headset 18 with ADDA_DL_GAIN
+  1000,1414,2000,2828,4000,5657,8000,11314,16000,22627,32000,45255,63311 (~3 dB each), then DL 63311
+  with Headset 17..4 (1 dB each). Vol+ = one rung louder, Vol- = quieter. A hand-set state maps to the
+  nearest rung (largest DL step not above the value). Logs "rung a -> b: Headset Volume .., ADDA_DL_GAIN ..".
+- Needs kernel image 13 (kernel/audio/0005-0006): on image 12 the kernel resets ADDA_DL_GAIN to 63311
+  at every stream start, so the DL half of the ladder only lasts until the next stream there.
+- Check on the device: `journalctl -u rp4-audio -u rp4-volkeys`; `amixer -c rp4pro cget
+  name=ADDA_DL_GAIN` = 8000 at boot and after RetroArch starts audio.

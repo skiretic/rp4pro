@@ -1,0 +1,85 @@
+From 094bd82eb317c32bf3ad0f45a8a2697641e937e4 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 23:09:51 -0500
+Subject: [PATCH] Input: hynitron_cstxxx - read registers without a repeated
+ START
+
+The vendor driver (hyn_ts, Hynitron TouchScreen MTK Driver V3.1) reads a
+register with two separate transfers: i2c_transfer_buffer_flags() for the
+2-byte register pointer (write, STOP), then another for the data (read),
+each retried once.  It never issues a combined write + repeated START read.
+
+The mainline driver sends both messages in one i2c_transfer().  On the
+Retroid Pocket 4 Pro (cst3xx chip type 0x94 on a MediaTek i2c-mt65xx bus)
+that combined transfer is NAKed (-ENXIO) on every attempt, while a plain
+read of the address is ACKed: probe fails in firmware_info and the
+bootloader fallback.
+
+Read the pointer and the data in two transfers under one bus lock, two
+tries each, as the vendor driver does, and say which half failed.
+---
+ drivers/input/touchscreen/hynitron_cstxxx.c | 40 ++++++++++++++++-----
+ 1 file changed, 31 insertions(+), 9 deletions(-)
+
+diff --git a/drivers/input/touchscreen/hynitron_cstxxx.c b/drivers/input/touchscreen/hynitron_cstxxx.c
+index 602e87828..334b87ae7 100644
+--- a/drivers/input/touchscreen/hynitron_cstxxx.c
++++ b/drivers/input/touchscreen/hynitron_cstxxx.c
+@@ -115,6 +115,16 @@ static int cst3xx_i2c_write(struct i2c_client *client,
+ 	return ret < 0 ? ret : -EIO;
+ }
+ 
++/*
++ * Register read as the vendor driver does it: the 16-bit register pointer
++ * goes out in its own write transfer (with a STOP), then the data comes back
++ * in a separate read transfer, each tried twice.  At least one cst3xx part
++ * (Retroid Pocket 4 Pro, chip type 0x94) NAKs the combined write + repeated
++ * START read that a single i2c_transfer() with two messages produces, while
++ * it answers the split sequence; the vendor driver never uses a repeated
++ * START.  The bus is locked over both transfers so nothing else can move the
++ * pointer in between.
++ */
+ static int cst3xx_i2c_read_register(struct i2c_client *client, u16 reg,
+ 				    u8 *val, u16 len)
+ {
+@@ -133,16 +143,28 @@ static int cst3xx_i2c_read_register(struct i2c_client *client, u16 reg,
+ 			.buf = val,
+ 		}
+ 	};
+-	int err;
+-	int ret;
+-
+-	ret = i2c_transfer(client->adapter, msgs, ARRAY_SIZE(msgs));
+-	if (ret == ARRAY_SIZE(msgs))
+-		return 0;
++	int err = 0;
++	int ret = 0;
++	int i, try;
++
++	i2c_lock_bus(client->adapter, I2C_LOCK_SEGMENT);
++	for (i = 0; i < ARRAY_SIZE(msgs); i++) {
++		for (try = 0; try < 2; try++) {
++			ret = __i2c_transfer(client->adapter, &msgs[i], 1);
++			if (ret == 1)
++				break;
++		}
++		if (ret != 1) {
++			err = ret < 0 ? ret : -EIO;
++			break;
++		}
++	}
++	i2c_unlock_bus(client->adapter, I2C_LOCK_SEGMENT);
+ 
+-	err = ret < 0 ? ret : -EIO;
+-	dev_err(&client->dev, "Error reading %d bytes from 0x%04x: %d (%d)\n",
+-		len, reg, err, ret);
++	if (err)
++		dev_err(&client->dev,
++			"Error reading %d bytes from 0x%04x: %d (%s)\n",
++			len, reg, err, i ? "data" : "register pointer");
+ 
+ 	return err;
+ }
+-- 
+2.56.1
+

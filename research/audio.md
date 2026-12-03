@@ -211,3 +211,29 @@ Diagnostic (read-only registers; amixer only): tools/audio-diag.sh
 
 Open: L/R amp mapping; HP gain for speakers vs jack (shared HP PGA: one control for both);
 UCM/asound.state; alsa-utils + i2c-tools in the rootfs (handoff-rootfs.md).
+
+## 7. Run 12: ADDA_DL_GAIN did not hold - fix 0005/0006 (2026-12-02)
+
+Run 12: speakers fine via the HP path; owner: too loud even at Headset Volume 18 (quietest HP PGA
+step, -10 dB). Setting ADDA_DL_GAIN (AFE DL digital gain, linear 0..65535) helped, but the value
+went back to 63311 when the next stream started.
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| A25 | OBS | ADDA_DL_GAIN was SOC_SINGLE on AFE_ADDA_DL_SRC2_CON1[31:16]; mtk_dai_adda_hw_params() writes the whole CON1 (and AFE_ADDA_3RD_DAC_DL_SRC2_CON1) with MTK_AFE_ADDA_DL_GAIN_NORMAL 0xf74f = 63311 for every playback stream | mt8192-dai-adda.c (tree 67ebb1be5) |
+| A26 | DER | 8000/65535 = -18.3 dB; one ~3 dB step = x1.414 | - |
+
+Fix (branch rp4pro-fix13 in /Volumes/rp4build/wt-fix13, on rp4pro-boot 67ebb1be5):
+- kernel/audio/0005 (b519e3d33): the gain lives in mt8192_afe_private.adda_dl_gain. ADDA_DL_GAIN is
+  SOC_SINGLE_EXT (same name, range 0..65535): get returns the stored value, put stores it and also
+  updates both CON1 gain fields (live for a running stream); hw_params programs the stored value.
+  Default 0xf74f unless the AFE node has the new optional `mediatek,adda-dl-gain` (u32, <= 65535;
+  added to mt8192-afe-pcm.yaml).
+- kernel/audio/0006 (25858884f): rp4pro-audio.dtsi sets `mediatek,adda-dl-gain = <8000>` on
+  /syscon@11210000/audio-controller (all audio trees: image 11/12 drm-gpu-audio).
+- Rootfs (tools/rootfs-overlay, v6 pending): rp4-audio-defaults sets ADDA_DL_GAIN 8000 (also covers a
+  kernel without 0006, until a stream resets it on a kernel without 0005); rp4-volkeys ladder: Headset 18 with
+  DL 1000..63311 in 13 ~3 dB rungs, then DL 63311 with Headset 17..4. Boot rung = (18, 8000).
+Check on image 13: `amixer -c rp4pro cget name=ADDA_DL_GAIN` = 8000 before and after playing a file;
+`amixer -c rp4pro cset name=ADDA_DL_GAIN 4000`, play twice, still 4000. Register check (read-only):
+AFE regmap debugfs offset 0x10c bits 31:16 = 0x1f40 (8000) while playing.

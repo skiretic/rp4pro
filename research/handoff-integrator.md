@@ -260,3 +260,40 @@ BEFORE rebuilding, the main session can confirm on image 11 with no new kernel:
 `W=/tmp tools/audio-diag.sh hp` (amixer only, no raw register writes; reads regmap debugfs).
 Test on the new image: `IMG11=0 W=/tmp tools/audio-diag.sh hp`; Headset Volume starts at 18 (-10 dB),
 stock speaker gain is index 4 (+4 dB).
+
+Queue note (DMA/GPU-timeout agent, 2026-12-02; for image 13): run 12 M23 swiotlb + js=1 timeout.
+Branch `rp4pro-dma` (worktree /Volumes/rp4build/wt-dma) on rp4pro-boot 67ebb1be5 (= image 12 tip):
+fast-forward or cherry-pick, in order, 0641c0219 (mediatek_v2: drm->dev 64-bit streaming mask for
+PRIME imports, import refuses non-contiguous / beyond-OVL-mask buffers; built-in, kernel/display/0008)
+and 60ea7f209 (panfrost: second "timeout state:" line with live power/MMU/clock state; heap-BO dump
+message at info; panfrost.ko changes, kernel/gpu/0007). No DT, no config, no cmdline change
+(swiotlb=0 stays on purpose: enlarging it would not help, display-bringup.md S9). Build as
+build12.sh (rebuild modules after the commits for vermagic); bump the marker to firstboot13.
+Build check done in /Volumes/rp4build/out-dma (Image + modules + dtb, rp4pro_drm_gpu_audio).
+On 13: run sway + RetroArch as on 12, then `sh tools/dma-gpu-diag.sh` (read-only). Expect no
+"swiotlb buffer is full", at most one "PRIME import refused" info line, display/game unchanged.
+If a panfrost timeout recurs, send the FULL two lines ("gpu sched timeout ..." + "timeout state:
+...") and the saved /tmp/panfrost-coredump-*.bin; reading guide in gpu-bringup.md section 8.
+Fallback: image 12.
+
+Queue note (fix13 agent, 2026-12-02; for image 13): touch split read + ADDA_DL_GAIN hold.
+Branch `rp4pro-fix13` (worktree /Volumes/rp4build/wt-fix13) on rp4pro-boot 67ebb1be5 (image 12), 3 commits,
+fast-forward from 67ebb1be5 (cherry-pick in order or `git merge --ff-only rp4pro-fix13`):
+- 094bd82eb Input: hynitron_cstxxx - read registers without a repeated START (kernel/touch/0006). Driver
+  only: register pointer write and data read as two transfers under one bus lock, as stock hyn_ts
+  (research/touch.md section 10). Keep touch =m.
+- b519e3d33 ASoC: mediatek: mt8192: keep the ADDA_DL_GAIN value across streams (kernel/audio/0005):
+  gain stored in afe_priv, hw_params uses it; optional DT `mediatek,adda-dl-gain` (+ binding yaml).
+- 25858884f arm64: dts: mt6893: rp4pro: ADDA DL gain default 8000 (kernel/audio/0006): rp4pro-audio.dtsi.
+Build as build12.sh (same config rp4pro_defconfig + rp4pro_drm_gpu_audio.config, same tree
+drm-gpu-audio); full modules again (release hash changes; snd-soc-mt8192-afe and hynitron_cstxxx .ko
+change); bump the marker to firstboot13. Check build: /Volumes/rp4build/out-fix13/build.sh (O=out-fix13/obj,
+no initramfs/pack), result: Image + modules + drm-gpu-audio dtb exit 0, W=1 on hynitron_cstxxx.o and mt8192-dai-adda.o clean, embedded tree has mediatek,adda-dl-gain = <0x1f40>.
+Check the embedded tree: `dtc -I dtb -O dts .../rp4pro-drm-gpu-audio-board.dtb | grep adda-dl-gain`
+= <0x1f40>.
+Before flashing 13, the main session can run the touch diagnostic in research/touch.md section 10 on image
+12 (no register writes; one pointer write + separate read shows whether the split read is the fix).
+What to look for on 13: `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" + input
+"Hynitron cst3xx Touchscreen" (then touch.md section 5 steps 3-6). Audio: `amixer -c rp4pro cget
+name=ADDA_DL_GAIN` = 8000 at boot and still 8000 after a stream; set 4000, play again, still 4000.
+Rootfs: v6 overlay (pending build) sets 8000 too and steps it with the volume keys (handoff-rootfs.md).

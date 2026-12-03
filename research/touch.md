@@ -237,3 +237,54 @@ Expected with an image containing 0005 (touch =m): boot log vtp enabled 2.8 V, n
 disable on probe failure; `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" and
 "Hynitron cst3xx Touchscreen"; then section 5 steps 3-6. If it still fails with -6: run the
 diagnostic above (AFTER scan is now valid, vtp stays on) and report it.
+
+## 10. Run 12: chip ACKs a plain read, NACKs the combined read - fix 0006
+
+Run 12 (image 12, vtp always-on + i2c0/EINT pins, 0005 in): `modprobe hynitron_cstxxx` -> "firmware
+info failed (-6), checking bootloader" -> "unable to enter bootloader mode (last err -6, val 0x00)".
+Afterwards `i2cdetect -y -r 0` shows 0x1a (plain read ACKed), but `i2ctransfer -y 0 w2@0x1a 0xd0 0x00 r7`
+(one transfer: write + repeated START + read) NACKs (-6).
+
+| ID | Tag | Finding | Source |
+|----|-----|---------|--------|
+| S1 | OBS | Stock register read helper (0xb70220): i2c_transfer_buffer_flags(client, buf, 2, 0) = pointer write with STOP, retried once; then i2c_transfer_buffer_flags(client, buf, len, I2C_M_RD) = separate read, retried once. Never a combined write + repeated-START read | Image 0xb70220-0xb702a0; 0xb821e4 = i2c_transfer_buffer_flags (builds one msg: addr, flags = client TEN bit \| rw, len, buf) |
+| S2 | OBS | Same helper for the check code (0xD1FC), the ID/version regs and the touch frame read (0xD000 x7). Writes (D1 01, D0 00 AB) go through 0xb701d0 = one write msg, retried once | Image 0xb734cc, 0xb6e1e0, 0xb73438 |
+| S3 | OBS | Stock timing = mainline: regulator get/enable 6.68 s; gpio_configure 6.782-6.804 s (reset low 20 ms); firmware_info starts 6.864 s (60 ms after release); D1 01, 10 ms, read 0xD1FC at 6.880 s. No wake/INT-pin sequence, no dummy write, no extra mode command before the first access | dmesg.txt:5458-5538, R2 |
+| S4 | OBS | Stock i2c0 400 kHz (clock-frequency 0x61a80), same as ours | live.dts:9334 |
+| S5 | OBS | Mainline cst3xx_i2c_read_register: ONE i2c_transfer with 2 msgs -> i2c-mt65xx WRRD (repeated START) | driver |
+| S6 | DER | Every failing access in runs 10/12 was or included a combined read (fw-info read 0xD1FC, bootloader read 0xA002, the manual w2+r7); the only ACKed access was a plain read. The chip (or this bus) does not take the repeated START the way the mainline driver issues it; stock never issues one | S1, S5, run 12 |
+| S7 | UNK | Whether the plain writes (D1 01, A0 01 AA) were ACKed in run 12 (the log line "Error reading N bytes from 0x...." before "firmware info failed" would say so; not in the report). The diagnostic below answers it | - |
+
+The "~2 s after vtp" idea does not hold: in image 12 vtp is on from 0.88 s and the chip is reset just
+like stock (S3). Clock (S4), INT wake and an "enter normal mode" write before the first read (S3) are
+not used by stock either.
+
+Fix (rp4pro-fix13 094bd82eb, kernel/touch/0006, driver only): cst3xx_i2c_read_register sends the
+pointer as its own write transfer and then reads in a separate transfer (two tries each, as stock),
+under i2c_lock_bus so nothing else moves the pointer between them. The error line now says which half
+failed ("register pointer" or "data"). No DT change.
+Build: rp4pro_defconfig + rp4pro_drm_gpu_audio.config, Image + modules + drm-gpu-audio dtb, exit 0;
+W=1 on hynitron_cstxxx.o clean (log /Volumes/rp4build/out-fix13/).
+
+### Diagnostic for the main session (image 12, no new image; no register is written)
+
+After the failed modprobe (driver unbound, no -f needed). The pointer write only selects which register the
+next read returns (the frame head 0xD000); it changes no chip state. No ack (D0 00 AB) is sent.
+
+    dmesg | grep -iE 'hynitron|cst3|Error reading'      # was it the pointer write or the read?
+    i2ctransfer -y 0 r7@0x1a                    # A: plain read (expect ACK, 7 bytes)
+    i2ctransfer -y 0 w2@0x1a 0xd0 0x00          # B: pointer write alone
+    i2ctransfer -y 0 r7@0x1a                    # C: separate read = stock sequence
+    i2ctransfer -y 0 w2@0x1a 0xd0 0x00 r7       # D: combined (repeated START) = old mainline sequence
+
+Read:
+- B ACK, C returns data, D NACK: S6 confirmed; 0006 fixes the probe. C while touching: byte 6 = 0xab and
+  byte 5 = touch count (an untouched read may be junk or a stale frame).
+- B NACK (A ACK): the chip ACKs reads but NACKs any write, so it is not (only) the repeated START.
+  Report it with the dmesg lines; 0006 still matches stock and is worth having, but the probe would then
+  fail at the D1 01 write and the next step is chip state after reset (no fix guessed here).
+- Everything NACKs: the chip went back to reset/sleep; rerun after `modprobe -r hynitron_cstxxx; modprobe
+  hynitron_cstxxx` and report the dmesg.
+
+Expected with image 13 (0006, touch =m): `modprobe hynitron_cstxxx` -> "cst3xx firmware version
+0x01000003", input "Hynitron cst3xx Touchscreen", no "checking bootloader"; then section 5 steps 3-6.

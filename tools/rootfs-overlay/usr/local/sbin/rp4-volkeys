@@ -1,9 +1,15 @@
 #!/usr/bin/python3 -I
-"""rp4-volkeys: Vol+/Vol- keys step ALSA 'Headset Volume' on card rp4pro.
+"""rp4-volkeys: Vol+/Vol- keys step the speaker/jack volume on card rp4pro.
 
-The speakers sit on the MT6359 headphone buffer (FINDINGS M21), so 'Headset Volume' is the
-master gain. Inverted scale: index 0 = loudest (+8 dB), 18 = quietest. Vol+ lowers the index
-by 1, Vol- raises it; clamped to 4..18 (4 = stock music maximum). Key repeat steps too.
+The speakers sit on the MT6359 headphone buffer (FINDINGS M21). Two gain stages form one
+ladder, quietest first:
+  1. 'Headset Volume' at 18 (quietest HP PGA step, -10 dB) while 'ADDA_DL_GAIN' (AFE digital
+     gain, linear 0..65535) steps 1000 .. 63311 in ~3 dB steps (x sqrt 2);
+  2. 'ADDA_DL_GAIN' at 63311 (driver default, -0.3 dB) while 'Headset Volume' steps
+     17 .. 4 (1 dB per index; inverted scale, 0 = loudest +8 dB; 4 = stock music maximum).
+Boot default (rp4-audio-defaults): Headset 18, DL 8000 (~-18 dB). Vol+ = one rung louder,
+Vol- = one rung quieter; key repeat steps too. ADDA_DL_GAIN only holds across streams on
+kernel image 13+ (older kernels reset it to 63311 when a stream starts).
 Listens on every input device with KEY_VOLUMEUP/DOWN (mtk-kpd, gpio-keys); no grab.
 """
 import re, select, subprocess, sys, time
@@ -11,8 +17,14 @@ import evdev
 from evdev import ecodes as e
 
 CARD = "rp4pro"
-CTL = "name=Headset Volume"
-LOUDEST, QUIETEST = 4, 18
+HS_CTL = "name=Headset Volume"
+DL_CTL = "name=ADDA_DL_GAIN"
+HS_LOUDEST, HS_QUIETEST = 4, 18
+DL_MAX = 63311
+DL_STEPS = [1000, 1414, 2000, 2828, 4000, 5657, 8000, 11314, 16000, 22627, 32000, 45255, DL_MAX]
+# rung -> (headset index, dl gain)
+LADDER = [(HS_QUIETEST, g) for g in DL_STEPS] + \
+         [(i, DL_MAX) for i in range(HS_QUIETEST - 1, HS_LOUDEST - 1, -1)]
 
 
 def log(msg):
@@ -32,26 +44,49 @@ def find_devs():
     return out
 
 
-def get_vol():
-    r = subprocess.run(["amixer", "-c", CARD, "cget", CTL], capture_output=True, text=True)
+def cget(ctl):
+    r = subprocess.run(["amixer", "-c", CARD, "cget", ctl], capture_output=True, text=True)
     m = re.search(r": values=(\d+)", r.stdout)
     return int(m.group(1)) if m else None
 
 
-def set_vol(v):
-    r = subprocess.run(["amixer", "-q", "-c", CARD, "cset", CTL, "%d,%d" % (v, v)],
+def cset(ctl, val):
+    r = subprocess.run(["amixer", "-q", "-c", CARD, "cset", ctl, val],
                        capture_output=True, text=True)
     return r.returncode == 0
 
 
+def rung_of(hs, dl):
+    """Nearest rung for the current mixer state (values set by hand map onto the ladder)."""
+    if hs < HS_QUIETEST:
+        return LADDER.index((max(hs, HS_LOUDEST), DL_MAX))
+    if dl is None:
+        dl = DL_MAX
+    # largest DL step not above the current gain (below the first step = rung 0)
+    r = 0
+    for i, g in enumerate(DL_STEPS):
+        if g <= dl:
+            r = i
+    return r
+
+
 def step(delta):
-    cur = get_vol()
-    if cur is None:
-        log("no '%s' on card %s" % (CTL, CARD))
+    hs = cget(HS_CTL)
+    if hs is None:
+        log("no '%s' on card %s" % (HS_CTL, CARD))
         return
-    new = min(QUIETEST, max(LOUDEST, cur + delta))
-    if new != cur and set_vol(new):
-        log("Headset Volume %d -> %d" % (cur, new))
+    dl = cget(DL_CTL)
+    cur = rung_of(hs, dl)
+    new = min(len(LADDER) - 1, max(0, cur + delta))
+    nhs, ndl = LADDER[new]
+    ok = True
+    if dl is not None and ndl != dl:
+        ok = cset(DL_CTL, str(ndl)) and ok
+    if nhs != hs:
+        ok = cset(HS_CTL, "%d,%d" % (nhs, nhs)) and ok
+    if (nhs, ndl) != (hs, dl):
+        log("rung %d -> %d: Headset Volume %d -> %d, ADDA_DL_GAIN %s -> %d%s"
+            % (cur, new, hs, nhs, dl, ndl, "" if ok else " (amixer failed)"))
 
 
 def main():
@@ -78,9 +113,9 @@ def main():
                 if ev.type != e.EV_KEY or ev.value == 0:
                     continue
                 if ev.code == e.KEY_VOLUMEUP:
-                    step(-1)
+                    step(+1)  # louder
                 elif ev.code == e.KEY_VOLUMEDOWN:
-                    step(+1)
+                    step(-1)  # quieter
 
 
 if __name__ == "__main__":
