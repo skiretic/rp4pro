@@ -41,3 +41,4 @@ Updated: 2026-12-02 (evening)
 - Panel DRM driver, touch, MT6360 charging, Wi-Fi, fan, perf modes under mainline.
 - VM later: mmdebstrap (Debian rootfs), erofs-utils.
 - LATER (owner): enable USB 3 (mtu3 is U3 IP; DT caps high-speed; needs U3 PHY/tphy u3port + Type-C orientation via fusb304/ptn36241g redriver).
+- FUTURE (owner): ROCKNIX userspace on our kernel: emulate their boot layout (/flash/SYSTEM squashfs + /storage, their init) via our initramfs; try their arm64 RK3588 SYSTEM after GPU works; long-term a proper device port in their build.
