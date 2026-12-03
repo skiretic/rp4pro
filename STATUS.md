@@ -1,50 +1,84 @@
-# STATUS (current state only) - 2026-12-02 late night
+# STATUS (current state only) - 2026-12-02 ~23:00, owner going to sleep
 
 ## Device now
-- boot_a = **boot-rp4pro-9.img** (sha256 1f4a7f73...): mainline 7.3.4-rp4pro (MT6891-Mainline fork,
-  branch rp4pro-boot 26d903274, local only, NEVER push - origin public). Busybox initramfs console,
-  landscape fbcon on simpledrm (LK buffer 0x7e3b0000), USB ACM shell (cu.usbmodem1101), SD ro at /mnt/sd.
-- Works in 9: gamepad (all inputs, positional A=EAST/B=SOUTH, deadzone+auto-recenter params), Vol/Power keys,
-  backlight (pwm), SPMI MT6315 usid7, GPU (panfrost module, Mali-G77 MC9 @350 MHz, 600/750 mV),
-  PWM fan + thermal trips (active 50/60/70, hot 95, crit 110), charger raised 1500 mA at init, `batt`.
-- Broken in 9: touch (hynitron probe "unable to enter bootloader mode"; vtp 1.8->2.8 V) - agent fixing.
-- Debian 13 rootfs (RetroArch, 13 extra cores, mesa-g77 in /opt) netboots into RAM: in initramfs shell
-  `usbnet ecm`, Mac serves `cd /Volumes/rp4build/rootfs && python3 -m http.server 8000 --bind 10.55.0.2`,
-  then `netroot`. Login root/rp4pro on ttyGS0. Current squashfs = v3 (7d11def3...).
+- boot_a = **boot-rp4pro-12.img** (sha256 3d8d6ea9...), rp4pro-boot 67ebb1be5 (local only; kernel tree origin
+  is PUBLIC, NEVER push). Debian **rootfs v5** netbooted into RAM (lost on reboot -> busybox console).
+- Works:
+  - native display mediatek-drm (card1), DSI 750x1334, fbcon landscape;
+  - GPU panfrost (card0) Mali-G77 MC9 with DVFS 350-836 MHz, 11 OPPs, simple_ondemand; switching 553/836 clean;
+  - sway gles2 rotated + RetroArch GL/wayland; PS1 GT 50 fps PAL locked, Mario Kart 64 60, THPS8 PSP ~60;
+  - PS2 ARMSX2 GT4 boots, ~10 fps (no CPU DVFS, defaults);
+  - audio: speakers via MT6359 HP buffer, stereo correct;
+  - gamepad, Vol/Power keys, fan PWM + thermal trips, charger 1500 mA, SD ro, USB ACM + ECM;
+  - /dev/uinput (virtual input for unattended tests).
+- Broken/open:
+  - touch: chip appears in i2cdetect at 0x1a but register reads NACK; reset timing suspected.
+  - CPU DVFS absent: CPUs at LK operating point; MCUPM CSRAM is garbage -> driver must init it.
+  - "swiotlb buffer is full (2 MiB)" from mediatek-drm every ~4 s.
+  - one panfrost "gpu sched timeout js=1" (recovered).
+  - ADDA_DL_GAIN resets to 63311 on stream start; owner wants 8000 (~-18 dB); Headset Volume 18 alone too loud.
+  - GPU DVFS stays at 350 under light load (expected).
+  - power key = screen off + SIGSTOP only (no real suspend).
+  - ECM net sometimes dies mid-session: fallback is acmpush.py (~7 KB/s).
+
+## Boot / netroot recipe
+- Busybox console on ACM (tools/acm/acm2.py "<cmd>" <secs>). Then in order:
+  1. `usbnet ecm`;
+  2. on the Mac, once en9 has 10.55.0.2: `cd /Volumes/rp4build/rootfs/v5 && python3 -m http.server 8000 --bind 10.55.0.2`
+     (never bind 0.0.0.0: the root password is known);
+  3. `netroot`;
+  4. Debian login root/rp4pro (tools/acm/acmlogin.py "<cmd>" <secs>).
+- Kiosk autodetects the display card, gles2 if panfrost is up.
+- RetroArch network commands are on UDP 55355 (GET_STATUS, QUIT...).
+- Screenshot: `XDG_RUNTIME_DIR=/run/rp4-kiosk WAYLAND_DISPLAY=wayland-1 grim -s 0.5 /tmp/shot.png`, then base64 over ACM.
+- Audio by hand on image 11 only: tools/audio-diag.sh hp. v5 does it automatically: rp4-audio.service.
+  Set `amixer -c rp4pro cset name=ADDA_DL_GAIN 8000` after RetroArch starts.
+- Home+Start quits RetroArch; Home toggles the menu.
 
 ## How to drive it (no hands)
-- Fastboot from Linux: `busybox devmem 0x10007024 32 0x40002003; echo 1 > /proc/sys/kernel/sysrq;
-  echo b > /proc/sysrq-trigger` (plain `reboot-bootloader` also works unless shutdown hangs). Then
-  `fastboot flash boot_a <img>; fastboot reboot`. Mac may need a moment/replug to see ACM.
-- Helpers in tools/acm/ (copied from scratchpad): acm2.py (busybox shell cmd), acmlogin.py (Debian login+cmd),
-  acmpush.py <src> <dst> (base64 file push, verifies sha256).
-- Recovery: BROM (owner holds both vol keys) + mtkclient `w boot_a <img>` --preloader
-  ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img (rm dumps/fw167/.state first; re-patch libfuse
-  except in mtkdafs.py:81 / mtk_da_handler.py:19 if mtkclient was refreshed). Long-press power clears
-  the fastboot flag. Fastboot key combo: unreliable for owner.
-- Back to Android: fastboot flash boot_a dumps/fw167/magisk_patched-31100_7CY1b.img (or boot_a.bin).
+- Fastboot from Linux:
+  `sync; echo 1 > /proc/sys/kernel/sysrq; busybox devmem 0x10007024 32 0x40002003; echo b > /proc/sysrq-trigger`.
+  In Debian there is no busybox: use the python mmap of /dev/mem at 0x10007000 +0x24 (see LOG).
+  Then `fastboot flash boot_a <img>; fastboot reboot`.
+- Helpers in tools/acm/: acm2.py, acmlogin.py (waits out agetty's terminal probe), acmpush.py <src> <dst>.
+- Recovery:
+  - BROM: owner holds both vol keys while plugging in, then mtkclient `w boot_a <img>` with
+    --preloader ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img (rm dumps/fw167/.state first).
+  - Long press of power clears the fastboot flag.
+  - Back to Android: flash dumps/fw167/magisk_patched-31100_7CY1b.img.
 
-## In flight
-- Integrator (agent) building **boot-rp4pro-10.img** = 9 + display stage B fixes (kernel/display 0005-0007:
-  aliases, DSI probe order, simpledrm handover). Test: /dev/dri cards, connector, fb0, then GPU onscreen.
-- Touch fix agent (research/touch.md).
+## In flight (agents, started ~23:00)
+- Display swiotlb + GPU sched timeout fix -> kernel/display, kernel/gpu (image 13).
+- Touch reset/wake timing + ADDA_DL_GAIN hold (kernel) + rootfs volkeys/gain defaults (v6 pending).
+- CPU DVFS stage C: driver does full MCUPM init + safety -> image 13b. Test ONLY with the owner present
+  (hang risk).
+- Next integrator: image 13 = 12 + display/gpu/touch/audio fixes. Then rootfs v6.
 
-## Ready, not yet tested (patches + docs)
-- UFS read-only with write guards (kernel/ufs, research/ufs-bringup.md).
-- Wi-Fi/BT vendor stack with newer soc3_0 layout (kernel/wifi, research/wifi-bt.md).
-- Audio: mt8192-AFE path, MT6359 codec, 2x AW87390 amps, accdet fix (kernel/audio, research/audio.md);
-  amp acf blob in /Volumes/rp4build/audio-vendor (keep out of git).
-- CPU DVFS via MCUPM (kernel/cpufreq 0003/0004, log-only unless mediatek_cpufreq_mcupm.mode=1).
+## Overnight plan (owner approved 2026-12-02)
+- MUTED: owner sleeps near the device. Keep Speakers Switch off and ADDA_DL_GAIN 0 for every run, and re-apply
+  after any reboot/kiosk restart (rp4-audio turns the speakers on). Backlight 0 is fine: grim still captures.
+- Unattended on image 12/13:
+  - GPU soak: glmark2 per OPP, 30 min at 836, temps/fan/errors.
+  - Game runs via CLI + uinput + grim: N64 upscaled, PSP 2x; fps and screenshots.
+  - UFS read-only test (write guards).
+  - Wi-Fi scan only (no connect).
+- Flash image 13 unattended OK. Image 13b (CPU DVFS) waits for the owner.
 
-## Next after 10
-- GPU onscreen via mediatek-drm (sway gles2, RetroArch GL rotated), GPU DVFS 350->886 MHz,
-  GLES cores (mupen64plus-next, flycast, ppsspp), Mesa default in rootfs, gamepad->keyboard mapper.
-- Permanent rootfs on userdata (ext4 sparse via fastboot) after UFS stage 1. SD partition also OK.
-- ROCKNIX target: their fan/cooling-profile control must work on our pwmfan hwmon (verify their script + sysfs paths). ROCKNIX discord following progress.
-- PS2 GOAL (big): owner ran GT4 upscaled 60 fps on stock Android (Mali blob Vulkan/GLES). Linux path: ARMSX2 (Linux ARM64 since 2026-07, libretro core exists); needs renderer check; Vulkan via PanVK-v9 work or Mali blob via libhybris.
-- OC: PARKED by owner 2026-12-02 - first validate stock 886 MHz stability + thermals. Later: GPU first (kernel owns PLL + MT6315 vbuck; step above 886 MHz w/ glmark2 + temps), CPU unlikely (stock High mode already runs prime 3.0 GHz = table top, P1). Retroid High mode already pins GPU 886 = table top, so >886 is new ground.
-- LATER: USB 3, real suspend, ROCKNIX userspace on our kernel, Halium alt path, PanVK v9 (no Vulkan now).
+## Ready, not yet tested
+- UFS read-only (kernel/ufs, research/ufs-bringup.md).
+- Wi-Fi/BT (kernel/wifi, research/wifi-bt.md).
+
+## Later
+- Permanent rootfs on userdata or an SD partition (after UFS).
+- Real suspend.
+- Panel refresh for PAL 50 Hz.
+- ARMSX2 steering mapping + speed settings.
+- ROCKNIX userspace on our kernel. Their fan control must work on our pwmfan hwmon.
+- USB 3.
+- Owner priority: all functions at stock first, then push. OC PARKED: GPU table top is 836 for this MT6891
+  segment; CPU High mode is already 3.0 GHz. PS2 GOAL later (Vulkan via PanVK v9 or Mali blob + libhybris).
+- ROCKNIX discord is following progress.
 
 ## Handoffs
-- research/handoff-integrator.md (build/pack/check recipe, queue), research/handoff-rootfs.md.
-- Agent policy: hand off at ~180k tokens; fresh agents start from handoff docs.
+- research/handoff-integrator.md (build recipe, variants, queue), research/handoff-rootfs.md.
+- Agents hand off at ~180k tokens.
