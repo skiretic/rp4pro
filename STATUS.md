@@ -22,6 +22,10 @@
   on workspace 9), acmklog.py live kernel log over `usbnet ecmlog`.
 
 ## Open
+- Boot logo artifact (owner, 2026-12-03): colored lines on part of the panel while the Retroid logo is up, before the
+  kernel starts; never seen on Android. Likely LK logo framebuffer memory not reserved in our DT, so Linux writes
+  there and DRAM residue shows at the next power-on. Fix: copy stock DT framebuffer/logo reserved-memory node.
+  Owner will report exact timing on next reboot.
 - Gamepad: left stick X is reversed at the driver (timeline capture: left = +1323, right = -1184, up = -1276 OK).
   Live workaround on the device only (RetroArch autoconfig l_x +0/-0 swapped; owner confirmed MK64 steering good).
   Proper fix: driver invert_x (default on) in the next image; do NOT also swap the autoconfig. Right stick unchecked.
