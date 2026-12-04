@@ -197,3 +197,9 @@ on MT6891-Mainline.
 - The failure leaves state that survives warm resets and a full unplugged power cycle; only a stock Android boot
   clears it. Keep boot images well under 27.3 MB until the limit is understood; move optional payloads (UFS stage)
   out of the embedded initramfs.
+- Mechanism (agent, from the LK log in expdb-backup-20261203.bin, research/captures/run21-lk-panic.txt): LK itself
+  panics, the kernel never runs: "load boot image takes 5031 ms" then ASSERT boot_info.c:617 g_boot_info.hdr_loaded.
+  Limit: kernel_size + ramdisk_size <= 0x1A00000 (26 MiB); loopers were 639-1011 bytes over. Safe rule <= 25 MiB.
+  The packed ramdisk duplicated the 5.2 MB cpio already embedded in the kernel; fix = pack a 512-byte tiny ramdisk
+  (LK asserts ramdisk_size != 0), sum ~21 MB. Persistence: after a panic LK logs "RAM_CONSOLE detect abnormal boot
+  exp_type:0x6" and then fails the header load for any size; only a kernel with MTK ram_console/aee (stock) clears it.
