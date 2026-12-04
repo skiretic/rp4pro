@@ -1,5 +1,5 @@
 #!/bin/sh
-# rp4-cpufreq-test - CPU DVFS test helper for image 21v (busybox sh on the handheld).
+# rp4-cpufreq-test - CPU DVFS test helper for images 21v, 23 (busybox sh on the handheld).
 # Push:  python3 tools/acm/acmpush.py tools/acm/rp4-cpufreq-test /tmp/cft
 # Run:   python3 tools/acm/acm2.py 'sh /tmp/cft <command>' <seconds>
 # Writes only cpufreq sysfs files (scaling_governor, scaling_setspeed); it also kills its own load;
@@ -9,17 +9,23 @@
 #   set POLICY KHZ      userspace governor only: one request, then the read-back (POLICY = 0, 4 or 7)
 #   bench CPU           time "dd 300 MiB | sha256sum" pinned to CPU, with the frequency around it
 #   down                all policies to userspace at their minimum frequency (the safe state)
-#   guard               start the temperature guard (LIMIT mC, default 80000): down + kill load
+#   guard               start the temperature guard (LIMIT mC, default 80000): down + kill load;
+#                       a trip is logged (zone, mC) to kmsg and /tmp/cft.guard.trip
 #   unguard             stop it
 #   sched               all policies to schedutil
-#   load N SECONDS      N busy threads for SECONDS, frequencies and temperature every 5 s
-#   save                dmesg, state, fwlog, csram into /tmp/21v-*.txt
+#   load N SECONDS [CPUS]  N busy threads (pinned to CPUS, e.g. 0-3, when given) for SECONDS;
+#                       governors, asked/hw kHz and the hottest zone every second for 5 s, then every 5 s;
+#                       stops and says so when the guard trips; N=0 watches an idle system
+#   save                dmesg, state, fwlog, csram into /tmp/<TAG>-*.txt (TAG = the firstboot marker)
 P=${CFT_CPUFREQ:-/sys/devices/system/cpu/cpufreq}
 D=${CFT_DEBUG:-/sys/kernel/debug/mtk-mcupm-cpufreq}
 TZD=${CFT_THERMAL:-/sys/class/thermal}
 TR=${CFT_TRACE:-/sys/module/mediatek_cpufreq_mcupm/parameters/trace}
 LIMIT=${LIMIT:-80000}
 PIDF=/tmp/cft.guard.pid
+TRIPF=/tmp/cft.guard.trip
+TAG=${TAG:-$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^rp4pro=firstboot//p')}
+TAG=${TAG:-cft}
 
 maxtemp() {
 	m=0
@@ -29,6 +35,21 @@ maxtemp() {
 		[ "$t" -gt "$m" ] && [ "$t" -lt 150000 ] && m=$t
 	done
 	echo $m
+}
+
+# hottest zone as "<type> <mC>"
+hotzone() {
+	m=0; n=none
+	for z in $TZD/thermal_zone*; do
+		t=$(cat $z/temp 2>/dev/null) || continue
+		case "$t" in ''|*[!0-9]*) continue ;; esac
+		[ "$t" -gt "$m" ] && [ "$t" -lt 150000 ] && { m=$t; n=$(cat $z/type 2>/dev/null); }
+	done
+	echo "$n $m"
+}
+
+govs() {
+	for p in $P/policy*; do printf '%s ' "$(cat $p/scaling_governor)"; done
 }
 
 temps() {
@@ -104,15 +125,17 @@ guard)
 	[ -f $PIDF ] && kill "$(cat $PIDF)" 2>/dev/null
 	(
 		while :; do
-			t=$(maxtemp)
-			if [ "$t" -gt "$LIMIT" ]; then
-				echo "cft guard: $t mC > $LIMIT, all policies to minimum" > /dev/kmsg
+			set -- $(hotzone)
+			if [ "$2" -gt "$LIMIT" ]; then
+				echo "cft guard: $1 $2 mC > $LIMIT, all policies to userspace at minimum, load killed" > /dev/kmsg
+				echo "$(cut -d' ' -f1 /proc/uptime) s: $1 $2 mC > $LIMIT; governors were: $(govs)" >> $TRIPF
 				down > /dev/null 2>&1
 			fi
 			sleep 1
 		done
 	) > /dev/null 2>&1 &
 	echo $! > $PIDF
+	rm -f $TRIPF
 	echo "guard running (pid $(cat $PIDF), limit $LIMIT mC, now $(maxtemp) mC)"
 	;;
 unguard)
@@ -130,27 +153,45 @@ sched)
 	cat $D/state | grep -v '^notify'
 	;;
 load)
-	n=${2:-8}; secs=${3:-30}
+	# Run 21v: the guard (80 C) tripped 0.75 s into an 8-thread schedutil load (cpu-big zone 82 C), switched
+	# every policy to userspace at the minimum and killed the threads; this loop kept printing for 30 s
+	# without saying so.  Now every sample shows the governors and the loop stops on a guard trip.
+	n=${2:-8}; secs=${3:-30}; cpus=$4
 	hot && { echo "not starting a load"; exit 1; }
+	[ -f $PIDF ] && kill -0 "$(cat $PIDF)" 2>/dev/null && g="guard on (limit $LIMIT)" || g="guard OFF"
+	t0=0; [ -f $TRIPF ] && t0=$(wc -l < $TRIPF)
+	echo "load: $n threads${cpus:+ on cpus $cpus} for $secs s; $g; governors $(govs); hottest $(hotzone) mC"
+	grep '^[A-Z]*:.*calls' $D/state | sed 's/^\([A-Z]*\):.*\(calls.*\)/  before \1: \2/'
 	i=0
-	while [ $i -lt $n ]; do sha256sum /dev/zero > /dev/null 2>&1 & i=$((i + 1)); done
+	while [ $i -lt $n ]; do
+		if [ -n "$cpus" ]; then taskset -c $cpus sha256sum /dev/zero > /dev/null 2>&1 &
+		else sha256sum /dev/zero > /dev/null 2>&1 & fi
+		i=$((i + 1))
+	done
 	el=0
 	while [ $el -lt $secs ]; do
-		sleep 5; el=$((el + 5))
-		echo "t+$el s: $(for p in $P/policy*; do printf '%s ' "$(cat $p/scaling_cur_freq)/$(cat $p/cpuinfo_cur_freq 2>/dev/null)"; done) kHz (asked/hw), max temp $(maxtemp) mC"
-		if hot; then down > /dev/null 2>&1; echo "load stopped, all policies to minimum"; break; fi
+		if [ $el -lt 5 ]; then sleep 1; el=$((el + 1)); else sleep 5; el=$((el + 5)); fi
+		echo "t+$el s: $(for p in $P/policy*; do printf '%s ' "$(cat $p/scaling_cur_freq)/$(cat $p/cpuinfo_cur_freq 2>/dev/null)"; done)kHz (asked/hw), gov $(govs)threads $(pidof sha256sum | wc -w), hottest $(hotzone) mC"
+		if [ -f $TRIPF ] && [ "$(wc -l < $TRIPF)" -gt "$t0" ]; then
+			echo "GUARD TRIPPED: $(tail -n 1 $TRIPF)"
+			echo "the guard set every policy to userspace at the minimum and killed the load; the samples after this are not schedutil"
+			break
+		fi
+		if hot; then down > /dev/null 2>&1; echo "load stopped, all policies to userspace at minimum"; break; fi
 	done
 	killall sha256sum 2>/dev/null
+	grep '^[A-Z]*:.*calls' $D/state | sed 's/^\([A-Z]*\):.*\(calls.*\)/  after \1: \2/'
 	policies
 	;;
 save)
-	dmesg > /tmp/21v-dmesg.txt
-	cat $D/state > /tmp/21v-state.txt
-	cat $D/fwlog > /tmp/21v-fwlog.txt
-	cat $D/csram > /tmp/21v-csram.txt
-	policies > /tmp/21v-policies.txt
-	temps > /tmp/21v-temps.txt
-	ls -l /tmp/21v-*.txt
+	dmesg > /tmp/$TAG-dmesg.txt
+	cat $D/state > /tmp/$TAG-state.txt
+	cat $D/fwlog > /tmp/$TAG-fwlog.txt
+	cat $D/csram > /tmp/$TAG-csram.txt
+	policies > /tmp/$TAG-policies.txt
+	temps > /tmp/$TAG-temps.txt
+	[ -f $TRIPF ] && cp $TRIPF /tmp/$TAG-guard-trips.txt
+	ls -l /tmp/$TAG-*.txt
 	;;
 *)
 	sed -n '2,19p' "$0"

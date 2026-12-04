@@ -541,3 +541,84 @@ ABOVE THE VENDOR MAXIMUM" -> `sh /tmp/cft down`, then `sh /tmp/cft save`, pull t
 11. `python3 tools/acm/acm2.py 'sh /tmp/cft unguard; sh /tmp/cft save' 8`; pull /tmp/21v-*.txt to
     research/captures/run21v/ (cat over acm2 or the ECM link). More trace lines: `echo 240 >
     /sys/module/mediatek_cpufreq_mcupm/parameters/trace`.
+
+## 8. Run 21v analysis: schedutil works; the load test was cut by the helper's guard (2026-12-03 night, no device commands)
+
+Inputs: research/captures/run21v/ (dmesg, state, fwlog, csram, policies, temps), tools/acm/rp4-cpufreq-test as run.
+Question: after `cft sched` policy0 had moved (1.35 GHz, trans 32, fast calls 170), but `cft load 8 30` printed
+asked/hw at the minimum for all policies for 30 s and the governor read userspace afterwards.
+
+### Timeline from 21v-dmesg.txt (trace monitor = one line per cluster whose req/cur index changed, every 250 ms)
+- 79.7-416.9 s: the userspace steps (target_index; "calls fast 0 target N"), all followed (P11). Last: B -> 659 MHz.
+- No monitor line between 416.9 and 432.33 s: no index changed in that window, so `sched` ran shortly before the load.
+- 432.33 s: LL asked 2000000 idx 0, csram req 0 cur 0, calls fast 170 target 5; L asked 2600000 req 0 cur 1
+  (the firmware one 1 ms tick behind), fast 12 target 6; B asked 2600000 req 0 cur 0, fast 9 target 5. The
+  target counts equal those of the last userspace steps: these requests came through ->fast_switch(), i.e.
+  schedutil, and the firmware followed them (vproc 1000-1050 mV).
+- 432.59 / 432.88 s: L asked 2507000 then 2200000, B 2529000 then 2292000, through fast calls (L fast 13 -> 17, B
+  10 -> 14). LL stays at 2000000. This is the cpu-big alert trip (82 C, mt6893.dtsi, maps cpu4 + cpu7 in
+  mt6893-retroid-rp4pro-cpufreq.dtsi, step_wise, polling-delay-passive 100 ms) lowering policy->max one or two
+  OPPs per step; schedutil clamps to it. The little zones (cpu0-3) trip only at 90 C, hence LL unchanged.
+- 433.07 s: "cft guard: 82167 mC > 80000, all policies to minimum". The guard's down(): `echo userspace >
+  scaling_governor`, setspeed = cpuinfo_min_freq, `killall sha256sum`. 433.10-433.15 s: three "target policyN"
+  lines (target_index, the userspace governor) to 500000 / 437000 / 659000.
+- The load loop then sampled every 5 s: governor userspace, minimum, threads gone. Its `hot` check saw < 80 C
+  again, so it printed nothing about the trip; the guard wrote only to kmsg (its stdout went to /dev/null).
+
+### Verdict
+(a)+(c): not the driver. Schedutil asked for the top OPP of every cluster under load, through the fast-switch path
+fixed in a20b8aad7, the firmware followed within its 1 ms poll, and the thermal clamp worked through the same path
+(downward requests followed too). The run ended after about a second because the helper's guard (80 C) is below
+the kernel's own 82 C passive trip, and an 8-thread load at 1.0-1.05 V heats a cpu-big zone past 82 C that fast
+(P13). The guard then switched every policy to userspace and killed the load silently.
+Driver items checked and found fine: fast_switch returns the table frequency (policy->cur follows; stats counted
+trans 176/26/22); index < 0 returns 0 (no change); rate limit = transition_latency 1 ms * 1.5 = 1.5 ms (>= the
+firmware's 1 ms poll); dvfs_possible_from_any_cpu unset (only CPUs of the policy update it: correct, slightly
+less responsive to remote wakeups; not needed); util estimation is the scheduler's. No driver change.
+Not yet seen on hardware: schedutil dropping back at idle after a load (the guard took over first), sustained
+schedutil under the thermal trips.
+
+### Helper fix (tools/acm/rp4-cpufreq-test)
+- guard: logs the zone and temperature ("cft guard: <zone> <mC> mC > LIMIT ...") to kmsg and appends it, with
+  the governors it found, to /tmp/cft.guard.trip (cleared when the guard starts).
+- load N SECONDS [CPUS]: optional CPU list (taskset), samples every second for the first 5 s and every 5 s after,
+  each line with the governors, the thread count and the hottest zone; stops with "GUARD TRIPPED: ..." when the
+  guard fired; prints the fast/target call counts before and after. `load 0 S` watches an idle system.
+- save: /tmp/<marker>-*.txt (TAG from rp4pro=firstbootXX), plus the trip log.
+- Tested under the handheld's busybox in the VM with a fake sysfs/thermal tree (a trip at 82167 mC was detected,
+  reported, the loop stopped, the governors were userspace).
+
+### Decision for image 23
+Schedutil stays the default (CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL, no cmdline override), mode=1, trace 0.
+Protection without the helper: the cpu-big passive trips 82/90/96 C (L + B), little 90 C (LL), "critical" 110 C
+orderly poweroff (mt6893-retroid-rp4pro-thermal.dtsi), fan trips 50/60/70 C. Run 21v showed the 82 C trip act.
+Fallback at runtime (no reflash): `sh /tmp/cft down` (all policies userspace at minimum) or
+`for p in /sys/devices/system/cpu/cpufreq/policy*; do echo userspace > $p/scaling_governor; done`.
+
+### Device test plan for 23 (owner present; fallback 22 8e7f44b2 or 21v 8fb27c23)
+Commands run on the Mac from the repo root; N after an acm2 command = seconds to wait. Stop rule as s7 (helper
+"STOP:", "NOT FOLLOWED", "RAIL n ABOVE THE VENDOR MAXIMUM", any zone above the guard limit -> `sh /tmp/cft down`,
+`sh /tmp/cft save`, report).
+0. Flash: handheld off (as left), `mtk w boot_a /Volumes/rp4build/out-rp4pro/boot-rp4pro-23.img --preloader
+   ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img` (venv /Volumes/rp4build/mtkvenv), owner holds power 10-15 s.
+   Retry once on "unpack requires a buffer of 12 bytes". Wait for the ACM console.
+1. `python3 tools/acm/acmpush.py tools/acm/rp4-cpufreq-test /tmp/cft`, then
+   `python3 tools/acm/acm2.py 'sh /tmp/cft status' 6`: firstboot23, mode=1, no default_governor; "mode 1 cpufreq
+   registered trace 0"; three policies "governor schedutil fast_switch 1"; max temp well under 60 C.
+2. `... 'sh /tmp/cft guard' 4` (80 C).
+3. Idle: `... 'sh /tmp/cft load 0 10' 15`: mostly minimum or near it (the shell itself may lift LL briefly).
+4. Per cluster (proves up AND back down): `... 'sh /tmp/cft load 4 20 0-3' 25` -> policy0 2000000/2000000, the
+   others low; `... 'sh /tmp/cft load 0 10' 15` -> back down. Then `load 1 20 4` (policy4 near 2600000), `load 0
+   10`, `load 1 20 7` (policy7 near 2600000), `load 0 10`. "after" call counts: fast rising, target unchanged.
+5. `... 'sh /tmp/cft bench 0' 40`: about 5.8 s without any setspeed (21v: 5.76 s pinned at 2 GHz).
+6. All cores: `... 'sh /tmp/cft load 8 30' 40`: expect "GUARD TRIPPED: cpu-big... 8xxxx mC" within a few seconds
+   (as 21v; now reported). Optional, owner's call: let the kernel trips govern instead:
+   `... 'sh /tmp/cft unguard; LIMIT=95000 sh /tmp/cft guard' 4`, `... 'sh /tmp/cft load 8 60' 70`: expect L/B
+   stepping down at 82/90 C, LL at 90 C, fan audible, temperatures leveling below 95 C.
+7. `... 'sh /tmp/cft unguard; sh /tmp/cft save' 8`, pull /tmp/23-*.txt (and 23-guard-trips.txt) to
+   research/captures/run23/.
+8. Modules + rootfs: copy /Volumes/rp4build/out-rp4pro/mods/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz and its
+   .sha256 into /Volumes/rp4build/rootfs/v11/ (served on 10.55.0.2:8000); on the handheld `usbnet ecmlog`, then
+   `rp4-modules` ("sha256 ok", "installed ..."), then `netroot`. In Debian: RetroArch, a game, `ls /sys/class/leds`
+   (no *:indicator entries), `cat /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq` while playing.
+23u: the same with boot-rp4pro-23u.img and rp4pro-mods-7.3.4-rp4pro-ge8d071250667.tar.gz, then research/usb-host-dp.md s6.

@@ -604,6 +604,39 @@ monitor) + 7f519649c (rp4pro_21v.config). Patches kernel/cpufreq/0010-0012.
   are silent with trace=0); do NOT take 7f519649c. Any image that keeps mode=1 without a20b8aad7 runs every cluster
   at its slowest OPP under schedutil.
 
+### Images 23 / 23u: 22 + CPU DVFS (mode=1, schedutil) + no LEDs (2026-12-03 night; built, NOT flashed, nothing pushed)
+Branches (LOCAL ONLY, worktrees /Volumes/rp4build/wt-boot23, wt-boot23u; patches kernel/rp4pro-boot/patches-run23/{23,23u}):
+- rp4pro-boot23 = rp4pro-boot22 (c83f90cee + 464f1785c + 10ac23bdb) + ac90e46c0 (= a20b8aad7, fast-switch lookup fix)
+  + e4362eb8e (= e0c242841, diagnostics; trace 0 = silent) + c6ca6d22b (MT6360 led-controller node removed: the handheld
+  has no indicator LED, the pinhole is the microphone; leds-mt6360 never binds, the sinks stay as the bootloader left
+  them, ISINK1 in hardware charge-indicator mode) + 585117b26 rp4pro_23.config (22 cmdline, firstboot23, mode=1; no
+  governor/trace on the cmdline, schedutil = defconfig default). MCUPM driver source byte-identical to 21v's.
+- rp4pro-boot23u = rp4pro-boot23 + the 22u USB-C picks (4bef31796 3807a2c7c baf7eee09 218010497 77c652485, clean) +
+  e8d071250 rp4pro_23u.config (firstboot23u). tcpci_mt6360 + mt6360_charger =m without modalias (load by hand, charger first).
+Why schedutil: research/cpufreq-fan.md s8 (run 21v: schedutil drove all clusters to the top OPP via fast_switch and
+the 82 C trip stepped L/B down; the "stuck at minimum" load output was the helper's 80 C guard). Runtime fallback:
+`sh /tmp/cft down` or echo userspace into each policy's scaling_governor.
+LED choice: dropped instead of restoring 21's two software LEDs (led@1/@2): nothing is wired, so exposing
+/sys/class/leds/*:indicator only invites userspace to drive unconnected sinks. leds-mt6360/ledtrig modules stay in the
+tarball (inert without the node).
+Build: `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run23.sh 23 23u'` (= build23.sh via snapshot, pack16.sh <V>
+obj-<V> initramfs-tiny.cpio, check23.sh <V>; repo copies kernel/rp4pro-boot/{build,check,run}23.sh). Embedded cpio and
+initramfs scripts = 22's (init.v6 VARIANT=23/23u).
+- 23: /Volumes/rp4build/out-rp4pro/boot-rp4pro-23.img sha256 cd5ae8adc79b0387c88d2e0aeac69341a984e6f777fb2d140751b429be05443a
+  (18092032 B, rel 7.3.4-rp4pro-g585117b2665c); sum 0x110c646 + 0x5a = 17876640 B = 17.048 MiB (8337760 B under 25 MiB).
+  Tarball mods/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz (4059295 B) sha256 b0933d1a5661e2178a22430cc0b1aa3426e6d096f02308d4e405f83f443ad9a0.
+- 23u: /Volumes/rp4build/out-rp4pro/boot-rp4pro-23u.img sha256 c35cad5473d40c85b3ac91b0df7ab5e27d5bc61aee33c7ff9eb594c78ae8b92e
+  (18092032 B, rel 7.3.4-rp4pro-ge8d071250667); sum 0x110c2d4 + 0x5a = 17875758 B = 17.048 MiB (8338642 B under 25 MiB).
+  Tarball mods/rp4pro-mods-7.3.4-rp4pro-ge8d071250667.tar.gz (4065915 B) sha256 399403ad5df3c7e2bdbee6112fea16a22097528af320815b369b333c1deb8d2b.
+Checks (check23.sh = check22.sh adapted, both PASS): header vs fw167 boot_a (only sizes/id differ, dtb IDENTICAL, FLG 0),
+tiny ramdisk, packed kernel = obj Image, sum <= 25 MiB, minimal embedded cpio (16 files) byte-identical scripts, Image
+cmdline firstboot<V> mode=1 + UFS blacklist, no governor/trace override, .config schedutil default + MCUPM =y, driver =
+21v source + diagnostics strings in the Image, 'not settled'; tarball sha/owners/layout/vermagic/depmod -e (+UFS)/Wi-Fi fw
+sums/no aliases; panfrost + built-in params; embedded DT: cpufreq-mcupm node, no mt6360-led / no indicator, 800 mV GPU
+ceilings, ramoops, misc20, UFS okay + ldo_vemc_1 (+ TCPC/charger/OTG on 23u).
+Test: LOG.md 2026-12-03 night image23 entry / the agent report (flash, rp4-modules with the 23 tarball, cft schedutil
+steps). Fallback 22 (8e7f44b2) or 21v (8fb27c23).
+
 ### Images 22 / 22u: option B (minimal embedded initramfs, modules+firmware tarball) (2026-12-03; built, NOT flashed, nothing pushed)
 Branches (LOCAL ONLY, worktrees /Volumes/rp4build/wt-boot22, wt-boot22u; patches kernel/rp4pro-boot/patches-run22/{22,22u}):
 - rp4pro-boot22 = rp4pro-boot21 c83f90cee + 464f1785c rp4pro_22.config (21n cmdline with marker firstboot22: CPU DVFS

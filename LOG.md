@@ -416,3 +416,16 @@ Newest last. Record anything that changes device state.
   firstboot22s, release = 22's so 22's tarball applies) built + check22s PASS: boot-rp4pro-22s.img
   3ff8ba412c84d95d8179c5675a34e2b14af0430767f233e1e757a1dafcde86af (sum 17.34 MiB). VM tests only (exFAT
   images, busybox chroot, hdiutil exFAT dmg). OrbStack VM: exfatprogs + strace installed.
+- 2026-12-03 night image23 agent (no device commands, nothing flashed or pushed): run 21v schedutil analysis:
+  schedutil WORKS (432.33 s: all clusters at the top OPP via fast_switch, firmware followed; the 82 C cpu-big trip then
+  stepped L/B down); the "minimum for 30 s" load output was the helper's 80 C guard (cpu-big 82167 mC at 433.07 s)
+  switching every policy to userspace and killing the load silently. No driver change. Helper fixed (guard logs zone
+  + trip file, load reports trips/governors, per-CPU loads). FINDINGS P11-P13, cpufreq-fan.md s8. Images (branches
+  rp4pro-boot23/23u, wt-boot23/23u, patches-run23, build23.sh/check23.sh/run23.sh, both PASS):
+  boot-rp4pro-23.img cd5ae8adc79b0387c88d2e0aeac69341a984e6f777fb2d140751b429be05443a (sum 17876640 B) = 22 + fast-switch
+  fix + diagnostics (trace 0) + mode=1 + schedutil default + MT6360 led-controller removed (no LED on the handheld);
+  boot-rp4pro-23u.img c35cad5473d40c85b3ac91b0df7ab5e27d5bc61aee33c7ff9eb594c78ae8b92e (sum 17875758 B) = 23 + 22u USB-C
+  host picks. Tarballs out-rp4pro/mods/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz (23),
+  -ge8d071250667.tar.gz (23u) (vendor firmware, not in git). research/audio-mic.md: mic capture plan (AMIC on MT6359
+  AIN0, DCC; missing mic-type DT, capture FE + MTKAIF calibration in the card). Note: a helper mock test ran
+  `killall sha256sum` once inside the VM (~23:20).
