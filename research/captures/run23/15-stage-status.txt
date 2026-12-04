@@ -1,0 +1,21 @@
+stage-card: DRY RUN (nothing is written; add --apply)
+stage-card: target: root@10.55.0.1:/mnt/sd (exfat, /dev/mmcblk0p1; kernel 7.3.4-rp4pro-g585117b2665c)
+stage-card: free on the card: 10600 MiB
+--- /mnt/sd/rp4pro/boot.conf
+# rp4pro SD boot config: read by rp4-sdboot (never sourced), written by tools/sd-install/stage-card.sh
+# keys: ROOTFS TRY PREV PERSIST DELAY VERIFY(first|always|never) TRY_MAX MAX_FAIL PERSIST_DIRS (research/sd-install.md)
+ROOTFS=rootfs-v11.squashfs
+PERSIST=persist.img
+DELAY=15
+VERIFY=first
+--- bootstate.bin (name tries ok verified)
+RP4BS1
+--- /mnt/sd/rp4pro
+total 4668800
+-rwxr-xr-x 1 root root        292 Apr 13 19:47 boot.conf
+-rwxr-xr-x 1 root root       4096 Apr 13 19:43 bootstate.bin
+-rwxr-xr-x 1 root root 4294967296 Apr 13 19:47 persist.img
+-rwxr-xr-x 1 root root  481271808 Apr 13 19:42 rootfs-v11.squashfs
+-rwxr-xr-x 1 root root         86 Apr 13 19:43 rootfs-v11.squashfs.sha256
+-rwxr-xr-x 1 root root    4059295 Apr 13 19:43 rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz
+-rwxr-xr-x 1 root root        112 Apr 13 19:43 rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz.sha256

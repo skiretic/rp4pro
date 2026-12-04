@@ -1,0 +1,25 @@
+stage-card: DRY RUN (nothing is written; add --apply)
+stage-card: target: root@10.55.0.1:/mnt/sd (exfat, /dev/mmcblk0p1; kernel 7.3.4-rp4pro-g585117b2665c)
+stage-card: free on the card: 15160 MiB
+stage-card: needs 4559 MiB
+stage-card: would: remount /mnt/sd read-write for the copy
+stage-card: would: mkdir /mnt/sd/rp4pro
+stage-card: would write /mnt/sd/rp4pro/.nomedia:
+stage-card: sha256 /Volumes/rp4build/rootfs/v11/rootfs.squashfs ...
+stage-card: would: copy /Volumes/rp4build/rootfs/v11/rootfs.squashfs -> root@10.55.0.1:/mnt/sd/rp4pro/rootfs-v11.squashfs
+stage-card: would write /mnt/sd/rp4pro/rootfs-v11.squashfs.sha256:
+    | 405cd1c4265b60132df98ca09aa758a0f5c3a38220348eb94a76759cdb14389e  rootfs-v11.squashfs
+stage-card: sha256 /Volumes/rp4build/out-rp4pro/mods/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz ...
+stage-card: would: copy /Volumes/rp4build/out-rp4pro/mods/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz -> root@10.55.0.1:/mnt/sd/rp4pro/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz
+stage-card: would write /mnt/sd/rp4pro/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz.sha256:
+    | b0933d1a5661e2178a22430cc0b1aa3426e6d096f02308d4e405f83f443ad9a0  rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz
+stage-card: would: copy /var/folders/6h/f7tkxgfx78b8j6gfhbjpy3kc0000gn/T/tmp.28oZVO1Frx -> root@10.55.0.1:/mnt/sd/rp4pro/bootstate.bin
+stage-card: would: create /mnt/sd/rp4pro/persist.img (4096 MiB zeros, then mkfs.ext4 -L STORAGE) on the handheld
+stage-card: would write /mnt/sd/rp4pro/boot.conf:
+    | # rp4pro SD boot config: read by rp4-sdboot (never sourced), written by tools/sd-install/stage-card.sh
+    | # keys: ROOTFS TRY PREV PERSIST DELAY VERIFY(first|always|never) TRY_MAX MAX_FAIL PERSIST_DIRS (research/sd-install.md)
+    | ROOTFS=rootfs-v11.squashfs
+    | PERSIST=persist.img
+    | DELAY=15
+    | VERIFY=first
+stage-card: next: eject the card (diskutil eject), put it in the handheld, flash a v7 boot image (22s) whose kernel release matches rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz
