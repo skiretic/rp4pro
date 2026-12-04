@@ -340,3 +340,11 @@ Newest last. Record anything that changes device state.
   the persistent state, not CPU DVFS. Recovery via stock boot_a + brief Android boot + adb reboot bootloader + 20g:
   ok. Bisect agent started (21a no UFS, 21b no misc20). Local S922X ROCKNIX build stopped (owner); lolbook (M1 Pro)
   native arm64 MT6893 ROCKNIX build running. Repo made public by the owner; project CLAUDE.md updated.
+- 2026-12-03 bis21 agent (no device commands, nothing flashed or pushed): 21n boot-loop bisect. Analysis: the only
+  built-in PMIC write that 21n adds over 20g is the UFS DT regulator part (ldo_vemc_1 min/max -> apply_uV on the
+  TMA-keyed VEMC ELR selector chosen from the unmasked TOP_TRAP; VEMC + VUFS always-on); misc20 is module-only, the
+  rest is software. Local branches rp4pro-bis21a/b/c (wt-bis21a/b/c), build21x.sh + check21x.sh, mode=0:
+  21a = no UFS bdabd86b876750df832b94623c009ed772f8bdae7eca764e5c3535da85d89e65, 21b = no misc20
+  29c0691da583d0a962acfe58b3278f599a85a81e542b761bcf15972f319fcd24, 21c = 21n minus only the VEMC/VUFS regulator DT
+  bc5139b890b45517920a7274916ead6ef5c438e0339d5e7649e1c89a4fd0f78c (out-rp4pro/boot-rp4pro-21{a,b,c}.img). All
+  checks pass. Expected: 21a/21c boot, 21b loops. Details: handoff-integrator.md "Images 21a / 21b / 21c".

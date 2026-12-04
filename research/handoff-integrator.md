@@ -585,6 +585,46 @@ rp4pro=firstboot18; built dtb has rp4pro-ramoops@200000000 (1 MiB, no-map).
 Pair with rootfs v9 (handoff-rootfs.md). Test list: research/test-18-v9.md (A: pstore marker on the new region,
 B: Wi-Fi/BT/country/5 GHz/networkd/touch). Fallback 17 (+v8), 16d, 14.
 
+### Images 21a / 21b / 21c: bisect of the 21n boot loop (2026-12-03; built, NOT flashed, nothing pushed)
+Analysis (21n vs 20g, built-in code + DT only; the loop is before the ~15 s module stage):
+- The ONLY change that makes built-in code write the PMIC at boot is the UFS DT (boot21 99484136a = ufs20 8cda09ba4),
+  REGULATOR_MT6359=y: new node ldo_vemc_1 (MT6359P VEMC = UFS VCC) min 2.5 / max 3.3 V + always-on, and VUFS
+  always-on. min && max set -> of_regulator sets apply_uV -> at registration the core reads VEMC through
+  mt6359p_vemc_get_voltage_sel (selects ELR_0 0x1b4c or ELR_0+2 from the WHOLE TOP_TRAP register 0x50, unmasked;
+  any value other than 0/1 = -EINVAL = the whole mt6359-regulator probe fails). If the selector maps to 0 uV the core
+  "brings" it to 2.5 V: TMA_KEY 0x9CA6 unlock, ELR selector write, relock. always-on writes RG_EN if it reads 0
+  (VEMC and VUFS). PMIC LDO/ELR registers survive SoC warm resets; stock Android's ufshci (vcc-supply = vemc, stock
+  vemc 3.0 V / vufs 1.8 V, device-snapshot/regulators.txt) re-sets VEMC, which fits "booting stock clears it".
+  13u/18u (same DT) were never booted on the RP4 Pro. Missing link: no confirmed path from a changed UFS rail to a
+  20g kernel (UFS host disabled) resetting 2-5 s in; the bisect decides.
+- Ruled out / low: regulator_late_cleanup (regulator_ignore_unused on every cmdline); misc20 (all =m; its DT adds
+  only consumers/children: VIBR consumer, MT6360 led-controller child with LED driver =m, battery-monitor, ACCDET
+  property read by a module); cpufreq e9593511e (read-only check, mode=0); gamepad invert, CHOPIN (software);
+  UFS code (=m, unloaded; 20g had it =y unbound); DRAM ramoops content (image 17 also looped, ramoops 0x48090000);
+  Image size (21n smaller than 19).
+Branches (LOCAL ONLY, all off rp4pro-boot21 c83f90cee, CPU DVFS mode=0, UFS blacklist kept on the cmdline):
+- rp4pro-bis21a (wt-bis21a) 92a798aa7: reverts 016114db4 baa7afe2e 6604e285f 9e2fd4e5a 99484136a 36b8bbd94 (all UFS)
+  + marker firstboot21a. Config defconfig drm_gpu_audio wifi misc 21a: UFS config = 20g's; DT = 20g + misc20 nodes.
+- rp4pro-bis21b (wt-bis21b) f83ab544c: reverts c24744644 a1f4de092 ecea20231 c0714fa47 (misc20) + marker firstboot21b.
+  Config defconfig drm_gpu_audio wifi 21b ufs_mod. DT = 21n minus the misc20 nodes.
+- rp4pro-bis21c (wt-bis21c) 9f735c7e0: 938fa04dd drops ONLY ldo_vemc_1 and VUFS always-on (ufshci okay, vcc-supply
+  deleted) + marker firstboot21c. Config = 21n's apart from the cmdline; DT = 21n minus those 3 properties/nodes.
+Build: kernel/rp4pro-boot/build21x.sh (copy in out-rp4pro; `orb -m debian bash -c '.../build21x.sh 21a'`), pack
+`./pack16.sh 21a obj-21a initramfs-21a.cpio` in the VM, check `out-rp4pro/check21x.sh 21a` (repo copy alongside).
+Marker/DT patches: kernel/rp4pro-boot/patches-bis21/{21a,21b,21c}.
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-21a.img sha256 bdabd86b876750df832b94623c009ed772f8bdae7eca764e5c3535da85d89e65 (rel g92a798aa7149)
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-21b.img sha256 29c0691da583d0a962acfe58b3278f599a85a81e542b761bcf15972f319fcd24 (rel gf83ab544c972)
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-21c.img sha256 bc5139b890b45517920a7274916ead6ef5c438e0339d5e7649e1c89a4fd0f78c (rel g9f735c7e0d9f)
+Checks (all three): build exit 0; cmdline firstboot<V> mode=0 + UFS blacklist in the Image; 'not settled' string;
+embedded cpio = initramfs-<V>.cpio = packed ramdisk; packed kernel = obj Image; header vs fw167 boot_a only
+kernel_size/ramdisk_size/id differ, dtb section IDENTICAL, gzip FLG 0; depmod -e clean (and with UFS for 21b/21c);
+wifi-fw SHA256SUMS ok, 7 Wi-Fi/BT modules without aliases; panfrost/clk/gamepad params; 800 mV rail ceilings;
+ramoops@200000000; misc20 present (21a/21c) or absent (21b, incl. config); UFS host present (21b/21c) or 20g's (21a);
+ldo_vemc_1 only in 21b, VUFS always-on only in 21b.
+Expected if the analysis is right: 21a and 21c boot, 21b loops. The bad state persists, so do the stock-boot
+recovery before EVERY test, and after a looping image recover again before the next one. Order: 21c first (most
+informative; if it boots, the regulator DT is the cause), then 21b to confirm.
+
 ### Images 21 / 21n (queue note 2026-12-03; built, NOT flashed, nothing pushed)
 Branch rp4pro-boot21 (worktree /Volumes/rp4build/wt-boot21, LOCAL ONLY) = rp4pro-boot19 e676afe66 + clean picks, each its
 own commit: gpu20 0017-0021 (fd99f7235 43a68d5b5 d60781e38 fde8a39bb 936c8018f; clk_switch=1 default), 3148fe0d5 gamepad

@@ -1,0 +1,54 @@
+From 938fa04dd3755825c0dfcad4c6e94bf9f5f325b4 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 20:37:53 -0500
+Subject: [PATCH 1/2] arm64: dts: mt6893: rp4pro: 21c bisect: no VEMC/VUFS
+ regulator constraints
+
+Image 21n boot-loops and leaves state that makes every later image loop
+until stock Android boots.  The only UFS change that runs built-in code
+at boot is the regulator DT: ldo_vemc_1 with min/max (apply_uV reads
+VEMC through TOP_TRAP and rewrites the TMA-keyed ELR selector if out of
+range) plus always-on, and VUFS always-on.  Drop both; keep the UFS host
+and PHY enabled (vcc-supply deleted).
+---
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    | 22 +++++++------------
+ 1 file changed, 8 insertions(+), 14 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index a82b849c7..791610972 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -543,22 +543,16 @@ &msdc1 {
+  * off here, the vendor way.  freq-table-hz stays all-zero: the driver never
+  * changes ufs_sel.
+  */
+-&regulators {
+-	mt_pmic_vemc_1_ldo_reg: ldo_vemc_1 {
+-		regulator-name = "vemc";
+-		regulator-min-microvolt = <2500000>;
+-		regulator-max-microvolt = <3300000>;
+-		regulator-always-on;
+-	};
+-};
+-
+-&mt_pmic_vufs_ldo_reg {
+-	regulator-always-on;
+-};
+-
++/*
++ * Image 21c (boot-loop bisect): no ldo_vemc_1 constraints and no VUFS
++ * always-on, so the built-in MT6359 regulator driver registers VEMC/VUFS
++ * exactly as in image 19/20g (no apply_uV read/write of the TMA-keyed VEMC
++ * ELR selector, no enable).  The UFS host and PHY stay enabled; vcc-supply
++ * is dropped (the UFS core then assumes vcc is on).
++ */
+ &ufshci {
+ 	status = "okay";
+-	vcc-supply = <&mt_pmic_vemc_1_ldo_reg>;
++	/delete-property/ vcc-supply;
+ 	mediatek,ufs-disable-ah8;
+ 	/delete-property/ mediatek,auto-hibern8-timer;
+ 	/delete-property/ mediatek,rpm-enable;
+-- 
+2.56.1
+
