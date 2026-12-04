@@ -9,30 +9,29 @@ This is the project's working repo: research notes, patches, build scripts and t
 published as-is while bring-up continues. Kernel sources, built images, root filesystems,
 vendor firmware and flash dumps are kept out of git.
 
-## Status (image 18 + rootfs v9, December 2026)
+## Status (image 21v/22 + rootfs v11, December 2026)
 
 Working:
 - Boot from boot_a via the stock LK (boot image v2), USB serial console and USB networking
-- Display (mediatek-drm, DSI panel), GPU (panfrost on Mali-G77, DVFS 350-836 MHz),
-  sway + RetroArch kiosk
-- Audio (MT6359 codec, stereo speakers)
-- Gamepad, buttons, analog triggers, power and volume keys
-- Touchscreen (Hynitron cst3xx), accurate in the RetroArch menus
-- Wi-Fi (vendor MT6893 connsys driver as modules): scan, WPA2 connect, DHCP, internet;
-  brought up at boot by rp4-wireless
-- Bluetooth: hci0 up, scanning
-- Fan control and thermal zones, charging, microSD (read-only)
+- Display (mediatek-drm, DSI panel), GPU (panfrost on Mali-G77, full DVFS up to 836 MHz after the
+  mfgpll clock fix), sway + RetroArch kiosk (PSP, N64, Doom and more)
+- CPU DVFS through the MCUPM firmware: all three clusters scale (2.0 / 2.6 / 2.6 GHz), 4-6x faster
+  than the boot loader clocks
+- Audio (MT6359 codec, stereo speakers, headphone jack with detection and its own volume profile)
+- Gamepad (both sticks correct), buttons, analog triggers, power and volume keys, vibration
+- Touchscreen (Hynitron cst3xx)
+- Wi-Fi 2.4 and 5 GHz (vendor MT6893 connsys driver as modules), Bluetooth up
+- Battery percentage, charging (1500 mA), fan control and thermal zones, microSD (read-only)
 - Hardware watchdog, panic auto-reboot, crash logs (pstore) that survive reboots
-- Power-off (stays off without USB; with USB attached the bootloader starts charger boot, as stock)
-- Sleep: s2idle with RTC or power-key wake
+- Power-off, and s2idle with RTC or power-key wake
 
 Partly working / open:
-- GPU under heavy load: PSP (PPSSPP) faults when devfreq ramps to high clocks;
-  capped at 350 MHz as a workaround while the root cause is chased (research/gpu-bringup.md)
-- 5 GHz Wi-Fi: country set to US, the AP is visible on DFS channels, association not yet working
-- CPU DVFS (MCUPM): blocked by a vsram limit check, CPUs run at boot loader clocks
-- Internal UFS storage (read-only image built, untested), permanent install, deep sleep,
-  USB host, DisplayPort alt mode, vibration, LED, fuel gauge
+- Automatic CPU scaling (schedutil) needs confirmation under load
+- USB host (built, untested), permanent install on the microSD card (in design), deep sleep,
+  microphone, DisplayPort alt mode and micro-HDMI, internal UFS (read-only stack only)
+
+Boot images must keep kernel_size + ramdisk_size under 26 MiB, or the stock LK panics before the
+kernel starts (FINDINGS M18). Our images pack a tiny ramdisk and fetch modules and firmware at boot.
 
 Current details always live in STATUS.md.
 
@@ -52,8 +51,8 @@ Current details always live in STATUS.md.
 ## How it boots
 
 1. The stock preloader and LK load our boot image from boot_a (kernel, device tree, initramfs).
-2. The initramfs starts a busybox shell on the USB serial console, then loads modules
-   (GPU, audio, touch, ...) after 15 seconds unless held.
+2. The initramfs starts a busybox shell on the USB serial console. Modules and firmware come from a
+   per-kernel tarball (microSD or the Mac), then the GPU, audio, touch and other drivers load.
 3. `netroot` fetches the Debian rootfs (squashfs) over USB networking from the Mac and switches
    root into it. The kiosk (sway + RetroArch) starts on the panel.
 
