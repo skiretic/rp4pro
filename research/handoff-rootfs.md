@@ -114,6 +114,14 @@ Full reference: research/rootfs.md. This file is the short version for the next 
   - PrBoom core + prboom.wad (system_directory). PRIVATE, outside git: extra-v11 = owner's Doom IWAD
     /root/roms/doom/doom.wad (sha1 9b07b02a...) + playlists/Doom.lpl. This rootfs must never be published.
 - Committed in the local git repo only. No push.
+- v12 PENDING (overlay only, not built; v11 untouched): usr/local/bin/rp4-stress, battery-drain + thermal/stability
+  soak tool (POSIX sh, no new packages: sha256sum, taskset, ping, busybox nc, glmark2-es2-wayland/-drm, kmscube).
+  Presets drain/soak/cpu/gpu; pauses all load > 85 C, resumes < 70 C; stops at battery capacity / min voltage;
+  CSV /tmp/rp4-stress-<date>.csv; events to /dev/kmsg. Writes only backlight brightness and (with --fan) the fan
+  pwm1 + fan zones' policy, all restored on exit (guard process if killed). Never cpufreq/regulators/PMIC.
+  `rp4-stress --help`. Until v12 it can be copied onto a running v11 by hand (scp to /usr/local/bin).
+  Tested only against a fake sysfs in the VM (shellcheck clean); glmark2 under the kiosk sway is untested on the
+  handheld: check the first "gpu renderer:" event says Panfrost/Mali, not llvmpipe.
 
 ## Build commands (Mac; the scripts re-exec themselves as root in OrbStack VM "debian")
     tools/build-cores.sh [core ...]   # libretro cores -> /Volumes/rp4build/rootfs/cores (+ MANIFEST)
