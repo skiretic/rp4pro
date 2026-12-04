@@ -348,3 +348,15 @@ Newest last. Record anything that changes device state.
   29c0691da583d0a962acfe58b3278f599a85a81e542b761bcf15972f319fcd24, 21c = 21n minus only the VEMC/VUFS regulator DT
   bc5139b890b45517920a7274916ead6ef5c438e0339d5e7649e1c89a4fd0f78c (out-rp4pro/boot-rp4pro-21{a,b,c}.img). All
   checks pass. Expected: 21a/21c boot, 21b loops. Details: handoff-integrator.md "Images 21a / 21b / 21c".
+
+## 2026-12-03 night: image 21 bisect on hardware
+- 21c (21n minus ldo_vemc_1 + VUFS always-on) LOOPS, twice: once from a warm post-Android 20g, once from a cold-booted
+  clean state. VEMC/VUFS regulator theory is wrong; culprit is in the other UFS commits (host/M-PHY DT enable, ro lock,
+  write guard, config). 21a (21n minus all 6 UFS commits) BOOTS, display OK, left stick fixed, right stick OK in menu.
+- 21b not tested (expected loop, no new info).
+- Display underflow storm (RDMA0 abnormal / OVL0 underflow ~140/s, blank lit panel) seen on 21a AND 20g after a warm
+  boot following the stock-Android recovery; cleared by poweroff + unplug + power on. Not reproduced on the second
+  Android recovery (21a then booted with 3 lines). Cause unknown; cold boot fixes it.
+- Cold power cycle (unplugged, long press off, power on) does NOT clear the loop state; only stock Android does.
+- mtkclient write can fail once with "unpack requires a buffer of 12 bytes" (DA handshake); retry works.
+- Device: boot_a = 21a (bdabd86b) + rootfs v11. boot_b stock. Agent building 21d/21e (21f optional).

@@ -1,8 +1,8 @@
 # STATUS (current state only) - 2026-12-03 late evening, session 2 second compaction
 
 ## Device now
-- boot_a = **boot-rp4pro-20g.img** (6ff84a2f, rel g936c8018fadd = 18 + GPU fix 0012-0021, marker still firstboot18,
-  init v4). Running, busybox stage (Debian not loaded). USB cable plugged in.
+- boot_a = **boot-rp4pro-21a.img** (bdabd86b, 21n minus UFS; stick fix, misc20, GPU fix). Running v11. 20g still good.
+  See LOG 2026-12-03 night: 21c loops (rails not the cause), cold boot clears display underflow but not the loop state.
 - **boot_b = STOCK Android boot** (restored from dumps/fw167-adb/boot_b.img). Active slot a.
 - expdb header was zeroed (backup /Volumes/rp4build/expdb-backup-20261203.bin, full 128 MB).
 - Rootfs to pair: v10 for 19/20g (377c35b7, GPU cap 350) or v11 (405cd1c4: no GPU cap, Doom, sshd key-only,
