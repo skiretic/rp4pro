@@ -189,3 +189,11 @@ on MT6891-Mainline.
 | M14 | OBS | Image 21/21n boot loop leaves persistent HW state: every later image loops through warm resets and long press until the stock Android kernel boots briefly. Not CPU DVFS (21n), not the expdb restore | LOG 2026-12-03, STATUS |
 | M17 | OBS | After the stock Android boot, the RGU flag 0x10007024=0x40002003 + reset no longer enters fastboot (LK boots normally); adb reboot bootloader and mtkclient work | LOG 2026-12-03 |
 | M16 | OBS | Left stick X is reversed at the MCU (left +1323, right -1184, up -1276); the vendor driver negates Y only | LOG 2026-12-03 |
+
+## M18 - Image 21 boot loop is a boot image size limit (2026-12-03)
+- 21a (21n minus UFS, 27334656 bytes packed) boots; 21a padded with incompressible filler to 27860992 bytes (21g)
+  loops, as do 21/21n/21c/21d (27480064). Nothing UFS-related was at fault (21d had the UFS host and PHY disabled and
+  still looped). Threshold lies between 27334656 and 27480064 bytes packed; exact mechanism (LK load overlap) pending.
+- The failure leaves state that survives warm resets and a full unplugged power cycle; only a stock Android boot
+  clears it. Keep boot images well under 27.3 MB until the limit is understood; move optional payloads (UFS stage)
+  out of the embedded initramfs.

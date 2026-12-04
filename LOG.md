@@ -364,3 +364,7 @@ Newest last. Record anything that changes device state.
   blacklisted, ro-lock code in modules, /lib/ufs-ro initramfs stage). New hypothesis: packed boot image size/layout
   (all loopers 27480064 bytes; bootable images <= 27334656). Agent building 21h (21d minus ufs-ro stage, smaller)
   and 21g (21a padded to looper size). Recovered via stock Android -> fastboot 21a; display OK.
+- **21g (21a + incompressible padding, 27860992 bytes) LOOPS from a clean state. ROOT CAUSE CLASS = boot image size /
+  layout, not any UFS/misc20 change.** Loopers all >= 27418624? (21b untested) / 27480064; bootable <= 27334656.
+  Agent finding the exact limit, the overrun region and why the state persists (only stock Android clears it).
+  Device back on 21a + v11 (display OK).
