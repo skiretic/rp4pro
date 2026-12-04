@@ -318,3 +318,11 @@ Newest last. Record anything that changes device state.
   (MT6360 charger otg_vbus + TCPC + connector), d24bd3498 rp4pro_usb.config, dcf846116 no modalias (load by hand),
   8898673f7 marker firstboot19h. Copies kernel/usb21/0001-0006, kernel/rp4pro-boot/build19h.sh. Image 19h BUILT
   (out-rp4pro/obj-19h, rel g8898673f76e4, boot-rp4pro-19h.img sha256 d5d2b176...), not flashed. Test plan s6.
+- 2026-12-03 20:00 image 21 (firstboot21, CPU DVFS mode=1 + misc20 + UFS ro + GPU fix) boot-looped ~5 s after LK hands
+  off; then 21n, 20g, 17 (boot_a) and 20g on boot_b all looped the same way. expdb header cleared (backup
+  /Volumes/rp4build/expdb-backup-20261203.bin) - no change. Stock boot_a/boot_b restored from dumps/fw167-adb via
+  mtkclient -> Android booted (slot a). Then fastboot 20g on boot_a -> boots again. Conclusion: image 21 left persistent
+  state (likely PMIC rail voltage from MCUPM CPU DVFS) that survives warm resets and long press; booting stock Android
+  resets it. Recovery recipe: mtkclient write stock boot_a+boot_b (preloader window), boot Android once, adb reboot
+  bootloader, fastboot flash. mtkclient now persistent at /Volumes/rp4build/mtkvenv (mfusepy stub; poke filename fix).
+  boot_b still holds stock.
