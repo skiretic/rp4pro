@@ -1,0 +1,51 @@
+From dcf846116fac740ba465ae24b67b5e07689aa087 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:31:31 -0500
+Subject: [PATCH 5/6] usb: typec: tcpci_mt6360, power: mt6360_charger: rp4pro:
+ no modalias during bring-up
+
+Debian's udev would autoload both modules once their nodes exist, handing the port role to TCPM and rewriting MT6360 charger settings before anyone asked.  Drop the module device tables (matching still works through of_match_table) so they load only by hand while host mode is tested; restore them once the port is verified with a PC, a Mac and an OTG adapter.
+---
+ drivers/power/supply/mt6360_charger.c | 6 ++++--
+ drivers/usb/typec/tcpm/tcpci_mt6360.c | 3 ++-
+ 2 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/power/supply/mt6360_charger.c b/drivers/power/supply/mt6360_charger.c
+index b4d462343..b259d311e 100644
+--- a/drivers/power/supply/mt6360_charger.c
++++ b/drivers/power/supply/mt6360_charger.c
+@@ -837,13 +837,15 @@ static const struct of_device_id __maybe_unused mt6360_charger_of_id[] = {
+ 	{ .compatible = "mediatek,mt6360-chg", },
+ 	{},
+ };
+-MODULE_DEVICE_TABLE(of, mt6360_charger_of_id);
++/* rp4pro bring-up: no modalias, loaded by hand (rp4pro_usb.config) */
++/* MODULE_DEVICE_TABLE(of, mt6360_charger_of_id); */
+ 
+ static const struct platform_device_id mt6360_charger_id[] = {
+ 	{ .name = "mt6360-chg" },
+ 	{ }
+ };
+-MODULE_DEVICE_TABLE(platform, mt6360_charger_id);
++/* rp4pro bring-up: no modalias, loaded by hand (rp4pro_usb.config) */
++/* MODULE_DEVICE_TABLE(platform, mt6360_charger_id); */
+ 
+ static struct platform_driver mt6360_charger_driver = {
+ 	.driver = {
+diff --git a/drivers/usb/typec/tcpm/tcpci_mt6360.c b/drivers/usb/typec/tcpm/tcpci_mt6360.c
+index 7beb8303a..bf2a450ef 100644
+--- a/drivers/usb/typec/tcpm/tcpci_mt6360.c
++++ b/drivers/usb/typec/tcpm/tcpci_mt6360.c
+@@ -305,7 +305,8 @@ static const struct of_device_id __maybe_unused mt6360_tcpc_of_id[] = {
+ 	{ .compatible = "mediatek,mt6360-tcpc", },
+ 	{},
+ };
+-MODULE_DEVICE_TABLE(of, mt6360_tcpc_of_id);
++/* rp4pro bring-up: no modalias, loaded by hand (rp4pro_usb.config) */
++/* MODULE_DEVICE_TABLE(of, mt6360_tcpc_of_id); */
+ 
+ static struct platform_driver mt6360_tcpc_driver = {
+ 	.driver = {
+-- 
+2.56.1
+

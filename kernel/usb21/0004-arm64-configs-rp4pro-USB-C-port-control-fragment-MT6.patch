@@ -1,0 +1,32 @@
+From d24bd3498917e078cfdef0169ab94293047144ad Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:30:38 -0500
+Subject: [PATCH 4/6] arm64: configs: rp4pro: USB-C port control fragment
+ (MT6360 TCPC + charger as modules)
+
+rp4pro_usb.config adds CONFIG_TYPEC_MT6360=m and CONFIG_CHARGER_MT6360=m on top of the image fragments.  Neither is loaded at boot; the test plan loads them by hand (charger first, for the usb-otg-vbus supply).
+---
+ arch/arm64/configs/rp4pro_usb.config | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+ create mode 100644 arch/arm64/configs/rp4pro_usb.config
+
+diff --git a/arch/arm64/configs/rp4pro_usb.config b/arch/arm64/configs/rp4pro_usb.config
+new file mode 100644
+index 000000000..17f1900ab
+--- /dev/null
++++ b/arch/arm64/configs/rp4pro_usb.config
+@@ -0,0 +1,11 @@
++# Retroid Pocket 4 Pro: USB-C port control for host mode (OTG).  Add after
++# the image's fragments, e.g.
++#   make rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_usb.config
++# mtu3 dual-role, xhci-mtk, TCPM and TCPCI are already built in by
++# rp4pro_defconfig; this adds the MT6360 TCPC and the MT6360 charger (its
++# usb-otg-vbus regulator is the 5 V boost a sink partner needs) as modules.
++# Load order by hand: modprobe mt6360_charger; modprobe tcpci_mt6360.
++# The charger probe writes VINOVP, BC1.2 off, IINLMTSEL=AICR, ILIM off,
++# OTG OC 3 A (research/misc-hw.md MH5), so it is not loaded at boot.
++CONFIG_CHARGER_MT6360=m
++CONFIG_TYPEC_MT6360=m
+-- 
+2.56.1
+

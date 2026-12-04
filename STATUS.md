@@ -47,6 +47,7 @@
   DP alt mode, deep sleep, permanent rootfs, ROCKNIX.
 
 ## In flight (background agents, all offline, nothing pushed)
+- usb21: host mode image 19h built (untested); DP alt mode = larger job, plan in research/usb-host-dp.md 4.4.
 - gpu20: GPU DVFS path vs stock gpufreq (voltages, vsram_gpu, PLL switch, FHCTL), caps 553/675/755 plan.
 - cpufreq20: vsram1 limit vs stock, safe start for MCUPM DVFS.
 - wifi20: 5 GHz DFS association failure, live command list.
@@ -72,6 +73,8 @@
   scratchpad may be gone - reinstall). Afterwards owner power-cycles. Recovery: BROM (both vol keys + plug).
 
 ## Images (/Volumes/rp4build/out-rp4pro/; build caches kept only for 14, 17, 17g, 18, 19)
+- 19h (d5d2b176, rp4pro-usb21 g8898673f76e4) BUILT, not flashed = 19 + USB-C host mode (TCPM/MT6360 TCPC + OTG boost,
+  modules loaded by hand, mtu3 PHY host mode). Tests: research/usb-host-dp.md s6 (needs Wi-Fi SSH for T3). DP alt mode: plan only.
 - 19 (658a48ac, rp4pro-boot19 ge676afe66d59) BUILT, not flashed = 18 + panfrost 0012-0016 (17g defaults) + wifi19
   driver fixes (country read-back, cfg80211 hint guard, DBGLOG) + init v5 (hb -> pmsg only, off the panel). Pair with
   rootfs v10 (377c35b7, /Volumes/rp4build/rootfs/v10) = v9 + touch fixes + rp4-wireless country() + GPU devfreq cap

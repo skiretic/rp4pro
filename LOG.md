@@ -312,3 +312,9 @@ Newest last. Record anything that changes device state.
   enter_s2idle (DT linux,s2idle-state), f99623451 dts states marked, 6cea479fd mtk_wdt.sleep_guard (default off),
   759a74acb dts systimer broadcast. Copies kernel/sleep21/0001-0004 + build.sh; check build PASSED (out-sleep21/obj,
   rel g759a74acbd2b). Vendor sources read via gh API, not stored in git.
+- 2026-12-03 usb21 agent (no device commands, nothing pushed or flashed): USB host mode + DP alt mode research,
+  research/usb-host-dp.md. Branch rp4pro-usb21 (wt-usb21, on rp4pro-boot19 e676afe66): 86bd24cfa mtu3 PHY host
+  mode on the host role (mtu3.phy_host_mode), 9f8ccb7d0 tcpci_mt6360 vbus supply, 32df85c22 dts usbc.dtsi
+  (MT6360 charger otg_vbus + TCPC + connector), d24bd3498 rp4pro_usb.config, dcf846116 no modalias (load by hand),
+  8898673f7 marker firstboot19h. Copies kernel/usb21/0001-0006, kernel/rp4pro-boot/build19h.sh. Image 19h BUILT
+  (out-rp4pro/obj-19h, rel g8898673f76e4, boot-rp4pro-19h.img sha256 d5d2b176...), not flashed. Test plan s6.

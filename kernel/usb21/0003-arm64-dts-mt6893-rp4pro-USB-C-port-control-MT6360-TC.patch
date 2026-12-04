@@ -1,0 +1,119 @@
+From 32df85c22dadc5aa4c82af0427a78ea60224ed41 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:30:38 -0500
+Subject: [PATCH 3/6] arm64: dts: mt6893: rp4pro: USB-C port control (MT6360
+ TCPC, OTG VBUS)
+
+Describe the stock USB-C control path the mainline way: the MT6360
+charger cell with its usb-otg-vbus boost regulator (stock otg_vbus,
+4.425-5.825 V) and the MT6360 TCPC (alert GPIO25 level-low, as the
+stock type_c_port0 and chopin) under TCPM, with a usb-c-connector and
+a usb-role-switch link to the mtu3 at 11201000.  The TCPC takes the
+boost as its vbus-supply; the mtu3 keeps no vbus-supply so the gadget
+never waits for the charger driver.
+
+Connector as chopin's working node: dual data/power role, Try.SNK,
+5 V-only PDOs with USB comm and without dual-role/data-swap flags, so
+a PC or a dual-role Mac port leaves the port in the device role.
+Nothing binds until the mt6360_charger / tcpci_mt6360 modules load.
+---
+ .../mediatek/mt6893-retroid-rp4pro-usbc.dtsi  | 61 +++++++++++++++++++
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    | 10 ++-
+ 2 files changed, 69 insertions(+), 2 deletions(-)
+ create mode 100644 arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi
+new file mode 100644
+index 000000000..bdf04eb02
+--- /dev/null
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi
+@@ -0,0 +1,61 @@
++// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
++/*
++ * Retroid Pocket 4 Pro: USB-C port control (host mode / OTG).
++ *
++ * Stock (device-snapshot/live.dts): the port controller is the MT6360 TCPC
++ * at i2c5 0x4e (usb_type_c@4e + type_c_port0, alert on GPIO25), the role
++ * switch is the mtu3 at 11201000 (usb-role-switch, dr_mode otg), and VBUS
++ * for a sink partner is the MT6360 charger boost (mt6360_chg otg_vbus
++ * "usb-otg-vbus", 4.425-5.825 V).  USB 2.0 only: the stock extcon carries
++ * "not_support_u3" and the mtu3 runs at high-speed.
++ *
++ * Mainline mapping: mt6360-chg (otg_vbus regulator) + mt6360-tcpc under
++ * TCPM, linked to the mtu3 role switch.  TCPM then drives the data role:
++ * a PC (source, Rp) -> sink + device role (gadget unchanged), an OTG
++ * adapter or C device (Rd) -> source + host role + VBUS from the boost,
++ * nothing -> role none, which the mtu3 maps back to its default
++ * (peripheral), so the ACM/ECM gadget stays the resting state.
++ *
++ * Both drivers are modules (CONFIG_CHARGER_MT6360=m, CONFIG_TYPEC_MT6360=m);
++ * with neither loaded these nodes change nothing.
++ *
++ * PDOs as chopin's working TCPM node (5 V only, USB comm, no data-swap or
++ * dual-role flags advertised); try-power-role sink so a dual-role partner
++ * (a Mac's USB-C port) leaves this port in the device role.
++ */
++
++#include <dt-bindings/usb/pd.h>
++
++&mt6360 {
++	mt6360_chg: charger {
++		compatible = "mediatek,mt6360-chg";
++		/* driver default, stated: only 5 V is ever requested (sink-pdos) */
++		richtek,vinovp-microvolt = <6500000>;
++
++		otg_vbus: usb-otg-vbus-regulator {
++			regulator-name = "usb-otg-vbus";
++			regulator-min-microvolt = <4425000>;
++			regulator-max-microvolt = <5825000>;
++		};
++	};
++
++	tcpc {
++		compatible = "mediatek,mt6360-tcpc";
++		interrupts-extended = <&pio 25 IRQ_TYPE_LEVEL_LOW>;
++		interrupt-names = "PD_IRQB";
++		vbus-supply = <&otg_vbus>;
++		/* resolved lazily by TCPM (tcpm_role_sw_lookup, chopin) */
++		usb-role-switch = <&{/usb@11201000}>;
++
++		connector {
++			compatible = "usb-c-connector";
++			label = "USB-C";
++			data-role = "dual";
++			power-role = "dual";
++			try-power-role = "sink";
++			source-pdos = <PDO_FIXED(5000, 1000, PDO_FIXED_USB_COMM)>;
++			sink-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_USB_COMM)>;
++			op-sink-microwatt = <15000000>;
++		};
++	};
++};
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index d9abc2411..f8a667ec5 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -352,8 +352,11 @@ gamepad {
+  * mtu3 gadget, chopin's approach verbatim (mt6893.dtsi usb@11201000: otg +
+  * usb-role-switch defaulting to peripheral, no vbus-supply, high-speed).
+  * Only the PHY reference is rewritten: the dtsi spells PHY_TYPE_USB2 as
+- * "&mt6360_pmu" (whose chopin phandle happens to be 3).  No TCPC is described,
+- * so the role stays at the default (peripheral).
++ * "&mt6360_pmu" (whose chopin phandle happens to be 3).  The TCPC that can
++ * move the role (mt6893-retroid-rp4pro-usbc.dtsi) is a module; until it is
++ * loaded, and whenever it reports no partner, the role stays at the default
++ * (peripheral).  No vbus-supply here on purpose: the TCPC switches VBUS, so
++ * the gadget never waits for the charger driver.
+  */
+ &{/usb@11201000} {
+ 	phys = <&u2port PHY_TYPE_USB2>;
+@@ -719,3 +722,6 @@ touchscreen@1a {
+ 
+ /* Wi-Fi / BT (consys + wifi + carve-outs); inert unless rp4pro_wifi.config */
+ #include "mt6893-retroid-rp4pro-wifi.dtsi"
++
++/* USB-C: MT6360 TCPC + TCPM role switch, OTG VBUS; inert unless the modules load */
++#include "mt6893-retroid-rp4pro-usbc.dtsi"
+-- 
+2.56.1
+
