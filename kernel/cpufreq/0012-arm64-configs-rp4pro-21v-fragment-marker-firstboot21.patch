@@ -1,0 +1,40 @@
+From 7f519649c05e0cec9c9439e733665fda88d74e89 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 22:46:49 -0500
+Subject: [PATCH 12/12] arm64: configs: rp4pro: 21v fragment (marker
+ firstboot21v, CPU DVFS test)
+
+Image 21v = image 21 + the MCUPM cpufreq fast-switch fix and diagnostics.
+Cmdline of image 21 with marker firstboot21v, mediatek_cpufreq_mcupm.mode=1
+and two additions for the first test of real OPP changes:
+- cpufreq.default_governor=userspace: the policies start at the OPP the
+  firmware is at (the slowest, as image 21t ran) and move only on
+  scaling_setspeed, one step at a time; schedutil is switched on by hand;
+- mediatek_cpufreq_mcupm.trace=240.
+The 21 defconfig cmdline (schedutil from boot) is unchanged.
+---
+ arch/arm64/configs/rp4pro_21v.config | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+ create mode 100644 arch/arm64/configs/rp4pro_21v.config
+
+diff --git a/arch/arm64/configs/rp4pro_21v.config b/arch/arm64/configs/rp4pro_21v.config
+new file mode 100644
+index 000000000..40257c364
+--- /dev/null
++++ b/arch/arm64/configs/rp4pro_21v.config
+@@ -0,0 +1,12 @@
++# Image 21v: image 21 + the MCUPM cpufreq fast-switch fix and diagnostics
++# (drivers/cpufreq/mediatek-cpufreq-mcupm.c), marker firstboot21v, CPU DVFS on
++# (mediatek_cpufreq_mcupm.mode=1).  Test image for the first real OPP changes:
++# - cpufreq.default_governor=userspace: the policies come up at the OPP the
++#   firmware is at (the slowest, as in image 21t) and move only when asked
++#   through scaling_setspeed; switch to schedutil by hand once the steps work.
++# - mediatek_cpufreq_mcupm.trace=240: the driver's monitor may log 240
++#   request/read-back lines.
++# make rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config \
++#      rp4pro_misc.config rp4pro_21v.config rp4pro_ufs_mod.config
++# The cmdline is forced into the Image, so 21v needs its own build (obj dir).
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle cpufreq.default_governor=userspace mediatek_cpufreq_mcupm.trace=240 rp4pro=firstboot21v mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0"
+-- 
+2.56.1
+

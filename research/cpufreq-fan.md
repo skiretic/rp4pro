@@ -385,3 +385,159 @@ Note: pack16.sh needs the VM (mkbootimg): `orb -m debian bash -c "cd /Volumes/rp
 6. Hotplug cpu7 off/on: no errors, policy7 back. Then reboot (sysrq b) to check a clean second boot
    with the firmware already started (the preloader reloads MCUPM each boot, expect the same log).
 7. Return to image 18 unless the owner keeps 18c.
+
+## 7. Run 21t: DVFS "running" but no OPP change; root cause and image 21v (2026-12-03, cpufreq21v agent)
+
+No device commands for this section. Hardware result (image 21t = image 21 kernel, mode=1, tiny ramdisk):
+research/captures/run21t/dvfs.txt, csram.txt. EXT = werunplugged/UP01-Kernel (branch main, directory kernel-4.19,
+drivers/misc/mediatek/base/power/cpufreq_v1), read 2026-12-03.
+
+### What run 21t showed
+- OBS: start sequence complete ("MCUPM CPU DVFS running"), policies 0/4/7 = mtk-mcupm + schedutil.
+  scaling_cur_freq stays 500000 / 437000 / 659000, stats/total_trans 0, under 8 busy threads and with policy0
+  pinned min = max = 2000000. `taskset -c 0 sh -c "dd if=/dev/zero bs=1M count=300 | sha256sum"` 23.36 s
+  at "500 MHz", 23.34 s at "2000 MHz". debugfs notify count 3, unchanged.
+- OBS (csram.txt, decoded with the vendor struct cpu_dvfs_log: bits 3:2 cluster_en, 7:4 limit, 11:8 base, 15:12
+  opp index, 20:16 sched index, 24:21 wfi index; ring at +0x3d0, 6 words per entry, time in ns):
+  ```
+  +0.000 ms | LL en 1 opp 15 wfi 15 | L en 0 opp 13 wfi 15 | B en 0 opp 14 wfi 15 | CCI opp 12
+  +1.000 ms | LL en 1 opp 15 wfi 15 | L en 1 opp 15 wfi 15 | B en 0 opp 14 wfi 15 | CCI opp 14
+  +2.000 ms | LL en 1 opp 15 wfi 15 | L en 1 opp 15 wfi 15 | B en 1 opp 15 wfi 15 | CCI opp 15
+  +4 / +18 / +26 / +32 ms: unchanged (limit 0, base 15 everywhere), then no entry at all
+  ```
+  +0x354 (current index) 15 15 15 15; +0x37c (requested) 15 15 15; +0x32c (firmware's rails, 10 uV: vproc2,
+  vproc1, vsram2, vsram1) 65000 65000 75000 75000; +0x11e0 (not in the vendor header) 500000 437000 659000
+  520000 = the OPP 15 frequencies in kHz of LL, L, B, CCI.
+- DER: the firmware works. It enabled each cluster when it saw the on-mark (and cleared the mark, hence "onoff
+  00000000" in dmesg), read the requested index the driver wrote (wfi 15), moved L 13 -> 15, B 14 -> 15, CCI
+  12 -> 15, and lowered vproc2 from the 1000 mV it was told at IPI_INIT_VOLT_SETTING to 650 mV (vsram2 750 mV).
+  After that nobody asked for anything else: the log ring stops 32 ms after the start and the notify count stays 3
+  (the three notifications cover those entries; last = entries +0x460..+0x478).
+- DER: the hypotheses on the firmware side are ruled out by the vendor source and the dump:
+  - sched_dis = 1 is the stock default (EXT mtk_cpufreq_main.c probe: cpuhvfs_set_sched_dvfs_disable(1), "Default
+    disable schedule assist DVFS"); with it the firmware takes requests from OFFS_WFI_S 0x37c (cpuhvfs_set_dvfs),
+    not OFFS_SCHED_S 0x3a4.
+  - request offset: EXT `csram_write(OFFS_WFI_S + cluster_id * 4, freq_idx)`, OFFS_WFI_S 0x037c; current index
+    OFFS_CUR_FREQ_S 0x0354. Same as the driver.
+  - ppm 0x0000000f = (limit 0 << 16) | base 15 = the full range (EXT init_cpuhvfs_debug_repo, cpuhvfs_set_min_max
+    `limit << 16 | base`); the log shows limit 0 base 15.
+  - on-marks: EXT ENABLE_CLUSTER_ONOFF_SRAM is set for mt6893 (CCON/CCOF at +0x1224, no IPI); the log shows
+    cluster_en 1 for LL, L, B.
+  - no doorbell: a request is only the CSRAM write (EXT cpuhvfs_set_dvfs has no IPI); the firmware polls on a
+    1 ms tick (log time stamps).
+
+### Root cause: mcupm_fast_switch() used the lookup for descending tables on an ascending table
+- OBS (driver, image 21): mcupm_build_tables() fills the cpufreq tables in ASCENDING order (entry 0 = slowest OPP,
+  driver_data 15). mcupm_fast_switch() did `index = cpufreq_table_find_index_dl(policy, target_freq, false)`.
+- OBS (include/linux/cpufreq.h, 7.3.4): "_dl" = "lowest freq at or above target in a table in DESCENDING order".
+  Its loop returns the first entry that is below the target when nothing above was seen yet ("No freq found above
+  target_freq"). On an ascending table that is entry 0 for every target >= the minimum.
+- OBS (host copy of the two helpers on the driver's LL table, scratch idxproof.c): target 600000 / 1000000 /
+  1725000 / 2000000 kHz -> find_index_dl = table[0] 500000 kHz, firmware index 15, every time; find_index_al =
+  the right entry.
+- DER: with schedutil (fast switching enabled, so the core never calls ->target_index) every request wrote index
+  15 and returned 500000: cpufreq_driver_fast_switch() set policy->cur to the minimum again, the stats saw old
+  index == new index (total_trans 0), and CSRAM never held anything but 15. That is every symptom of run 21t.
+  mcupm_target_index() was right (the core hands it a table index) but was never reached. The helper was copied
+  from mediatek-cpufreq-hw.c, whose table is descending.
+- Fix (kernel/cpufreq/0010, a20b8aad7): `cpufreq_table_find_index_l()`, which picks _al or _dl from
+  policy->freq_table_sorted; index < 0 returns 0 (no change).
+- UNK until run 21v: that the firmware follows a request other than 15, and what it does with vsram at the high
+  OPPs. INF likely: it followed the one request it got and scaled voltage itself.
+- UNK: the CPU clocks of the mode=0 images. They are what the preloader/LK left (the firmware is not started);
+  the firmware's first log entry reads L 13 (902 MHz), B 14 (921 MHz), CCI 12, LL 15 before it applied the
+  driver's request, which may be its view of that state [INF]. Image 21t therefore ran L and B slower than the
+  mode=0 images did.
+- Quick check on an image that has the bug (21t, 21): the userspace and performance governors go through
+  ->target_index and should already work: `echo userspace > policy0/scaling_governor; echo 600000 >
+  policy0/scaling_setspeed`, then csram +0x37c / +0x354 = 0xe.
+
+### Diagnostics added (kernel/cpufreq/0011, e0c242841)
+- debugfs mtk-mcupm-cpufreq/state: per cluster "asked <kHz> idx <n>" (last request and the index written),
+  "csram req <n> cur <n> (<MHz>, fw <kHz>)" (read back now), the firmware's vproc/vsram, ppm limit/base, on/off
+  mark, calls of fast_switch / target_index; the policy (governor, fast_switch, cur/min/max); notify count,
+  mailbox status; "pmic (read-only)" = MT6315/MT6359P read as at probe; "RAIL n ABOVE THE VENDOR MAXIMUM" when
+  vproc or vsram reads above 1120 mV.
+- debugfs mtk-mcupm-cpufreq/fwlog: the firmware log ring decoded (en, lim, base, opp, sch, wfi per domain).
+- mediatek_cpufreq_mcupm.trace=N (/sys/module/mediatek_cpufreq_mcupm/parameters/trace, writable): dmesg lines
+  "target policyN: A -> B kHz, idx I" before each ->target_index write; every 250 ms "trace LL|L|B: ..." for a
+  cluster whose requested or current index changed; "NOT FOLLOWED ..." when req != cur for more than 1 s. N lines,
+  then "trace budget used up". 0 (default) = silent, no monitor.
+- No new write to the firmware or to any PMIC. Rail guards, settled check, liveness query, table checks, cooling
+  maps unchanged.
+
+### Image 21v
+Branch rp4pro-boot21v (worktree /Volumes/rp4build/wt-boot21v, LOCAL ONLY) = rp4pro-boot21 c83f90cee + a20b8aad7
+(fix) + e0c242841 (diagnostics) + 7f519649c (rp4pro_21v.config). Copies kernel/cpufreq/0010-0012. Cmdline = image
+21's with `cpufreq.default_governor=userspace mediatek_cpufreq_mcupm.trace=240 rp4pro=firstboot21v
+mediatek_cpufreq_mcupm.mode=1`. The userspace default is deliberate for this one image: the first real voltage
+changes are made one step at a time from the console instead of by schedutil at 1.6 s into the boot, before any
+console exists. For an integrated image take 0010 (and 0011) only; schedutil stays the default there.
+Build: kernel/rp4pro-boot/build21v.sh (= build21.sh with the tree, fragment and extra checks), obj-21v, embedded
+initramfs = image 21's; pack with the tiny ramdisk (M18).
+Built 2026-12-03 (native in the OrbStack VM): `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/build21v.sh'`,
+`orb -m debian bash -c 'cd /Volumes/rp4build/out-rp4pro && ./pack16.sh 21v obj-21v initramfs-tiny.cpio &&
+./check21v.sh'` (repo copies kernel/rp4pro-boot/build21v.sh, check21v.sh).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-21v.img, 22116352 B, sha256
+  8fb27c232d2654d35edd6ea196b4fc9f66cc8639f50adb5cb4f361a13b372f0c, release 7.3.4-rp4pro-g7f519649c05e.
+- kernel_size 0x14e29c8 (21899720) + ramdisk_size 0x5a (90) = 21899810 B = 20.885 MiB: 4314590 B under the 25 MiB
+  rule, 5363166 B under the 26 MiB LK limit.
+- Checks: build exit 0, driver compiles without warnings (also W=1; checkpatch --strict: only the old long comment
+  line); header vs dumps/fw167/boot_a.bin: only kernel_size/ramdisk_size/id differ, dtb section IDENTICAL, gzip FLG
+  0; packed ramdisk = initramfs-tiny.cpio; packed kernel = obj-21v Image; embedded cpio = initramfs-21v.cpio
+  (15469568 B raw, 5364392 B gz), file list = image 21's modulo the release dir (148 entries, 40 modules); .config =
+  obj-21's apart from CMDLINE and INITRAMFS_SOURCE; dtb = obj-21's byte for byte; depmod -e clean (and with UFS);
+  Image carries the cmdline above, the 'not settled' check and the three diagnostics strings.
+Untested on device. NOT flashed, nothing pushed.
+
+### Device test plan for 21v (owner present; fallback = the image running now, 21dt/21t)
+Helper: tools/acm/rp4-cpufreq-test (busybox sh; writes only scaling_governor / scaling_setspeed; `LIMIT` in mC,
+default 80000). Commands below are run on the Mac from the repo root; N after a command = seconds to wait.
+Stop rule for every step: max temperature above 80 C, a "STOP:" line from the helper, "NOT FOLLOWED" or "RAIL n
+ABOVE THE VENDOR MAXIMUM" -> `sh /tmp/cft down`, then `sh /tmp/cft save`, pull the files, report. A hang or reset
+-> after the reboot `rp4-pstore-check` (the last "target policyN: A -> B kHz" line names the step).
+0. Flash boot-rp4pro-21v.img to boot_a by the usual route (STATUS "How to drive it"); wait for the ACM console.
+   `python3 tools/acm/acmpush.py tools/acm/rp4-cpufreq-test /tmp/cft`
+1. Read-only first look:
+   `python3 tools/acm/acm2.py 'sh /tmp/cft status' 6` and `python3 tools/acm/acm2.py 'dmesg | grep -a mcupm' 6`
+   Expect: firstboot21v, mode=1, default_governor=userspace; dmesg as run 21t up to "MCUPM CPU DVFS running", then
+   three "trace LL|L|B: asked 0 kHz idx 0; csram req 15 cur 15 (500|437|659 MHz, fw ... kHz) vproc 650000 vsram
+   750000 uV; calls fast 0 target 0"; policies userspace, cur 500000 / 437000 / 659000; state "pmic (read-only):
+   vproc1 650000 vsram1 750000, vproc2 650000 vsram2 750000" (about); max temp well under 60 C.
+   `python3 tools/acm/acm2.py 'sh /tmp/cft temps' 5`: note which zones exist and that the values are sane.
+   If "MCUPM DVFS not started" / "not running": as section 6 (nothing or only the start was sent); save, report.
+2. Guard on, baseline: `python3 tools/acm/acm2.py 'sh /tmp/cft guard' 4`, then
+   `python3 tools/acm/acm2.py 'sh /tmp/cft bench 0' 40` -> about 23 s (run 21t: 23.36 s at 500 MHz).
+3. LL, frequency only (OPP 14 has the OPP 15 voltage): `python3 tools/acm/acm2.py 'sh /tmp/cft set 0 600000' 6`
+   Expect dmesg "target policy0: 500000 -> 600000 kHz, idx 14" and "trace LL: asked 600000 kHz idx 14; csram req
+   14 cur 14 (600 MHz, fw 600000 kHz) ... calls fast 0 target 1"; policy0 cur 600000 hw 600000, trans 1.
+   This is the proof that a request other than 15 reaches the firmware and is followed.
+   - csram req 14 but cur 15 ("NOT FOLLOWED" after 1 s): the firmware ignores requests; `cat fwlog` shows whether
+     it saw wfi 14 (then limit/base/en tell why). Save and stop.
+   - csram req still 15: the write did not happen; state "calls" tells whether the driver was called.
+4. LL with a voltage step: `... 'sh /tmp/cft set 0 1000000' 6` (idx 9, table 750 mV): expect cur 9, fw 1000000
+   kHz, firmware vproc for LL >= 750000 uV, vsram >= vproc, pmic vproc2/vsram2 the same. `sh /tmp/cft bench 0`
+   -> about 11.7 s. Then `set 0 1450000` (idx 5, 862.5 mV), `set 0 2000000` (idx 0, 1000 mV), bench -> about 5.9 s
+   (4x the baseline). Note temperature after each.
+5. L cluster (cpu4-6, vproc1 shared with B): `bench 4` at 437000, then `set 4 700000` (idx 14, 650 mV),
+   `set 4 1162000` (idx 11, 750 mV), `set 4 1855000` (idx 5, 893.75 mV), `set 4 2354000` (idx 2, 1000 mV),
+   `set 4 2600000` (idx 0, 1050 mV), `bench 4` -> about 6x faster than at 437000. Watch vsram1 on the last two
+   steps: stock was seen with vsram = vproc + 100 mV; above 1120 mV the helper prints STOP (report; do not stay).
+6. B core (cpu7): `sh /tmp/cft set 4 437000` first, then `bench 7` at 659000, `set 7 921000` (idx 14),
+   `set 7 1258000` (idx 12, 750 mV), `set 7 1938000` (idx 6, 900 mV), `set 7 2600000` (idx 0, 1050 mV), `bench 7`
+   -> about 4x.
+7. Back down: `python3 tools/acm/acm2.py 'sh /tmp/cft down' 6`: all at minimum, rails back near 650 / 750 mV
+   (`sh /tmp/cft status`).
+8. schedutil (the fixed fast-switch path): `python3 tools/acm/acm2.py 'sh /tmp/cft sched' 6` -> state shows
+   "governor schedutil fast_switch 1"; idle: low frequencies. Then `python3 tools/acm/acm2.py 'sh /tmp/cft load 8
+   30' 40`: each 5 s line should show the policies at or near 2000000/2600000/2600000 (asked/hw equal), temperature
+   rising; state "calls fast" in the thousands, stats/total_trans > 0, notify count rising. `bench 0` -> about 5.9 s
+   without pinning anything. The thermal trips (fan 50/60/70 C; passive 82/90/96 C on the big zones, 90 C little)
+   are below/around the 80 C stop rule: the guard ends the run before the passive trips act.
+9. Longer load only if 8 stayed under 70 C: `sh /tmp/cft load 8 300` (acm2 timeout 320), fan audible, stop rule
+   as above.
+10. Hotplug: `echo 0 > /sys/devices/system/cpu/cpu7/online; sleep 1; sh /tmp/cft status; echo 1 >
+    /sys/devices/system/cpu/cpu7/online; sleep 1; sh /tmp/cft status`: policy7 gone and back, B follows again.
+11. `python3 tools/acm/acm2.py 'sh /tmp/cft unguard; sh /tmp/cft save' 8`; pull /tmp/21v-*.txt to
+    research/captures/run21v/ (cat over acm2 or the ECM link). More trace lines: `echo 240 >
+    /sys/module/mediatek_cpufreq_mcupm/parameters/trace`.

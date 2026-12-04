@@ -585,6 +585,25 @@ rp4pro=firstboot18; built dtb has rp4pro-ramoops@200000000 (1 MiB, no-map).
 Pair with rootfs v9 (handoff-rootfs.md). Test list: research/test-18-v9.md (A: pstore marker on the new region,
 B: Wi-Fi/BT/country/5 GHz/networkd/touch). Fallback 17 (+v8), 16d, 14.
 
+### Image 21v: CPU DVFS fix test image (2026-12-03, cpufreq21v agent; built, NOT flashed, nothing pushed)
+Run 21t (image 21 kernel, mode=1) started MCUPM DVFS but no OPP ever changed. Root cause (research/cpufreq-fan.md s7,
+FINDINGS P9): mcupm_fast_switch() used cpufreq_table_find_index_dl() on the driver's ascending table, so every
+schedutil request became OPP 15. Branch rp4pro-boot21v (worktree /Volumes/rp4build/wt-boot21v, LOCAL ONLY) =
+rp4pro-boot21 c83f90cee + a20b8aad7 (fix: cpufreq_table_find_index_l) + e0c242841 (debugfs state/fwlog, trace=N
+monitor) + 7f519649c (rp4pro_21v.config). Patches kernel/cpufreq/0010-0012.
+- Cmdline = image 21's with `cpufreq.default_governor=userspace mediatek_cpufreq_mcupm.trace=240 rp4pro=firstboot21v
+  mediatek_cpufreq_mcupm.mode=1` (userspace default ONLY for this test image: OPP steps by hand first).
+- Build `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/build21v.sh'` (obj-21v; = build21.sh + tree/fragment/
+  extra checks), pack `./pack16.sh 21v obj-21v initramfs-tiny.cpio`, check `./check21v.sh` (repo copies in
+  kernel/rp4pro-boot/). Embedded initramfs = image 21's (40 modules + firmware), tiny packed ramdisk.
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-21v.img sha256
+  8fb27c232d2654d35edd6ea196b4fc9f66cc8639f50adb5cb4f361a13b372f0c (22116352 B, rel 7.3.4-rp4pro-g7f519649c05e);
+  kernel_size 0x14e29c8 + ramdisk_size 0x5a = 21899810 B = 20.885 MiB (<= 25 MiB).
+- Test: research/cpufreq-fan.md s7 "Device test plan for 21v", helper tools/acm/rp4-cpufreq-test.
+- For the next integrated image (22 line): cherry-pick a20b8aad7 (and e0c242841 if the diagnostics are wanted; they
+  are silent with trace=0); do NOT take 7f519649c. Any image that keeps mode=1 without a20b8aad7 runs every cluster
+  at its slowest OPP under schedutil.
+
 ### Images 22 / 22u: option B (minimal embedded initramfs, modules+firmware tarball) (2026-12-03; built, NOT flashed, nothing pushed)
 Branches (LOCAL ONLY, worktrees /Volumes/rp4build/wt-boot22, wt-boot22u; patches kernel/rp4pro-boot/patches-run22/{22,22u}):
 - rp4pro-boot22 = rp4pro-boot21 c83f90cee + 464f1785c rp4pro_22.config (21n cmdline with marker firstboot22: CPU DVFS

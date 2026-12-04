@@ -1,0 +1,158 @@
+#!/bin/sh
+# rp4-cpufreq-test - CPU DVFS test helper for image 21v (busybox sh on the handheld).
+# Push:  python3 tools/acm/acmpush.py tools/acm/rp4-cpufreq-test /tmp/cft
+# Run:   python3 tools/acm/acm2.py 'sh /tmp/cft <command>' <seconds>
+# Writes only cpufreq sysfs files (scaling_governor, scaling_setspeed); it also kills its own load;
+# everything else is read-only.  Plan: research/cpufreq-fan.md section 7.
+#   status              markers, policies, driver state, temperatures
+#   temps               every thermal zone (type, mC) and the maximum
+#   set POLICY KHZ      userspace governor only: one request, then the read-back (POLICY = 0, 4 or 7)
+#   bench CPU           time "dd 300 MiB | sha256sum" pinned to CPU, with the frequency around it
+#   down                all policies to userspace at their minimum frequency (the safe state)
+#   guard               start the temperature guard (LIMIT mC, default 80000): down + kill load
+#   unguard             stop it
+#   sched               all policies to schedutil
+#   load N SECONDS      N busy threads for SECONDS, frequencies and temperature every 5 s
+#   save                dmesg, state, fwlog, csram into /tmp/21v-*.txt
+P=${CFT_CPUFREQ:-/sys/devices/system/cpu/cpufreq}
+D=${CFT_DEBUG:-/sys/kernel/debug/mtk-mcupm-cpufreq}
+TZD=${CFT_THERMAL:-/sys/class/thermal}
+TR=${CFT_TRACE:-/sys/module/mediatek_cpufreq_mcupm/parameters/trace}
+LIMIT=${LIMIT:-80000}
+PIDF=/tmp/cft.guard.pid
+
+maxtemp() {
+	m=0
+	for z in $TZD/thermal_zone*; do
+		t=$(cat $z/temp 2>/dev/null) || continue
+		case "$t" in ''|*[!0-9]*) continue ;; esac
+		[ "$t" -gt "$m" ] && [ "$t" -lt 150000 ] && m=$t
+	done
+	echo $m
+}
+
+temps() {
+	for z in $TZD/thermal_zone*; do
+		echo "$(basename $z) $(cat $z/type 2>/dev/null) $(cat $z/temp 2>/dev/null)"
+	done
+	echo "max $(maxtemp) mC (limit $LIMIT)"
+}
+
+policies() {
+	for p in $P/policy*; do
+		[ -d "$p" ] || continue
+		echo "$(basename $p): gov $(cat $p/scaling_governor) cur $(cat $p/scaling_cur_freq) min $(cat $p/scaling_min_freq) max $(cat $p/scaling_max_freq) hw $(cat $p/cpuinfo_cur_freq 2>/dev/null) trans $(cat $p/stats/total_trans 2>/dev/null)"
+	done
+}
+
+hot() {
+	t=$(maxtemp)
+	[ "$t" -gt "$LIMIT" ] || return 1
+	echo "TOO HOT: $t mC > $LIMIT"
+	return 0
+}
+
+down() {
+	for p in $P/policy*; do
+		[ -d "$p" ] || continue
+		echo userspace > $p/scaling_governor
+		cat $p/cpuinfo_min_freq > $p/scaling_setspeed
+	done
+	killall sha256sum 2>/dev/null
+	sleep 1
+	policies
+}
+
+case "$1" in
+status)
+	tr ' ' '\n' < /proc/cmdline | grep -E 'firstboot|mcupm|default_governor'
+	policies
+	cat $D/state
+	echo "trace budget $(cat $TR 2>/dev/null)"
+	echo "max temp $(maxtemp) mC (limit $LIMIT)"
+	;;
+temps)
+	temps
+	;;
+set)
+	p=$P/policy$2
+	[ -d "$p" ] && [ -n "$3" ] || { echo "usage: set POLICY KHZ"; exit 1; }
+	[ "$(cat $p/scaling_governor)" = userspace ] || { echo "policy$2 governor is $(cat $p/scaling_governor), not userspace"; exit 1; }
+	hot && { echo "not raising anything"; exit 1; }
+	echo "policy$2: $(cat $p/scaling_cur_freq) -> $3 kHz"
+	echo $3 > $p/scaling_setspeed
+	sleep 1
+	policies
+	cat $D/state | grep -v '^notify'
+	dmesg | grep -a mcupm | tail -4
+	echo "max temp $(maxtemp) mC (limit $LIMIT)"
+	if cat $D/state | grep -q 'ABOVE THE VENDOR MAXIMUM'; then echo "STOP: rail above the vendor maximum; run: sh /tmp/cft down"; fi
+	if dmesg | grep -a mcupm | tail -4 | grep -q 'NOT FOLLOWED'; then echo "STOP: the firmware did not follow; run: sh /tmp/cft save"; fi
+	;;
+bench)
+	c=${2:-0}
+	echo "cpu$c before: $(cat /sys/devices/system/cpu/cpu$c/cpufreq/scaling_cur_freq) kHz, hw $(cat /sys/devices/system/cpu/cpu$c/cpufreq/cpuinfo_cur_freq) kHz"
+	s=$(cut -d' ' -f1 /proc/uptime)
+	taskset -c $c sh -c 'dd if=/dev/zero bs=1M count=300 2>/dev/null | sha256sum' > /dev/null
+	e=$(cut -d' ' -f1 /proc/uptime)
+	echo "cpu$c: 300 MiB sha256 in $(awk "BEGIN{printf \"%.2f\", $e - $s}") s; after: hw $(cat /sys/devices/system/cpu/cpu$c/cpufreq/cpuinfo_cur_freq) kHz; max temp $(maxtemp) mC"
+	;;
+down)
+	down
+	;;
+guard)
+	[ -f $PIDF ] && kill "$(cat $PIDF)" 2>/dev/null
+	(
+		while :; do
+			t=$(maxtemp)
+			if [ "$t" -gt "$LIMIT" ]; then
+				echo "cft guard: $t mC > $LIMIT, all policies to minimum" > /dev/kmsg
+				down > /dev/null 2>&1
+			fi
+			sleep 1
+		done
+	) > /dev/null 2>&1 &
+	echo $! > $PIDF
+	echo "guard running (pid $(cat $PIDF), limit $LIMIT mC, now $(maxtemp) mC)"
+	;;
+unguard)
+	[ -f $PIDF ] && kill "$(cat $PIDF)" 2>/dev/null && echo "guard stopped"
+	rm -f $PIDF
+	;;
+sched)
+	hot && { echo "not switching"; exit 1; }
+	for p in $P/policy*; do
+		[ -d "$p" ] || continue
+		echo schedutil > $p/scaling_governor
+	done
+	sleep 1
+	policies
+	cat $D/state | grep -v '^notify'
+	;;
+load)
+	n=${2:-8}; secs=${3:-30}
+	hot && { echo "not starting a load"; exit 1; }
+	i=0
+	while [ $i -lt $n ]; do sha256sum /dev/zero > /dev/null 2>&1 & i=$((i + 1)); done
+	el=0
+	while [ $el -lt $secs ]; do
+		sleep 5; el=$((el + 5))
+		echo "t+$el s: $(for p in $P/policy*; do printf '%s ' "$(cat $p/scaling_cur_freq)/$(cat $p/cpuinfo_cur_freq 2>/dev/null)"; done) kHz (asked/hw), max temp $(maxtemp) mC"
+		if hot; then down > /dev/null 2>&1; echo "load stopped, all policies to minimum"; break; fi
+	done
+	killall sha256sum 2>/dev/null
+	policies
+	;;
+save)
+	dmesg > /tmp/21v-dmesg.txt
+	cat $D/state > /tmp/21v-state.txt
+	cat $D/fwlog > /tmp/21v-fwlog.txt
+	cat $D/csram > /tmp/21v-csram.txt
+	policies > /tmp/21v-policies.txt
+	temps > /tmp/21v-temps.txt
+	ls -l /tmp/21v-*.txt
+	;;
+*)
+	sed -n '2,19p' "$0"
+	;;
+esac
