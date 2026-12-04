@@ -406,3 +406,13 @@ Newest last. Record anything that changes device state.
 - No LED on the RP4 Pro (owner: Google + the "LED" was the mic pinhole). Revert led@0/@3 enable in the next image.
   Microphone exists: capture not tested yet.
 - Device left on 21v + busybox, userspace governor at minimum, guard off, USB plugged. Nothing runs overnight.
+- 2026-12-03 23:18 21v powered off for the night from the console (sync, sysrq o); the USB console and en9 dropped. Boot slot unchanged (boot_a = 21v).
+- 2026-12-03 sd-install agent (no device commands, card not touched, nothing flashed or pushed): permanent
+  microSD install designed (research/sd-install.md): system as files in /rp4pro/ on the existing exFAT (never
+  mounted rw by the handheld), persist.img (ext4 STORAGE) + bootstate.bin used through their raw extent by the
+  new static helper rp4-sdmap (FIBMAP per cluster + content check, loop with offset/sizelimit), squashfs A/B
+  (ROOTFS/TRY) with boot counter, per-directory persistent overlays. New: initramfs/init.v7, rp4-sdboot,
+  rp4-sdmap.c; build22s/check22s/run22s.sh; tools/sd-install/stage-card.sh. Image 22s (22 + init v7, marker
+  firstboot22s, release = 22's so 22's tarball applies) built + check22s PASS: boot-rp4pro-22s.img
+  3ff8ba412c84d95d8179c5675a34e2b14af0430767f233e1e757a1dafcde86af (sum 17.34 MiB). VM tests only (exFAT
+  images, busybox chroot, hdiutil exFAT dmg). OrbStack VM: exfatprogs + strace installed.

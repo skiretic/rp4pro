@@ -1,0 +1,299 @@
+#!/bin/sh
+# rp4-sdboot: boot Debian from files on the microSD exFAT (research/sd-install.md)
+#   rp4-sdboot --auto       (init, background) grace window, then prepare + switch
+#   rp4-sdboot              prepare + switch now (from the ACM shell)
+#   rp4-sdboot --prepare    prepare only (/newroot ready, no switch)
+#   rp4-sdboot status       boot.conf, bootstate, files
+#   rp4-sdboot reset        clear the boot counters (bootstate.bin)
+#   rp4-sdboot verify NAME  sha256 check of /mnt/sd/rp4pro/NAME against NAME.sha256
+# The exFAT stays mounted READ-ONLY (by /init).  The only card writes are raw
+# writes inside two preallocated, contiguous files, through rp4-sdmap:
+#   bootstate.bin  4 KiB text block, boot counters (pwrite: magic-checked, O_SYNC)
+#   persist.img    ext4 (label STORAGE), loop device on its raw extent -> /storage
+# The squashfs rootfs is loop-mounted read-only from the exFAT file.
+# Card layout (/mnt/sd/rp4pro/):
+#   boot.conf                      KEY=VALUE (never sourced): ROOTFS=, TRY=, PERSIST=,
+#                                  PERSIST_DIRS=, DELAY=, VERIFY=, TRY_MAX=, MAX_FAIL=
+#   rootfs-*.squashfs (+ .sha256)  Debian rootfs files; ROOTFS = known good, TRY = trial
+#   rp4pro-mods-<uname -r>.tar.gz (+ .sha256)  modules + firmware (rp4-fetch-mods)
+#   persist.img, bootstate.bin     see above (made by tools/sd-install/stage-card.sh)
+# Selection: TRY (if set) while its consecutive unconfirmed boots < TRY_MAX (2),
+# else ROOTFS while < MAX_FAIL (3), else no auto boot (rescue shell).  A boot is
+# confirmed by rp4-sdboot-ok.service (injected into the tmpfs /etc), 30 s after
+# multi-user.target.  Any missing or corrupt piece = log + stay in busybox (ACM
+# shell up, nothing is retried automatically, nothing loops).
+# Rescue: VOL- held during the grace window, `touch /tmp/hold`, SD flags
+# rp4pro/hold or rp4pro/nosdboot -> busybox.  VOL+ held -> netroot (usbnet +
+# http://10.55.0.2:8000/rootfs.squashfs) instead of the card.
+SD=/mnt/sd
+D=$SD/rp4pro
+CONF=$D/boot.conf
+STATE=$D/bootstate.bin
+S=/sdroot
+W=/tmp/rp4-sdboot
+LOG=/tmp/firstboot.txt
+SDMAP=/bin/rp4-sdmap
+[ -x $SDMAP ] || SDMAP=/usr/local/bin/rp4-sdmap	# in Debian (copied there at the switch)
+mkdir -p $W
+KEY_VOLDOWN=114
+KEY_VOLUP=115
+DEFAULT_DIRS="/root /etc/ssh /etc/wpa_supplicant /etc/rp4pro /var/lib/bluetooth /var/lib/alsa /var/lib/rp4pro /var/lib/systemd"
+
+log() {
+	m="rp4-sdboot: [$(cut -d' ' -f1 /proc/uptime)] $*"
+	echo "$m"
+	echo "$m" > /dev/kmsg 2>/dev/null
+	echo "$m" > /dev/pmsg0 2>/dev/null
+	echo "$m" >> $LOG
+}
+panel() { echo "rp4-sdboot: $*" > /dev/tty1 2>/dev/null; log "$*"; }
+
+# conf KEY [default]: value of the last KEY= line, only [A-Za-z0-9._/ -]
+conf() {
+	v=$(sed -n "s/^$1=//p" $CONF 2>/dev/null | tail -n 1 | tr -d '\r')
+	case "$v" in *[!A-Za-z0-9._/\ -]*) log "boot.conf: ignoring $1 (bad characters)"; v="" ;; esac
+	[ -n "$v" ] && echo "$v" || echo "$2"
+}
+isnum() { case "$1" in ''|*[!0-9]*) return 1 ;; esac; return 0; }
+
+# --- bootstate: "RP4BS1" line, then "<name> <tries> <ok> <verified>" lines
+st_read() {	# -> $W/state (the body lines); fails if the block is not ours
+	$SDMAP pread "$EXT" 4096 > $W/state.raw 2>> $LOG || return 1
+	[ "$(head -c 6 $W/state.raw)" = RP4BS1 ] || return 1
+	tr -d '\000' < $W/state.raw | sed -n '2,16p' | grep -E '^[A-Za-z0-9._-]+ [0-9]+ [01] [01]$' > $W/state
+	return 0
+}
+st_get() {	# st_get NAME FIELD(2 tries|3 ok|4 verified)
+	awk -v n="$1" -v f="$2" '$1==n {v=$f} END {print v+0}' $W/state
+}
+st_set() {	# st_set NAME TRIES OK VERIFIED (in $W/state only)
+	grep -v "^$1 " $W/state > $W/state.new
+	echo "$1 $2 $3 $4" >> $W/state.new
+	mv $W/state.new $W/state
+}
+st_write() {	# keep only names still on the card, then write the block raw
+	{
+		echo RP4BS1
+		while read -r n t o v; do
+			[ -f "$D/$n" ] && echo "$n $t $o $v"
+		done < $W/state
+	} > $W/state.out
+	$SDMAP pwrite "$EXT" < $W/state.out 2>> $LOG
+}
+
+verify() {	# verify NAME: sha256 against NAME.sha256 (first field)
+	[ -f "$D/$1" ] || { log "missing $D/$1"; return 1; }
+	[ -s "$D/$1.sha256" ] || { log "missing $D/$1.sha256"; return 1; }
+	want=$(head -n 1 "$D/$1.sha256" | cut -d' ' -f1)
+	log "sha256 $1 ($(wc -c < "$D/$1") bytes) ..."
+	got=$(sha256sum "$D/$1" | cut -d' ' -f1)
+	[ "$got" = "$want" ] || { log "sha256 MISMATCH $1: $got != $want"; return 1; }
+	log "sha256 ok $1"
+}
+
+undo() {
+	for m in $(grep -o " /newroot[^ ]*" /proc/mounts | sort -r) $S/lower; do umount "$m" 2>/dev/null; done
+	umount $S/rw 2>/dev/null
+	[ -n "$PLOOP" ] && losetup -d "$PLOOP" 2>/dev/null
+	rm -f /tmp/netroot-ready
+}
+fail() {
+	panel "FAILED: $*"
+	panel "staying in the busybox rescue shell (ACM ttyGS0). 'rp4-sdboot status', 'rp4-sdboot' to retry, 'netroot' for USB"
+	undo
+	exit 1
+}
+
+prepare() {
+	[ -f /tmp/netroot-ready ] && fail "/newroot already prepared (netroot?); reboot to retry"
+	grep -q " $SD " /proc/mounts || fail "$SD is not mounted"
+	[ -f $CONF ] || fail "no $CONF (card not staged: tools/sd-install/stage-card.sh)"
+	mkdir -p $S/lower $S/rw $S/empty /newroot
+	ROOTFS=$(conf ROOTFS); TRY=$(conf TRY); PERSIST=$(conf PERSIST persist.img)
+	VERIFY=$(conf VERIFY first); DIRS=$(conf PERSIST_DIRS "$DEFAULT_DIRS")
+	TRY_MAX=$(conf TRY_MAX 2); MAX_FAIL=$(conf MAX_FAIL 3)
+	isnum "$TRY_MAX" || TRY_MAX=2; isnum "$MAX_FAIL" || MAX_FAIL=3
+	[ -n "$ROOTFS" ] || fail "boot.conf has no ROOTFS="
+	[ "$TRY" = "$ROOTFS" ] && TRY=""
+
+	# boot counters (no counters = no loop protection = no auto boot)
+	EXT=$($SDMAP map $STATE 2>> $LOG) || fail "bootstate.bin missing or not mappable (see $LOG)"
+	EXT="@$(echo $EXT | tr ' ' ':')"
+	st_read || fail "bootstate.bin does not start with RP4BS1"
+	NAME=""
+	if [ -n "$TRY" ]; then
+		if [ "$(st_get "$TRY" 2)" -lt "$TRY_MAX" ]; then
+			NAME=$TRY
+		else
+			log "trial $TRY: $(st_get "$TRY" 2) unconfirmed boots (TRY_MAX $TRY_MAX): falling back to $ROOTFS"
+		fi
+	fi
+	if [ -z "$NAME" ]; then
+		[ "$(st_get "$ROOTFS" 2)" -lt "$MAX_FAIL" ] || \
+			fail "$ROOTFS: $(st_get "$ROOTFS" 2) unconfirmed boots in a row (MAX_FAIL $MAX_FAIL); 'rp4-sdboot reset' to allow again"
+		NAME=$ROOTFS
+	fi
+	# count this attempt BEFORE anything that can panic (modules, switch)
+	V=$(st_get "$NAME" 4)
+	st_set "$NAME" $(( $(st_get "$NAME" 2) + 1 )) 0 "$V"
+	st_write || fail "cannot write bootstate.bin"
+	log "booting $NAME (attempt $(st_get "$NAME" 2); ROOTFS=$ROOTFS TRY=${TRY:-none})"
+
+	if [ "$V" != 1 ] || [ "$VERIFY" = always ]; then
+		if [ "$VERIFY" = never ]; then
+			log "VERIFY=never: sha256 of $NAME skipped"
+		elif verify "$NAME"; then
+			st_set "$NAME" "$(st_get "$NAME" 2)" 0 1; st_write
+		else
+			# a corrupt trial burns its tries at once; next boot takes ROOTFS
+			[ "$NAME" = "$TRY" ] && { st_set "$NAME" "$TRY_MAX" 0 0; st_write; }
+			fail "$NAME failed its sha256 check"
+		fi
+	fi
+
+	# modules + firmware from the card (rp4-modules auto honours /tmp/hold)
+	MT=$D/rp4pro-mods-$(uname -r).tar.gz
+	[ -f $MT ] && [ -s $MT.sha256 ] || fail "no $MT (+ .sha256) for this kernel on the card"
+	/bin/rp4-fetch-mods $MT || fail "$MT rejected by rp4-fetch-mods (sha256 or content, see $LOG)"
+	/bin/rp4-modules auto
+
+	mount -t squashfs -o loop,ro "$D/$NAME" $S/lower || fail "squashfs mount of $NAME"
+	[ -x $S/lower/sbin/init ] || [ -L $S/lower/sbin/init ] || fail "no /sbin/init in $NAME"
+	mount -t tmpfs -o mode=0755 sdroot-rw $S/rw || fail "tmpfs upper"
+	mkdir -p $S/rw/upper $S/rw/work
+	mount -t overlay overlay -o lowerdir=$S/lower,upperdir=$S/rw/upper,workdir=$S/rw/work /newroot \
+		|| fail "root overlay"
+	mkdir -p /newroot/dev /newroot/proc /newroot/sys /newroot/run /newroot/storage
+
+	# persistent storage
+	PSTATE=none
+	if [ "$PERSIST" = none ]; then
+		mount -t tmpfs -o mode=0755 storage /newroot/storage
+		panel "PERSIST=none: /storage is tmpfs, nothing is saved"
+	else
+		PLOOP=$($SDMAP loop "$D/$PERSIST" 2>> $LOG) || \
+			fail "$PERSIST missing, fragmented or moved (see $LOG); PERSIST=none in boot.conf boots without saves"
+		echo "[options]" > /tmp/e2fsck.conf
+		echo "broken_system_clock = 1" >> /tmp/e2fsck.conf
+		mount --bind /dev $S/lower/dev && mount -t proc proc $S/lower/proc && mount --bind /tmp $S/lower/tmp
+		E2FSCK_CONFIG=/tmp/e2fsck.conf chroot $S/lower /sbin/e2fsck -p "$PLOOP" >> $LOG 2>&1
+		rc=$?
+		umount $S/lower/tmp $S/lower/proc $S/lower/dev 2>/dev/null
+		log "e2fsck -p $PERSIST rc=$rc"
+		[ $rc -lt 4 ] || fail "e2fsck could not repair $PERSIST (rc $rc): run 'e2fsck -f' by hand from Debian netroot"
+		mount -t ext4 -o noatime,errors=remount-ro,nodiscard "$PLOOP" /newroot/storage || fail "mount $PERSIST"
+		PSTATE="$PLOOP $PERSIST"
+		# per-directory overlays: user changes persist, untouched files follow the rootfs
+		for p in $DIRS; do
+			case "$p" in /*) ;; *) continue ;; esac
+			case "$p" in */../*|*/..|/) continue ;; esac
+			lo=$S/lower$p; [ -d "$lo" ] || lo=$S/empty
+			u=/newroot/storage/rp4debian/overlay$p
+			mkdir -p "$u/upper" "$u/work" "/newroot$p"
+			[ -d "$S/lower$p" ] && { chmod "$(stat -c %a "$S/lower$p")" "$u/upper"; chown "$(stat -c %u:%g "$S/lower$p")" "$u/upper"; }
+			mount -t overlay overlay -o "lowerdir=$lo,upperdir=$u/upper,workdir=$u/work" "/newroot$p" \
+				&& log "persist $p" || log "WARNING: persist overlay for $p failed (tmpfs only)"
+		done
+	fi
+
+	# modules, firmware, helpers into the tmpfs upper (as netroot)
+	R=$(uname -r)
+	mkdir -p /newroot/lib/modules /newroot/lib/firmware /newroot/usr/local/bin
+	[ -d /lib/modules/$R ] && cp -a /lib/modules/$R /newroot/lib/modules/
+	[ -d /lib/firmware ] && cp -a /lib/firmware/. /newroot/lib/firmware/
+	cp /bin/rp4-shot /bin/rp4-diag /bin/batt /bin/gpu-test /bin/fan-status /bin/fan-test \
+		/bin/rp4-sdmap /bin/rp4-sdboot /newroot/usr/local/bin/ 2>/dev/null
+
+	# boot confirmation: the block to write once Debian is up (tries 0, ok 1)
+	E=/newroot/etc/rp4pro-sdboot
+	mkdir -p $E /newroot/etc/systemd/system/multi-user.target.wants
+	{ echo RP4BS1; sed 1d $W/state.out | awk -v n="$NAME" '$1==n {$2=0; $3=1} {print}'; } > $E/bootstate.ok
+	{
+		echo "NAME=$NAME"; echo "ROOTFS=$ROOTFS"; echo "TRY=$TRY"; echo "STATE_EXT=$EXT"
+		echo "PERSIST=$PSTATE"; echo "KERNEL=$R"
+	} > $E/env
+	cat > /newroot/etc/systemd/system/rp4-sdboot-ok.service <<UNIT
+# written by the initramfs (rp4-sdboot) at every SD boot; lives in the tmpfs /etc
+[Unit]
+Description=rp4pro SD boot: confirm $NAME (boot counter)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'sleep 30; /usr/local/bin/rp4-sdmap pwrite $EXT < /etc/rp4pro-sdboot/bootstate.ok && echo "rp4-sdboot: $NAME confirmed" > /dev/kmsg'
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+	ln -sf ../rp4-sdboot-ok.service /newroot/etc/systemd/system/multi-user.target.wants/rp4-sdboot-ok.service
+
+	touch /tmp/netroot-ready
+	panel "rootfs $NAME ready on /newroot (persist: $PSTATE)"
+	cp $LOG $E/firstboot.txt 2>/dev/null	# the initramfs log, readable in Debian
+}
+
+grace() {	# countdown; returns 0 = boot the card, 1 = rescue, 2 = netroot
+	DELAY=$(conf DELAY 15); isnum "$DELAY" || DELAY=15
+	[ "$DELAY" -ge 3 ] || DELAY=3
+	panel "SD boot in $DELAY s: hold VOL- = rescue shell, VOL+ = netroot; ACM: touch /tmp/hold"
+	n=$((DELAY * 2))
+	while [ $n -gt 0 ]; do
+		[ -e /tmp/hold ] && { panel "hold: SD boot skipped"; return 1; }
+		$SDMAP key $KEY_VOLDOWN > /dev/null 2>&1 && { panel "VOL- held: SD boot skipped"; touch /tmp/hold; return 1; }
+		$SDMAP key $KEY_VOLUP > /dev/null 2>&1 && { panel "VOL+ held: netroot instead of the card"; return 2; }
+		usleep 500000
+		n=$((n - 1))
+	done
+	return 0
+}
+
+netroot_instead() {
+	/bin/usbnet --worker "$(head -n 1 $D/usbnet 2>/dev/null)"
+	i=0
+	while [ $i -lt 12 ]; do
+		/bin/netroot --prepare && break
+		sleep 5
+		i=$((i + 1))
+	done
+	[ -f /tmp/netroot-ready ] || { panel "netroot failed; staying in busybox"; exit 1; }
+	/bin/rp4-modules auto
+	sync
+	kill -QUIT 1
+}
+
+case "$1" in
+--auto)
+	grace
+	case $? in
+	1) exit 0 ;;
+	2) netroot_instead ;;
+	esac
+	prepare
+	/bin/rp4-diag sdboot
+	sync
+	panel "switching root (busybox init restart -> netroot-switch)"
+	kill -QUIT 1
+	;;
+--prepare) prepare ;;
+'')
+	prepare
+	sync
+	kill -QUIT 1
+	;;
+status)
+	echo "--- $CONF"; cat $CONF 2>/dev/null || echo "(none)"
+	EXT=$($SDMAP map $STATE) && echo "--- bootstate.bin at $EXT" && \
+		$SDMAP pread "@$(echo $EXT | tr ' ' ':')" | tr -d '\000'
+	echo "--- persist: $($SDMAP map $D/$(conf PERSIST persist.img) 2>&1)"
+	echo "--- files"; ls -l $D
+	;;
+reset)
+	EXT=$($SDMAP map $STATE) || exit 1
+	EXT="@$(echo $EXT | tr ' ' ':')"
+	st_read || { echo "bootstate.bin has no RP4BS1 header"; exit 1; }
+	awk '{print $1, 0, 0, $4}' $W/state > $W/state.new && mv $W/state.new $W/state
+	st_write && log "boot counters cleared" && cat $W/state.out
+	;;
+verify) verify "$2" ;;
+*) echo "usage: rp4-sdboot [--auto|--prepare|status|reset|verify NAME]"; exit 2 ;;
+esac
