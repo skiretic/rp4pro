@@ -1,0 +1,15 @@
+200 files, 8898.5 MiB; hashing locally
+round 1: 198 of 200 files to send
+  retry 1: rc 1 bash: line 1: /mnt/sd/Roms/Dreamcast/Sonic Adventure/Sonic Adventure.cdi: Read-only file system
+  retry 2: rc 1 bash: line 1: /mnt/sd/Roms/Dreamcast/Sonic Adventure/Sonic Adventure.cdi: Read-only file system
+  retry 3: rc 1 bash: line 1: /mnt/sd/Roms/Dreamcast/Sonic Adventure/Sonic Adventure.cdi: Read-only file system
+  retry 4: rc 1 bash: line 1: /mnt/sd/Roms/Dreamcast/Sonic Adventure/Sonic Adventure.cdi: Read-only file system
+  retry 5: rc 1 bash: line 1: /mnt/sd/Roms/Dreamcast/Sonic Adventure/Sonic Adventure.cdi: Read-only file system
+  retry 6: rc 1 bash: line 1: /mnt/sd/Roms/Dreamcast/Sonic Adventure/Sonic Adventure.cdi: Read-only file system
+  retry 7: rc 1 bash: line 1: /mnt/sd/Roms/Dreamcast/Sonic Adventure/Sonic Adventure.cdi: Read-only file system
+  retry 8: rc 1 bash: line 1: /mnt/sd/Roms/Dreamcast/Sonic Adventure/Sonic Adventure.cdi: Read-only file system
+giving up: p="$(printf %s L21udC9zZC9Sb21zL0RyZWFtY2FzdC9Tb25pYyBBZHZlbnR1cmUvU29uaWMgQWR2Z
+exit 1
+ro
+/dev/mmcblk0p1    121921  6068    115854   5% /mnt/sd
+/dev/mmcblk0p1 491520000 4294967296

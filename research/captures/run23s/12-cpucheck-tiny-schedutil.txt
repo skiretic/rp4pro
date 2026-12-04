@@ -1,0 +1,18 @@
+221258 33372 4194 Traceback (most recent call last):
+  File "/tmp/cpucheck-tiny.py", line 30, in <module>
+    child(cpu); os._exit(0)
+    ~~~~~^^^^^
+  File "/tmp/cpucheck-tiny.py", line 19, in child
+    r = work(buf, a, e, m); n += 1
+  File "/tmp/cpucheck-tiny.py", line 8, in work
+    return (hashlib.sha256(buf).digest(), hashlib.sha512(buf).digest(), hashlib.blake2b(buf).digest(),
+                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+ValueError: no reason supplied
+cpu6: 16633 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu5: 16495 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu7: 16146 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu0: 10363 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu3: 15084 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu2: 15102 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu1: 15062 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+229268 53344 8484 

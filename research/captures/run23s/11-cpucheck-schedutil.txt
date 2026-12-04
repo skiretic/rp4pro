@@ -1,0 +1,10 @@
+schedutil schedutil schedutil 57894
+cpu7: 966 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu5: 916 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu4: 929 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu6: 931 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu1: 450 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu3: 449 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu2: 444 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+cpu0: 300 bursts, 0 bad (sha256 0 sha512 0 blake2b 0 crc32 0 modexp 0)
+67310

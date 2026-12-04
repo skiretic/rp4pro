@@ -1,0 +1,45 @@
+200 files, 8898.5 MiB; hashing locally
+round 1: 198 of 200 files to send
+  retry 1: rc 255 Read from remote host 10.55.0.1: Connection reset by peer
+client_loop: send disconnect: Broken pipe
+  [1/198] Dreamcast/Sonic Adventure/Sonic Adventure.cdi (722 MiB sent this round)
+  retry 1: rc 255 root@10.55.0.1: Permission denied (publickey).
+  retry 1: rc 255 root@10.55.0.1: Permission denied (publickey).
+  [2/198] Gamecube/Zelda-The wind waker.iso (2115 MiB sent this round)
+  retry 1: rc 255 root@10.55.0.1: Permission denied (publickey).
+  retry 1: rc 255 root@10.55.0.1: Permission denied (publickey).
+  retry 1: rc 255 root@10.55.0.1: Permission denied (publickey).
+  retry 2: rc 255 root@10.55.0.1: Permission denied (publickey).
+  retry 1: rc 255 root@10.55.0.1: Permission denied (publickey).
+  [25/198] Genesis/FULL Sega Genesis -- Mega Drive -- 32X (GoodGen 3.00)[GoodMerged]/Sonic The Hedgehog 2/Sonic 2 Delta V0.03 by Esrael (S2 Hack).gen (2140 MiB sent this round)
+  [50/198] Genesis/FULL Sega Genesis -- Mega Drive -- 32X (GoodGen 3.00)[GoodMerged]/Sonic The Hedgehog 2/Sonic 2 Ultima V055b by Ultima (S2 Hack).gen (2168 MiB sent this round)
+  [75/198] Genesis/FULL Sega Genesis -- Mega Drive -- 32X (GoodGen 3.00)[GoodMerged]/Sonic The Hedgehog 2/Sonic The Hedgehog 2 (W) (REV01) [f1+4C].gen (2194 MiB sent this round)
+  [100/198] N64/Super Mario 64 (U) [!].z64 (2244 MiB sent this round)
+  retry 1: rc 255 root@10.55.0.1: Permission denied (publickey).
+  [115/198] Neogeo/mslug3.zip (2355 MiB sent this round)
+  [121/198] Neogeo/mslug5.zip (2496 MiB sent this round)
+  [122/198] Neogeo/mslug6.zip (2621 MiB sent this round)
+  [125/198] Neogeo/neogeo/000-lo.lo (2651 MiB sent this round)
+  retry 1: rc 255 root@10.55.0.1: Permission denied (publickey).
+  [150/198] Neogeo/sfix.sfix (2655 MiB sent this round)
+  retry 1: rc 255 root@10.55.0.1: Permission denied (publickey).
+  retry 1: rc 255 root@10.55.0.1: Permission denied (publickey).
+  retry 1: rc 255 root@10.55.0.1: Permission denied (publickey).
+  retry 1: rc 255 root@10.55.0.1: Permission denied (publickey).
+  retry 1: rc 255 Read from remote host 10.55.0.1: Connection reset by peer
+client_loop: send disconnect: Broken pipe
+  retry 1: rc 255 Read from remote host 10.55.0.1: Connection reset by peer
+client_loop: send disconnect: Broken pipe
+  retry 1: rc 255 Read from remote host 10.55.0.1: Connection reset by peer
+client_loop: send disconnect: Broken pipe
+  [175/198] PS2/Burnout 3 - Takedown (USA).iso (5394 MiB sent this round)
+  [193/198] PSP/0712 - Grand Theft Auto - Vice City Stories (USA) (v1.03).iso (7035 MiB sent this round)
+  [194/198] PSP/0753 - Sonic Rivals (USA).iso (7270 MiB sent this round)
+  [195/198] PSX/Crash Bandicoot (USA)/Crash Bandicoot (USA).bin (7873 MiB sent this round)
+  [198/198] SNES/SNES/Zelda - A Link to The Past (7874 MiB sent this round)
+round 2: 0 of 200 files to send
+ALL 200 FILES VERIFIED (size + sha256 read back from the card)
+exit 0
+ro
+/dev/mmcblk0p1    121921 13468    108454  12% /mnt/sd
+/dev/mmcblk0p1 491520000 4294967296

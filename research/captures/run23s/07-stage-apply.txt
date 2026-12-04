@@ -7,3 +7,18 @@ stage-card: do: mkdir /mnt/sd/rp4pro
 stage-card: wrote /mnt/sd/rp4pro/.nomedia
 stage-card: sha256 /Volumes/rp4build/rootfs/v11/rootfs.squashfs ...
 stage-card: do: copy /Volumes/rp4build/rootfs/v11/rootfs.squashfs -> root@10.55.0.1:/mnt/sd/rp4pro/rootfs-v11.squashfs
+stage-card: copy verified: /mnt/sd/rp4pro/rootfs-v11.squashfs
+stage-card: wrote /mnt/sd/rp4pro/rootfs-v11.squashfs.sha256
+stage-card: sha256 /Volumes/rp4build/out-rp4pro/mods/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz ...
+stage-card: do: copy /Volumes/rp4build/out-rp4pro/mods/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz -> root@10.55.0.1:/mnt/sd/rp4pro/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz
+stage-card: copy verified: /mnt/sd/rp4pro/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz
+stage-card: wrote /mnt/sd/rp4pro/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz.sha256
+stage-card: do: copy /var/folders/6h/f7tkxgfx78b8j6gfhbjpy3kc0000gn/T/tmp.Jg7mZdM2t0 -> root@10.55.0.1:/mnt/sd/rp4pro/bootstate.bin
+stage-card: copy verified: /mnt/sd/rp4pro/bootstate.bin
+stage-card: do: create /mnt/sd/rp4pro/persist.img (4096 MiB zeros, then mkfs.ext4 -L STORAGE) on the handheld
+root@10.55.0.1: Permission denied (publickey).
+stage-card: WARNING: persist.img not verified contiguous here (no rp4-sdmap, or fragmented: see the message); the handheld checks it at boot
+stage-card: wrote /mnt/sd/rp4pro/boot.conf
+stage-card: next: eject the card (diskutil eject), put it in the handheld, flash a v7 boot image (22s) whose kernel release matches rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz
+stage-card: /mnt/sd back to read-only
+exit 0
