@@ -1,0 +1,28 @@
+findmnt -no TARGET,SOURCE,FSTYPE,OPTIONS /storage /root /etc/ssh /mnt/sd / | cut -c1-110; cat /etc/rp4pro-sdboot/env; grep -c . /etc/rp4pro-sdboot/firstboot.txt; lsmod | grep -c -E "panfrost|snd_soc|wlan"; ls /dev/dri; pgrep -a -f "sway -c|retroarch" | cut -c1-60; cat /proc/asound/cards | head -2; cut -d" " -f1 /proc/uptime; journalctl -u rp4-sdboot-ok --no-pager -n 6 | cut -c1-150; rp4-sdboot status 2>&1 | grep -A3 bootstate | cut -c1-100; cat /sys/devices/system/cpu/cpufreq/policy*/scaling_governor | tr "\n" " "
+[?2004lNAME=rootfs-v11.squashfs
+ROOTFS=rootfs-v11.squashfs
+TRY=
+STATE_EXT=@/dev/mmcblk0p1:491388928:4096
+PERSIST=/dev/loop1 persist.img
+KERNEL=7.3.4-rp4pro-g585117b2665c
+210
+17
+by-path  card0	card1  renderD128
+868 sway -c /run/rp4-kiosk/sway.config
+941 retroarch --verbose --log-file=/run/rp4-retroarch.log --
+ 0 [rp4pro         ]: rp4pro - rp4pro
+                      rp4pro
+195.10
+Apr 13 19:38:13 rp4pro systemd[1]: Starting rp4-sdboot-ok.service - rp4pro SD boot: confirm rootfs-v11.squashfs (boot counter)...
+Apr 13 19:38:44 rp4pro systemd[1]: rp4-sdboot-ok.service: Deactivated successfully.
+Apr 13 19:38:44 rp4pro systemd[1]: Finished rp4-sdboot-ok.service - rp4pro SD boot: confirm rootfs-v11.squashfs (boot counter).
+--- bootstate.bin at /dev/mmcblk0p1 491388928 4096
+RP4BS1
+rootfs-v11.squashfs 0 1 1
+--- persist: /dev/mmcblk0p1 491520000 4294967296
+--
+-rwxr-xr-x 1 root root       4096 Apr 13 19:40 bootstate.bin
+-rwxr-xr-x 1 root root 4294967296 Apr 13  2026 persist.img
+-rwxr-xr-x 1 root root  481271808 Apr 13 19:39 rootfs-v11.squashfs
+-rwxr-xr-x 1 root root         86 Apr 13 19:40 rootfs-v11.squashfs.sha256
+schedutil schedutil schedutil [?2004hroot@rp4pro:~# 
