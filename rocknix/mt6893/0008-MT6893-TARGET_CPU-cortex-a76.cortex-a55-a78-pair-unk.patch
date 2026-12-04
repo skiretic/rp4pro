@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 20:06:56 -0500
+Subject: [PATCH 08/10] MT6893: TARGET_CPU cortex-a76.cortex-a55 (a78 pair
+ unknown to the build)
+
+config/arch.arm and config/arch.aarch64 have no case for
+cortex-a78.cortex-a55 (and GCC has no such -mcpu/-mtune pair), so the arm
+build left TARGET_SUBARCH/TARGET_ABI unset and binutils:host configured
+with --target=-rocknix-linux-gnu.  Use the SM8250 pair: the A78 runs the
+same ARMv8.2-A code.
+---
+ projects/ROCKNIX/devices/MT6893/options | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/projects/ROCKNIX/devices/MT6893/options b/projects/ROCKNIX/devices/MT6893/options
+index 1755b08..8728c24 100644
+--- a/projects/ROCKNIX/devices/MT6893/options
++++ b/projects/ROCKNIX/devices/MT6893/options
+@@ -10,16 +10,19 @@
+ ################################################################################
+ 
+   # The TARGET_CPU variable controls which processor should be targeted for
+-  # generated code.
++  # generated code.  GCC has no "cortex-a78.cortex-a55" big.LITTLE tuning and
++  # config/arch.{arm,aarch64} only know the listed pairs (an unknown value
++  # leaves TARGET_NAME empty), so use cortex-a76.cortex-a55 as SM8250 does:
++  # the A78 runs the same ARMv8.2-A code.
+     case ${TARGET_ARCH} in
+       aarch64)
+-        TARGET_CPU="cortex-a78.cortex-a55"
++        TARGET_CPU="cortex-a76.cortex-a55"
+         TARGET_CPU_FLAGS="+crypto+crc+fp+simd"
+         ;;
+       arm)
+         TARGET_KERNEL_ARCH="arm64"
+         TARGET_FLOAT="hard"
+-        TARGET_CPU="cortex-a78.cortex-a55"
++        TARGET_CPU="cortex-a76.cortex-a55"
+         TARGET_CPU_FLAGS="+crc"
+         TARGET_FPU="crypto-neon-fp-armv8"
+         ;;

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: skiretic <110794507+skiretic@users.noreply.github.com>
 Date: Thu, 3 Dec 2026 18:39:36 -0500
-Subject: [PATCH 5/5] MT6893: Mesa patch: panfrost Mali-G77 model entry
+Subject: [PATCH 05/10] MT6893: Mesa patch: panfrost Mali-G77 model entry
 
 Forward-port of the MT6891-Mainline Mesa G77 patch (25.0.7 pan_props.c
 MODEL 0x9080) to the Mesa 26.2.4 pan_model.c table:

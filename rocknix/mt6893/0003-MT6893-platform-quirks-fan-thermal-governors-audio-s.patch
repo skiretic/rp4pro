@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: skiretic <110794507+skiretic@users.noreply.github.com>
 Date: Thu, 3 Dec 2026 18:39:36 -0500
-Subject: [PATCH 3/5] MT6893: platform quirks (fan, thermal, governors, audio,
- suspend)
+Subject: [PATCH 03/10] MT6893: platform quirks (fan, thermal, governors,
+ audio, suspend)
 
 Modeled on SM8250: device config (touchscreen), affinity 0-3 / 4-7,
 governor paths (policy0/4/7 for when CPU DVFS exists; GPU devfreq

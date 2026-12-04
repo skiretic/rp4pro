@@ -400,15 +400,50 @@ fresh boot.img to boot_a (with a sanity check and a copy of the previous image o
    `recovery` on the cmdline) exports the SD (mmcblk*) as USB mass storage, so the FAT can be fixed from
    the Mac without removing the card [INF: needs the volume keys as evdev at initramfs time].
 
-### 4.6 Build tests done
+### 4.6 Build on lolbook (2026-12-04; first full `make MT6893`: OK; NOTHING flashed)
+- Host: lolbook (M1 Pro, 8 cores, 16 GB). Docker Desktop could not start without an admin password (privileged
+  helper prompt), so: Homebrew `lima` 2.3.0, VM `rocknix` (LIMA_HOME=~/rp4build/lima; Ubuntu 24.04 arm64, vz,
+  7 CPUs, 12 GiB + 10 GiB swapfile, 85 GiB disk), docker.io inside it; builder = ROCKNIX's Dockerfile built
+  natively as `rocknix-build:arm64` (no amd64/emulation used). Build tree on the VM disk (/build/rocknix-mt6893,
+  clone of branch mt6893, no remote); inputs in /build/in; script /build/run-build.sh (= `make docker-MT6893`
+  with OS_BUILD=community, MT6893_KERNEL_TARBALL/VERSION, MT6893_STOCK_DTB, AUTOREMOVE=yes, THREADCOUNT=4,
+  CONCURRENCY_MAKE_LEVEL=6). Logs: ~/rp4build/out on lolbook.
+- Kernel: new local branch rp4pro-rocknix21 (worktree /Volumes/rp4build/wt-rocknix21) = rp4pro-boot21 c83f90cee
+  + 06fa1bf09 (clean pick of dfc1bc7ee, fan one zone); the 350 MHz cap (db64d9aa6) and the stick pick are dropped.
+  Copy: kernel/rocknix21/0001. Tarball `git archive --prefix=linux/ HEAD | gzip -n` (sha256 25d0d06f...). Config
+  regenerated from obj-21/.config + rocknix/mt6893/tools/rocknix21.fragment (mkconf21.sh): + misc20 modules, UFS as
+  modules with the ro lock, cmdline + `mediatek_cpufreq_mcupm.mode=1` and the UFS module blacklist (as image 21).
+  **PROVISIONAL: images 21/21n boot-loop on the device (bisect pending; suspects UFS ro DT with VEMC/VUFS
+  always-on, misc20 DT). Do NOT flash anything built on this kernel**; rebuild once the culprit commits are dropped.
+- Fixes found by the build (branch mt6893, series rocknix/mt6893/0006-0010): 0006 kernel 21 + config; 0007
+  config/optimize had `-march=x86-64` in HOST_CFLAGS (native arm64 builder failed every host configure; the same
+  error as the earlier S922X native try); 0008 TARGET_CPU cortex-a78.cortex-a55 is unknown to config/arch.* and
+  GCC (empty TARGET_NAME) -> cortex-a76.cortex-a55 as SM8250; 0009 per-DEVICE configs were missing (retroarch
+  stopped the build): MT6893 -> InputPlumber symlinks / SM8250 copies, device lists (modules, dsperate,
+  gamepadtester, sdltouchtest), virtual/emulators MT6893 case = RK3399 GL set (no Vulkan emulators); 0010
+  retroarch video_driver gl, dolphin-sa OGL.
+- Build notes: arm pass 230 + aarch64 pass 662 packages. Disk peaked near the VM limit: AUTOREMOVE=yes and
+  `fstrim` in the VM keep it around 45-70 GB. mame-lr OOM-killed cc1plus (3.5 GB) at THREADCOUNT 7 -> built alone
+  (`scripts/install mame-lr`, CML=3), then the rest. A stopped container leaves 0-byte objects (gzdoom-sa): delete
+  the package build dir before resuming.
+- Output (staged on the main Mac at /Users/anthony/rp4build-staging/rocknix-mt6893-out, because /Volumes/rp4build
+  was full; also on lolbook ~/rp4build/out):
+  ROCKNIX-MT6893.aarch64-20261204.img.gz sha256 cfd64ba024f108ab3aef176212efd95a4a022c414b25edfc3a937188cd9c329a;
+  ROCKNIX-MT6893.aarch64-20261204-boot_a.img (20146176 B) d829290fd3240c590d31bf882d4a1417d1272c3fde75670eda5683eaa29b5902;
+  KERNEL (50567680 B) f106466d3cec09247540496c9e44771ffad472b2c69f53274415aa93bd534e49;
+  SYSTEM (1332514816 B) 8ba1da3e773898aad021a8a2c0c2ded36466f46ecc1ccea72d7e0e0caf428c8b.
+  KERNEL: "Linux version 7.3.4-rp4pro" (no git suffix: tarball build), gcc 16.2.0 (ROCKNIX toolchain), forced
+  cmdline as above. boot_a = Android boot image v2 (ANDROID! magic) with the stock dtb section. Not booted.
+
+### 4.7 Build tests done
 - Kernel DT: dtc only (4.3). Kernel config: merge + olddefconfig in the VM, every fragment value
   present. The kernel itself, the in-tree vendor Wi-Fi/BT modules and the ROCKNIX image were NOT built.
 - rp4pro-bootimg.sh: byte-identical rebuild of boot-rp4pro-19.img (4.4); empty-ramdisk path parses
   (bootimg_v2.py) and its cpio lists. update.sh / mkimage / post-flash: `sh -n` only.
 - ROCKNIX series: `git am` of rocknix/mt6893/0001-0005 on a clean 20261202 checkout = branch mt6893.
-- Mesa: see 4.7.
+- Mesa: see 4.8.
 
-### 4.7 Mesa 26.2.4 build test
+### 4.8 Mesa 26.2.4 build test
 - Source: gitlab tarball mesa-26.2.4 (sha256 89d4c3bf... = ROCKNIX PKG_SHA256), ROCKNIX's 17 common patches,
   then 0001 G77 (all applied clean). VM: added libclc-19-dev, libllvmspirvlib-19-dev, libclang-19-dev
   (panfrost needs mesa-clc + precomp in 26.x). meson: gallium-drivers=panfrost, no vulkan, wayland, egl,
@@ -420,9 +455,9 @@ fresh boot.img to boot_a (with a sanity check and a copy of the previous image o
   Native Debian toolchain (gcc 14, LLVM 19), not the ROCKNIX cross toolchain; no GPU in the VM, so
   rendering is untested.
 
-### 4.8 Remaining gaps (in order of what blocks a first ROCKNIX boot)
-1. Not built end to end: `make MT6893` has not run (the S922X build on this host is the reference). Expect
-   toolchain-side surprises in the vendor gen4m/conninfra modules (ROCKNIX gcc vs Debian gcc 14).
+### 4.9 Remaining gaps (in order of what blocks a first ROCKNIX boot)
+1. Built end to end on lolbook (4.6), never booted; the kernel (rp4pro-rocknix21 on boot21) is provisional
+   until the image 21 boot-loop culprit is dropped, then rebuild before any flash.
 2. Vendor Wi-Fi/BT: modules build in-tree, but firmware/nvdata (tools/wifi-firmware.sh output) is not
    packaged; needs a private package or runtime extraction; NetworkManager + iwd with gen4m untested; the
    wifi19 cfg80211-hint guard is in this branch (boot19 base) so `iw reg set` should not deadlock [INF].

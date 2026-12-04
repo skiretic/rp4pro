@@ -1,0 +1,189 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 19:49:58 -0500
+Subject: [PATCH 06/10] MT6893: kernel rp4pro-rocknix21 (image 21 base), config
+ from image 21
+
+The kernel moves from rp4pro-rocknix (rp4pro-boot19 + fan tree + a 350 MHz
+GPU cap + stick fix) to rp4pro-rocknix21 = rp4pro-boot21 + the one-zone fan
+board tree only.  Image 21 brings the GPU clock fixes (full OPP table, no
+cap), MCUPM CPU DVFS, the stick X fix, the BATADC battery, ACCDET EINT mode,
+vibrator, MT6360 LEDs and the read-only UFS stack as modules.
+
+linux.aarch64.conf = image 21's .config + the ROCKNIX delta, olddefconfig on
+rp4pro-rocknix21: adds BATTERY_RP4PRO_ADC, INPUT_REGULATOR_HAPTIC,
+LEDS_MT6360, ledtrig pattern/transient (m), UFS host/phy as modules with the
+ro lock; the forced cmdline gains mediatek_cpufreq_mcupm.mode=1 and the
+UFS module blacklist, as image 21.
+
+010-governors and the pad yaml comments follow; package.mk names the new
+worktree and default build dir.
+---
+ .../devices/50-retroid-pocket-4-pro.yaml      |  2 +-
+ .../devices/MT6893/linux/linux.aarch64.conf   | 32 +++++++++----------
+ .../quirks/platforms/MT6893/010-governors     |  8 ++---
+ projects/ROCKNIX/packages/linux/package.mk    |  9 +++---
+ 4 files changed, 26 insertions(+), 25 deletions(-)
+
+diff --git a/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/inputplumber/devices/50-retroid-pocket-4-pro.yaml b/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/inputplumber/devices/50-retroid-pocket-4-pro.yaml
+index 7486b8b..75bbadd 100644
+--- a/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/inputplumber/devices/50-retroid-pocket-4-pro.yaml
++++ b/projects/ROCKNIX/devices/MT6893/filesystem/usr/share/inputplumber/devices/50-retroid-pocket-4-pro.yaml
+@@ -4,7 +4,7 @@
+ # Controller", 0x2022:0x3001, phys "serial0/input0").  Face buttons are
+ # positional (BTN_SOUTH = bottom), triggers are ABS_Z / ABS_RZ (0..range).
+ # Stick axes: the driver inverts the left stick X itself (invert_x=1, kernel
+-# commit "invert the stick X axes", image 21 and rp4pro-rocknix), so no axis
++# commit "invert the stick X axes", image 21 and rp4pro-rocknix21), so no axis
+ # inversion here.
+ version: 1
+ 
+diff --git a/projects/ROCKNIX/devices/MT6893/linux/linux.aarch64.conf b/projects/ROCKNIX/devices/MT6893/linux/linux.aarch64.conf
+index db0edb6..1f12dd9 100644
+--- a/projects/ROCKNIX/devices/MT6893/linux/linux.aarch64.conf
++++ b/projects/ROCKNIX/devices/MT6893/linux/linux.aarch64.conf
+@@ -600,7 +600,7 @@ CONFIG_ARM64_CONTPTE=y
+ # Boot options
+ #
+ # CONFIG_ARM64_ACPI_PARKING_PROTOCOL is not set
+-CONFIG_CMDLINE="boot=LABEL=ROCKNIX disk=LABEL=STORAGE rootwait console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=7 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle"
++CONFIG_CMDLINE="boot=LABEL=ROCKNIX disk=LABEL=STORAGE rootwait console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=7 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core"
+ # CONFIG_CMDLINE_FROM_BOOTLOADER is not set
+ CONFIG_CMDLINE_FORCE=y
+ CONFIG_EFI_STUB=y
+@@ -3751,7 +3751,7 @@ CONFIG_INPUT_PM8XXX_VIBRATOR=m
+ # CONFIG_INPUT_POWERMATE is not set
+ # CONFIG_INPUT_YEALINK is not set
+ # CONFIG_INPUT_CM109 is not set
+-# CONFIG_INPUT_REGULATOR_HAPTIC is not set
++CONFIG_INPUT_REGULATOR_HAPTIC=m
+ CONFIG_INPUT_TPS65219_PWRBUTTON=m
+ CONFIG_INPUT_TPS6594_PWRBUTTON=m
+ # CONFIG_INPUT_AXP20X_PEK is not set
+@@ -4842,6 +4842,7 @@ CONFIG_CHARGER_CROS_CONTROL=y
+ # CONFIG_FUEL_GAUGE_MM8013 is not set
+ # CONFIG_MACSMC_POWER is not set
+ # CONFIG_CHOPIN_ADC_BATTERY is not set
++CONFIG_BATTERY_RP4PRO_ADC=m
+ CONFIG_HWMON=y
+ # CONFIG_HWMON_DEBUG_CHIP is not set
+ 
+@@ -8246,23 +8247,23 @@ CONFIG_MMC_SDHCI_BRCMSTB=y
+ CONFIG_MMC_SDHCI_XENON=y
+ CONFIG_MMC_SDHCI_AM654=y
+ CONFIG_MMC_OWL=y
+-CONFIG_SCSI_UFSHCD=y
+-CONFIG_SCSI_UFS_BSG=y
+-CONFIG_SCSI_UFS_CRYPTO=y
++CONFIG_SCSI_UFSHCD=m
++# CONFIG_SCSI_UFS_BSG is not set
++CONFIG_SCSI_UFS_RP4PRO_RO_LOCK=y
++# CONFIG_SCSI_UFS_CRYPTO is not set
+ # CONFIG_SCSI_UFS_HWMON is not set
+ # CONFIG_SCSI_UFSHCD_PCI is not set
+-CONFIG_SCSI_UFSHCD_PLATFORM=y
++CONFIG_SCSI_UFSHCD_PLATFORM=m
+ CONFIG_SCSI_UFS_CDNS_PLATFORM=m
+ # CONFIG_SCSI_UFS_DWC_TC_PLATFORM is not set
+ CONFIG_SCSI_UFS_QCOM=m
+-CONFIG_SCSI_UFS_MEDIATEK=y
+-CONFIG_SCSI_UFS_HISI=y
++CONFIG_SCSI_UFS_MEDIATEK=m
++CONFIG_SCSI_UFS_HISI=m
+ CONFIG_SCSI_UFS_RENESAS=m
+ CONFIG_SCSI_UFS_TI_J721E=m
+-CONFIG_SCSI_UFS_EXYNOS=y
+-CONFIG_SCSI_UFS_VARIABLE_SG_ENTRY_SIZE=y
++CONFIG_SCSI_UFS_EXYNOS=m
+ # CONFIG_SCSI_UFS_SPRD is not set
+-CONFIG_SCSI_UFS_ROCKCHIP=y
++CONFIG_SCSI_UFS_ROCKCHIP=m
+ # CONFIG_SCSI_UFS_AMD_VERSAL2 is not set
+ # CONFIG_MEMSTICK is not set
+ CONFIG_NEW_LEDS=y
+@@ -8333,7 +8334,7 @@ CONFIG_LEDS_BCM63138=y
+ # CONFIG_LEDS_AS3645A is not set
+ # CONFIG_LEDS_KTD2692 is not set
+ # CONFIG_LEDS_LM3601X is not set
+-# CONFIG_LEDS_MT6360 is not set
++CONFIG_LEDS_MT6360=m
+ CONFIG_LEDS_QCOM_FLASH=m
+ # CONFIG_LEDS_RT4505 is not set
+ # CONFIG_LEDS_RT8515 is not set
+@@ -8373,11 +8374,11 @@ CONFIG_LEDS_TRIGGER_DEFAULT_ON=y
+ #
+ # iptables trigger is under Netfilter config (LED target)
+ #
+-# CONFIG_LEDS_TRIGGER_TRANSIENT is not set
++CONFIG_LEDS_TRIGGER_TRANSIENT=m
+ # CONFIG_LEDS_TRIGGER_CAMERA is not set
+ CONFIG_LEDS_TRIGGER_PANIC=y
+ # CONFIG_LEDS_TRIGGER_NETDEV is not set
+-# CONFIG_LEDS_TRIGGER_PATTERN is not set
++CONFIG_LEDS_TRIGGER_PATTERN=m
+ # CONFIG_LEDS_TRIGGER_TTY is not set
+ # CONFIG_LEDS_TRIGGER_INPUT_EVENTS is not set
+ 
+@@ -9710,7 +9711,6 @@ CONFIG_QCOM_WCNSS_CTRL=m
+ CONFIG_QCOM_APR=m
+ CONFIG_QCOM_ICC_BWMON=m
+ CONFIG_QCOM_PBS=m
+-CONFIG_QCOM_INLINE_CRYPTO_ENGINE=m
+ CONFIG_QCOM_KRYO_L2_ACCESSORS=y
+ CONFIG_QCOM_MDT_LOADER=m
+ CONFIG_QCOM_PDR_HELPERS=m
+@@ -10847,7 +10847,7 @@ CONFIG_PHY_MVEBU_CP110_COMPHY=y
+ CONFIG_PHY_MTK_PCIE=m
+ # CONFIG_PHY_MTK_XFI_TPHY is not set
+ CONFIG_PHY_MTK_TPHY=y
+-CONFIG_PHY_MTK_UFS=y
++CONFIG_PHY_MTK_UFS=m
+ # CONFIG_PHY_MTK_XSPHY is not set
+ CONFIG_PHY_MTK_HDMI=m
+ # CONFIG_PHY_MTK_MIPI_CSI_0_5 is not set
+diff --git a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/010-governors b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/010-governors
+index fa91bfc..f6034ce 100755
+--- a/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/010-governors
++++ b/projects/ROCKNIX/packages/hardware/quirks/platforms/MT6893/010-governors
+@@ -1,10 +1,10 @@
+ #!/bin/sh
+ # SPDX-License-Identifier: GPL-2.0
+ # MT6893: little A55 = policy0 (cpu0-3), big A78 = policy4 (cpu4-6), prime
+-# A78 = policy7 (cpu7).  The policies only exist once MCUPM CPU DVFS runs
+-# (not yet on the rp4pro kernel: ROCKNIX's CPU governor switches are no-ops
+-# until then).  GPU: panfrost devfreq on 13000000.mali; the ROCKNIX board
+-# tree caps its OPP table at 350 MHz, so "performance" stays safe.
++# A78 = policy7 (cpu7).  The policies exist when MCUPM CPU DVFS runs
++# (rp4pro-rocknix21 forces mediatek_cpufreq_mcupm.mode=1, as image 21).
++# GPU: panfrost devfreq on 13000000.mali with image 21's full OPP table
++# (gpu20 clock fixes, no cap): "performance" pins the top OPP.
+ 
+ cat <<EOF2 >/storage/.config/profile.d/010-governors
+ CPU_FREQ=("/sys/devices/system/cpu/cpufreq/policy0" "/sys/devices/system/cpu/cpufreq/policy4" "/sys/devices/system/cpu/cpufreq/policy7")
+diff --git a/projects/ROCKNIX/packages/linux/package.mk b/projects/ROCKNIX/packages/linux/package.mk
+index 9cbe9ce..606772b 100644
+--- a/projects/ROCKNIX/packages/linux/package.mk
++++ b/projects/ROCKNIX/packages/linux/package.mk
+@@ -47,17 +47,18 @@ case ${DEVICE} in
+     ;;
+   MT6893)
+     # Retroid Pocket 4 Pro.  The kernel is the local rp4pro tree (MT6891-Mainline
+-    # based 7.3.4, branch rp4pro-rocknix); it is not published, so it comes from a
++    # based 7.3.4, branch rp4pro-rocknix21 = rp4pro-boot21 + the ROCKNIX
++    # board tree); it is not published, so it comes from a
+     # local tarball made with git archive (the build copies it, .git excluded):
+-    #   git -C /Volumes/rp4build/wt-rocknix archive --format=tar --prefix=linux/ HEAD \
++    #   git -C /Volumes/rp4build/wt-rocknix21 archive --format=tar --prefix=linux/ HEAD \
+     #     | gzip -n > /Volumes/rp4build/rocknix-mt6893-work/linux-mt6893.tar.gz
+     # MT6893_KERNEL_TARBALL overrides the path; MT6893_KERNEL_VERSION names the
+-    # build dir (use the commit, e.g. "rp4pro-rocknix-$(git rev-parse --short HEAD)").
++    # build dir (use the commit, e.g. "rp4pro-rocknix21-$(git rev-parse --short HEAD)").
+     # A directory path also works (file:// + directory = copy without .git), but
+     # a tarball pins the commit.  ROCKNIX's generic mainline/7.3 patches are not
+     # applied: they are not needed here and two of them do not apply to this
+     # tree; devices/MT6893/patches/linux/*.patch still apply.
+-    PKG_VERSION="${MT6893_KERNEL_VERSION:-rp4pro-rocknix}"
++    PKG_VERSION="${MT6893_KERNEL_VERSION:-rp4pro-rocknix21}"
+     PKG_URL="file://${MT6893_KERNEL_TARBALL:-/Volumes/rp4build/rocknix-mt6893-work/linux-mt6893.tar.gz}"
+     PKG_SHA256=""
+     PKG_PATCH_DIRS="${DEVICE}"

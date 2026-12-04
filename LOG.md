@@ -435,3 +435,12 @@ Newest last. Record anything that changes device state.
   was fine on 21v, the cft 80 C guard killed the load; images 23 cd5ae8ad and 23u c35cad54 (checks pass, 17.05 MiB);
   mic plan research/audio-mic.md. ROCKNIX on lolbook at 375/662, still running. STATUS + RESUME.md written.
 - 2026-12-04 00:42 ROCKNIX build failed at 427/662: mame-lr cc1plus OOM-killed (THREADCOUNT=4, CML=6). Builder agent restarted it; asked to lower parallelism.
+- 2026-12-04 rocknix-lolbook agent (no device commands, nothing flashed, nothing pushed from the kernel or ROCKNIX trees):
+  first full ROCKNIX `make MT6893`, OK. lolbook: Docker Desktop needs an admin password (privileged helper), so
+  installed Homebrew lima 2.3.0 and VM `rocknix` (LIMA_HOME ~/rp4build/lima, Ubuntu 24.04 arm64, 7 CPU, 12 GiB, 85 GiB,
+  docker.io, tmux, qemu-user-static, 10 GiB swapfile); native arm64 builder image from ROCKNIX's Dockerfile.
+  Kernel: new local branch rp4pro-rocknix21 (wt-rocknix21) = rp4pro-boot21 + 06fa1bf09 (fan one zone; GPU cap and
+  stick picks dropped), copy kernel/rocknix21/0001; scratch /Volumes/rp4build/rocknix21-work. ROCKNIX branch mt6893
+  +5 commits (series rocknix/mt6893/0006-0010; 0001-0005 renumbered only). Outputs (main Mac internal disk, since
+  /Volumes/rp4build is full): /Users/anthony/rp4build-staging/rocknix-mt6893-out (img.gz, boot_a.img, KERNEL,
+  SYSTEM, logs); sha256 in research/rocknix.md 4.6. PROVISIONAL kernel: images 21/21n boot-loop, do not flash.

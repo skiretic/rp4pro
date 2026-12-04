@@ -1,0 +1,80 @@
+# ROCKNIX on the RP4 Pro: delta on top of image 21's config
+# (rp4pro_defconfig + rp4pro_drm_gpu_audio.config + rp4pro_wifi.config +
+# rp4pro_misc.config + rp4pro_ufs_mod.config), branch rp4pro-rocknix21.
+# Board tree: one fan zone; GPU OPP table as image 21 (no cap).
+CONFIG_MT6893_EMBEDDED_DTB_RP4PRO_ROCKNIX=y
+# initramfs is the ROCKNIX busybox init, set by linux/package.mk at build time
+CONFIG_INITRAMFS_SOURCE=""
+# LK passes the stock Android cmdline; keep ours forced.  boot=/disk= are what
+# the ROCKNIX init needs; the rest is image 21's fixed set minus our own init
+# markers (rdinit, rp4pro=, rp4pro.netroot=), loglevel 7: CPU DVFS on
+# (mediatek_cpufreq_mcupm.mode=1) and the four UFS modules blacklisted
+# (read-only UFS stack is built as modules; nothing loads it by default).
+# No "quiet" during bring-up.
+CONFIG_CMDLINE="boot=LABEL=ROCKNIX disk=LABEL=STORAGE rootwait console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=7 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core"
+CONFIG_CMDLINE_FORCE=y
+# ROCKNIX configures its own configfs gadgets (usbgadget: cdc network, MTP;
+# init recovery: mass storage); a built-in legacy gadget would hold the UDC.
+# CONFIG_USB_G_MULTI is not set
+# InputPlumber: virtual DualSense via uhid + hid-playstation, uinput keyboard
+CONFIG_UHID=y
+CONFIG_LEDS_CLASS_MULTICOLOR=y
+CONFIG_HID_PLAYSTATION=y
+CONFIG_PLAYSTATION_FF=y
+CONFIG_INPUT_UINPUT=y
+CONFIG_INPUT_JOYDEV=y
+CONFIG_HIDRAW=y
+CONFIG_USB_HIDDEV=y
+CONFIG_HID_SONY=m
+CONFIG_SONY_FF=y
+CONFIG_HID_MICROSOFT=m
+CONFIG_HID_NINTENDO=m
+CONFIG_HID_STEAM=m
+CONFIG_JOYSTICK_XPAD=m
+CONFIG_JOYSTICK_XPAD_FF=y
+CONFIG_JOYSTICK_XPAD_LEDS=y
+# ROCKNIX memory manager: zram swap, zstd
+CONFIG_ZSMALLOC=y
+CONFIG_ZRAM=y
+CONFIG_ZRAM_BACKEND_ZSTD=y
+CONFIG_ZRAM_BACKEND_LZ4=y
+CONFIG_ZRAM_MULTI_COMP=y
+CONFIG_ZRAM_WRITEBACK=y
+CONFIG_CRYPTO_ZSTD=y
+CONFIG_CRYPTO_LZ4=y
+CONFIG_PSI=y
+CONFIG_LRU_GEN=y
+CONFIG_LRU_GEN_ENABLED=y
+# governors ROCKNIX switches between (099-freqfunctions)
+CONFIG_CPU_FREQ_GOV_POWERSAVE=y
+CONFIG_DEVFREQ_GOV_PERFORMANCE=y
+CONFIG_DEVFREQ_GOV_POWERSAVE=y
+# iwd (NetworkManager backend) needs AF_ALG and keyctl DH
+CONFIG_CRYPTO_USER_API_SKCIPHER=y
+CONFIG_CRYPTO_USER_API_AEAD=y
+CONFIG_KEY_DH_OPERATIONS=y
+CONFIG_CRYPTO_MD4=y
+CONFIG_CRYPTO_DES=y
+CONFIG_PKCS8_PRIVATE_KEY_PARSER=y
+# filesystems ROCKNIX mounts from games/USB media
+CONFIG_NTFS3_FS=m
+CONFIG_ISO9660_FS=m
+CONFIG_JOLIET=y
+CONFIG_ZISOFS=y
+CONFIG_NLS_ASCII=y
+CONFIG_SQUASHFS_FILE_DIRECT=y
+# misc, as on S922X/SM8250
+CONFIG_BINFMT_MISC=y
+CONFIG_NTSYNC=y
+CONFIG_GPIO_CDEV_V1=y
+CONFIG_SYSFS_SYSCALL=y
+CONFIG_USB_NET_RNDIS_HOST=m
+CONFIG_USB_IPHETH=m
+CONFIG_NET_SCH_FQ_CODEL=y
+CONFIG_IP_ADVANCED_ROUTER=y
+CONFIG_IP_MULTIPLE_TABLES=y
+CONFIG_IPV6_MULTIPLE_TABLES=y
+CONFIG_NF_TABLES=y
+CONFIG_NF_TABLES_INET=y
+CONFIG_NFT_NAT=m
+CONFIG_NFT_MASQ=m

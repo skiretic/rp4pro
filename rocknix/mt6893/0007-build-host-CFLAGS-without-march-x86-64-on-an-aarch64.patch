@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 19:57:43 -0500
+Subject: [PATCH 07/10] build: host CFLAGS without -march=x86-64 on an aarch64
+ build host
+
+config/optimize hard-coded -march=x86-64 -mtune=generic in HOST_CFLAGS, so
+every host package failed configure ("C compiler cannot create
+executables") in ROCKNIX's builder image built natively for arm64.  Keep
+the flags on x86_64 hosts only.
+---
+ config/optimize | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/config/optimize b/config/optimize
+index bcb4095..321fc7f 100644
+--- a/config/optimize
++++ b/config/optimize
+@@ -9,7 +9,12 @@ TARGET_LIBDIR="$SYSROOT_PREFIX/lib $SYSROOT_PREFIX/usr/lib"
+ TARGET_INCDIR="$SYSROOT_PREFIX/include $SYSROOT_PREFIX/usr/include"
+ 
+ HOST_CPPFLAGS=""
+-HOST_CFLAGS="-march=x86-64 -mtune=generic -O2 -DNDEBUG -Wall -pipe -I$TOOLCHAIN/include"
++# -march=x86-64 only on an x86_64 build host (an aarch64 host's gcc rejects it)
++case "$(uname -m)" in
++  x86_64) HOST_CFLAGS="-march=x86-64 -mtune=generic" ;;
++  *) HOST_CFLAGS="" ;;
++esac
++HOST_CFLAGS="${HOST_CFLAGS} -O2 -DNDEBUG -Wall -pipe -I$TOOLCHAIN/include"
+ HOST_CXXFLAGS="$HOST_CFLAGS"
+ HOST_LDFLAGS="-Wl,-rpath,$TOOLCHAIN/lib -L$TOOLCHAIN/lib"
+ HOST_INCDIR="$TOOLCHAIN/include /usr/include"

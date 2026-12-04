@@ -1,0 +1,3090 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 21:33:57 -0500
+Subject: [PATCH 09/10] MT6893: per-device emulator configs and package device
+ lists
+
+The first make MT6893 stopped in retroarch:target ("Configure retroarch for
+MT6893"): several packages copy a per-DEVICE config directory.  The
+RP4 Pro has the same Retroid pad layout as the SM8250 Retroid devices, so:
+
+- symlink MT6893 -> InputPlumber where SM8250 does (azahar, aethersx2,
+  duckstation, melonds, mupen64plus input-sdl);
+- copy SM8250's per-device files for retroarch, dolphin-sa, flycast-sa,
+  drastic-sa, nanoboyadvance-sa, ppsspp-sa, mupen64plus-sa-core and the
+  alsa-lib extended-namehints patch (not the SM8250 UCM, mangohud Adreno or
+  Vulkan-only emulator configs);
+- add MT6893 to the modules, dsperate (InputPlumber config), gamepadtester
+  and sdltouchtest device lists;
+- virtual/emulators: an MT6893 case with the RK3399 GL set (no Vulkan on
+  Mali-G77 panfrost).
+---
+ .../packages/apps/gamepadtester/package.mk    |   2 +-
+ .../packages/apps/sdltouchtest/package.mk     |   2 +-
+ ...bled-extended-namehints-in-alsa.conf.patch |  19 +
+ .../sources/MT6893/TATE-MAME 2003-Plus.rmp    |  27 +
+ .../sources/MT6893/retroarch-core-options.cfg | 152 +++
+ .../retroarch/sources/MT6893/retroarch.cfg    | 894 ++++++++++++++++++
+ .../sources/MT6893/retroarch32bit-append.cfg  |   3 +
+ .../sources/MT6893/retroarch64bit-append.cfg  |   2 +
+ .../standalone/aethersx2-sa/config/MT6893     |   1 +
+ .../standalone/azahar-sa/config/MT6893        |   1 +
+ .../dolphin-sa/config/MT6893/Dolphin.ini      | 128 +++
+ .../dolphin-sa/config/MT6893/GFX.ini          |  51 +
+ .../config/MT6893/GamecubeControllerProfiles  |   1 +
+ .../dolphin-sa/config/MT6893/Hotkeys.ini      |   1 +
+ .../config/MT6893/WiiControllerProfiles       |   1 +
+ .../drastic-sa/config/MT6893/drastic.cfg      | 111 +++
+ .../standalone/dsperate-sa/package.mk         |   2 +-
+ .../standalone/duckstation-sa/config/MT6893   |   1 +
+ .../flycast-sa/config/MT6893/emu.cfg          |  23 +
+ .../flycast-sa/config/MT6893/mappings         |   1 +
+ .../standalone/melonds-sa/config/MT6893       |   1 +
+ .../config/MT6893/mupen64plus.cfg             | 670 +++++++++++++
+ .../mupen64plus-sa-input-sdl/config/MT6893    |   1 +
+ .../config/MT6893/keymap.toml                 |  18 +
+ .../ppsspp-sa/sources/MT6893/controls.ini     |   1 +
+ .../ppsspp-sa/sources/MT6893/ppsspp.ini       | 690 ++++++++++++++
+ .../ROCKNIX/packages/misc/modules/package.mk  |   2 +-
+ .../packages/virtual/emulators/package.mk     |   7 +
+ 28 files changed, 2809 insertions(+), 4 deletions(-)
+ create mode 100644 projects/ROCKNIX/packages/audio/alsa-lib/patches/MT6893/0001-Enabled-extended-namehints-in-alsa.conf.patch
+ create mode 100755 projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/TATE-MAME 2003-Plus.rmp
+ create mode 100755 projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch-core-options.cfg
+ create mode 100644 projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch.cfg
+ create mode 100755 projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch32bit-append.cfg
+ create mode 100755 projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch64bit-append.cfg
+ create mode 120000 projects/ROCKNIX/packages/emulators/standalone/aethersx2-sa/config/MT6893
+ create mode 120000 projects/ROCKNIX/packages/emulators/standalone/azahar-sa/config/MT6893
+ create mode 100644 projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/Dolphin.ini
+ create mode 100644 projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/GFX.ini
+ create mode 120000 projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/GamecubeControllerProfiles
+ create mode 120000 projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/Hotkeys.ini
+ create mode 120000 projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/WiiControllerProfiles
+ create mode 100644 projects/ROCKNIX/packages/emulators/standalone/drastic-sa/config/MT6893/drastic.cfg
+ create mode 120000 projects/ROCKNIX/packages/emulators/standalone/duckstation-sa/config/MT6893
+ create mode 100644 projects/ROCKNIX/packages/emulators/standalone/flycast-sa/config/MT6893/emu.cfg
+ create mode 120000 projects/ROCKNIX/packages/emulators/standalone/flycast-sa/config/MT6893/mappings
+ create mode 120000 projects/ROCKNIX/packages/emulators/standalone/melonds-sa/config/MT6893
+ create mode 100644 projects/ROCKNIX/packages/emulators/standalone/mupen64plus-sa/mupen64plus-sa-core/config/MT6893/mupen64plus.cfg
+ create mode 120000 projects/ROCKNIX/packages/emulators/standalone/mupen64plus-sa/mupen64plus-sa-input-sdl/config/MT6893
+ create mode 100644 projects/ROCKNIX/packages/emulators/standalone/nanoboyadvance-sa/config/MT6893/keymap.toml
+ create mode 120000 projects/ROCKNIX/packages/emulators/standalone/ppsspp-sa/sources/MT6893/controls.ini
+ create mode 100644 projects/ROCKNIX/packages/emulators/standalone/ppsspp-sa/sources/MT6893/ppsspp.ini
+
+diff --git a/projects/ROCKNIX/packages/apps/gamepadtester/package.mk b/projects/ROCKNIX/packages/apps/gamepadtester/package.mk
+index 7fb26ae..91bf924 100644
+--- a/projects/ROCKNIX/packages/apps/gamepadtester/package.mk
++++ b/projects/ROCKNIX/packages/apps/gamepadtester/package.mk
+@@ -11,7 +11,7 @@ PKG_TOOLCHAIN="cmake"
+ PKG_PATCH_DIRS+="${DEVICE}"
+ 
+ case ${DEVICE} in
+-  SM8650|SM8750|SM8550|SM8250|RK3576|RK3566|SDM845)
++  SM8650|SM8750|SM8550|SM8250|MT6893|RK3576|RK3566|SDM845)
+     PKG_VERSION="48d35475e1a0a5825373a56af3ab6121b12be187"
+     PKG_SHA256="bcd33141e433b01a126b7b0e6fef83f1e49557a28d63ad9b45e266b1fb870156"
+   ;;
+diff --git a/projects/ROCKNIX/packages/apps/sdltouchtest/package.mk b/projects/ROCKNIX/packages/apps/sdltouchtest/package.mk
+index 1b23302..0b714b6 100644
+--- a/projects/ROCKNIX/packages/apps/sdltouchtest/package.mk
++++ b/projects/ROCKNIX/packages/apps/sdltouchtest/package.mk
+@@ -20,7 +20,7 @@ makeinstall_target() {
+     cp -a ${PKG_BUILD}/test ${INSTALL}/usr/bin/sdltouchtest
+ 
+ case ${DEVICE} in
+-  RK3399|RK35*|SM8250|SM8550|SDM845)
++  RK3399|RK35*|SM8250|MT6893|SM8550|SDM845)
+     mkdir -p ${INSTALL}/usr/config/modules
+     cp -rf ${PKG_DIR}/scripts/* ${INSTALL}/usr/config/modules
+     chmod 0755 ${INSTALL}/usr/config/modules/*
+diff --git a/projects/ROCKNIX/packages/audio/alsa-lib/patches/MT6893/0001-Enabled-extended-namehints-in-alsa.conf.patch b/projects/ROCKNIX/packages/audio/alsa-lib/patches/MT6893/0001-Enabled-extended-namehints-in-alsa.conf.patch
+new file mode 100644
+index 0000000..c54b4c4
+--- /dev/null
++++ b/projects/ROCKNIX/packages/audio/alsa-lib/patches/MT6893/0001-Enabled-extended-namehints-in-alsa.conf.patch
+@@ -0,0 +1,19 @@
++Subject: [PATCH] Enabled extended namehints in alsa.conf
++
++diff --git a/src/conf/alsa.conf b/src/conf/alsa.conf
++--- a/src/conf/alsa.conf
+++++ b/src/conf/alsa.conf
++@@ -96,11 +96,11 @@
++ #
++ 
++ # show all name hints also for definitions without hint {} section
++-defaults.namehint.showall off
+++defaults.namehint.showall on
++ # show just basic name hints
++ defaults.namehint.basic on
++ # show extended name hints
++-defaults.namehint.extended off
+++defaults.namehint.extended on
++ #
++ defaults.ctl.card 0
++ defaults.pcm.card 0
+diff --git a/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/TATE-MAME 2003-Plus.rmp b/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/TATE-MAME 2003-Plus.rmp
+new file mode 100755
+index 0000000..366e47a
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/TATE-MAME 2003-Plus.rmp	
+@@ -0,0 +1,27 @@
++input_libretro_device_p1 = "1"
++input_libretro_device_p2 = "1"
++input_libretro_device_p3 = "1"
++input_libretro_device_p4 = "1"
++input_libretro_device_p5 = "1"
++input_player1_analog_dpad_mode = "1"
++input_player1_btn_down = "6"
++input_player1_btn_left = "4"
++input_player1_btn_right = "5"
++input_player1_btn_up = "7"
++input_player1_stk_l_x+ = "5"
++input_player1_stk_l_x- = "4"
++input_player1_stk_l_y+ = "6"
++input_player1_stk_l_y- = "7"
++input_player1_stk_r_x+ = "5"
++input_player1_stk_r_x- = "4"
++input_player1_stk_r_y+ = "6"
++input_player1_stk_r_y- = "7"
++input_player2_analog_dpad_mode = "0"
++input_player3_analog_dpad_mode = "0"
++input_player4_analog_dpad_mode = "0"
++input_player5_analog_dpad_mode = "0"
++input_remap_port_p1 = "0"
++input_remap_port_p2 = "1"
++input_remap_port_p3 = "2"
++input_remap_port_p4 = "3"
++input_remap_port_p5 = "4"
+diff --git a/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch-core-options.cfg b/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch-core-options.cfg
+new file mode 100755
+index 0000000..0bcbaa2
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch-core-options.cfg
+@@ -0,0 +1,152 @@
++mupen64plus-alt-map = "False"
++mupen64plus-aspect = "4:3"
++mupen64plus-astick-deadzone = "15"
++mupen64plus-astick-sensitivity = "100"
++mupen64plus-BackgroundMode = "Stripped"
++mupen64plus-BilinearMode = "standard"
++mupen64plus-CorrectTexrectCoords = "Auto"
++mupen64plus-CountPerOp = "0"
++mupen64plus-CountPerOpDenomPot = "0"
++mupen64plus-cpucore = "dynamic_recompiler"
++mupen64plus-d-cbutton = "C3"
++mupen64plus-DitheringPattern = "True"
++mupen64plus-DitheringQuantization = "True"
++mupen64plus-EnableCopyAuxToRDRAM = "True"
++mupen64plus-EnableCopyColorToRDRAM = "Async"
++mupen64plus-EnableCopyDepthToRDRAM = "Software"
++mupen64plus-EnableEnhancedHighResStorage = "False"
++mupen64plus-EnableEnhancedTextureStorage = "False"
++mupen64plus-EnableFBEmulation = "True"
++mupen64plus-EnableFragmentDepthWrite = "False"
++mupen64plus-EnableHiResAltCRC = "False"
++mupen64plus-EnableHWLighting = "True"
++mupen64plus-EnableInaccurateTextureCoordinates = "False"
++mupen64plus-EnableLegacyBlending = "False"
++mupen64plus-EnableLODEmulation = "True"
++mupen64plus-EnableNativeResFactor = "1"
++mupen64plus-EnableNativeResTexrects = "Optimized"
++mupen64plus-EnableOverscan = "Enabled"
++mupen64plus-EnableTexCoordBounds = "False"
++mupen64plus-EnableTextureCache = "True"
++mupen64plus-ForceDisableExtraMem = "False"
++mupen64plus-FrameDuping = "True"
++mupen64plus-Framerate = "Original"
++mupen64plus-FXAA = "0"
++mupen64plus-GLideN64IniBehaviour = "late"
++mupen64plus-HybridFilter = "True"
++mupen64plus-IgnoreTLBExceptions = "False"
++mupen64plus-l-cbutton = "C2"
++mupen64plus-MaxHiResTxVramLimit = "0"
++mupen64plus-MaxTxCacheSize = "8000"
++mupen64plus-MultiSampling = "0"
++mupen64plus-OverscanBottom = "0"
++mupen64plus-OverscanLeft = "0"
++mupen64plus-OverscanRight = "0"
++mupen64plus-OverscanTop = "0"
++mupen64plus-pak1 = "memory"
++mupen64plus-pak2 = "none"
++mupen64plus-pak3 = "none"
++mupen64plus-pak4 = "none"
++mupen64plus-r-cbutton = "C1"
++mupen64plus-rdp-plugin = "gliden64"
++mupen64plus-RDRAMImageDitheringMode = "BlueNoise"
++mupen64plus-rsp-plugin = "hle"
++mupen64plus-ThreadedRenderer = "True"
++mupen64plus-txCacheCompression = "True"
++mupen64plus-txEnhancementMode = "None"
++mupen64plus-txFilterIgnoreBG = "True"
++mupen64plus-txFilterMode = "None"
++mupen64plus-txHiresEnable = "False"
++mupen64plus-txHiresFullAlphaChannel = "False"
++mupen64plus-u-cbutton = "C4"
++mupen64plus-virefresh = "Auto"
++pcsx_rearmed_analog_axis_modifier = "circle"
++pcsx_rearmed_async_cd = "sync"
++pcsx_rearmed_bios = "auto"
++pcsx_rearmed_display_internal_fps = "disabled"
++pcsx_rearmed_dithering = "enabled"
++pcsx_rearmed_drc = "enabled"
++pcsx_rearmed_duping_enable = "enabled"
++pcsx_rearmed_frameskip_type = "disabled"
++pcsx_rearmed_gteregsunneeded = "disabled"
++pcsx_rearmed_gunconadjustratiox = "1"
++pcsx_rearmed_gunconadjustratioy = "1"
++pcsx_rearmed_gunconadjustx = "0"
++pcsx_rearmed_gunconadjusty = "0"
++pcsx_rearmed_idiablofix = "disabled"
++pcsx_rearmed_input_sensitivity = "1.00"
++pcsx_rearmed_inuyasha_fix = "disabled"
++pcsx_rearmed_memcard2 = "disabled"
++pcsx_rearmed_multitap1 = "auto"
++pcsx_rearmed_multitap2 = "auto"
++pcsx_rearmed_negcon_deadzone = "0"
++pcsx_rearmed_negcon_response = "linear"
++pcsx_rearmed_neon_enhancement_enable = "disabled"
++pcsx_rearmed_neon_enhancement_no_main = "disabled"
++pcsx_rearmed_neon_interlace_enable = "disabled"
++pcsx_rearmed_nocdaudio = "enabled"
++pcsx_rearmed_nogteflags = "disabled"
++pcsx_rearmed_nosmccheck = "disabled"
++pcsx_rearmed_noxadecoding = "enabled"
++pcsx_rearmed_pad1type = "standard"
++pcsx_rearmed_pad2type = "standard"
++pcsx_rearmed_pad3type = "none"
++pcsx_rearmed_pad4type = "none"
++pcsx_rearmed_pad5type = "none"
++pcsx_rearmed_pad6type = "none"
++pcsx_rearmed_pad7type = "none"
++pcsx_rearmed_pad8type = "none"
++pcsx_rearmed_pe2_fix = "disabled"
++pcsx_rearmed_psxclock = "57"
++pcsx_rearmed_region = "auto"
++pcsx_rearmed_show_bios_bootlogo = "disabled"
++pcsx_rearmed_show_other_input_settings = "disabled"
++pcsx_rearmed_spu_interpolation = "simple"
++pcsx_rearmed_spu_reverb = "enabled"
++pcsx_rearmed_spuirq = "disabled"
++pcsx_rearmed_vibration = "enabled"
++gambatte_gb_colorization = "disabled"
++gambatte_gb_internal_palette = ""
++mame2003-plus_analog = "digital"
++mame2003-plus_art_resolution = "1"
++mame2003-plus_brightness = "1.0"
++mame2003-plus_cheat_input_ports = "disabled"
++mame2003-plus_core_save_subfolder = "enabled"
++mame2003-plus_core_sys_subfolder = "enabled"
++mame2003-plus_dcs_speedhack = "enabled"
++mame2003-plus_deadzone = "20"
++mame2003-plus_digital_joy_centering = "enabled"
++mame2003-plus_display_artwork = "enabled"
++mame2003-plus_display_setup = "disabled"
++mame2003-plus_four_way_emulation = "disabled"
++mame2003-plus_frameskip = "0"
++mame2003-plus_gamma = "1.0"
++mame2003-plus_input_interface = "retropad"
++mame2003-plus_machine_timing = "enabled"
++mame2003-plus_mame_remapping = "enabled"
++mame2003-plus_mouse_device = "mouse"
++mame2003-plus_sample_rate = "48000"
++mame2003-plus_skip_disclaimer = "disabled"
++mame2003-plus_skip_warnings = "disabled"
++flycast_internal_resolution = "640x480"
++flycast_alpha_sorting = "per-strip (fast, least accurate)"
++flycast_enable_dsp = "disabled"
++flycast_threaded_rendering = "enabled"
++flycast_anisotropic_filtering = "off"
++flycast_synchronous_rendering = "enabled"
++flycast_enable_rtt = "disabled"
++flycast_enable_rttb = "disabled"
++flycast_delay_frame_swapping = "disabled"
++flycast_div_matching = "auto"
++flycast_texupscale = "off"
++flycast_auto_skip_frame = "normal"
++opera_swi_hle = "enabled"
++opera_dsp_threaded = "enabled"
++opera_madam_matrix_engine = "software"
++puae_deadzone = "25"
++melonds_screen_layout = "Left/Right"
++melonds_swapscreen_mode = "Toggle"
++melonds_threaded_renderer = "enabled"
++melonds_touch_mode = "Joystick"
++virtualjaguar_bios = "enabled"
++virtualjaguar_usefastblitter = "enabled"
+diff --git a/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch.cfg b/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch.cfg
+new file mode 100644
+index 0000000..d6163a9
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch.cfg
+@@ -0,0 +1,894 @@
++accessibility_enable = "false"
++accessibility_narrator_speech_speed = "5"
++ai_service_mode = "1"
++ai_service_pause = "false"
++ai_service_source_lang = "0"
++ai_service_target_lang = "0"
++all_users_control_menu = "true"
++app_icon = "default"
++apply_cheats_after_load = "false"
++apply_cheats_after_toggle = "false"
++audio_block_frames = "0"
++audio_device = ""
++audio_driver = "alsathread"
++audio_dsp_plugin = ""
++audio_enable = "true"
++audio_enable_menu = "false"
++audio_enable_menu_bgm = "false"
++audio_enable_menu_cancel = "false"
++audio_enable_menu_notice = "false"
++audio_enable_menu_ok = "false"
++audio_enable_menu_scroll = "false"
++audio_fastforward_mute = "false"
++audio_fastforward_speedup = "false"
++audio_max_timing_skew = "0.049999"
++audio_mixer_mute_enable = "false"
++audio_mixer_volume = "0.000000"
++audio_mute_enable = "false"
++audio_out_rate = "48000"
++audio_rate_control = "true"
++audio_rate_control_delta = "0.004999"
++audio_resampler = "sinc"
++audio_resampler_quality = "2"
++audio_sync = "true"
++audio_volume = "0.000000"
++auto_overrides_enable = "true"
++auto_remaps_enable = "true"
++auto_screenshot_filename = "true"
++auto_shaders_enable = "true"
++autosave_interval = "10"
++block_sram_overwrite = "false"
++bluetooth_driver = "null"
++builtin_imageviewer_enable = "false"
++builtin_mediaplayer_enable = "true"
++bundle_assets_dst_path = ""
++bundle_assets_dst_path_subdir = ""
++bundle_assets_extract_enable = "false"
++bundle_assets_extract_last_version = "0"
++bundle_assets_extract_version_current = "0"
++bundle_assets_src_path = ""
++camera_allow = "false"
++camera_device = ""
++camera_driver = "null"
++check_firmware_before_loading = "false"
++cheevos_appearance_anchor = "0"
++cheevos_appearance_padding_auto = "true"
++cheevos_appearance_padding_h = "0.000000"
++cheevos_appearance_padding_v = "0.000000"
++cheevos_auto_screenshot = "false"
++cheevos_badges_enable = "false"
++cheevos_challenge_indicators = "true"
++cheevos_custom_host = ""
++cheevos_hardcore_mode_enable = "false"
++cheevos_leaderboards_enable = ""
++cheevos_password = ""
++cheevos_richpresence_enable = "true"
++cheevos_start_active = "false"
++cheevos_test_unofficial = "false"
++cheevos_token = ""
++cheevos_unlock_sound_enable = "false"
++cheevos_username = ""
++cheevos_verbose_enable = "false"
++cheevos_visibility_account = "true"
++cheevos_visibility_lboard_cancel = "true"
++cheevos_visibility_lboard_start = "true"
++cheevos_visibility_lboard_submit = "true"
++cheevos_visibility_lboard_trackers = "true"
++cheevos_visibility_mastery = "true"
++cheevos_visibility_progress_tracker = "true"
++cheevos_visibility_summary = "1"
++cheevos_visibility_unlock = "true"
++cloud_sync_destructive = "false"
++cloud_sync_driver = ""
++cloud_sync_enable = "false"
++config_save_on_exit = "false"
++content_favorites_directory = "default"
++content_favorites_path = "~/.config/retroarch/content_favorites.lpl"
++content_favorites_size = "200"
++content_history_dir = ""
++content_history_directory = "default"
++content_history_path = "~/.config/retroarch/content_history.lpl"
++content_history_size = "200"
++content_image_history_directory = "default"
++content_image_history_path = "~/.config/retroarch/content_image_history.lpl"
++content_music_history_directory = "default"
++content_music_history_path = "~/.config/retroarch/content_music_history.lpl"
++content_runtime_log = "true"
++content_runtime_log_aggregate = "false"
++content_show_add = "true"
++content_show_add_entry = "2"
++content_show_contentless_cores = "2"
++content_show_explore = "true"
++content_show_favorites = "true"
++content_show_history = "true"
++content_show_images = "false"
++content_show_music = "false"
++content_show_netplay = "true"
++content_show_playlists = "true"
++content_show_settings = "true"
++content_show_settings_password = ""
++content_show_video = "false"
++content_video_directory = "default"
++content_video_history_path = "~/.config/retroarch/content_video_history.lpl"
++core_assets_directory = "~/roms/downloads"
++core_info_cache_enable = "true"
++core_info_savestate_bypass = "false"
++core_option_category_enable = "true"
++core_options_path = ""
++core_set_supports_no_game_enable = "true"
++core_updater_auto_backup = "false"
++core_updater_auto_backup_history_size = "1"
++core_updater_auto_extract_archive = "true"
++core_updater_buildbot_assets_url = "http://buildbot.libretro.com/assets/"
++core_updater_buildbot_cores_url = ""
++core_updater_buildbot_url = "http://buildbot.libretro.com/nightly/linux/armhf/latest/"
++core_updater_show_experimental_cores = "false"
++cpu_main_gov = "performance"
++cpu_max_freq = "-1"
++cpu_menu_gov = "interactive"
++cpu_min_freq = "1"
++cpu_scaling_mode = "0"
++crt_switch_center_adjust = "0"
++crt_switch_hires_menu = "false"
++crt_switch_porch_adjust = "0"
++crt_switch_resolution = "0"
++crt_switch_resolution_super = "2560"
++crt_switch_resolution_use_custom_refresh_rate = "false"
++crt_switch_timings = ""
++crt_video_refresh_rate = "60.000000"
++current_resolution_id = "0"
++cursor_directory = "~/.config/retroarch/database/cursors"
++custom_viewport_height = "1080"
++custom_viewport_width = "1920"
++custom_viewport_x = "0"
++custom_viewport_y = "0"
++desktop_menu_enable = "true"
++discord_allow = "false"
++discord_app_id = "475456035851599874"
++driver_switch_enable = "true"
++dynamic_wallpapers_directory = "default"
++emuelec_exit_to_kodi = "false"
++enable_device_vibration = "true"
++facebook_stream_key = ""
++fastforward_frameskip = "true"
++fastforward_ratio = "0.000000"
++filter_by_current_core = "false"
++flicker_filter_enable = "false"
++flicker_filter_index = "0"
++fps_update_interval = "256"
++frame_time_counter_reset_after_fastforwarding = "false"
++frame_time_counter_reset_after_load_state = "false"
++frame_time_counter_reset_after_save_state = "false"
++framecount_show = "false"
++frontend_log_level = "1"
++game_specific_options = "true"
++gamemode_enable = "false"
++gamma_correction = "0"
++global_core_options = "false"
++history_list_enable = "true"
++initial_disk_change_enable = "true"
++input_ai_service = "nul"
++input_ai_service_axis = "nul"
++input_ai_service_btn = "nul"
++input_ai_service_mbtn = "nul"
++input_allow_turbo_dpad = "false"
++input_analog_deadzone = "0.100000"
++input_analog_sensitivity = "1.500000"
++input_audio_mute = "nul"
++input_audio_mute_axis = "nul"
++input_audio_mute_btn = "nul"
++input_audio_mute_mbtn = "nul"
++input_auto_game_focus = "0"
++input_auto_mouse_grab = "false"
++input_autodetect_enable = "true"
++input_axis_threshold = "0.500000"
++input_bind_hold = "2"
++input_bind_timeout = "5"
++input_cheat_index_minus = "nul"
++input_cheat_index_minus_axis = "nul"
++input_cheat_index_minus_btn = "nul"
++input_cheat_index_minus_mbtn = "nul"
++input_cheat_index_plus = "nul"
++input_cheat_index_plus_axis = "nul"
++input_cheat_index_plus_btn = "nul"
++input_cheat_index_plus_mbtn = "nul"
++input_cheat_toggle = "nul"
++input_cheat_toggle_axis = "nul"
++input_cheat_toggle_btn = "nul"
++input_cheat_toggle_mbtn = "nul"
++input_close_content = "nul"
++input_close_content_axis = "nul"
++input_close_content_btn = "nul"
++input_close_content_mbtn = "nul"
++input_descriptor_hide_unbound = "false"
++input_descriptor_label_show = "true"
++input_desktop_menu_toggle = "f5"
++input_desktop_menu_toggle_axis = "nul"
++input_desktop_menu_toggle_btn = "nul"
++input_desktop_menu_toggle_mbtn = "nul"
++input_device_p1 = "0"
++input_device_p10 = "0"
++input_device_p11 = "0"
++input_device_p12 = "0"
++input_device_p13 = "0"
++input_device_p14 = "0"
++input_device_p15 = "0"
++input_device_p16 = "0"
++input_device_p2 = "0"
++input_device_p3 = "0"
++input_device_p4 = "0"
++input_device_p5 = "0"
++input_device_p6 = "0"
++input_device_p7 = "0"
++input_device_p8 = "0"
++input_device_p9 = "0"
++input_disk_eject_toggle = "nul"
++input_disk_eject_toggle_axis = "nul"
++input_disk_eject_toggle_btn = "nul"
++input_disk_eject_toggle_mbtn = "nul"
++input_disk_next = "nul"
++input_disk_next_axis = "nul"
++input_disk_next_btn = "nul"
++input_disk_next_mbtn = "nul"
++input_disk_prev = "nul"
++input_disk_prev_axis = "nul"
++input_disk_prev_btn = "nul"
++input_disk_prev_mbtn = "nul"
++input_driver = "udev"
++input_duty_cycle = "3"
++input_enable_hotkey = "nul"
++input_enable_hotkey_axis = "nul"
++input_enable_hotkey_btn = "nul"
++input_enable_hotkey_mbtn = "nul"
++input_exit_emulator = "nul"
++input_exit_emulator_axis = "nul"
++input_exit_emulator_btn = "nul"
++input_exit_emulator_mbtn = "nul"
++input_fps_toggle = "nul"
++input_fps_toggle_axis = "nul"
++input_fps_toggle_btn = "nul"
++input_fps_toggle_mbtn = "nul"
++input_frame_advance = "nul"
++input_frame_advance_axis = "nul"
++input_frame_advance_btn = "nul"
++input_frame_advance_mbtn = "nul"
++input_game_focus_toggle = "nul"
++input_game_focus_toggle_axis = "nul"
++input_game_focus_toggle_btn = "nul"
++input_game_focus_toggle_mbtn = "nul"
++input_grab_mouse_toggle = "nul"
++input_grab_mouse_toggle_axis = "nul"
++input_grab_mouse_toggle_btn = "nul"
++input_grab_mouse_toggle_mbtn = "nul"
++input_halt_replay = "nul"
++input_halt_replay_axis = "nul"
++input_halt_replay_btn = "nul"
++input_halt_replay_mbtn = "nul"
++input_hold_fast_forward = "nul"
++input_hold_fast_forward_axis = "nul"
++input_hold_fast_forward_btn = "nul"
++input_hold_fast_forward_mbtn = "nul"
++input_hold_slowmotion = "nul"
++input_hold_slowmotion_axis = "nul"
++input_hold_slowmotion_btn = "nul"
++input_hold_slowmotion_mbtn = "nul"
++input_hotkey_block_delay = "5"
++input_hotkey_device_merge = "false"
++input_joypad_driver = "udev"
++input_keyboard_layout = ""
++input_libretro_device_p1 = "1"
++input_libretro_device_p10 = "1"
++input_libretro_device_p11 = "1"
++input_libretro_device_p12 = "1"
++input_libretro_device_p13 = "1"
++input_libretro_device_p14 = "1"
++input_libretro_device_p15 = "1"
++input_libretro_device_p16 = "1"
++input_libretro_device_p2 = "1"
++input_libretro_device_p3 = "1"
++input_libretro_device_p4 = "1"
++input_libretro_device_p5 = "1"
++input_libretro_device_p6 = "1"
++input_libretro_device_p7 = "1"
++input_libretro_device_p8 = "1"
++input_libretro_device_p9 = "1"
++input_load_state = "nul"
++input_load_state_axis = "nul"
++input_load_state_btn = "nul"
++input_load_state_mbtn = "nul"
++input_max_users = "5"
++input_menu_toggle = "nul"
++input_menu_toggle_axis = "nul"
++input_menu_toggle_btn = "nul"
++input_menu_toggle_gamepad_combo = "nul"
++input_menu_toggle_mbtn = "nul"
++input_movie_record_toggle = "o"
++input_movie_record_toggle_axis = "nul"
++input_movie_record_toggle_btn = "nul"
++input_movie_record_toggle_mbtn = "nul"
++input_netplay_fade_chat_toggle = "nul"
++input_netplay_fade_chat_toggle_axis = "nul"
++input_netplay_fade_chat_toggle_btn = "nul"
++input_netplay_fade_chat_toggle_mbtn = "nul"
++input_netplay_game_watch = "nul"
++input_netplay_game_watch_axis = "nul"
++input_netplay_game_watch_btn = "nul"
++input_netplay_game_watch_mbtn = "nul"
++input_netplay_host_toggle = "nul"
++input_netplay_host_toggle_axis = "nul"
++input_netplay_host_toggle_btn = "nul"
++input_netplay_host_toggle_mbtn = "nul"
++input_netplay_ping_toggle = "nul"
++input_netplay_ping_toggle_axis = "nul"
++input_netplay_ping_toggle_btn = "nul"
++input_netplay_ping_toggle_mbtn = "nul"
++input_netplay_player_chat = "nul"
++input_netplay_player_chat_axis = "nul"
++input_netplay_player_chat_btn = "nul"
++input_netplay_player_chat_mbtn = "nul"
++input_nowinkey_enable = "false"
++input_osk_overlay = ""
++input_osk_overlay_auto_scale = "false"
++input_osk_overlay_opacity = "0.700000"
++input_osk_toggle = "nul"
++input_osk_toggle_axis = "nul"
++input_osk_toggle_btn = "nul"
++input_osk_toggle_mbtn = "nul"
++input_overlay = ""
++input_overlay_aspect_adjust_landscape = "0.000000"
++input_overlay_aspect_adjust_portrait = "0.000000"
++input_overlay_auto_rotate = "false"
++input_overlay_auto_scale = "false"
++input_overlay_enable_autopreferred = "true"
++input_overlay_enable = "false"
++input_overlay_hide_in_menu = "true"
++input_overlay_hide_when_gamepad_connected = "false"
++input_overlay_next_axis = "nul"
++input_overlay_next_btn = "nul"
++input_overlay_next_mbtn = "nul"
++input_overlay_next = "nul"
++input_overlay_opacity = "0.700000"
++input_overlay_scale_landscape = "1.000000"
++input_overlay_scale_portrait = "1.000000"
++input_overlay_show_inputs = "2"
++input_overlay_show_inputs_port = "0"
++input_overlay_show_mouse_cursor = "true"
++input_overlay_x_offset_landscape = "0.000000"
++input_overlay_x_offset_portrait = "0.000000"
++input_overlay_x_separation_landscape = "0.000000"
++input_overlay_x_separation_portrait = "0.000000"
++input_overlay_y_offset_landscape = "0.000000"
++input_overlay_y_offset_portrait = "0.000000"
++input_overlay_y_separation_landscape = "0.000000"
++input_overlay_y_separation_portrait = "0.000000"
++input_pause_toggle = "nul"
++input_pause_toggle_axis = "nul"
++input_pause_toggle_btn = "nul"
++input_pause_toggle_mbtn = "nul"
++input_play_replay = "nul"
++input_play_replay_axis = "nul"
++input_play_replay_btn = "nul"
++input_play_replay_mbtn = "nul"
++input_poll_type_behavior = "2"
++input_preempt_toggle = "nul"
++input_preempt_toggle_axis = "nul"
++input_preempt_toggle_btn = "nul"
++input_preempt_toggle_mbtn = "nul"
++input_quit_gamepad_combo = "0"
++input_record_replay = "nul"
++input_record_replay_axis = "nul"
++input_record_replay_btn = "nul"
++input_record_replay_mbtn = "nul"
++input_recording_toggle = "nul"
++input_recording_toggle_axis = "nul"
++input_recording_toggle_btn = "nul"
++input_recording_toggle_mbtn = "nul"
++input_remap_binds_enable = "true"
++input_remapping_directory = "~/remappings"
++input_replay_slot_decrease = "nul"
++input_replay_slot_decrease_axis = "nul"
++input_replay_slot_decrease_btn = "nul"
++input_replay_slot_decrease_mbtn = "nul"
++input_replay_slot_increase = "nul"
++input_replay_slot_increase_axis = "nul"
++input_replay_slot_increase_btn = "nul"
++input_replay_slot_increase_mbtn = "nul"
++input_reset = "nul"
++input_reset_axis = "nul"
++input_reset_btn = "nul"
++input_reset_mbtn = "nul"
++input_rewind = "nul"
++input_rewind_axis = "nul"
++input_rewind_btn = "nul"
++input_rewind_mbtn = "nul"
++input_rumble_gain = "25"
++input_runahead_toggle = "nul"
++input_runahead_toggle_axis = "nul"
++input_runahead_toggle_btn = "nul"
++input_runahead_toggle_mbtn = "nul"
++input_save_state = "nul"
++input_save_state_axis = "nul"
++input_save_state_btn = "nul"
++input_save_state_mbtn = "nul"
++input_screenshot = "nul"
++input_screenshot_axis = "nul"
++input_screenshot_btn = "nul"
++input_screenshot_mbtn = "nul"
++input_send_debug_info = "f10"
++input_send_debug_info_axis = "nul"
++input_send_debug_info_btn = "nul"
++input_send_debug_info_mbtn = "nul"
++input_sensors_enable = "true"
++input_shader_next = "nul"
++input_shader_next_axis = "nul"
++input_shader_next_btn = "nul"
++input_shader_next_mbtn = "nul"
++input_shader_prev = "nul"
++input_shader_prev_axis = "nul"
++input_shader_prev_btn = "nul"
++input_shader_prev_mbtn = "nul"
++input_shader_toggle = "nul"
++input_shader_toggle_axis = "nul"
++input_shader_toggle_btn = "nul"
++input_shader_toggle_mbtn = "nul"
++input_state_slot_decrease = "nul"
++input_state_slot_decrease_axis = "nul"
++input_state_slot_decrease_btn = "nul"
++input_state_slot_decrease_mbtn = "nul"
++input_state_slot_increase = "nul"
++input_state_slot_increase_axis = "nul"
++input_state_slot_increase_btn = "nul"
++input_state_slot_increase_mbtn = "nul"
++input_streaming_toggle = "nul"
++input_streaming_toggle_axis = "nul"
++input_streaming_toggle_btn = "nul"
++input_streaming_toggle_mbtn = "nul"
++input_toggle_fast_forward = "nul"
++input_toggle_fast_forward_axis = "nul"
++input_toggle_fast_forward_btn = "nul"
++input_toggle_fast_forward_mbtn = "nul"
++input_toggle_fullscreen = "nul"
++input_toggle_fullscreen_axis = "nul"
++input_toggle_fullscreen_btn = "nul"
++input_toggle_fullscreen_mbtn = "nul"
++input_toggle_slowmotion = "nul"
++input_toggle_slowmotion_axis = "nul"
++input_toggle_slowmotion_btn = "nul"
++input_toggle_slowmotion_mbtn = "nul"
++input_toggle_statistics = "nul"
++input_toggle_statistics_axis = "nul"
++input_toggle_statistics_btn = "nul"
++input_toggle_statistics_mbtn = "nul"
++input_toggle_vrr_runloop = "nul"
++input_toggle_vrr_runloop_axis = "nul"
++input_toggle_vrr_runloop_btn = "nul"
++input_toggle_vrr_runloop_mbtn = "nul"
++input_touch_scale = "1"
++input_touch_vmouse_gesture = "true"
++input_touch_vmouse_mouse = "true"
++input_touch_vmouse_pointer = "true"
++input_touch_vmouse_touchpad = "true"
++input_touch_vmouse_trackball = "false"
++input_turbo_default_button = "0"
++input_turbo_mode = "0"
++input_turbo_period = "6"
++input_volume_down = "nul"
++input_volume_down_axis = "nul"
++input_volume_down_btn = "nul"
++input_volume_down_mbtn = "nul"
++input_volume_up = "nul"
++input_volume_up_axis = "nul"
++input_volume_up_btn = "nul"
++input_volume_up_mbtn = "nul"
++keyboard_gamepad_enable = "true"
++keyboard_gamepad_mapping_type = "1"
++kiosk_mode_enable = "false"
++kiosk_mode_password = ""
++led_driver = "null"
++libretro_log_level = "1"
++load_dummy_on_core_shutdown = "true"
++location_allow = "false"
++location_driver = "null"
++log_dir = "~/.config/retroarch/logs"
++log_to_file = "true"
++log_to_file_timestamp = "false"
++log_verbosity = "true"
++materialui_auto_rotate_nav_bar = "true"
++materialui_dual_thumbnail_list_view_enable = "true"
++materialui_icons_enable = "true"
++materialui_landscape_layout_optimization = "1"
++materialui_menu_color_theme = "9"
++materialui_menu_transition_animation = "0"
++materialui_playlist_icons_enable = "true"
++materialui_show_nav_bar = "true"
++materialui_switch_icons = "true"
++materialui_thumbnail_background_enable = "true"
++materialui_thumbnail_view_landscape = "2"
++materialui_thumbnail_view_portrait = "1"
++memory_show = "false"
++memory_update_interval = "256"
++menu_battery_level_enable = "true"
++menu_core_enable = "true"
++menu_disable_info_button = "false"
++menu_disable_search_button = "false"
++menu_driver = "ozone"
++menu_dynamic_wallpaper_enable = "false"
++menu_enable_widgets = "true"
++menu_font_color_blue = "255"
++menu_font_color_green = "255"
++menu_font_color_red = "255"
++menu_footer_opacity = "1.000000"
++menu_framebuffer_opacity = "0.899999"
++menu_header_opacity = "1.000000"
++menu_horizontal_animation = "true"
++menu_insert_disk_resume = "true"
++menu_left_thumbnails = "0"
++menu_linear_filter = "false"
++menu_mouse_enable = "false"
++menu_navigation_browser_filter_supported_extensions_enable = "true"
++menu_navigation_wraparound_enable = "true"
++menu_pause_libretro = "true"
++menu_pointer_enable = "true"
++menu_remember_selection = "1"
++menu_rgui_full_width_layout = "true"
++menu_rgui_shadows = "false"
++menu_rgui_transparency = "true"
++menu_savestate_resume = "true"
++menu_scale_factor = "0.74"
++menu_screensaver_animation = "0"
++menu_screensaver_animation_speed = "1.000000"
++menu_screensaver_timeout = "0"
++menu_scroll_delay = "256"
++menu_scroll_fast = "false"
++menu_shader_pipeline = "2"
++menu_show_advanced_settings = "true"
++menu_show_configurations = "true"
++menu_show_core_updater = "false"
++menu_show_dump_disc = "true"
++menu_show_help = "true"
++menu_show_information = "true"
++menu_show_latency = "true"
++menu_show_legacy_thumbnail_updater = "false"
++menu_show_load_content = "true"
++menu_show_load_content_animation = "false"
++menu_show_load_core = "true"
++menu_show_load_disc = "true"
++menu_show_online_updater = "true"
++menu_show_overlays = "true"
++menu_show_quit_retroarch = "true"
++menu_show_reboot = "false"
++menu_show_restart_retroarch = "true"
++menu_show_rewind = "true"
++menu_show_shutdown = "false"
++menu_show_sublabels = "true"
++menu_show_video_layout = "true"
++menu_swap_ok_cancel_buttons = "false"
++menu_swap_scroll_buttons = "false"
++menu_throttle_framerate = "true"
++menu_thumbnail_upscale_threshold = "0"
++menu_thumbnails = "3"
++menu_ticker_smooth = "true"
++menu_ticker_speed = "2.000000"
++menu_ticker_type = "1"
++menu_timedate_date_separator = "0"
++menu_timedate_enable = "true"
++menu_timedate_style = "11"
++menu_unified_controls = "false"
++menu_use_preferred_system_color_theme = "false"
++menu_wallpaper = ""
++menu_wallpaper_opacity = "1.000000"
++menu_widget_scale_auto = "false"
++menu_widget_scale_factor = "0.88"
++menu_widget_scale_factor_windowed = "1.000000"
++menu_xmb_animation_horizontal_highlight = "0"
++menu_xmb_animation_move_up_down = "0"
++menu_xmb_animation_opening_main_menu = "0"
++menu_xmb_show_title_header = "true"
++menu_xmb_thumbnail_scale_factor = "100"
++menu_xmb_title_margin = "5"
++menu_xmb_title_margin_horizontal_offset = "0"
++menu_xmb_vertical_fade_factor = "100"
++microphone_block_frames = "0"
++microphone_device = ""
++microphone_driver = "alsathread"
++microphone_enable = "true"
++microphone_latency = "64"
++microphone_rate = "48000"
++microphone_resampler = "sinc"
++microphone_resampler_quality = "3"
++midi_driver = "alsa"
++midi_input = "OFF"
++midi_output = "OFF"
++midi_volume = "100"
++network_cmd_enable = "false"
++network_cmd_port = "55355"
++network_on_demand_thumbnails = "false"
++network_remote_base_port = "55400"
++network_remote_enable = "false"
++network_remote_enable_user_p1 = "false"
++network_remote_enable_user_p10 = "false"
++network_remote_enable_user_p11 = "false"
++network_remote_enable_user_p12 = "false"
++network_remote_enable_user_p13 = "false"
++network_remote_enable_user_p14 = "false"
++network_remote_enable_user_p15 = "false"
++network_remote_enable_user_p16 = "false"
++network_remote_enable_user_p2 = "false"
++network_remote_enable_user_p3 = "false"
++network_remote_enable_user_p4 = "false"
++network_remote_enable_user_p5 = "false"
++network_remote_enable_user_p6 = "false"
++network_remote_enable_user_p7 = "false"
++network_remote_enable_user_p8 = "false"
++network_remote_enable_user_p9 = "false"
++notification_show_autoconfig = "false"
++notification_show_cheats_applied = "true"
++notification_show_config_override_load = "false"
++notification_show_disk_control = "true"
++notification_show_fast_forward = "true"
++notification_show_netplay_extra = "false"
++notification_show_patch_applied = "true"
++notification_show_refresh_rate = "true"
++notification_show_remap_load = "false"
++notification_show_save_state = "true"
++notification_show_screenshot = "false"
++notification_show_screenshot_duration = "2"
++notification_show_screenshot_flash = "1"
++notification_show_set_initial_disk = "true"
++notification_show_when_menu_is_alive = "false"
++osk_overlay_directory = "/tmp/overlays/keyboards"
++ozone_collapse_sidebar = "false"
++ozone_menu_color_theme = "1"
++ozone_scroll_content_metadata = "false"
++ozone_sort_after_truncate_playlist_name = "true"
++ozone_thumbnail_scale_factor = "1.000000"
++ozone_truncate_playlist_name = "true"
++pause_nonactive = "true"
++pause_on_disconnect = "false"
++perfcnt_enable = "false"
++playlist_compression = "false"
++playlist_cores = ""
++playlist_directory = "~/playlists"
++playlist_entry_remove = "false"
++playlist_entry_remove_enable = "1"
++playlist_entry_rename = "false"
++playlist_fuzzy_archive_match = "false"
++playlist_names = ""
++playlist_portable_paths = "false"
++playlist_show_entry_idx = "true"
++playlist_show_history_icons = "1"
++playlist_show_inline_core_name = "0"
++playlist_show_sublabels = "true"
++playlist_sort_alphabetical = "true"
++playlist_sublabel_last_played_style = "0"
++playlist_sublabel_runtime_type = "0"
++playlist_use_filename = "false"
++playlist_use_old_format = "false"
++preemptive_frames_enable = "false"
++preemptive_frames_hide_warnings = "false"
++quick_menu_show_add_to_favorites = "true"
++quick_menu_show_add_to_playlist = "false"
++quick_menu_show_cheats = "true"
++quick_menu_show_close_content = "true"
++quick_menu_show_controls = "true"
++quick_menu_show_core_options_flush = "false"
++quick_menu_show_download_thumbnails = "true"
++quick_menu_show_information = "true"
++quick_menu_show_options = "true"
++quick_menu_show_recording = "true"
++quick_menu_show_replay = "false"
++quick_menu_show_reset_core_association = "true"
++quick_menu_show_restart_content = "true"
++quick_menu_show_resume_content = "true"
++quick_menu_show_save_content_dir_overrides = "true"
++quick_menu_show_save_core_overrides = "false"
++quick_menu_show_save_game_overrides = "false"
++quick_menu_show_save_load_state = "true"
++quick_menu_show_savestate_submenu = "true"
++quick_menu_show_set_core_association = "true"
++quick_menu_show_shaders = "true"
++quick_menu_show_start_recording = "true"
++quick_menu_show_start_streaming = "true"
++quick_menu_show_streaming = "true"
++quick_menu_show_take_screenshot = "true"
++quick_menu_show_undo_save_load_state = "false"
++quit_on_close_content = "0"
++quit_press_twice = "true"
++record_driver = "null"
++recording_config_directory = ""
++recording_output_directory = "~/roms/screenshots"
++remap_save_on_exit = "true"
++replay_auto_index = "true"
++replay_checkpoint_interval = "0"
++replay_max_keep = "0"
++replay_slot = "0"
++resampler_directory = ""
++rewind_buffer_size = "20971520"
++rewind_buffer_size_step = "10"
++rewind_granularity = "1"
++rgui_aspect_ratio = "0"
++rgui_aspect_ratio_lock = "0"
++rgui_background_filler_thickness_enable = "true"
++rgui_border_filler_enable = "true"
++rgui_border_filler_thickness_enable = "true"
++rgui_browser_directory = "~/roms"
++rgui_config_directory = "~/.config/retroarch/config"
++rgui_extended_ascii = "false"
++rgui_inline_thumbnails = "false"
++rgui_internal_upscale_level = "0"
++rgui_menu_color_theme = "4"
++rgui_menu_theme_preset = ""
++rgui_particle_effect = "0"
++rgui_particle_effect_screensaver = "true"
++rgui_particle_effect_speed = "1.000000"
++rgui_show_start_screen = "false"
++rgui_swap_thumbnails = "false"
++rgui_switch_icons = "true"
++rgui_thumbnail_delay = "0"
++rgui_thumbnail_downscaler = "0"
++run_ahead_hide_warnings = "false"
++run_ahead_secondary_instance = "true"
++runtime_log_directory = "default"
++save_file_compression = "false"
++savefile_directory = "~/.config/retroarch/saves"
++savefiles_in_content_dir = "true"
++savestate_file_compression = "true"
++savestate_thumbnail_enable = "true"
++savestates_in_content_dir = "false"
++scan_serial_and_crc = "false"
++scan_without_core_match = "false"
++screen_brightness = "100"
++screen_orientation = "0"
++screenshot_directory = "~/roms/screenshots"
++screenshots_in_content_dir = "false"
++settings_show_accessibility = "true"
++settings_show_achievements = "true"
++settings_show_ai_service = "true"
++settings_show_audio = "true"
++settings_show_configuration = "true"
++settings_show_core = "true"
++settings_show_directory = "true"
++settings_show_drivers = "true"
++settings_show_file_browser = "true"
++settings_show_frame_throttle = "true"
++settings_show_input = "true"
++settings_show_latency = "true"
++settings_show_logging = "true"
++settings_show_network = "true"
++settings_show_onscreen_display = "true"
++settings_show_playlists = "true"
++settings_show_power_management = "true"
++settings_show_recording = "true"
++settings_show_saving = "true"
++settings_show_user = "true"
++settings_show_user_interface = "true"
++settings_show_video = "true"
++show_hidden_files = "false"
++slowmotion_ratio = "3.000000"
++soft_filter_enable = "false"
++soft_filter_index = "0"
++sort_savefiles_by_content_enable = "false"
++sort_savefiles_enable = "false"
++sort_savestates_by_content_enable = "false"
++sort_savestates_enable = "false"
++sort_screenshots_by_content_enable = "false"
++statistics_show = "false"
++stdin_cmd_enable = "false"
++streaming_mode = "0"
++suspend_screensaver_enable = "true"
++sustained_performance_mode = "false"
++system_directory = "~/roms/bios"
++systemfiles_in_content_dir = "false"
++test_input_file_joypad = ""
++threaded_data_runloop_enable = "true"
++thumbnails_directory = "~/thumbnails"
++twitch_stream_key = ""
++ui_companion_enable = "false"
++ui_companion_start_on_boot = "true"
++ui_companion_toggle = "false"
++ui_menubar_enable = "true"
++use_last_start_directory = "false"
++user_language = "0"
++vibrate_on_keypress = "true"
++video_adaptive_vsync = "false"
++video_allow_rotate = "true"
++video_aspect_ratio = "-1.000000"
++video_aspect_ratio_auto = "true"
++video_autoswitch_pal_threshold = "54.500000"
++video_autoswitch_refresh_rate = "0"
++video_bfi_dark_frames = "1"
++video_black_frame_insertion = "0"
++video_context_driver = ""
++video_crop_overscan = "true"
++video_disable_composition = "false"
++video_driver = "glcore"
++video_font_enable = "true"
++video_font_path = "/usr/share/retroarch-assets/xmb/monochrome/font.ttf"
++video_font_size = "32.000000"
++video_force_aspect = "true"
++video_force_srgb_disable = "false"
++video_frame_delay = "0"
++video_frame_delay_auto = "false"
++video_frame_rest = "false"
++video_fullscreen = "true"
++video_fullscreen_x = "1920"
++video_fullscreen_y = "1080"
++video_gpu_record = "false"
++video_gpu_screenshot = "false"
++video_hard_sync = "false"
++video_hard_sync_frames = "0"
++video_hdr_display_contrast = "5.000000"
++video_hdr_enable = "false"
++video_hdr_expand_gamut = "true"
++video_hdr_max_nits = "1000.000000"
++video_hdr_paper_white_nits = "200.000000"
++video_layout_directory = "~/.config/retroarch/layouts"
++video_layout_enable = "true"
++video_layout_path = ""
++video_layout_selected_view = "0"
++video_max_frame_latency = "1"
++video_max_swapchain_images = "3"
++video_message_color = "ffff00"
++video_message_pos_x = "0.049999"
++video_message_pos_y = "0.049999"
++video_monitor_index = "0"
++video_msg_bgcolor_blue = "0"
++video_msg_bgcolor_enable = "false"
++video_msg_bgcolor_green = "0"
++video_msg_bgcolor_opacity = "1.000000"
++video_msg_bgcolor_red = "0"
++video_notch_write_over_enable = "false"
++video_oga_vertical_enable = "false"
++video_post_filter_record = "false"
++video_record_config = ""
++video_record_quality = "4"
++video_record_scale_factor = "1"
++video_record_threads = "2"
++video_refresh_rate = "60.000000"
++video_scale = "3"
++video_scan_subframes = "false"
++video_shared_context = "false"
++video_stream_config = ""
++video_stream_port = "56400"
++video_stream_quality = "10"
++video_stream_scale_factor = "1"
++video_stream_url = ""
++video_swap_interval = "1"
++video_threaded = "true"
++video_vsync = "true"
++video_waitable_swapchains = "true"
++video_window_auto_height_max = "1080"
++video_window_auto_width_max = "1920"
++video_window_custom_size_enable = "false"
++video_window_opacity = "100"
++video_window_save_positions = "false"
++video_window_show_decorations = "true"
++video_windowed_fullscreen = "false"
++video_windowed_position_height = "720"
++video_windowed_position_width = "1280"
++video_windowed_position_x = "0"
++video_windowed_position_y = "0"
++vrr_runloop_enable = "false"
++vulkan_gpu_index = "0"
++webdav_password = ""
++webdav_url = ""
++webdav_username = ""
++wifi_driver = "null"
++wifi_enabled = "true"
++xmb_alpha_factor = "75"
++xmb_font = "/usr/share/retroarch-assets/xmb/monochrome/font.ttf"
++xmb_layout = "2"
++xmb_menu_color_theme = "4"
++xmb_shadows_enable = "true"
++xmb_switch_icons = "true"
++xmb_theme = "0"
++xmb_vertical_thumbnails = "false"
++youtube_stream_key = ""
++assets_directory = "/tmp/assets"
++cache_directory = "/tmp/cache"
++cheat_database_path = "/tmp/database/cht"
++content_database_path = "/tmp/database/rdb"
++joypad_autoconfig_dir = "/tmp/joypads"
++libretro_directory = "/tmp/cores"
++libretro_info_path = "/tmp/cores"
++overlay_directory = "/tmp/overlays"
+diff --git a/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch32bit-append.cfg b/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch32bit-append.cfg
+new file mode 100755
+index 0000000..343124c
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch32bit-append.cfg
+@@ -0,0 +1,3 @@
++audio_filter_dir = "/usr/share/retroarch/filters/32bit/audio"
++video_filter_dir = "/usr/share/retroarch/filters/32bit/video"
++libretro_directory = /usr/lib32/libretro
+diff --git a/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch64bit-append.cfg b/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch64bit-append.cfg
+new file mode 100755
+index 0000000..b6cbf68
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch64bit-append.cfg
+@@ -0,0 +1,2 @@
++audio_filter_dir = "/usr/share/retroarch/filters/64bit/audio"
++video_filter_dir = "/usr/share/retroarch/filters/64bit/video"
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/aethersx2-sa/config/MT6893 b/projects/ROCKNIX/packages/emulators/standalone/aethersx2-sa/config/MT6893
+new file mode 120000
+index 0000000..72081d3
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/aethersx2-sa/config/MT6893
+@@ -0,0 +1 @@
++InputPlumber
+\ No newline at end of file
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/azahar-sa/config/MT6893 b/projects/ROCKNIX/packages/emulators/standalone/azahar-sa/config/MT6893
+new file mode 120000
+index 0000000..72081d3
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/azahar-sa/config/MT6893
+@@ -0,0 +1 @@
++InputPlumber
+\ No newline at end of file
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/Dolphin.ini b/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/Dolphin.ini
+new file mode 100644
+index 0000000..77b33fa
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/Dolphin.ini
+@@ -0,0 +1,128 @@
++[General]
++ShowLag = False
++ShowFrameCount = False
++ISOPath0 = /storage/roms/gamecube
++ISOPath1 = /storage/roms/wii
++ISOPaths = 2
++RecursiveISOPaths = False
++NANDRootPath = 
++WirelessMac = 
++[Interface]
++ConfirmStop = False
++UsePanicHandlers = True
++OnScreenDisplayMessages = True
++PauseOnFocusLost = False
++[Display]
++Fullscreen = True
++RenderToMain = False
++RenderWindowXPos = -1
++RenderWindowYPos = -1
++RenderWindowWidth = 640
++RenderWindowHeight = 480
++RenderWindowAutoSize = False
++KeepWindowOnTop = False
++DisableScreenSaver = True
++[GameList]
++ListDrives = False
++ListWad = True
++ListElfDol = True
++ListWii = True
++ListGC = True
++ListJap = True
++ListPal = True
++ListUsa = True
++ListAustralia = True
++ListFrance = True
++ListGermany = True
++ListItaly = True
++ListKorea = True
++ListNetherlands = True
++ListRussia = True
++ListSpain = True
++ListTaiwan = True
++ListWorld = True
++ListUnknown = True
++ListSort = 3
++ListSortSecondary = 0
++ColumnPlatform = True
++ColumnBanner = True
++ColumnNotes = True
++ColumnFileName = False
++ColumnID = False
++ColumnRegion = True
++ColumnSize = True
++[Core]
++SkipIPL = True
++TimingVariance = 40
++CPUCore = 4
++Fastmem = True
++CPUThread = True
++DSPHLE = True
++SyncOnSkipIdle = False
++SyncGPU = False
++SyncGpuMaxDistance = 200000
++SyncGpuMinDistance = -200000
++SyncGpuOverclock = 1.00000000
++FPRF = False
++AccurateNaNs = False
++DefaultISO = 
++EnableCheats = True
++SelectedLanguage = 0
++DPL2Decoder = False
++MemcardAPath = 
++MemcardBPath = 
++AgpCartAPath = 
++AgpCartBPath = 
++GCIFolderAPath = /storage/roms/bios/GC/USA
++SlotA = 1
++SlotB = 255
++SerialPort1 = 255
++BBA_MAC = 
++SIDevice0 = 6
++AdapterRumble0 = True
++SimulateKonga0 = False
++SIDevice1 = 6
++AdapterRumble1 = True
++SimulateKonga1 = False
++SIDevice2 = 0
++AdapterRumble2 = True
++SimulateKonga2 = False
++SIDevice3 = 0
++AdapterRumble3 = True
++SimulateKonga3 = False
++WiiSDCard = False
++WiiKeyboard = False
++WiimoteContinuousScanning = False
++WiimoteEnableSpeaker = False
++EmulationSpeed = 1.00000000
++Overclock = 1.0
++OverclockEnable = False
++GFXBackend = Vulkan
++GPUDeterminismMode = auto
++PerfMapDir = 
++AutoDiscChange = True
++[Movie]
++PauseMovie = False
++Author = 
++DumpFrames = False
++DumpFramesSilent = False
++ShowInputDisplay = False
++[DSP]
++EnableJIT = True
++DumpAudio = False
++DumpUCode = False
++Backend = Pulse
++Volume = 100
++CaptureLog = False
++DSPThread = True
++[Input]
++BackgroundInput = False
++[FifoPlayer]
++LoopReplay = True
++[Analytics]
++ID = 5082f0c30a7e422b1220107f69d6c108
++Enabled = False
++PermissionAsked = True
++
++[SDL_Hints]
++SDL_JOYSTICK_HIDAPI = 0
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/GFX.ini b/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/GFX.ini
+new file mode 100644
+index 0000000..55ee944
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/GFX.ini
+@@ -0,0 +1,51 @@
++[Hardware]
++VSync = False
++Adapter = 0
++[Settings]
++AspectRatio = 0
++InternalResolution = 2
++Crop = False
++wideScreenHack = False
++SafeTextureCacheColorSamples = 128
++ShowFPS = False
++LogRenderTimeToFile = False
++OverlayStats = False
++OverlayProjStats = False
++DumpTextures = False
++HiresTextures = False
++CacheHiresTextures = False
++DumpEFBTarget = False
++EnablePixelLighting = False
++FastDepthCalc = True
++MSAA = 1
++SSAA = False
++TexFmtOverlayEnable = False
++TexFmtOverlayCenter = False
++WireFrame = False
++DisableFog = False
++BorderlessFullscreen = False
++SWDumpObjects = False
++SWDumpTevStages = False
++SWDumpTevTexFetches = False
++ShaderCompilationMode = 0
++WaitForShadersBeforeStarting = True
++BackendMultithreading = True
++EnableGPUTextureDecoding = True
++[Enhancements]
++ForceTextureFiltering = False
++MaxAnisotropy = 0
++PostProcessingShader = 
++[Stereoscopy]
++StereoMode = 0
++StereoDepth = 20
++StereoConvergencePercentage = 100
++StereoSwapEyes = False
++[Hacks]
++EFBAccessEnable = False
++BBoxEnable = False
++ForceProgressive = True
++EFBToTextureEnable = True
++EFBScaledCopy = False
++EFBEmulateFormatChanges = False
++SkipDuplicateXFBs = True
++XFBToTextureEnable = False
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/GamecubeControllerProfiles b/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/GamecubeControllerProfiles
+new file mode 120000
+index 0000000..afefcde
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/GamecubeControllerProfiles
+@@ -0,0 +1 @@
++../controllers/GamecubeControllerProfiles
+\ No newline at end of file
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/Hotkeys.ini b/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/Hotkeys.ini
+new file mode 120000
+index 0000000..de694e6
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/Hotkeys.ini
+@@ -0,0 +1 @@
++../controllers/Hotkeys.ini
+\ No newline at end of file
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/WiiControllerProfiles b/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/WiiControllerProfiles
+new file mode 120000
+index 0000000..d789730
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/WiiControllerProfiles
+@@ -0,0 +1 @@
++../controllers/WiiControllerProfiles
+\ No newline at end of file
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/drastic-sa/config/MT6893/drastic.cfg b/projects/ROCKNIX/packages/emulators/standalone/drastic-sa/config/MT6893/drastic.cfg
+new file mode 100644
+index 0000000..af4dd6c
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/drastic-sa/config/MT6893/drastic.cfg
+@@ -0,0 +1,111 @@
++frameskip_type = 0
++frameskip_value = 4
++safe_frameskip = 0
++show_frame_counter = 0
++screen_orientation = 0
++screen_swap = 0
++savestate_number = 0
++fast_forward = 0
++enable_sound = 1
++clock_speed = 0
++threaded_3d = 0
++mirror_touch = 0
++compress_savestates = 1
++savestate_snapshot = 1
++unzip_roms = 0
++preload_roms = 0
++backup_in_savestates = 1
++ignore_gamecard_limit = 0
++frame_interval = 0
++trim_roms = 0
++fix_main_2d_screen = 0
++disable_edge_marking = 0
++interframe_blend = 0
++hires_3d = 1
++use_rtc_custom_time = 0
++rtc_custom_time = 0
++rtc_system_time = 0
++slot2_device_type = 0
++rumble_frames = 3
++firmware.username = Dr DraStic
++firmware.language = 1
++firmware.favorite_color = 0
++firmware.birthday_month = 1
++firmware.birthday_day = 1
++enable_cheats = 1
++controls_a[CONTROL_INDEX_UP] = 1035
++controls_a[CONTROL_INDEX_DOWN] = 1036
++controls_a[CONTROL_INDEX_LEFT] = 1037
++controls_a[CONTROL_INDEX_RIGHT] = 1038
++controls_a[CONTROL_INDEX_A] = 65535
++controls_a[CONTROL_INDEX_B] = 65535
++controls_a[CONTROL_INDEX_X] = 65535
++controls_a[CONTROL_INDEX_Y] = 65535
++controls_a[CONTROL_INDEX_L] = 65535
++controls_a[CONTROL_INDEX_R] = 65535
++controls_a[CONTROL_INDEX_START] = 65535
++controls_a[CONTROL_INDEX_SELECT] = 65535
++controls_a[CONTROL_INDEX_HINGE] = 65535
++controls_a[CONTROL_INDEX_TOUCH_CURSOR_UP] = 65535
++controls_a[CONTROL_INDEX_TOUCH_CURSOR_DOWN] = 65535
++controls_a[CONTROL_INDEX_TOUCH_CURSOR_LEFT] = 65535
++controls_a[CONTROL_INDEX_TOUCH_CURSOR_RIGHT] = 65535
++controls_a[CONTROL_INDEX_TOUCH_CURSOR_PRESS] = 65535
++controls_a[CONTROL_INDEX_MENU] = 1032
++controls_a[CONTROL_INDEX_SAVE_STATE] = 115
++controls_a[CONTROL_INDEX_LOAD_STATE] = 108
++controls_a[CONTROL_INDEX_FAST_FORWARD] = 116
++controls_a[CONTROL_INDEX_SWAP_SCREENS] = 1039
++controls_a[CONTROL_INDEX_SWAP_ORIENTATION_A] = 110
++controls_a[CONTROL_INDEX_SWAP_ORIENTATION_B] = 112
++controls_a[CONTROL_INDEX_LOAD_GAME] = 65535
++controls_a[CONTROL_INDEX_QUIT] = 65535
++controls_a[CONTROL_INDEX_FAKE_MICROPHONE] = 65535
++controls_a[CONTROL_INDEX_UI_UP] = 1035
++controls_a[CONTROL_INDEX_UI_DOWN] = 1036
++controls_a[CONTROL_INDEX_UI_LEFT] = 1037
++controls_a[CONTROL_INDEX_UI_RIGHT] = 1038
++controls_a[CONTROL_INDEX_UI_SELECT] = 65535
++controls_a[CONTROL_INDEX_UI_BACK] = 65535
++controls_a[CONTROL_INDEX_UI_EXIT] = 65535
++controls_a[CONTROL_INDEX_UI_PAGE_UP] = 65535
++controls_a[CONTROL_INDEX_UI_PAGE_DOWN] = 65535
++controls_a[CONTROL_INDEX_UI_SWITCH] = 65535
++controls_b[CONTROL_INDEX_UP] = 1217
++controls_b[CONTROL_INDEX_DOWN] = 1153
++controls_b[CONTROL_INDEX_LEFT] = 1216
++controls_b[CONTROL_INDEX_RIGHT] = 1152
++controls_b[CONTROL_INDEX_A] = 1025
++controls_b[CONTROL_INDEX_B] = 1024
++controls_b[CONTROL_INDEX_X] = 1026
++controls_b[CONTROL_INDEX_Y] = 1027
++controls_b[CONTROL_INDEX_L] = 1028
++controls_b[CONTROL_INDEX_R] = 1029
++controls_b[CONTROL_INDEX_START] = 1031
++controls_b[CONTROL_INDEX_SELECT] = 1030
++controls_b[CONTROL_INDEX_HINGE] = 65535
++controls_b[CONTROL_INDEX_TOUCH_CURSOR_UP] = 1220
++controls_b[CONTROL_INDEX_TOUCH_CURSOR_DOWN] = 1156
++controls_b[CONTROL_INDEX_TOUCH_CURSOR_LEFT] = 1219
++controls_b[CONTROL_INDEX_TOUCH_CURSOR_RIGHT] = 1155
++controls_b[CONTROL_INDEX_TOUCH_CURSOR_PRESS] = 1034
++controls_b[CONTROL_INDEX_MENU] = 120
++controls_b[CONTROL_INDEX_SAVE_STATE] = 65535
++controls_b[CONTROL_INDEX_LOAD_STATE] = 65535
++controls_b[CONTROL_INDEX_FAST_FORWARD] = 65535
++controls_b[CONTROL_INDEX_SWAP_SCREENS] = 65535
++controls_b[CONTROL_INDEX_SWAP_ORIENTATION_A] = 65535
++controls_b[CONTROL_INDEX_SWAP_ORIENTATION_B] = 65535
++controls_b[CONTROL_INDEX_LOAD_GAME] = 65535
++controls_b[CONTROL_INDEX_QUIT] = 65535
++controls_b[CONTROL_INDEX_FAKE_MICROPHONE] = 65535
++controls_b[CONTROL_INDEX_UI_UP] = 1217
++controls_b[CONTROL_INDEX_UI_DOWN] = 1153
++controls_b[CONTROL_INDEX_UI_LEFT] = 1216
++controls_b[CONTROL_INDEX_UI_RIGHT] = 1152
++controls_b[CONTROL_INDEX_UI_SELECT] = 1025
++controls_b[CONTROL_INDEX_UI_BACK] = 65535
++controls_b[CONTROL_INDEX_UI_EXIT] = 1024
++controls_b[CONTROL_INDEX_UI_PAGE_UP] = 65535
++controls_b[CONTROL_INDEX_UI_PAGE_DOWN] = 65535
++controls_b[CONTROL_INDEX_UI_SWITCH] = 65535
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/dsperate-sa/package.mk b/projects/ROCKNIX/packages/emulators/standalone/dsperate-sa/package.mk
+index 0095f88..f1d4ee7 100644
+--- a/projects/ROCKNIX/packages/emulators/standalone/dsperate-sa/package.mk
++++ b/projects/ROCKNIX/packages/emulators/standalone/dsperate-sa/package.mk
+@@ -18,7 +18,7 @@ makeinstall_target() {
+     cp -a ${PKG_DIR}/scripts/* ${INSTALL}/usr/bin
+ 
+   case ${DEVICE} in
+-    RK3566|RK3576|SM4450|SM6450|SM6115|SM8250|SM8550|SM8650|SM8750|SDM845) CONFIG="InputPlumber" ;;
++    RK3566|RK3576|SM4450|SM6450|SM6115|SM8250|MT6893|SM8550|SM8650|SM8750|SDM845) CONFIG="InputPlumber" ;;
+     *) CONFIG="${DEVICE}" ;;
+   esac
+ 
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/duckstation-sa/config/MT6893 b/projects/ROCKNIX/packages/emulators/standalone/duckstation-sa/config/MT6893
+new file mode 120000
+index 0000000..72081d3
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/duckstation-sa/config/MT6893
+@@ -0,0 +1 @@
++InputPlumber
+\ No newline at end of file
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/flycast-sa/config/MT6893/emu.cfg b/projects/ROCKNIX/packages/emulators/standalone/flycast-sa/config/MT6893/emu.cfg
+new file mode 100644
+index 0000000..eb221fc
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/flycast-sa/config/MT6893/emu.cfg
+@@ -0,0 +1,23 @@
++[audio]
++backend = pulse
++
++[config]
++pvr.AutoSkipFrame = 2
++pvr.rend = 0
++rend.Resolution = 480
++
++[input]
++maple_sdl_joystick_0 = 0
++maple_sdl_joystick_1 = 1
++
++device1 = 0
++device1.1 = 1
++device1.2 = 1
++device2 = 0
++device2.1 = 1
++device2.2 = 1
++
++[window]
++fullscreen = yes
++height = 1080
++width = 1920
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/flycast-sa/config/MT6893/mappings b/projects/ROCKNIX/packages/emulators/standalone/flycast-sa/config/MT6893/mappings
+new file mode 120000
+index 0000000..67e264f
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/flycast-sa/config/MT6893/mappings
+@@ -0,0 +1 @@
++../InputPlumber
+\ No newline at end of file
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/melonds-sa/config/MT6893 b/projects/ROCKNIX/packages/emulators/standalone/melonds-sa/config/MT6893
+new file mode 120000
+index 0000000..72081d3
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/melonds-sa/config/MT6893
+@@ -0,0 +1 @@
++InputPlumber
+\ No newline at end of file
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/mupen64plus-sa/mupen64plus-sa-core/config/MT6893/mupen64plus.cfg b/projects/ROCKNIX/packages/emulators/standalone/mupen64plus-sa/mupen64plus-sa-core/config/MT6893/mupen64plus.cfg
+new file mode 100644
+index 0000000..80fddb8
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/mupen64plus-sa/mupen64plus-sa-core/config/MT6893/mupen64plus.cfg
+@@ -0,0 +1,670 @@
++# Mupen64Plus Configuration File
++# This file is automatically read and written by the Mupen64Plus Core library
++
++[64DD]
++
++# Filename of the 64DD IPL ROM
++IPL-ROM = ""
++# Filename of the disk to load into Disk Drive
++Disk = ""
++
++
++[Audio-SDL]
++
++# Mupen64Plus SDL Audio Plugin config parameter version number
++Version = 1.000000
++# Frequency which is used if rom doesn't want to change it
++DEFAULT_FREQUENCY = 33600
++# Swaps left and right channels
++SWAP_CHANNELS = False
++# Size of primary buffer in output samples. This is where audio is loaded after it's extracted from n64's memory.
++PRIMARY_BUFFER_SIZE = 16384
++# Fullness level target for Primary audio buffer, in equivalent output samples. This value must be larger than the SECONDARY_BUFFER_SIZE. Decreasing this value will reduce audio latency but requires a faster PC to avoid choppiness. Increasing this will increase audio latency but reduce the chance of drop-outs.
++PRIMARY_BUFFER_TARGET = 2048
++# Size of secondary buffer in output samples. This is SDL's hardware buffer. The SDL documentation states that this should be a power of two between 512 and 8192.
++SECONDARY_BUFFER_SIZE = 1024
++# Audio resampling algorithm. src-sinc-best-quality, src-sinc-medium-quality, src-sinc-fastest, src-zero-order-hold, src-linear, speex-fixed-{10-0}, trivial
++RESAMPLE = "trivial"
++# Volume control type: 1 = SDL (only affects Mupen64Plus output)  2 = OSS mixer (adjusts master PC volume)
++VOLUME_CONTROL_TYPE = 1
++# Percentage change each time the volume is increased or decreased
++VOLUME_ADJUST = 5
++# Default volume when a game is started.  Only used if VOLUME_CONTROL_TYPE is 1
++VOLUME_DEFAULT = 100
++# Synchronize Video/Audio
++AUDIO_SYNC = False
++
++
++[Core]
++
++# Mupen64Plus Core config parameter set version number.  Please don't change this version number.
++Version = 1.010000
++# Draw on-screen display if True, otherwise don't draw OSD
++OnScreenDisplay = True
++# Use Pure Interpreter if 0, Cached Interpreter if 1, or Dynamic Recompiler if 2 or more
++R4300Emulator = 2
++# Disable compiled jump commands in dynamic recompiler (should be set to False)
++NoCompiledJump = False
++# Disable 4MB expansion RAM pack. May be necessary for some games
++DisableExtraMem = False
++# Increment the save state slot after each save operation
++AutoStateSlotIncrement = False
++# Activate the R4300 debugger when ROM execution begins, if core was built with Debugger support
++EnableDebugger = False
++# Save state slot (0-9) to use when saving/loading the emulator state
++CurrentStateSlot = 0
++# Path to directory where screenshots are saved. If this is blank, the default value of ${UserDataPath}/screenshot will be used
++ScreenshotPath = "/storage/roms/screenshots"
++# Path to directory where emulator save states (snapshots) are saved. If this is blank, the default value of ${UserDataPath}/save will be used
++SaveStatePath = "/storage/roms/n64"
++# Path to directory where SRAM/EEPROM data (in-game saves) are stored. If this is blank, the default value of ${UserDataPath}/save will be used
++SaveSRAMPath = "/storage/roms/n64"
++# Path to a directory to search when looking for shared data files
++SharedDataPath = "/storage/.config/game/configs/mupen64plussa"
++# Force number of cycles per emulated instruction
++CountPerOp = 0
++# Randomize PI/SI Interrupt Timing
++RandomizeInterrupt = True
++# Duration of SI DMA (-1: use per game settings)
++SiDmaDuration = -1
++# Gameboy Camera Video Capture backend
++GbCameraVideoCaptureBackend1 = ""
++# Disk Save Format (0: Full Disk Copy (*.ndr/*.d6r), 1: RAM Area Only (*.ram))
++SaveDiskFormat = 1
++
++
++[CoreEvents]
++
++# Mupen64Plus CoreEvents config parameter set version number.  Please don't change this version number.
++Version = 1.000000
++# SDL keysym for stopping the emulator
++Kbd Mapping Stop = 27
++# SDL keysym for switching between fullscreen/windowed modes
++Kbd Mapping Fullscreen = 0
++# SDL keysym for saving the emulator state
++Kbd Mapping Save State = 286
++# SDL keysym for loading the emulator state
++Kbd Mapping Load State = 288
++# SDL keysym for advancing the save state slot
++Kbd Mapping Increment Slot = 0
++# SDL keysym for resetting the emulator
++Kbd Mapping Reset = 290
++# SDL keysym for slowing down the emulator
++Kbd Mapping Speed Down = 291
++# SDL keysym for speeding up the emulator
++Kbd Mapping Speed Up = 292
++# SDL keysym for taking a screenshot
++Kbd Mapping Screenshot = 293
++# SDL keysym for pausing the emulator
++Kbd Mapping Pause = 112
++# SDL keysym for muting/unmuting the sound
++Kbd Mapping Mute = 109
++# SDL keysym for increasing the volume
++Kbd Mapping Increase Volume = 93
++# SDL keysym for decreasing the volume
++Kbd Mapping Decrease Volume = 91
++# SDL keysym for temporarily going really fast
++Kbd Mapping Fast Forward = 102
++# SDL keysym for advancing by one frame when paused
++Kbd Mapping Frame Advance = 47
++# SDL keysym for pressing the game shark button
++Kbd Mapping Gameshark = 103
++# Joystick event string for stopping the emulator
++Joy Mapping Stop = "J0B7/B8"
++# Joystick event string for switching between fullscreen/windowed modes
++Joy Mapping Fullscreen = ""
++# Joystick event string for saving the emulator state
++Joy Mapping Save State = "J0B6/B5"
++# Joystick event string for loading the emulator state
++Joy Mapping Load State = "J0B6/B4"
++# Joystick event string for advancing the save state slot
++Joy Mapping Increment Slot = ""
++# Joystick event string for resetting the emulator
++Joy Mapping Reset = "J0B6/B0"
++# Joystick event string for slowing down the emulator
++Joy Mapping Speed Down = ""
++# Joystick event string for speeding up the emulator
++Joy Mapping Speed Up = ""
++# Joystick event string for taking a screenshot
++Joy Mapping Screenshot = "J0B6/B3"
++# Joystick event string for pausing the emulator
++Joy Mapping Pause = "J0B12/B1"
++# Joystick event string for muting/unmuting the sound
++Joy Mapping Mute = ""
++# Joystick event string for increasing the volume
++Joy Mapping Increase Volume = ""
++# Joystick event string for decreasing the volume
++Joy Mapping Decrease Volume = ""
++# Joystick event string for fast-forward
++Joy Mapping Fast Forward = ""
++# Joystick event string for advancing by one frame when paused
++Joy Mapping Frame Advance = ""
++# Joystick event string for pressing the game shark button
++Joy Mapping Gameshark = ""
++# SDL keysym for save slot 0
++Kbd Mapping Slot 0 = 48
++# SDL keysym for save slot 1
++Kbd Mapping Slot 1 = 49
++# SDL keysym for save slot 2
++Kbd Mapping Slot 2 = 50
++# SDL keysym for save slot 3
++Kbd Mapping Slot 3 = 51
++# SDL keysym for save slot 4
++Kbd Mapping Slot 4 = 52
++# SDL keysym for save slot 5
++Kbd Mapping Slot 5 = 53
++# SDL keysym for save slot 6
++Kbd Mapping Slot 6 = 54
++# SDL keysym for save slot 7
++Kbd Mapping Slot 7 = 55
++# SDL keysym for save slot 8
++Kbd Mapping Slot 8 = 56
++# SDL keysym for save slot 9
++Kbd Mapping Slot 9 = 57
++
++
++[Input-SDL-Control1]
++
++# Mupen64Plus SDL Input Plugin config parameter version number.  Please don't change this version number.
++version = 2.000000
++# Controller configuration mode: 0=Fully Manual, 1=Auto with named SDL Device, 2=Fully automatic
++mode = 2
++# Specifies which joystick is bound to this controller: -1=No joystick, 0 or more= SDL Joystick number
++device = 0
++# SDL joystick name (or Keyboard)
++name = "rg552_joypad"
++# Specifies whether this controller is 'plugged in' to the simulated N64
++plugged = True
++# Specifies which type of expansion pak is in the controller: 1=None, 2=Mem pak, 4=Transfer pak, 5=Rumble pak
++plugin = 2
++# If True, then mouse buttons may be used with this controller
++mouse = False
++# Scaling factor for mouse movements.  For X, Y axes.
++MouseSensitivity = "2.00,2.00"
++# The minimum absolute value of the SDL analog joystick axis to move the N64 controller axis value from 0.  For X, Y axes.
++AnalogDeadzone = "0,0"
++# An absolute value of the SDL joystick axis >= AnalogPeak will saturate the N64 controller axis value (at 80).  For X, Y axes. For each axis, this must be greater than the corresponding AnalogDeadzone value
++AnalogPeak = "32768,32768"
++# Digital button configuration mappings
++; Retroid Pocket Gamepad - default.ini
++[Retroid Pocket Gamepad]
++plugged = True
++mouse = False
++AnalogDeadzone = 0,0
++AnalogPeak = 32768,32768
++DPad R = button(14)
++DPad L = button(13)
++DPad D = button(12)
++DPad U = button(11)
++Start = button(7)
++Z Trig = axis(7+)
++B Button = button(3)
++A Button = button(0)
++C Button R = axis(3+)
++C Button L = axis(3-)
++C Button D = axis(4+)
++C Button U = axis(4-)
++R Trig = button(5)
++L Trig = button(4)
++Mempak switch =
++Rumblepak switch =
++# Analog axis configuration mappings
++X Axis = axis(0-,0+)
++Y Axis = axis(1-,1+)
++
++[Input-SDL-Control2]
++
++# Mupen64Plus SDL Input Plugin config parameter version number.  Please don't change this version number.
++version = 2.000000
++# Controller configuration mode: 0=Fully Manual, 1=Auto with named SDL Device, 2=Fully automatic
++mode = 2
++# Specifies which joystick is bound to this controller: -1=No joystick, 0 or more= SDL Joystick number
++device = -1
++# SDL joystick name (or Keyboard)
++name = ""
++# Specifies whether this controller is 'plugged in' to the simulated N64
++plugged = False
++# Specifies which type of expansion pak is in the controller: 1=None, 2=Mem pak, 4=Transfer pak, 5=Rumble pak
++plugin = 2
++# If True, then mouse buttons may be used with this controller
++mouse = False
++# Scaling factor for mouse movements.  For X, Y axes.
++MouseSensitivity = "2.00,2.00"
++# The minimum absolute value of the SDL analog joystick axis to move the N64 controller axis value from 0.  For X, Y axes.
++AnalogDeadzone = "4096,4096"
++# An absolute value of the SDL joystick axis >= AnalogPeak will saturate the N64 controller axis value (at 80).  For X, Y axes. For each axis, this must be greater than the corresponding AnalogDeadzone value
++AnalogPeak = "32768,32768"
++# Digital button configuration mappings
++DPad R = ""
++DPad L = ""
++DPad D = ""
++DPad U = ""
++Start = ""
++Z Trig = ""
++B Button = ""
++A Button = ""
++C Button R = ""
++C Button L = ""
++C Button D = ""
++C Button U = ""
++R Trig = ""
++L Trig = ""
++Mempak switch = ""
++Rumblepak switch = ""
++# Analog axis configuration mappings
++X Axis = ""
++Y Axis = ""
++
++
++[Input-SDL-Control3]
++
++# Mupen64Plus SDL Input Plugin config parameter version number.  Please don't change this version number.
++version = 2.000000
++# Controller configuration mode: 0=Fully Manual, 1=Auto with named SDL Device, 2=Fully automatic
++mode = 2
++# Specifies which joystick is bound to this controller: -1=No joystick, 0 or more= SDL Joystick number
++device = -1
++# SDL joystick name (or Keyboard)
++name = ""
++# Specifies whether this controller is 'plugged in' to the simulated N64
++plugged = False
++# Specifies which type of expansion pak is in the controller: 1=None, 2=Mem pak, 4=Transfer pak, 5=Rumble pak
++plugin = 2
++# If True, then mouse buttons may be used with this controller
++mouse = False
++# Scaling factor for mouse movements.  For X, Y axes.
++MouseSensitivity = "2.00,2.00"
++# The minimum absolute value of the SDL analog joystick axis to move the N64 controller axis value from 0.  For X, Y axes.
++AnalogDeadzone = "4096,4096"
++# An absolute value of the SDL joystick axis >= AnalogPeak will saturate the N64 controller axis value (at 80).  For X, Y axes. For each axis, this must be greater than the corresponding AnalogDeadzone value
++AnalogPeak = "32768,32768"
++# Digital button configuration mappings
++DPad R = ""
++DPad L = ""
++DPad D = ""
++DPad U = ""
++Start = ""
++Z Trig = ""
++B Button = ""
++A Button = ""
++C Button R = ""
++C Button L = ""
++C Button D = ""
++C Button U = ""
++R Trig = ""
++L Trig = ""
++Mempak switch = ""
++Rumblepak switch = ""
++# Analog axis configuration mappings
++X Axis = ""
++Y Axis = ""
++
++
++[Input-SDL-Control4]
++
++# Mupen64Plus SDL Input Plugin config parameter version number.  Please don't change this version number.
++version = 2.000000
++# Controller configuration mode: 0=Fully Manual, 1=Auto with named SDL Device, 2=Fully automatic
++mode = 2
++# Specifies which joystick is bound to this controller: -1=No joystick, 0 or more= SDL Joystick number
++device = -1
++# SDL joystick name (or Keyboard)
++name = ""
++# Specifies whether this controller is 'plugged in' to the simulated N64
++plugged = False
++# Specifies which type of expansion pak is in the controller: 1=None, 2=Mem pak, 4=Transfer pak, 5=Rumble pak
++plugin = 2
++# If True, then mouse buttons may be used with this controller
++mouse = False
++# Scaling factor for mouse movements.  For X, Y axes.
++MouseSensitivity = "2.00,2.00"
++# The minimum absolute value of the SDL analog joystick axis to move the N64 controller axis value from 0.  For X, Y axes.
++AnalogDeadzone = "4096,4096"
++# An absolute value of the SDL joystick axis >= AnalogPeak will saturate the N64 controller axis value (at 80).  For X, Y axes. For each axis, this must be greater than the corresponding AnalogDeadzone value
++AnalogPeak = "32768,32768"
++# Digital button configuration mappings
++DPad R = ""
++DPad L = ""
++DPad D = ""
++DPad U = ""
++Start = ""
++Z Trig = ""
++B Button = ""
++A Button = ""
++C Button R = ""
++C Button L = ""
++C Button D = ""
++C Button U = ""
++R Trig = ""
++L Trig = ""
++Mempak switch = ""
++Rumblepak switch = ""
++# Analog axis configuration mappings
++X Axis = ""
++Y Axis = ""
++
++
++[Rsp-HLE]
++
++# Mupen64Plus RSP HLE Plugin config parameter version number
++Version = 1.000000
++# Path to a RSP plugin which will be used when encountering an unknown ucode.You can disable this by letting an empty string.
++RspFallback = ""
++# Send display lists to the graphics plugin
++DisplayListToGraphicsPlugin = True
++# Send audio lists to the audio plugin
++AudioListToAudioPlugin = False
++
++
++[Transferpak]
++
++# Filename of the GB ROM to load into transferpak 1
++GB-rom-1 = ""
++# Filename of the GB RAM to load into transferpak 1
++GB-ram-1 = ""
++# Filename of the GB ROM to load into transferpak 2
++GB-rom-2 = ""
++# Filename of the GB RAM to load into transferpak 2
++GB-ram-2 = ""
++# Filename of the GB ROM to load into transferpak 3
++GB-rom-3 = ""
++# Filename of the GB RAM to load into transferpak 3
++GB-ram-3 = ""
++# Filename of the GB ROM to load into transferpak 4
++GB-rom-4 = ""
++# Filename of the GB RAM to load into transferpak 4
++GB-ram-4 = ""
++
++
++[UI-Console]
++
++# Mupen64Plus UI-Console config parameter set version number.  Please don't change this version number.
++Version = 1.000000
++# Directory in which to search for plugins
++PluginDir = "/usr/local/lib/mupen64plus"
++# Filename of video plugin
++VideoPlugin = "mupen64plus-video-rice"
++# Filename of audio plugin
++AudioPlugin = "mupen64plus-audio-sdl.so"
++# Filename of input plugin
++InputPlugin = "mupen64plus-input-sdl.so"
++# Filename of RSP plugin
++RspPlugin = "mupen64plus-rsp-hle.so"
++
++
++[Video-General]
++
++# Width of output window or fullscreen width
++ScreenWidth = 1280
++# Height of output window or fullscreen height
++ScreenHeight = 960
++# Use fullscreen mode if True, or windowed mode if False
++Fullscreen = True
++# If true, activate the SDL_GL_SWAP_CONTROL attribute
++VerticalSync = True
++# Rotate screen contents: 0=0 degree, 1=90 degree, 2 = 180 degree, 3=270 degree
++Rotate = 0
++
++[Video-GLideN64]
++
++###### Hardware Compatibility ######
++# Leave enabled unless a mobile gpu doesn't support it.
++EnableFragmentDepthWrite = 1
++# Hardware per pixel lighting, supposedly good for GLES3.1 devices or higher.
++EnableHWLighting = 0
++
++###### Enhancements #######
++# Internal render resoluton rather than output. So 2 x 240p is 480p, etc.
++UseNativeResolutionFactor = 1
++# Enable/Disable MultiSampling (0=off, 2,4,8,16=quality)
++MultiSampling = 0
++# Enable/Disable Fast Approximate Anti-Aliasing FXAA
++FXAA = 0
++# Max level of Anisotropic Filtering, 0 for off
++anisotropy = 0
++# Bilinear filtering mode (0=N64 3point, 1=standard)
++# @rishooty: best to use this at 1x native res, any higher turn it off.
++bilinearMode = 1
++
++###### Compatibility ######
++# Make texrect coordinates continuous to avoid black lines between them. (0=Off/default, 1=Auto, 2=Force)
++CorrectTexrectCoords = 1
++# Copy auxiliary buffers to RDRAM (default: 0)
++EnableCopyAuxiliaryToRDRAM = 1
++# Render 2D texrects in native resolution to fix misalignment between parts of 2D image. (0=Off/default, 1=Optimized, 2=Unoptimized)")
++EnableNativeResTexrects = 1
++
++###### Other ######
++# Enable threaded video backend at the cost of input lag
++ThreadedVideo = 1
++# Screen aspect ratio (0=stretch, 1=force 4:3, 2=force 16:9, 3=adjust)
++AspectRatio = 1
++# Display On-screen FPS
++ShowFPS = False
++
++[Video-Glide64mk2]
++
++# Enable full-scene anti-aliasing by setting this to a value greater than 1
++wrpAntiAliasing = 0
++# Card ID
++card_id = 0
++# If true, use polygon offset values specified below
++force_polygon_offset = False
++# Specifies a scale factor that is used to create a variable depth offset for each polygon
++polygon_offset_factor = 0.000000
++# Is multiplied by an implementation-specific value to create a constant depth offset
++polygon_offset_units = 0.000000
++# Vertical sync
++vsync = True
++# TODO:ssformat
++ssformat = False
++# Display performance stats (add together desired flags): 1=FPS counter, 2=VI/s counter, 4=% speed, 8=FPS transparent
++show_fps = 0
++# Clock enabled
++clock = False
++# Clock is 24-hour
++clock_24_hr = True
++# Wrapper resolution
++wrpResolution = 0
++# Wrapper VRAM
++wrpVRAM = 0
++# Wrapper FBO
++wrpFBO = True
++# Wrapper Anisotropic Filtering
++wrpAnisotropic = True
++# Texture Enhancement: Smooth/Sharpen Filters
++ghq_fltr = 0
++# Texture Compression: 0 for S3TC, 1 for FXT1
++ghq_cmpr = 0
++# Texture Enhancement: More filters
++ghq_enht = 0
++# Hi-res texture pack format (0 for none, 1 for Rice)
++ghq_hirs = 1
++# Compress texture cache with S3TC or FXT1
++ghq_enht_cmpr = False
++# Tile textures (saves memory but could cause issues)
++ghq_enht_tile = 0
++# Force 16bpp textures (saves ram but lower quality)
++ghq_enht_f16bpp = False
++# Compress texture cache
++ghq_enht_gz = True
++# Don't enhance textures for backgrounds
++ghq_enht_nobg = False
++# Enable S3TC and FXT1 compression
++ghq_hirs_cmpr = False
++# Tile hi-res textures (saves memory but could cause issues)
++ghq_hirs_tile = False
++# Force 16bpp hi-res textures (saves ram but lower quality)
++ghq_hirs_f16bpp = False
++# Compress hi-res texture cache
++ghq_hirs_gz = True
++# Alternative CRC calculation -- emulates Rice bug
++ghq_hirs_altcrc = True
++# Save tex cache to disk
++ghq_cache_save = True
++# Texture Cache Size (MB)
++ghq_cache_size = 128
++# Use full alpha channel -- could cause issues for some tex packs
++ghq_hirs_let_texartists_fly = False
++# Dump textures
++ghq_hirs_dump = False
++# Alternate texture size method: -1=Game default, 0=disable. 1=enable
++alt_tex_size = -1
++# Use first SETTILESIZE only: -1=Game default, 0=disable. 1=enable
++use_sts1_only = -1
++# Use spheric mapping only: -1=Game default, 0=disable. 1=enable
++force_calc_sphere = -1
++# Force positive viewport: -1=Game default, 0=disable. 1=enable
++correct_viewport = -1
++# Force texrect size to integral value: -1=Game default, 0=disable. 1=enable
++increase_texrect_edge = -1
++# Reduce fillrect size by 1: -1=Game default, 0=disable. 1=enable
++decrease_fillrect_edge = -1
++# Enable perspective texture correction emulation: -1=Game default, 0=disable. 1=enable
++texture_correction = -1
++# Set special scale for PAL games: -1=Game default, 0=disable. 1=enable
++pal230 = -1
++# 3DFX Dithered alpha emulation mode: -1=Game default, >=0=dithered alpha emulation mode
++stipple_mode = -1
++# 3DFX Dithered alpha pattern: -1=Game default, >=0=pattern used for dithered alpha emulation
++stipple_pattern = -1
++# Check microcode each frame: -1=Game default, 0=disable. 1=enable
++force_microcheck = -1
++# Force 0xb5 command to be quad, not line 3D: -1=Game default, 0=disable. 1=enable
++force_quad3d = -1
++# Enable near z clipping: -1=Game default, 0=disable. 1=enable
++clip_zmin = -1
++# Enable far plane clipping: -1=Game default, 0=disable. 1=enable
++clip_zmax = -1
++# Use fast CRC algorithm: -1=Game default, 0=disable. 1=enable
++fast_crc = -1
++# Adjust screen aspect for wide screen mode: -1=Game default, 0=disable. 1=enable
++adjust_aspect = -1
++# Force strict check in Depth buffer test: -1=Game default, 0=disable. 1=enable
++zmode_compare_less = -1
++# Apply alpha dither regardless of alpha_dither_mode: -1=Game default, 0=disable. 1=enable
++old_style_adither = -1
++# Scale vertex z value before writing to depth buffer: -1=Game default, 0=disable. 1=enable
++n64_z_scale = -1
++# Fast texrect rendering with hwfbe: -1=Game default, 0=disable. 1=enable
++optimize_texrect = -1
++# Do not copy auxiliary frame buffers: -1=Game default, 0=disable. 1=enable
++ignore_aux_copy = -1
++# Clear auxiliary texture frame buffers: -1=Game default, 0=disable. 1=enable
++hires_buf_clear = -1
++# Read alpha from framebuffer: -1=Game default, 0=disable. 1=enable
++fb_read_alpha = -1
++# Handle unchanged fb: -1=Game default, 0=disable. 1=enable
++useless_is_useless = -1
++# Set frambuffer CRC mode: -1=Game default, 0=disable CRC, 1=fast CRC, 2=safe CRC
++fb_crc_mode = -1
++# Filtering mode: -1=Game default, 0=automatic, 1=force bilinear, 2=force point sampled
++filtering = -1
++# Fog: -1=Game default, 0=disable. 1=enable
++fog = -1
++# Buffer clear on every frame: -1=Game default, 0=disable. 1=enable
++buff_clear = -1
++# Buffer swapping method: -1=Game default, 0=swap buffers when vertical interrupt has occurred, 1=swap buffers when set of conditions is satisfied. Prevents flicker on some games, 2=mix of first two methods
++swapmode = -1
++# Aspect ratio: -1=Game default, 0=Force 4:3, 1=Force 16:9, 2=Stretch, 3=Original
++aspect = -1
++# LOD calculation: -1=Game default, 0=disable. 1=fast, 2=precise
++lodmode = -1
++# Smart framebuffer: -1=Game default, 0=disable. 1=enable
++fb_smart = -1
++# Hardware frame buffer emulation: -1=Game default, 0=disable. 1=enable
++fb_hires = -1
++# Read framebuffer every frame (may be slow use only for effects that need it e.g. Banjo Kazooie, DK64 transitions): -1=Game default, 0=disable. 1=enable
++fb_read_always = -1
++# Render N64 frame buffer as texture: -1=Game default, 0=disable, 1=mode1, 2=mode2
++read_back_to_screen = -1
++# Show images written directly by CPU: -1=Game default, 0=disable. 1=enable
++detect_cpu_write = -1
++# Get frame buffer info: -1=Game default, 0=disable. 1=enable
++fb_get_info = -1
++# Enable software depth render: -1=Game default, 0=disable. 1=enable
++fb_render = -1
++# If true, skip up to maxframeskip frames to maintain clock schedule; if false, skip exactly maxframeskip frames
++autoframeskip = False
++# If autoframeskip is true, skip up to this many frames to maintain clock schedule; if autoframeskip is false, skip exactly this many frames
++maxframeskip = 0
++
++
++[Video-Rice]
++
++# Mupen64Plus Rice Video Plugin config parameter version number
++Version = 1
++# Frame Buffer Emulation (0=ROM default, 1=disable)
++FrameBufferSetting = 0
++# Frequency to write back the frame buffer (0=every frame, 1=every other frame, etc)
++FrameBufferWriteBackControl = 0
++# Render-to-texture emulation (0=none, 1=ignore, 2=normal, 3=write back, 4=write back and reload)
++RenderToTexture = 0
++# Control when the screen will be updated (0=ROM default, 1=VI origin update, 2=VI origin change, 3=CI change, 4=first CI change, 5=first primitive draw, 6=before screen clear, 7=after screen drawn)
++ScreenUpdateSetting = 4
++# Force to use normal alpha blender
++NormalAlphaBlender = False
++# Use a faster algorithm to speed up texture loading and CRC computation
++FastTextureLoading = False
++# Use different texture coordinate clamping code
++AccurateTextureMapping = True
++# Force emulated frame buffers to be in N64 native resolution
++InN64Resolution = False
++# Try to reduce Video RAM usage (should never be used)
++SaveVRAM = False
++# Enable this option to have better render-to-texture quality
++DoubleSizeForSmallTxtrBuf = False
++# Force to use normal color combiner
++DefaultCombinerDisable = False
++# Enable game-specific settings from INI file
++EnableHacks = True
++# If enabled, graphics will be drawn in WinFrame mode instead of solid and texture mode
++WinFrameMode = False
++# N64 Texture Memory Full Emulation (may fix some games, may break others)
++FullTMEMEmulation = False
++# Enable vertex clipper for fog operations
++OpenGLVertexClipper = False
++# Enable/Disable SSE optimizations for capable CPUs
++EnableSSE = True
++# If this option is enabled, the plugin will skip every other frame
++SkipFrame = False
++# If enabled, texture enhancement will be done only for TxtRect ucode
++TexRectOnly = False
++# If enabled, texture enhancement will be done only for textures width+height<=128
++SmallTextureOnly = False
++# Select hi-resolution textures based only on the CRC and ignore format+size information (Glide64 compatibility)
++LoadHiResCRCOnly = True
++# Enable hi-resolution texture file loading
++LoadHiResTextures = False
++# Enable texture dumping
++DumpTexturesToFiles = False
++# Display On-screen FPS
++ShowFPS = False
++# Use Mipmapping? 0=no, 1=nearest, 2=bilinear, 3=trilinear
++Mipmapping = 2
++# Enable, Disable fog generation (0=Disable, 1=Enable)
++FogMethod = 1
++# Force to use texture filtering or not (0=auto: n64 choose, 1=force no filtering, 2=force filtering)
++ForceTextureFilter = 0
++# Primary texture enhancement filter (0=None, 1=2X, 2=2XSAI, 3=HQ2X, 4=LQ2X, 5=HQ4X, 6=Sharpen, 7=Sharpen More, 8=External, 9=Mirrored)
++TextureEnhancement = 0
++# Secondary texture enhancement filter (0 = none, 1-4 = filtered)
++TextureEnhancementControl = 0
++# Color bit depth to use for textures (0=default, 1=32 bits, 2=16 bits)
++TextureQuality = 0
++# Z-buffer depth (only 16 or 32)
++OpenGLDepthBufferSetting = 16
++# Enable/Disable MultiSampling (0=off, 2,4,8,16=quality)
++MultiSampling = 0
++# Color bit depth for rendering window (0=32 bits, 1=16 bits)
++ColorQuality = 1
++# OpenGL level to support (0=auto, 1=OGL_FRAGMENT_PROGRAM)
++OpenGLRenderSetting = 0
++# Enable/Disable Anisotropic Filtering for Mipmapping (0=no filtering, 2-16=quality). This is uneffective if Mipmapping is 0. If the given value is to high to be supported by your graphic card, the value will be the highest value your graphic card can support. Better result with Trilinear filtering
++AnisotropicFiltering = 0
++# If true, use polygon offset values specified below
++ForcePolygonOffset = False
++# Specifies a scale factor that is used to create a variable depth offset for each polygon
++PolygonOffsetFactor = 0.000000
++# Is multiplied by an implementation-specific value to create a constant depth offset
++PolygonOffsetUnits = 0.000000
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/mupen64plus-sa/mupen64plus-sa-input-sdl/config/MT6893 b/projects/ROCKNIX/packages/emulators/standalone/mupen64plus-sa/mupen64plus-sa-input-sdl/config/MT6893
+new file mode 120000
+index 0000000..72081d3
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/mupen64plus-sa/mupen64plus-sa-input-sdl/config/MT6893
+@@ -0,0 +1 @@
++InputPlumber
+\ No newline at end of file
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/nanoboyadvance-sa/config/MT6893/keymap.toml b/projects/ROCKNIX/packages/emulators/standalone/nanoboyadvance-sa/config/MT6893/keymap.toml
+new file mode 100644
+index 0000000..8b010d4
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/nanoboyadvance-sa/config/MT6893/keymap.toml
+@@ -0,0 +1,18 @@
++# See https://wiki.libsdl.org/SDL_Keycode for key names
++
++[general]
++fastforward = "Space"
++reset = "F9"
++fullscreen = "F10"
++
++[gba]
++a = "A"
++b = "S"
++l = "D"
++r = "F"
++start = "Return"
++select = "Backspace"
++up = "Up"
++down = "Down"
++left = "Left"
++right = "Right"
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/ppsspp-sa/sources/MT6893/controls.ini b/projects/ROCKNIX/packages/emulators/standalone/ppsspp-sa/sources/MT6893/controls.ini
+new file mode 120000
+index 0000000..b7f1ba7
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/ppsspp-sa/sources/MT6893/controls.ini
+@@ -0,0 +1 @@
++../InputPlumber/controls.ini
+\ No newline at end of file
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/ppsspp-sa/sources/MT6893/ppsspp.ini b/projects/ROCKNIX/packages/emulators/standalone/ppsspp-sa/sources/MT6893/ppsspp.ini
+new file mode 100644
+index 0000000..acc403c
+--- /dev/null
++++ b/projects/ROCKNIX/packages/emulators/standalone/ppsspp-sa/sources/MT6893/ppsspp.ini
+@@ -0,0 +1,690 @@
++[General]
++FirstRun = False
++RunCount = 0
++Enable Logging = False
++AutoRun = True
++Browse = False
++IgnoreBadMemAccess = False
++CurrentDirectory = /storage/roms/psp
++ShowDebuggerOnLoad = False
++CheckForNewVersion = True
++Language = en_US
++ForceLagSync = False
++DiscordPresence = False
++NumWorkerThreads = 8
++AutoLoadSaveState = 0
++EnableCheats = True
++CwCheatRefreshRate = 77
++ScreenshotsAsPNG = False
++UseFFV1 = False
++DumpFrames = False
++DumpAudio = False
++SaveLoadResetsAVdumping = False
++StateSlot = 0
++EnableStateUndo = True
++RewindFlipFrequency = 0
++GridView1 = True
++GridView2 = True
++GridView3 = False
++ComboMode = 0
++ReportingHost = default
++AutoSaveSymbolMap = False
++CacheFullIsoInRam = False
++RemoteISOPort = 0
++LastRemoteISOServer = 
++LastRemoteISOPort = 0
++RemoteISOManualConfig = False
++RemoteShareOnStartup = False
++RemoteISOSubdir = /
++RemoteDebuggerOnStartup = False
++InternalScreenRotation = 1
++PauseWhenMinimized = False
++DumpDecryptedEboots = False
++MemStickInserted = True
++ForceLagSync2 = False
++UISound = True
++CwCheatScrollPosition = 0.000000
++DumpVideoOutput = False
++ShowRegionOnGameIcon = False
++ShowIDOnGameIcon = False
++GameGridScale = 1.000000
++RightAnalogUp = 0
++RightAnalogDown = 0
++RightAnalogLeft = 0
++RightAnalogRight = 0
++RightAnalogPress = 0
++RightAnalogCustom = False
++LoadPlugins = False
++GameListScrollPosition = 0.000000
++StateLoadUndoGame = NA
++StateUndoLastSaveGame = NA
++StateUndoLastSaveSlot = -5
++ShowOnScreenMessage = True
++RightAnalogDisableDiagonal = False
++SwipeUp = 0
++SwipeDown = 0
++SwipeLeft = 0
++SwipeRight = 0
++SwipeSensitivity = 1.000000
++SwipeSmoothing = 0.300000
++DoubleTapGesture = 0
++GestureControlEnabled = False
++BackgroundAnimation = 1
++EnablePlugins = True
++RewindSnapshotInterval = 0
++TransparentBackground = True
++UITint = 0.000000
++UISaturation = 1.000000
++WindowX = -1
++WindowY = -1
++WindowWidth = 0
++WindowHeight = 0
++ShowMenuBar = True
++IgnoreCompatSettings = 
++DiscordRichPresence = False
++RemoteTab = False
++RemoteISOSharedDir = 
++RemoteISOShareType = 0
++RunBehindPauseMenu = False
++ShowGPOLEDs = False
++[CPU]
++CPUCore = 1
++SeparateSASThread = True
++SeparateIOThread = True
++IOTimingMethod = 0
++FastMemoryAccess = True
++FuncReplacements = True
++HideSlowWarnings = False
++HideStateWarnings = False
++PreloadFunctions = False
++CPUSpeed = 0
++JitDisableFlags = 0x00000000
++FunctionReplacements = True
++[Graphics]
++EnableCardboard = False
++CardboardScreenSize = 50
++CardboardXShift = 0
++CardboardYShift = 0
++ShowFPSCounter = 3
++GraphicsBackend = 0 (OPENGL)
++FailedGraphicsBackends = 
++VulkanDevice = 
++RenderingMode = 0
++SoftwareRenderer = False
++HardwareTransform = True
++SoftwareSkinning = True
++TextureFiltering = 1
++BufferFiltering = 1
++InternalResolution = 0
++AndroidHwScale = 1
++HighQualityDepth = 1
++FrameSkip = 0
++FrameSkipType = 0
++AutoFrameSkip = False
++FrameRate = 0
++FrameRate2 = -1
++FrameSkipUnthrottle = True
++ForceMaxEmulatedFPS = 30
++AnisotropyLevel = 0
++VertexDecCache = True
++TextureBackoffCache = True
++TextureSecondaryCache = False
++FullScreen = True
++FullScreenMulti = False
++SmallDisplayZoomType = 2
++SmallDisplayOffsetX = 0.500000
++SmallDisplayOffsetY = 0.500000
++SmallDisplayZoomLevel = 1.000000
++ImmersiveMode = False
++SustainedPerformanceMode = False
++TrueColor = True
++ReplaceTextures = True
++SaveNewTextures = False
++IgnoreTextureFilenames = True
++TexScalingLevel = 1
++TexScalingType = 3
++TexDeposterize = False
++VSyncInterval = True
++DisableStencilTest = False
++BloomHack = 2
++TimerHack = False
++SplineBezierQuality = 0
++HardwareTessellation = False
++PostShader = Off
++MemBlockTransferGPU = True
++DisableSlowFramebufEffects = True
++FragmentTestCache = True
++LogFrameDrops = False
++EnableCardboardVR = False
++DisabledGraphicsBackends = 
++CameraDevice = 
++UnthrottleMode = CONTINUOUS
++IgnoreScreenInsets = True
++TexHardwareScaling = False
++TextureShader = Off
++InflightFrames = 2
++RenderDuplicateFrames = True
++ShaderChainRequires60FPS = False
++ClearFramebuffersOnFirstUseHack = False
++SoftwareRendererJit = True
++UnthrottlingMode = CONTINUOUS
++ReplaceTexturesAllowLate = True
++iShowStatusFlags = 0
++UseGeometryShader = False
++SkipBufferEffects = False
++StereoRendering = False
++StereoToMonoShader = RedBlue
++AnalogFrameRate = 240
++MultiSampleLevel = 0
++DisplayOffsetX = 0.500000
++DisplayOffsetY = 0.500000
++DisplayScale = 1.000000
++DisplayIntegerScale = False
++DisplayAspectRatio = 1.000000
++DisplayStretch = False
++SkipGPUReadbacks = False
++GpuLogProfiler = False
++CameraMirrorHorizontal = False
++AndroidFramerateMode = 1
++DisableRangeCulling = False
++Smart2DTexFiltering = False
++DisplayCropTo16x9 = True
++VSync = False
++SkipGPUReadbackMode = 0
++MultiThreading = True
++UberShaderVertex = True
++UberShaderFragment = True
++DisplayRefreshRate = 60
++[Sound]
++Enable = True
++AudioBackend = 0
++AudioLatency = 1
++ExtraAudioBuffering = False
++SoundSpeedHack = False
++AudioResampler = False
++GlobalVolume = 10
++AltSpeedVolume = -1
++AutoAudioDevice = True
++ReverbVolume = 10
++[Control]
++HapticFeedback = False
++ShowTouchCross = True
++ShowTouchCircle = True
++ShowTouchSquare = True
++ShowTouchTriangle = True
++ComboKey0Mapping = 0
++ComboKey1Mapping = 0
++ComboKey2Mapping = 0
++ComboKey3Mapping = 0
++ComboKey4Mapping = 0
++ShowTouchPause = False
++ShowTouchControls = False
++DisableDpadDiagonals = False
++GamepadOnlyFocused = False
++TouchButtonStyle = 1
++TouchButtonOpacity = 65
++TouchButtonHideSeconds = 20
++AutoCenterTouchAnalog = False
++ActionButtonSpacing2 = 1.000000
++ActionButtonCenterX = 0.937500
++ActionButtonCenterY = 0.900000
++ActionButtonScale = 1.150000
++DPadX = 0.074479
++DPadY = 0.760000
++DPadScale = 1.150000
++ShowTouchDpad = True
++DPadSpacing = 1.000000
++StartKeyX = 0.559896
++StartKeyY = 0.942500
++StartKeyScale = 1.150000
++ShowTouchStart = True
++SelectKeyX = 0.500000
++SelectKeyY = 0.942500
++SelectKeyScale = 1.150000
++ShowTouchSelect = True
++UnthrottleKeyX = 0.440104
++UnthrottleKeyY = 0.942500
++UnthrottleKeyScale = 1.150000
++ShowTouchUnthrottle = True
++LKeyX = 0.035937
++LKeyY = 0.635833
++LKeyScale = 1.150000
++ShowTouchLTrigger = True
++RKeyX = 0.964063
++RKeyY = 0.635833
++RKeyScale = 1.150000
++ShowTouchRTrigger = True
++AnalogStickX = 0.074479
++AnalogStickY = 0.923333
++AnalogStickScale = 1.150000
++ShowAnalogStick = True
++fcombo0X = 0.571875
++fcombo0Y = 0.500000
++comboKeyScale0 = 1.150000
++ShowComboKey0 = False
++fcombo1X = 0.631771
++fcombo1Y = 0.500000
++comboKeyScale1 = 1.150000
++ShowComboKey1 = False
++fcombo2X = 0.691667
++fcombo2Y = 0.500000
++comboKeyScale2 = 1.150000
++ShowComboKey2 = False
++fcombo3X = 0.571875
++fcombo3Y = 0.333333
++comboKeyScale3 = 1.150000
++ShowComboKey3 = False
++fcombo4X = 0.631771
++fcombo4Y = 0.333333
++comboKeyScale4 = 1.150000
++ShowComboKey4 = False
++Speed1KeyX = 0.440104
++Speed1KeyY = 0.885000
++Speed1KeyScale = 1.150000
++ShowSpeed1Key = False
++Speed2KeyX = 0.500000
++Speed2KeyY = 0.885000
++Speed2KeyScale = 1.150000
++ShowSpeed2Key = False
++XInputAnalogSensitivity = 1.000000
++AnalogLimiterDeadzone = 0.600000
++UseMouse = False
++MapMouse = False
++ConfineMap = False
++MouseSensitivity = 0.100000
++MouseSmoothing = 0.900000
++ComboKey0Toggle = False
++ComboKey1Toggle = False
++ComboKey2Toggle = False
++ComboKey3Toggle = False
++ComboKey4Toggle = False
++AnalogAutoRotSpeed = 15.000000
++TouchSnapToGrid = False
++TouchSnapGridSize = 64
++RightAnalogStickX = 0.875000
++RightAnalogStickY = 0.856250
++RightAnalogStickScale = 1.150000
++ShowRightAnalogStick = False
++RapidFireKeyX = 0.619792
++RapidFireKeyY = 0.784375
++RapidFireKeyScale = 1.150000
++ShowRapidFireKey = False
++AnalogRotationCWKeyX = 0.500000
++AnalogRotationKeyCWY = 0.676562
++AnalogRotationKeyCWScale = 1.150000
++ShowAnalogRotationCWKey = False
++AnalogRotationCCWKeyX = 0.380208
++AnalogRotationKeyCCWY = 0.676562
++AnalogRotationKeyCCWScale = 1.150000
++ShowAnalogRotationCCWKey = False
++Custom0Mapping = 0x0000000000000000
++Custom0Image = 0
++Custom0Shape = 0
++Custom0Toggle = False
++Custom1Mapping = 0x0000000000000000
++Custom1Image = 1
++Custom1Shape = 0
++Custom1Toggle = False
++Custom2Mapping = 0x0000000000000000
++Custom2Image = 2
++Custom2Shape = 0
++Custom2Toggle = False
++Custom3Mapping = 0x0000000000000000
++Custom3Image = 3
++Custom3Shape = 0
++Custom3Toggle = False
++Custom4Mapping = 0x0000000000000000
++Custom4Image = 4
++Custom4Shape = 0
++Custom4Toggle = False
++Custom5Mapping = 0x0000000000000000
++Custom5Image = 0
++Custom5Shape = 1
++Custom5Toggle = False
++Custom6Mapping = 0x0000000000000000
++Custom6Image = 1
++Custom6Shape = 1
++Custom6Toggle = False
++Custom7Mapping = 0x0000000000000000
++Custom7Image = 2
++Custom7Shape = 1
++Custom7Toggle = False
++Custom8Mapping = 0x0000000000000000
++Custom8Image = 3
++Custom8Shape = 1
++Custom8Toggle = False
++Custom9Mapping = 0x0000000000000000
++Custom9Image = 4
++Custom9Shape = 1
++Custom9Toggle = False
++fcombo5X = 0.428125
++fcombo5Y = 0.500000
++comboKeyScale5 = 1.150000
++ShowComboKey5 = False
++fcombo6X = 0.368229
++fcombo6Y = 0.500000
++comboKeyScale6 = 1.150000
++ShowComboKey6 = False
++fcombo7X = 0.308333
++fcombo7Y = 0.500000
++comboKeyScale7 = 1.150000
++ShowComboKey7 = False
++fcombo8X = 0.428125
++fcombo8Y = 0.333333
++comboKeyScale8 = 1.150000
++ShowComboKey8 = False
++fcombo9X = 0.368229
++fcombo9Y = 0.333333
++comboKeyScale9 = 1.150000
++ShowComboKey9 = False
++AnalogDeadzone = 0.150000
++AnalogInverseDeadzone = 0.000000
++AnalogSensitivity = 1.100000
++AnalogIsCircular = False
++LeftStickHeadScale = 1.000000
++RightStickHeadScale = 1.000000
++HideStickBackground = False
++SystemControls = True
++Custom0Repeat = False
++Custom1Repeat = False
++Custom2Repeat = False
++Custom3Repeat = False
++Custom4Repeat = False
++Custom5Repeat = False
++Custom6Repeat = False
++Custom7Repeat = False
++Custom8Repeat = False
++Custom9Repeat = False
++Custom10Mapping = 0x0000000000000000
++Custom10Image = 0
++Custom10Shape = 2
++Custom10Toggle = False
++Custom10Repeat = False
++Custom11Mapping = 0x0000000000000000
++Custom11Image = 1
++Custom11Shape = 2
++Custom11Toggle = False
++Custom11Repeat = False
++Custom12Mapping = 0x0000000000000000
++Custom12Image = 2
++Custom12Shape = 2
++Custom12Toggle = False
++Custom12Repeat = False
++Custom13Mapping = 0x0000000000000000
++Custom13Image = 3
++Custom13Shape = 2
++Custom13Toggle = False
++Custom13Repeat = False
++Custom14Mapping = 0x0000000000000000
++Custom14Image = 4
++Custom14Shape = 2
++Custom14Toggle = False
++Custom14Repeat = False
++Custom15Mapping = 0x0000000000000000
++Custom15Image = 0
++Custom15Shape = 9
++Custom15Toggle = False
++Custom15Repeat = False
++Custom16Mapping = 0x0000000000000000
++Custom16Image = 1
++Custom16Shape = 9
++Custom16Toggle = False
++Custom16Repeat = False
++Custom17Mapping = 0x0000000000000000
++Custom17Image = 2
++Custom17Shape = 9
++Custom17Toggle = False
++Custom17Repeat = False
++Custom18Mapping = 0x0000000000000000
++Custom18Image = 3
++Custom18Shape = 9
++Custom18Toggle = False
++Custom18Repeat = False
++Custom19Mapping = 0x0000000000000000
++Custom19Image = 4
++Custom19Shape = 9
++Custom19Toggle = False
++Custom19Repeat = False
++fcombo10X = 0.571875
++fcombo10Y = 0.582465
++comboKeyScale10 = 1.150000
++ShowComboKey10 = False
++fcombo11X = 0.631771
++fcombo11Y = 0.582465
++comboKeyScale11 = 1.150000
++ShowComboKey11 = False
++fcombo12X = 0.691667
++fcombo12Y = 0.582465
++comboKeyScale12 = 1.150000
++ShowComboKey12 = False
++fcombo13X = 0.571875
++fcombo13Y = 0.415799
++comboKeyScale13 = 1.150000
++ShowComboKey13 = False
++fcombo14X = 0.631771
++fcombo14Y = 0.415799
++comboKeyScale14 = 1.150000
++ShowComboKey14 = False
++fcombo15X = 0.428125
++fcombo15Y = 0.582465
++comboKeyScale15 = 1.150000
++ShowComboKey15 = False
++fcombo16X = 0.368229
++fcombo16Y = 0.582465
++comboKeyScale16 = 1.150000
++ShowComboKey16 = False
++fcombo17X = 0.308333
++fcombo17Y = 0.582465
++comboKeyScale17 = 1.150000
++ShowComboKey17 = False
++fcombo18X = 0.428125
++fcombo18Y = 0.415799
++comboKeyScale18 = 1.150000
++ShowComboKey18 = False
++fcombo19X = 0.368229
++fcombo19Y = 0.415799
++comboKeyScale19 = 1.150000
++ShowComboKey19 = False
++StickyTouchDPad = False
++AnalogTriggerThreshold = 0.750000
++AllowMappingCombos = True
++StrictComboOrder = False
++MouseWheelUpDelayMs = 80
++RapidFileInterval = 5
++AnalogGesture = False
++AnalogGestureSensibility = 1.000000
++[Network]
++EnableWlan = False
++EnableAdhocServer = False
++proAdhocServer = myneighborsushicat.com
++PortOffset = 0
++MinTimeout = 1
++TCPNoDelay = False
++EnableUPnP = False
++UPnPUseOriginalPort = True
++EnableNetworkChat = False
++ChatButtonPosition = 0
++ChatScreenPosition = 0
++EnableQuickChat = True
++QuickChat1 = Quick Chat 1
++QuickChat2 = Quick Chat 2
++QuickChat3 = Quick Chat 3
++QuickChat4 = Quick Chat 4
++QuickChat5 = Quick Chat 5
++ForcedFirstConnect = False
++[SystemParam]
++PSPModel = 0
++PSPFirmwareVersion = 660
++NickName = PPSSPP
++proAdhocServer = black-seraph.com
++MacAddress = 4e:7a:78:d9:49:32
++PortOffset = 0
++Language = 1
++TimeFormat = 1
++DateFormat = 1
++TimeZone = 0
++DayLightSavings = False
++ButtonPreference = 1
++LockParentalLevel = 0
++WlanAdhocChannel = 0
++WlanPowerSave = False
++EncryptSave = True
++SavedataUpgradeVersion = True
++ParamTimeFormat = 0
++ParamDateFormat = 0
++MemStickSize = 16
++[Debugger]
++DisasmWindowX = -1
++DisasmWindowY = -1
++DisasmWindowW = -1
++DisasmWindowH = -1
++GEWindowX = -1
++GEWindowY = -1
++GEWindowW = -1
++GEWindowH = -1
++ConsoleWindowX = -1
++ConsoleWindowY = -1
++FontWidth = 8
++FontHeight = 12
++DisplayStatusBar = True
++ShowBottomTabTitles = True
++ShowDeveloperMenu = False
++SkipDeadbeefFilling = False
++FuncHashMap = False
++DrawFrameGraph = False
++MemInfoDetailed = False
++GEWindowTabsBL = 0x00000000
++GEWindowTabsBR = 0x00000000
++GEWindowTabsTR = 0x00000000
++SkipFuncHashMap = 
++[Upgrade]
++UpgradeMessage = 
++UpgradeVersion = 1.12.0
++DismissedVersion = 
++[Theme]
++ItemStyleFg = 0xffffffff
++ItemStyleBg = 0x55000000
++ItemFocusedStyleFg = 0xffffffff
++ItemFocusedStyleBg = 0xffedc24c
++ItemDownStyleFg = 0xffffffff
++ItemDownStyleBg = 0xffbd9939
++ItemDisabledStyleFg = 0x80eeeeee
++ItemDisabledStyleBg = 0x55e0d4af
++ItemHighlightedStyleFg = 0xffffffff
++ItemHighlightedStyleBg = 0x55bdbb39
++ButtonStyleFg = 0xffffffff
++ButtonStyleBg = 0x55000000
++ButtonFocusedStyleFg = 0xffffffff
++ButtonFocusedStyleBg = 0xffedc24c
++ButtonDownStyleFg = 0xffffffff
++ButtonDownStyleBg = 0xffbd9939
++ButtonDisabledStyleFg = 0x80eeeeee
++ButtonDisabledStyleBg = 0x55e0d4af
++ButtonHighlightedStyleFg = 0xffffffff
++ButtonHighlightedStyleBg = 0x55bdbb39
++HeaderStyleFg = 0xffffffff
++InfoStyleFg = 0xffffffff
++InfoStyleBg = 0x00000000
++PopupTitleStyleFg = 0xffe3be59
++PopupStyleFg = 0xffffffff
++PopupStyleBg = 0xff303030
++ThemeName = Default
++[Recent]
++MaxRecent = 30
++FileName0 =
++[Log]
++SYSTEMEnabled = True
++SYSTEMLevel = 4
++BOOTEnabled = True
++BOOTLevel = 4
++COMMONEnabled = True
++COMMONLevel = 4
++CPUEnabled = True
++CPULevel = 4
++FILESYSEnabled = True
++FILESYSLevel = 4
++G3DEnabled = True
++G3DLevel = 4
++HLEEnabled = True
++HLELevel = 4
++JITEnabled = True
++JITLevel = 4
++LOADEREnabled = True
++LOADERLevel = 4
++MEEnabled = True
++MELevel = 4
++MEMMAPEnabled = True
++MEMMAPLevel = 4
++SASMIXEnabled = True
++SASMIXLevel = 4
++SAVESTATEEnabled = True
++SAVESTATELevel = 4
++FRAMEBUFEnabled = True
++FRAMEBUFLevel = 4
++SCEAUDIOEnabled = True
++SCEAUDIOLevel = 4
++SCECTRLEnabled = True
++SCECTRLLevel = 4
++SCEDISPEnabled = True
++SCEDISPLevel = 4
++SCEFONTEnabled = True
++SCEFONTLevel = 4
++SCEGEEnabled = True
++SCEGELevel = 4
++SCEINTCEnabled = True
++SCEINTCLevel = 4
++SCEIOEnabled = True
++SCEIOLevel = 4
++SCEKERNELEnabled = True
++SCEKERNELLevel = 4
++SCEMODULEEnabled = True
++SCEMODULELevel = 4
++SCENETEnabled = True
++SCENETLevel = 4
++SCERTCEnabled = True
++SCERTCLevel = 4
++SCESASEnabled = True
++SCESASLevel = 4
++SCEUTILEnabled = True
++SCEUTILLevel = 4
++SCEMISCEnabled = True
++SCEMISCLevel = 4
++AUDIOEnabled = True
++AUDIOLevel = 2
++IOEnabled = True
++IOLevel = 2
++[PostShaderSetting]
++BloomSettingValue1 = 0.600000
++BloomSettingValue2 = 0.500000
++CRTSettingValue1 = 1.000000
++CartoonSettingValue1 = 0.500000
++ColorCorrectionSettingValue1 = 1.000000
++ColorCorrectionSettingValue2 = 1.000000
++ColorCorrectionSettingValue3 = 1.000000
++ColorCorrectionSettingValue4 = 1.000000
++ScanlinesSettingValue1 = 1.000000
++ScanlinesSettingValue2 = 0.500000
++SharpenSettingValue1 = 1.500000
++[VR]
++VREnable = True
++VREnable6DoF = True
++VREnableStereo = False
++VREnableMotions = True
++VRForce72Hz = True
++VRManualForceVR = False
++VRPassthrough = False
++VRRescaleHUD = True
++VRCameraDistance = 0.000000
++VRCameraHeight = 0.000000
++VRCameraSide = 0.000000
++VRCameraPitch = 0
++VRCanvasDistance = 12.000000
++VRFieldOfView = 100.000000
++VRHeadUpDisplayScale = 0.300000
++VRMotionLength = 0.500000
++VRHeadRotationScale = 5.000000
++VRHeadRotationEnabled = False
++VRHeadRotationSmoothing = False
++VRForce = False
++VRImmersiveMode = True
++VRCanvas3DDistance = 3.000000
+diff --git a/projects/ROCKNIX/packages/misc/modules/package.mk b/projects/ROCKNIX/packages/misc/modules/package.mk
+index 25016f0..d67c84e 100644
+--- a/projects/ROCKNIX/packages/misc/modules/package.mk
++++ b/projects/ROCKNIX/packages/misc/modules/package.mk
+@@ -11,7 +11,7 @@ PKG_LONGDESC="OS Modules Package"
+ PKG_TOOLCHAIN="manual"
+ 
+ case ${DEVICE} in
+-  RK3399|RK3588|SM8250|SM8550|SM8650|SM8750|SM4450|SM6450|SM6115|RK3566|RK3576|SDM845)
++  RK3399|RK3588|SM8250|MT6893|SM8550|SM8650|SM8750|SM4450|SM6450|SM6115|RK3566|RK3576|SDM845)
+     PKG_DEPENDS_TARGET+=" gamepadtester qterminal"
+     ;;
+ esac
+diff --git a/projects/ROCKNIX/packages/virtual/emulators/package.mk b/projects/ROCKNIX/packages/virtual/emulators/package.mk
+index 28feb1e..1a53474 100644
+--- a/projects/ROCKNIX/packages/virtual/emulators/package.mk
++++ b/projects/ROCKNIX/packages/virtual/emulators/package.mk
+@@ -53,6 +53,13 @@ case "${DEVICE}" in
+     PKG_EMUS+=" aethersx2-sa armsx2-sa azahar-sa dolphin-sa drastic-sa mednafen melonds-sa vita3kplus-sa vita3k-sa"
+     LIBRETRO_CORES+=" dolphin-lr hakux-lr uae4arm-lr"
+     ;;
++  MT6893)
++    # Retroid Pocket 4 Pro: panfrost GL/GLES only (no Vulkan on Mali-G77), so
++    # the RK3399 GL set; Vulkan-only emulators (cemu, rpcs3, xemu, vita3k) out.
++    [ "${ENABLE_32BIT}" == "true" ] && EMUS_32BIT="box86 desmume-lr gpsp-lr pcsx_rearmed-lr yabadabadoo-lr"
++    PKG_EMUS+=" aethersx2-sa dolphin-sa drastic-sa mednafen melonds-sa nanoboyadvance-sa"
++    LIBRETRO_CORES+=" beetle-psx-lr bsnes-lr bsnes-hd-lr dolphin-lr uae4arm-lr"
++    ;;
+   RK3588)
+     [ "${ENABLE_32BIT}" == "true" ] && EMUS_32BIT="box86 desmume-lr gpsp-lr pcsx_rearmed-lr yabadabadoo-lr"
+     PKG_EMUS+=" aethersx2-sa armsx2-sa azahar-sa dolphin-sa drastic-sa mednafen melonds-sa supermodel-sa vita3kplus-sa vita3k-sa"

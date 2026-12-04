@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 21:34:11 -0500
+Subject: [PATCH 10/10] MT6893: retroarch video_driver gl, dolphin-sa OGL
+ backend
+
+panfrost on Mali-G77 offers GLES 3.1 / GL 3.1 and no Vulkan, so the
+SM8250 defaults (glcore, Vulkan) cannot start.
+---
+ .../emulators/libretro/retroarch/sources/MT6893/retroarch.cfg   | 2 +-
+ .../emulators/standalone/dolphin-sa/config/MT6893/Dolphin.ini   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch.cfg b/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch.cfg
+index d6163a9..bb1a1a2 100644
+--- a/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch.cfg
++++ b/projects/ROCKNIX/packages/emulators/libretro/retroarch/sources/MT6893/retroarch.cfg
+@@ -801,7 +801,7 @@ video_black_frame_insertion = "0"
+ video_context_driver = ""
+ video_crop_overscan = "true"
+ video_disable_composition = "false"
+-video_driver = "glcore"
++video_driver = "gl"
+ video_font_enable = "true"
+ video_font_path = "/usr/share/retroarch-assets/xmb/monochrome/font.ttf"
+ video_font_size = "32.000000"
+diff --git a/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/Dolphin.ini b/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/Dolphin.ini
+index 77b33fa..7c4898b 100644
+--- a/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/Dolphin.ini
++++ b/projects/ROCKNIX/packages/emulators/standalone/dolphin-sa/config/MT6893/Dolphin.ini
+@@ -97,7 +97,7 @@ WiimoteEnableSpeaker = False
+ EmulationSpeed = 1.00000000
+ Overclock = 1.0
+ OverclockEnable = False
+-GFXBackend = Vulkan
++GFXBackend = OGL
+ GPUDeterminismMode = auto
+ PerfMapDir = 
+ AutoDiscChange = True
