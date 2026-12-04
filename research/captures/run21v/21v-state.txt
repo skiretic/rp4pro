@@ -1,0 +1,12 @@
+cat /tmp/21v-state.txt
+mode 1 cpufreq registered trace 192 sched_dis 1 turbo_dis 0 stress 0
+notify count 127 last 00000c28 00000c40 00000000 000f0f0f; mbox send sta 0x00000000 recv sta 0x00000000
+LL: asked 500000 kHz idx 15; csram req 15 cur 15 (500 MHz, fw 500000 kHz) vproc 650000 vsram 750000 uV; ppm limit 0 base 15 onoff 00000000; calls fast 170 target 6
+    policy0: governor userspace fast_switch 0 cur 500000 min 500000 max 2000000 kHz
+L: asked 437000 kHz idx 15; csram req 15 cur 15 (437 MHz, fw 437000 kHz) vproc 650000 vsram 750000 uV; ppm limit 0 base 15 onoff 00000000; calls fast 20 target 7
+    policy4: governor userspace fast_switch 0 cur 437000 min 437000 max 2600000 kHz
+B: asked 659000 kHz idx 15; csram req 15 cur 15 (659 MHz, fw 659000 kHz) vproc 650000 vsram 750000 uV; ppm limit 0 base 15 onoff 00000000; calls fast 17 target 6
+    policy7: governor userspace fast_switch 0 cur 659000 min 659000 max 2600000 kHz
+CCI: csram cur 15 (520 MHz, fw 520000 kHz) vproc 650000 vsram 750000 uV
+pmic (read-only): vproc1 650000 uV vsram1 750000 uV, vproc2 650000 uV vsram2 750000 uV
+rp4pro# [6n

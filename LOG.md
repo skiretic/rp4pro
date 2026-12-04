@@ -395,3 +395,14 @@ Newest last. Record anything that changes device state.
   (sum 17874197 B), boot-rp4pro-22u.img c089454752a949f0185416a1a5e49f5b9b0e3cab8ab8ab37c1fece784c3424c6 (sum 17872635 B);
   tarballs out-rp4pro/mods/rp4pro-mods-<rel>.tar.gz (vendor firmware inside, not in git). check22.sh PASS for both.
   Note: two broad `pkill make` calls in the VM (about 22:35 and 22:41) may have hit other agents' builds then.
+- **21v (MCUPM fast_switch lookup fix a20b8aad7 + diagnostics; userspace default governor; 8fb27c23) BOOTS. CPU DVFS
+  WORKS under userspace/target_index on all clusters:** LL 500->2000 MHz (sha256 300 MiB 23.35 s -> 5.76 s, vproc2
+  962.5 / vsram2 1000 mV at 2.0 GHz), L 437->2600 MHz (8.96 -> 1.51 s, 1050/1050 mV), B 659->2600 MHz (5.92 -> 1.55 s,
+  1050/1050 mV). Firmware followed every request (csram req == cur). Max temp 60 C during benches. No STOP, no NOT
+  FOLLOWED, no rail above 1120 mV.
+- schedutil: fast_switch 1 and calls rise (policy0 reached 1.35 GHz at idle), BUT the `cft load 8 30` run showed all
+  policies asked/hw at minimum for the whole 30 s, and the governor read userspace afterwards: unclear whether the
+  load ran, the helper reset the governor, or schedutil asked low. Needs analysis (logs research/captures/run21v/).
+- No LED on the RP4 Pro (owner: Google + the "LED" was the mic pinhole). Revert led@0/@3 enable in the next image.
+  Microphone exists: capture not tested yet.
+- Device left on 21v + busybox, userspace governor at minimum, guard off, USB plugged. Nothing runs overnight.
