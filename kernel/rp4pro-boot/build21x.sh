@@ -8,6 +8,16 @@
 #         Config: rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_21b.config rp4pro_ufs_mod.config
 #   21c = rp4pro-bis21c (wt-bis21c): 21n minus only the VEMC (ldo_vemc_1 min/max/always-on) and VUFS
 #         always-on regulator DT; UFS host/PHY stay enabled (vcc-supply deleted).  Config as 21n with rp4pro_21c.config.
+#   21d = rp4pro-bis21d (wt-bis21d): 21c + ufshci and ufs_mphy back to status "disabled" (UFS Kconfig =m,
+#         ro lock, /lib/ufs-ro stage, scripts kept).
+#   21e = rp4pro-bis21e (wt-bis21e): 21n minus the DT part of 99484136a (UFS host/PHY disabled, no
+#         ldo_vemc_1, no VUFS always-on; its defconfig BSG/CRYPTO lines kept) = 21a + only the non-DT UFS parts.
+#   21f = rp4pro-bis21f (wt-bis21f): 21a minus misc20 (c24744644 a1f4de092 ecea20231 c0714fa47 reverted);
+#         DT = 20g's, UFS config = 20g's.  For the 21a display underflow stream.
+#   21g = rp4pro-bis21g (wt-bis21g): 21a + /lib/rp4pad.bin (256 KiB deterministic incompressible bytes,
+#         sha256 counter stream) in the initramfs, so kernel_size + ramdisk_size > 26 MiB like 21/21n/21c.
+#   21h = rp4pro-bis21h (wt-bis21h): 21d without the /lib/ufs-ro stage and ufs scripts in the initramfs
+#         (UFS modules still built, =m, just not packed): payload smaller than 21a.
 # Marker firstboot<V> + mode=0 + UFS blacklist come from rp4pro_<V>.config (committed in each tree).
 # initramfs: init.v5 with VARIANT=<V>, usbnet.v17, rp4-pstore-check (as build21.sh); modules = what the
 # variant has; /lib/ufs-ro only when UFS is in the variant.  Own obj dir obj-<V>.
@@ -19,7 +29,12 @@ case "$V" in
 21a) UFS=0; MISC=1; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_21a.config" ;;
 21b) UFS=1; MISC=0; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_21b.config rp4pro_ufs_mod.config" ;;
 21c) UFS=1; MISC=1; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_21c.config rp4pro_ufs_mod.config" ;;
-*) echo "variant must be 21a, 21b or 21c"; exit 1 ;;
+21d) UFS=1; MISC=1; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_21d.config rp4pro_ufs_mod.config" ;;
+21e) UFS=1; MISC=1; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_21e.config rp4pro_ufs_mod.config" ;;
+21h) UFS=1; MISC=1; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_21h.config rp4pro_ufs_mod.config" ;;
+21g) UFS=0; MISC=1; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_21g.config" ;;
+21f) UFS=0; MISC=0; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_21f.config" ;;
+*) echo "variant must be 21a..21f"; exit 1 ;;
 esac
 R=/Volumes/rp4build/out-rp4pro
 K=/Volumes/rp4build/wt-bis$V
@@ -196,8 +211,19 @@ for p in 'retroid,rp4pro-adc-battery' 'ocv-capacity-table-0' 'regulator-haptic' 
 	else grep -q "$p" $DTS && { echo "dtb has misc20 $p"; exit 1; }; fi
 done
 echo "dtb misc20 nodes: $([ $MISC = 1 ] && echo present || echo absent)"
-if [ $UFS = 1 ]; then grep -q 'ufs-disable-ah8' $DTS || { echo "dtb lacks ufs"; exit 1; }; echo "dtb: ufs host present"
-else grep -q 'ufs-disable-ah8' $DTS && { echo "dtb has the UFS host change"; exit 1; }; echo "dtb: no UFS host change"; fi
+# UFS host/PHY status in the dtb (okay only in 21b/21c)
+US=$(awk '/ufshci@11270000 \{/{f=1} f&&/status = /{print; exit}' $DTS | tr -d '\t ;')
+PS=$(awk '/ufs_mphy@11fa0000 \{/{f=1} f&&/status = /{print; exit}' $DTS | tr -d '\t ;')
+echo "dtb: ufshci $US, ufs_mphy $PS"
+case $V in
+21b|21c) W='status="okay"' ;;
+*) W='status="disabled"' ;;
+esac
+[ "$US" = "$W" ] && [ "$PS" = "$W" ] || { echo "dtb: UFS status not $W"; exit 1; }
+case $V in
+21b|21c|21d|21h) grep -q 'ufs-disable-ah8' $DTS || { echo "dtb lacks ufs"; exit 1; }; echo "dtb: ufs host change present" ;;
+*) grep -q 'ufs-disable-ah8' $DTS && { echo "dtb has the UFS host change"; exit 1; }; echo "dtb: no UFS host change" ;;
+esac
 # VEMC/VUFS regulator DT: in 21b only (21a reverts it with UFS, 21c drops it alone)
 if [ $V = 21b ]; then
 	grep -q 'ldo_vemc_1 {' $DTS || { echo "21b dtb lacks ldo_vemc_1"; exit 1; }
@@ -220,12 +246,16 @@ echo "dir /lib/modules 0755 0 0"
 cd $S
 find lib/modules -mindepth 1 -type d | sort | while read d; do echo "dir /$d 0755 0 0"; done
 find lib/modules -type f | sort | while read f; do echo "file /$f $S/$f 0644 0 0"; done
-if [ $UFS = 1 ]; then
+if [ $UFS = 1 ] && [ $V != 21h ]; then
 echo "dir /lib/ufs-ro 0755 0 0"
 echo "file /lib/ufs-ro/order $U/order 0644 0 0"
 for f in $(ls $U/*.ko | sort); do echo "file /lib/ufs-ro/$(basename $f) $f 0644 0 0"; done
 echo "file /bin/ufs-ro.sh $R/initramfs-src/ufs-ro.sh.$V 0755 0 0"
 echo "file /bin/rp4-ufs-ro $R/initramfs-src/rp4-ufs-ro.$V 0755 0 0"
+fi
+if [ $V = 21g ]; then
+python3 -I -c 'import hashlib,sys; sys.stdout.buffer.write(b"".join(hashlib.sha256(b"rp4pro-21g-pad-%d" % i).digest() for i in range(8192)))' > $R/initramfs-src/rp4pad.bin
+echo "file /lib/rp4pad.bin $R/initramfs-src/rp4pad.bin 0644 0 0"
 fi
 } >> $L
 cd $R

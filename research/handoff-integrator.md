@@ -585,6 +585,58 @@ rp4pro=firstboot18; built dtb has rp4pro-ramoops@200000000 (1 MiB, no-map).
 Pair with rootfs v9 (handoff-rootfs.md). Test list: research/test-18-v9.md (A: pstore marker on the new region,
 B: Wi-Fi/BT/country/5 GHz/networkd/touch). Fallback 17 (+v8), 16d, 14.
 
+### Images 21d-21h + 21dt: the 21n "boot loop" is an LK panic on payload size (2026-12-03; built, NOT flashed, nothing pushed)
+ROOT CAUSE (evidence: research/captures/run21-lk-panic.txt, from /Volumes/rp4build/expdb-backup-20261203.bin):
+the kernel never runs. Every loop-era boot (0:49-0:55 UTC, also 20g in the stuck state) ends in LK with
+`load boot image takes 5031 ms` + `panic ... ASSERT at (platform/common/boot/boot_info.c:617): g_boot_info.hdr_loaded`
+-> LK WDT reset. AVB fails first in every custom boot ("vbmeta Magic is incorrect", avb_ret 6, unlocked -> "boot
+state: orange"), LK then waits 5 s for its iothread to load the boot image header and asserts. The "2-5 s after
+LK hands off" was LK still showing the logo. Stock LK boot for reference: avb_ret 0, kernel_addr_mb 0x40080000 sz
+0x7c00000, ramdisk_addr_mb 0x51100000 sz 0x4000000, dtb 0x47c80000 sz 0x80000, scratch 0x49100000 sz 0x8000000,
+LK 0x48200000 sz 0x900000; header load 1033 ms.
+Size table (kernel_size + ramdisk_size from the v2 header; page 2048, kernel 0x40080000, ramdisk 0x51100000,
+tags/dtb 0x47c80000, os 12.0.0, same for all; stock fw167 boot_a: kernel 0xb2652d + ramdisk 0xe98ec9 = 0x19bf3f6):
+  boots:  20g 0x18ebe64, 19 0x19ce648, 21a 0x19dcfd8, (21b 0x19f16ab untested)
+  loops:  21c 0x1a0027f, 21n 0x1a00394, 21d 0x1a003f3, 21g 0x1a5dae4 (21e 0x1a0033c untested)
+  Every looper is 639-1011 bytes ABOVE 26 MiB (0x1A00000); every booter is below. The ramdisk alone cannot be the
+  limit (stock ramdisk 15.3 MB); a kernel-only limit (0x14de254..0x14e2883) has no round value. Working limit:
+  kernel_size + ramdisk_size <= 0x1A00000 (LK internals not disassembled; which buffer it overruns is unknown).
+  SAFE RULE: keep the sum <= 25 MiB (0x1900000), 1 MiB margin. 19/21a/21h had only 140-250 KB margin.
+Persistence (unproven): once LK has panicked, every later LK boot logs "RAM_CONSOLE detect abnormal boot
+exp_type:0x6" (kedump restores wdt_status 0x6 / exp_type 0x6) and the header load fails for any image size.
+Best guess: LK takes a different path in the abnormal-boot state, and only a kernel that runs the MTK
+ram_console/aee code (stock Android) clears the flag (SRAM RAM_CONSOLE 0x11d000 and/or PMIC/RTC spare); our
+mainline kernel never runs in the loop and does not have that code. The expdb header clear did not help.
+FIX (no feature loss): the boot ramdisk duplicates the embedded initramfs (same 5.2 MB cpio twice). Pack a tiny
+ramdisk (512-byte cpio with `dir /dev`; LK asserts bootimg_ramdisk_sz != 0, so not empty) and keep the embedded
+one: sum ~0x14e2a2d (~21 MB, 5 MB margin). pack16.sh: `./pack16.sh <tag> obj-<V> initramfs-tiny.cpio`. Optional:
+xz for the embedded cpio (RD_XZ=y), firmware/modules via netroot.
+Branches (LOCAL ONLY, CPU DVFS mode=0, UFS blacklist; patches kernel/rp4pro-boot/patches-bis21/<V>):
+- rp4pro-bis21d (wt-bis21d) a64983bb1 = 21c (938fa04dd) + 084a24a55 ufshci/ufs_mphy "disabled" + marker. HW: LOOPS.
+  boot-rp4pro-21d.img c8ed261f3373b8246f8c191bc9e66203277bc27ca5d4392cafdd2cb70549aa7c
+- rp4pro-bis21e (wt-bis21e) 2f4867935 = 21n minus the DT part of 99484136a (6637d1187) + marker; DT = 21a's, config
+  = 21c's, /lib/ufs-ro stage kept. Size 0x1a0033c -> predicted LOOP. Low value now.
+  boot-rp4pro-21e.img afa59db3bbd55c0af19afb8de0177691f3d8201fcf58c91ad828a06ca7330fac
+- rp4pro-bis21f (wt-bis21f) 948ae6f2f = 21a minus misc20 (reverts 04601b827 d4641b52d d6edd0cce 8976646aa) + marker;
+  DT = 20g's, config == 20g's (apart from cmdline/cpio). For the (since explained) display storm; low priority.
+  Sum 0x19cecd8. boot-rp4pro-21f.img c25e3a0ef22a513d97f9b8c07677f676e746ccf511a0831401eecb4e6639119d
+- rp4pro-bis21g (wt-bis21g) 7a2dc7722 = 21a + /lib/rp4pad.bin (256 KiB sha256-counter bytes, build21x.sh) + marker.
+  HW: LOOPS (size test positive). boot-rp4pro-21g.img cbae005ae63a4aee0f9408869babc079f4eb0849813ada805ae4bfc9a440772d
+- rp4pro-bis21h (wt-bis21h) bbec5a065 = 21d without the /lib/ufs-ro stage (UFS =m built, not packed) + marker.
+  Sum 0x19c209d -> predicted BOOT. boot-rp4pro-21h.img 552d3d9d29614c43292d8e9853c3de89e28187357de61d4ef8e9face8b7ab964
+- 21dt = obj-21d Image (looper kernel, marker firstboot21d, same embedded cpio) repacked with initramfs-tiny.cpio:
+  kernel_size identical to 21d, sum 0x14e2a2d. Boots -> the limit is on the sum and the tiny-ramdisk fix works;
+  loops -> the limit is on kernel_size (then drop the embedded initramfs instead, INITRAMFS_SOURCE="", and keep
+  the packed ramdisk). boot-rp4pro-21dt.img f63960d6fc66a855b8f6c092b3afd722316f01e2adfcc9544534dbb91bf0436a
+Checks: build exit 0, check21x.sh (header vs stock: only kernel_size/ramdisk_size/id differ, dtb section IDENTICAL,
+gzip FLG 0, packed ramdisk = cpio, packed kernel = obj Image); config 21d == 21e == 21c, 21g == 21a, 21h == 21d
+(apart from cmdline/INITRAMFS_SOURCE); dtb 21g == 21a, 21h == 21d, 21e == 21a source; cpio lists 21d/21e == 21c,
+21g = 21a + /lib/rp4pad.bin, 21h = 21d minus /lib/ufs-ro + 2 scripts; dtb UFS status checked per variant.
+Build: build21x.sh now knows 21d-21h (repo copy kernel/rp4pro-boot/build21x.sh); run via a snapshot copy
+(run-build21x.snapshot*.sh) so an edit never hits a running bash; run21defg.sh runs variants in sequence.
+Test order: 21dt (or 21h), from a clean state. Confirm a loop with an expdb read (mtkclient, read-only): look for
+`hdr_loaded`.
+
 ### Images 21a / 21b / 21c: bisect of the 21n boot loop (2026-12-03; built, NOT flashed, nothing pushed)
 Analysis (21n vs 20g, built-in code + DT only; the loop is before the ~15 s module stage):
 - The ONLY change that makes built-in code write the PMIC at boot is the UFS DT (boot21 99484136a = ufs20 8cda09ba4),

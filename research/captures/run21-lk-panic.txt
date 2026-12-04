@@ -1,0 +1,60 @@
+# LK log excerpts from /Volumes/rp4build/expdb-backup-20261203.bin (strings), image-21 loop era (kedump times 2026/12/4 0:49-0:55 UTC)
+# One looping boot (expdb.txt lines 34039-34541, display/charger noise removed):
+rst from: unknown
+kedump: current time: [2026/12/4 0:50:22]
+kedump: boot_reason(4)
+RAM_CONSOLE. boot_arg(PL2LK): sram_addr:0x11d000, sram_size:0x800, def_type:0x1, memory_info_offset:0xec0
+RAM_CONSOLE. start: 0x11d000, size: 0x800
+RAM_CONSOLE. lk last status: 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 
+RAM_CONSOLE. wdt_status 0x800, fiq_step 0x0, exp_type 0x0
+RAM_CONSOLE. set reboot reason info done
+kedump: last is full pmic reset!
+RAM_CONSOLE. wdt_status 0x6, fiq_step 0x0, exp_type 0x6
+RAM_CONSOLE. set reboot reason info done
+RAM_CONSOLE detect abnormal boot exp_type:0x6
+[1514] < Kernel Enter Normal Boot > 
+[2344] initializing target
+[2345] calling apps_init()
+[2345] [LK_ENV]get_env MTK_DEVICE_ID from area 0
+[2346] [LK_BOOT] Load 'proinfo' partition to 0x482ffa58 (19 bytes in 0 ms)
+[2347] mblock_reserve-R start: 0xb7200000, sz: 0x8c00000 map:0 name:avb
+[2348] [SEC_POLICY] sboot_state = 0x0
+[2348] [SEC_POLICY] lock_state = 0x3
+[2349] [avb] img_auth_required = 0
+[2351] avb_vbmeta_image.c[2351] :[2351] 65[2352] : ERROR: [2352] Magic is incorrect.
+[2352] avb_slot_verify.c[2352] :[2352] 756[2353] : ERROR: [2353] boot_a[2353] : Error verifying vbmeta image: invalid vbmeta header
+[2354] [avb] boot/recovery vfy time = 7 ms
+[2354] mblock_create mblock start: 0xb7200000 size: 0x8c00000 name: avb
+[2355] [avb] avb_ret = 6
+[2356] [avb] ret = 0
+[2356] [LK] check_ota_result = 0
+[2356] [LK] ota-fail
+[2357] boot state: orange
+[7378] [PROFILE] ::: lvl(1) load boot image takes 5031 ms
+[7378] panic (caller 0x48229d75): ASSERT at (platform/common/boot/boot_info.c:617): g_boot_info.hdr_loaded
+
+# Every LK boot attempt in that window ends the same way:
+   7 [PROFILE] ::: lvl(1) load boot image takes 5031 ms
+   1 [PROFILE] ::: lvl(1) load boot image takes 5032 ms
+   8 panic (caller 0x48229d75): ASSERT at (platform/common/boot/boot_info.c:617): g_boot_info.hdr_loaded
+
+# Reference: stock Android LK boot (research/captures/firstboot1/expdb-after.txt ~108800):
+[2854] [SEC_POLICY] lock_state(default) = 0x4
+[2854] [avb] img_auth_required = 0
+[3613] [AVB20] lock_state = 0x1
+[3615] com.android.build.system.os_version is found in idx 0x2, val = 13
+[3805] mblock_reserve-R start: 0x47c80000, sz: 0x80000 map:1 name:dtb_kernel_addr_mb
+[3806] mblock_reserve-R start: 0x40080000, sz: 0x7c00000 map:0 name:kernel_addr_mb
+[3807] mblock_reserve-R start: 0x51100000, sz: 0x4000000 map:0 name:ramdisk_addr_mb
+[3877] [SEC_POLICY] sboot_state = 0x0
+[3877] [SEC_POLICY] lock_state(default) = 0x4
+[3878] [avb] img_auth_required = 0
+[3879] [avb] boot/recovery vfy time = 1027 ms
+[3879] mblock_create mblock start: 0xb7200000 size: 0x8c00000 name: avb
+[3880] [avb] avb_ret = 0
+[3880] [avb] ret = 0
+[3884] [LK] check_ota_result = 0
+[3884] [LK] ota-fail
+[3884] boot state: green
+[3885] [PROFILE] ::: lvl(1) load boot image takes 1033 ms
+[3901] kernel real kernel_sz=0x00b2652d
