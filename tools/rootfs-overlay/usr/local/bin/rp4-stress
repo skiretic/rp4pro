@@ -1,0 +1,734 @@
+#!/bin/sh
+# rp4-stress: battery drain + stability / thermal soak for the RP4 Pro handheld (mainline + Debian rootfs).
+#
+# POSIX sh (dash). Uses only what the v11 rootfs already has: coreutils (sha256sum), util-linux (taskset),
+# iputils ping, busybox nc, glmark2-es2-wayland / glmark2-es2-drm (+ glmark2-data), kmscube.
+#
+# Writes ONLY: backlight brightness (--brightness), the fan hwmon pwm1 and the policy of the thermal zones
+# that drive the fan (--fan), /dev/kmsg, its CSV / GPU log and /run/rp4-stress. It never writes cpufreq,
+# devfreq, regulators, clocks or PMIC registers. Every sysfs value it changes is recorded first and restored
+# on exit; a guard process restores them and kills the load if the script itself is killed (SIGKILL).
+#
+# Run `rp4-stress --help` for usage.
+
+set -u
+PROG=rp4-stress
+
+usage() {
+	cat <<'EOF'
+Usage: rp4-stress PRESET [options]
+       rp4-stress --help
+
+Presets (options below override the preset's values):
+  drain   CPU all 8 cores + GPU + brightness max + fan max, until the battery reaches --target
+          (default 20 %) or --min-mv. No time limit unless --duration is given.
+  soak    CPU all 8 cores + GPU, brightness and fan untouched (automatic trips), --duration 30m.
+  cpu     CPU all 8 cores only, --duration 30m.
+  gpu     GPU only, --duration 30m.
+  All presets also stop at --target (default 10 % except drain) and --min-mv.
+
+Load:
+  --cpus LIST         CPUs to load: all | little (0-3) | big (4-6) | prime (7) | none | N | N-M,
+                      comma separated, e.g. little,7  (pinned with taskset)
+  --threads N         load threads per selected CPU (default 1)
+  --cpu-method M      sha (sha256sum /dev/zero, default) | spin (shell busy loop)
+  --gpu / --no-gpu    GPU load on / off
+  --gpu-tool T        auto (default) | wayland | drm | kmscube
+                      auto: glmark2-es2-wayland --off-screen into the running sway (kiosk), else
+                      glmark2-es2-drm (needs the display: no sway / KMS RetroArch running), else kmscube.
+                      A tool that dies 3 times within 15 s of start is replaced by the next one.
+  --gpu-cmd 'CMD'     custom GPU load command (run as sh -c 'exec CMD'), replaces --gpu-tool
+  --gpu-args 'ARGS'   extra glmark2 arguments (default benchmarks: refract, terrain, jellyfish, phong)
+  --gpu-size WxH      glmark2 off-screen size (default 1280x720)
+  --brightness B      keep | max | N (raw backlight value)
+  --fan F             auto (thermal trips, untouched) | max | N (hwmon pwm1 0-255)
+                      Forcing switches the fan's thermal zones to the user_space policy while running.
+  --wifi-host HOST    send traffic to HOST (only a host you pass): ping -s 1400 -i 0.01, or with
+                      --wifi-port PORT a TCP stream of zeros (busybox nc; run `nc -l PORT >/dev/null` there)
+
+Stops and safety:
+  --target PCT        stop when battery capacity <= PCT (0 = off; default 20 drain, 10 others)
+  --min-mv MV         stop when battery voltage (voltage_avg, else voltage_now) stays below MV for 30 s
+                      (default 3500; 0 = off)
+  --duration D        stop after D (seconds, or 90s / 30m / 2h; 0 = no limit)
+  --temp-stop C       pause ALL load when any thermal zone exceeds C (default 85)
+  --temp-resume C     resume when every zone is below C (default 70)
+  --ignore-zone LIST  thermal zone types (comma list) left out of the cutoff (still logged)
+
+Logging:
+  --interval N        CSV sample every N seconds (default 10); safety checks run every --check s (2)
+  --log FILE          CSV path (default /tmp/rp4-stress-YYYYmmdd-HHMMSS.csv; GPU output next to it)
+  --kmsg MODE         none | events (default: start, stop, thermal, restarts) | all (also every sample)
+  --quiet             no per-sample line on stdout
+
+Other:
+  --dry-run           show what would run and one sample row, change nothing
+  --sysroot DIR       read/write sysfs under DIR (testing against a fake tree)
+  --help
+
+Exit status: 0 a stop condition was reached, 1 error, 2 usage, 129/130/143 stopped by HUP/INT/TERM.
+Run it detached with `nohup rp4-stress drain >/tmp/rp4-stress.out 2>&1 &` or `systemd-run rp4-stress drain`
+so an SSH or console disconnect does not stop it (without nohup a hangup stops it cleanly).
+EOF
+}
+
+die() { echo "$PROG: $*" >&2; exit 1; }
+udie() { echo "$PROG: $*" >&2; echo "Try '$PROG --help'." >&2; exit 2; }
+is_uint() { case $1 in ''|*[!0-9]*) return 1 ;; esac; return 0; }
+
+# --- options -----------------------------------------------------------------------------------------
+PRESET=""; CPUS_SPEC=""; THREADS=1; CPU_METHOD=sha; GPU=""; GPU_TOOL=auto; GPU_CMD=""
+GPU_ARGS="-b refract -b terrain -b jellyfish -b shading:shading=phong"; GPU_SIZE=1280x720
+BRIGHT=""; FAN=""; WIFI_HOST=""; WIFI_PORT=""; TARGET=""; MIN_MV=3500; DURATION=""
+INTERVAL=10; CHECK=2; T_STOP=85; T_RESUME=70; IGNORE_ZONES=""; LOGFILE=""; KMSG=events; QUIET=0
+DRY=0; SYS=""
+
+need() { [ $# -ge 2 ] || udie "option $1 needs a value"; }
+while [ $# -gt 0 ]; do
+	case $1 in
+	-h|--help) usage; exit 0 ;;
+	drain|soak|cpu|gpu) [ -z "$PRESET" ] || udie "only one preset"; PRESET=$1 ;;
+	--cpus) need "$@"; CPUS_SPEC=$2; shift ;;
+	--threads) need "$@"; THREADS=$2; shift ;;
+	--cpu-method) need "$@"; CPU_METHOD=$2; shift ;;
+	--gpu) GPU=1 ;;
+	--no-gpu) GPU=0 ;;
+	--gpu-tool) need "$@"; GPU_TOOL=$2; shift ;;
+	--gpu-cmd) need "$@"; GPU_CMD=$2; shift ;;
+	--gpu-args) need "$@"; GPU_ARGS=$2; shift ;;
+	--gpu-size) need "$@"; GPU_SIZE=$2; shift ;;
+	--brightness) need "$@"; BRIGHT=$2; shift ;;
+	--fan) need "$@"; FAN=$2; shift ;;
+	--wifi-host) need "$@"; WIFI_HOST=$2; shift ;;
+	--wifi-port) need "$@"; WIFI_PORT=$2; shift ;;
+	--target) need "$@"; TARGET=$2; shift ;;
+	--min-mv) need "$@"; MIN_MV=$2; shift ;;
+	--duration) need "$@"; DURATION=$2; shift ;;
+	--temp-stop) need "$@"; T_STOP=$2; shift ;;
+	--temp-resume) need "$@"; T_RESUME=$2; shift ;;
+	--ignore-zone) need "$@"; IGNORE_ZONES=$2; shift ;;
+	--interval) need "$@"; INTERVAL=$2; shift ;;
+	--check) need "$@"; CHECK=$2; shift ;;
+	--log) need "$@"; LOGFILE=$2; shift ;;
+	--kmsg) need "$@"; KMSG=$2; shift ;;
+	--quiet) QUIET=1 ;;
+	--dry-run) DRY=1 ;;
+	--sysroot) need "$@"; SYS=${2%/}; shift ;;
+	*) udie "unknown argument: $1" ;;
+	esac
+	shift
+done
+[ -n "$PRESET" ] || udie "a preset is required (drain, soak, cpu, gpu)"
+
+# Preset defaults, only where the user did not give a value.
+case $PRESET in
+drain) d_cpus=all; d_gpu=1; d_br=max;  d_fan=max;  d_tgt=20; d_dur=0 ;;
+soak)  d_cpus=all; d_gpu=1; d_br=keep; d_fan=auto; d_tgt=10; d_dur=1800 ;;
+cpu)   d_cpus=all; d_gpu=0; d_br=keep; d_fan=auto; d_tgt=10; d_dur=1800 ;;
+gpu)   d_cpus=none; d_gpu=1; d_br=keep; d_fan=auto; d_tgt=10; d_dur=1800 ;;
+esac
+: "${CPUS_SPEC:=$d_cpus}" "${GPU:=$d_gpu}" "${BRIGHT:=$d_br}" "${FAN:=$d_fan}" "${TARGET:=$d_tgt}" "${DURATION:=$d_dur}"
+[ -n "$GPU_CMD" ] && GPU_TOOL=cmd
+
+case $DURATION in
+*h) DURATION=${DURATION%h}; is_uint "$DURATION" && DURATION=$((DURATION * 3600)) ;;
+*m) DURATION=${DURATION%m}; is_uint "$DURATION" && DURATION=$((DURATION * 60)) ;;
+*s) DURATION=${DURATION%s} ;;
+esac
+x=""
+for v in THREADS TARGET MIN_MV DURATION INTERVAL CHECK T_STOP T_RESUME; do
+	eval "x=\$$v"
+	is_uint "$x" || udie "$v must be a non-negative integer (got '$x')"
+done
+[ "$THREADS" -ge 1 ] || udie "--threads must be >= 1"
+[ "$INTERVAL" -ge 1 ] && [ "$CHECK" -ge 1 ] || udie "--interval / --check must be >= 1"
+[ "$TARGET" -le 100 ] || udie "--target must be 0..100"
+[ "$T_RESUME" -lt "$T_STOP" ] || udie "--temp-resume must be below --temp-stop"
+[ "$T_STOP" -le 100 ] || udie "--temp-stop above 100 C is not allowed"
+case $CPU_METHOD in sha|spin) ;; *) udie "--cpu-method: sha or spin" ;; esac
+case $GPU_TOOL in auto|wayland|drm|kmscube|cmd) ;; *) udie "--gpu-tool: auto, wayland, drm or kmscube" ;; esac
+case $KMSG in none|events|all) ;; *) udie "--kmsg: none, events or all" ;; esac
+case $BRIGHT in keep|max) ;; *) is_uint "$BRIGHT" || udie "--brightness: keep, max or a number" ;; esac
+case $FAN in auto|max) ;; *) { is_uint "$FAN" && [ "$FAN" -le 255 ]; } || udie "--fan: auto, max or 0-255" ;; esac
+case $GPU_SIZE in *[!0-9x]*|x*|*x) udie "--gpu-size: WxH" ;; esac
+if [ -n "$WIFI_PORT" ]; then
+	is_uint "$WIFI_PORT" || udie "--wifi-port must be a number"
+	[ -n "$WIFI_HOST" ] || udie "--wifi-port needs --wifi-host"
+fi
+case $WIFI_HOST in -*|*[!A-Za-z0-9.:_-]*) udie "--wifi-host: not a host name or address" ;; esac
+
+# --- helpers --------------------------------------------------------------------------------------------
+# rd FILE: first line into R (empty if missing / unreadable; sysfs reads can fail with EIO).
+rd() { R=""; { read -r R < "$1"; } 2>/dev/null || :; }
+have() { command -v "$1" >/dev/null 2>&1; }
+now() { rd /proc/uptime; NOW=${R%%.*}; is_uint "$NOW" || NOW=$(date +%s); }
+san() { printf '%s' "$1" | tr -c 'A-Za-z0-9_\n' '_'; }
+
+S=$SYS/sys
+KMSG_DEV=$SYS/dev/kmsg
+RUNDIR=$SYS/run/rp4-stress
+
+kmsg() {
+	[ "$KMSG" = none ] && return 0
+	[ "$DRY" = 1 ] && return 0
+	{ printf '<5>%s\n' "$1" > "$KMSG_DEV"; } 2>/dev/null || :
+}
+
+# wr FILE VALUE (no restore record)
+wr() {
+	if [ "$DRY" = 1 ]; then echo "  would write $2 > $1"; return 0; fi
+	{ printf '%s\n' "$2" > "$1"; } 2>/dev/null
+}
+# set_rec FILE VALUE: record the old value (restored in reverse order on exit), then write.
+set_rec() {
+	rd "$1"; old=$R
+	# A zone policy reads back as the name; pwm1 / brightness as a number. Keep the first record per file.
+	if [ "$DRY" != 1 ] && [ -n "$old" ] && ! grep -q "^$1 " "$RUNDIR/restore" 2>/dev/null; then
+		{ printf '%s %s\n' "$1" "$old"; cat "$RUNDIR/restore" 2>/dev/null; } > "$RUNDIR/restore.new"
+		mv "$RUNDIR/restore.new" "$RUNDIR/restore"
+	fi
+	wr "$1" "$2" || EVENTQ="${EVENTQ}write failed: $2 > $1; "
+}
+run_restore() {
+	[ -f "$RUNDIR/restore" ] || return 0
+	while read -r p v; do
+		{ printf '%s\n' "$v" > "$p"; } 2>/dev/null || echo "$PROG: restore failed: $v > $p" >&2
+	done < "$RUNDIR/restore"
+	rm -f "$RUNDIR/restore"
+}
+
+# --- discovery ------------------------------------------------------------------------------------------
+# CPUs
+expand_cpus() {
+	out=""
+	oldifs=$IFS; IFS=,
+	for tok in $1; do
+		case $tok in
+		all) out="$out 0 1 2 3 4 5 6 7" ;;
+		little) out="$out 0 1 2 3" ;;
+		big) out="$out 4 5 6" ;;
+		prime) out="$out 7" ;;
+		none|'') ;;
+		*-*) a=${tok%-*}; b=${tok#*-}
+		     is_uint "$a" && is_uint "$b" && [ "$a" -le "$b" ] || { IFS=$oldifs; udie "bad CPU range '$tok'"; }
+		     while [ "$a" -le "$b" ]; do out="$out $a"; a=$((a + 1)); done ;;
+		*) is_uint "$tok" || { IFS=$oldifs; udie "bad CPU '$tok'"; }; out="$out $tok" ;;
+		esac
+	done
+	IFS=$oldifs
+	CPU_LIST=""; CPU_SKIPPED=""
+	for c in $out; do
+		case " $CPU_LIST " in *" $c "*) continue ;; esac
+		if [ ! -d "$S/devices/system/cpu/cpu$c" ]; then CPU_SKIPPED="$CPU_SKIPPED $c(absent)"; continue; fi
+		rd "$S/devices/system/cpu/cpu$c/online"
+		if [ "$R" = 0 ]; then CPU_SKIPPED="$CPU_SKIPPED $c(offline)"; continue; fi
+		CPU_LIST="$CPU_LIST $c"
+	done
+	CPU_LIST=${CPU_LIST# }
+}
+expand_cpus "$CPUS_SPEC"
+HAVE_TASKSET=0; have taskset && HAVE_TASKSET=1
+
+# Thermal zones (all; ignored types are logged but not used for the cutoff)
+ZONES=""; NZONES=0
+for z in "$S"/class/thermal/thermal_zone*; do [ -d "$z" ] && { ZONES="$ZONES $z"; NZONES=$((NZONES + 1)); }; done
+zone_ignored() {
+	case ",$IGNORE_ZONES," in *",$1,"*) return 0 ;; esac
+	return 1
+}
+
+# Battery: power_supply with type Battery, "battery" preferred; USB / mains online.
+BAT=""; USB=""
+for p in "$S"/class/power_supply/*; do
+	[ -d "$p" ] || continue
+	rd "$p/type"
+	case $R in
+	Battery) if [ -z "$BAT" ] || [ "${p##*/}" = battery ]; then BAT=$p; fi ;;
+	USB|Mains) if [ -z "$USB" ] || [ "${p##*/}" = rp4pro-usb ]; then USB=$p; fi ;;
+	esac
+done
+
+# Fan: hwmon with pwm1 (pwm-fan names itself "pwmfan"); fan cooling device; zones bound to it.
+FAN_HW=""
+for h in "$S"/class/hwmon/hwmon*; do
+	[ -f "$h/pwm1" ] || continue
+	rd "$h/name"
+	if [ -z "$FAN_HW" ] || [ "$R" = pwmfan ]; then FAN_HW=$h; fi
+done
+FAN_CDEV=""
+for c in "$S"/class/thermal/cooling_device*; do
+	rd "$c/type"
+	case $R in *fan*) FAN_CDEV=$c; break ;; esac
+done
+FAN_ZONES=""
+if [ -n "$FAN_CDEV" ]; then
+	for z in $ZONES; do
+		for l in "$z"/cdev[0-9]*; do
+			[ -L "$l" ] || continue
+			# cdevN -> ../../cooling_deviceM (compare by name; works with absolute or relative links)
+			t=$(readlink "$l" 2>/dev/null) || continue
+			if [ "${t##*/}" = "${FAN_CDEV##*/}" ]; then FAN_ZONES="$FAN_ZONES $z"; break; fi
+		done
+	done
+fi
+
+# Backlight
+BL=""
+for b in "$S"/class/backlight/*; do [ -f "$b/brightness" ] && { BL=$b; break; }; done
+
+# CPU policies and devfreq devices (logged only)
+POLICIES=""
+for p in "$S"/devices/system/cpu/cpufreq/policy*; do [ -d "$p" ] && POLICIES="$POLICIES $p"; done
+DEVFREQS=""
+for d in "$S"/class/devfreq/*; do [ -f "$d/cur_freq" ] && DEVFREQS="$DEVFREQS $d"; done
+
+# Wi-Fi interface (first wl*), logged for traffic counters
+WIF=""
+for n in "$S"/class/net/wl*; do [ -d "$n/statistics" ] && { WIF=$n; break; }; done
+
+# GPU tool chain
+MESA_ENV=""
+[ -r "$SYS/opt/mesa-g77/env.sh" ] && MESA_ENV=$SYS/opt/mesa-g77/env.sh
+WL_DIR=""; WL_SOCK=""
+for d in "${XDG_RUNTIME_DIR:-}" "$SYS/run/rp4-kiosk" "$SYS/run/user/0"; do
+	[ -n "$d" ] && [ -d "$d" ] || continue
+	for s in "$d"/wayland-*; do
+		case $s in *.lock) continue ;; esac
+		if [ -S "$s" ]; then WL_DIR=$d; WL_SOCK=${s##*/}; break 2; fi
+	done
+done
+GPU_CHAIN=""
+if [ "$GPU" = 1 ]; then
+	case $GPU_TOOL in
+	cmd) GPU_CHAIN=cmd ;;
+	wayland) have glmark2-es2-wayland && [ -n "$WL_SOCK" ] && GPU_CHAIN=wayland ;;
+	drm) have glmark2-es2-drm && GPU_CHAIN=drm ;;
+	kmscube) have kmscube && GPU_CHAIN=kmscube ;;
+	auto)
+		have glmark2-es2-wayland && [ -n "$WL_SOCK" ] && GPU_CHAIN="$GPU_CHAIN wayland"
+		have glmark2-es2-drm && GPU_CHAIN="$GPU_CHAIN drm"
+		have kmscube && GPU_CHAIN="$GPU_CHAIN kmscube" ;;
+	esac
+	GPU_CHAIN=${GPU_CHAIN# }
+fi
+gpu_describe() {
+	case $1 in
+	wayland) echo "glmark2-es2-wayland --run-forever --off-screen -s $GPU_SIZE $GPU_ARGS (XDG_RUNTIME_DIR=$WL_DIR WAYLAND_DISPLAY=$WL_SOCK)" ;;
+	drm) echo "glmark2-es2-drm --run-forever $GPU_ARGS" ;;
+	kmscube) echo "kmscube" ;;
+	cmd) echo "sh -c 'exec $GPU_CMD'" ;;
+	esac
+}
+
+# Log paths
+STAMP=$(date +%Y%m%d-%H%M%S)
+[ -n "$LOGFILE" ] || LOGFILE=/tmp/rp4-stress-$STAMP.csv
+GPU_LOG=${LOGFILE%.csv}-gpu.log
+
+# --- sampling -------------------------------------------------------------------------------------------
+build_header() {
+	H="time,uptime_s,elapsed_s,state,cpu_threads,gpu_load,wifi_load"
+	H="$H,bat_status,bat_capacity,bat_voltage_uv,bat_voltage_avg_uv,bat_current_ua,ext_power_online"
+	H="$H,max_temp_mc,max_temp_zone"
+	for z in $ZONES; do rd "$z/type"; H="$H,tz${z##*thermal_zone}_$(san "$R")_mc"; done
+	H="$H,fan_pwm,fan_rpm,fan_cdev_state"
+	for p in $POLICIES; do H="$H,cpu_${p##*/}_khz"; done
+	for d in $DEVFREQS; do H="$H,devfreq_$(san "${d##*/}")_hz"; done
+	H="$H,wifi_rx_bytes,wifi_tx_bytes,event"
+}
+
+# scan_temps: MAXT (mC) / MAXZ over the zones not ignored, values in -40..200 C only.
+scan_temps() {
+	MAXT=""; MAXZ=""; TROW=""
+	for z in $ZONES; do
+		rd "$z/temp"; t=$R
+		TROW="$TROW,$t"
+		case $t in ''|*[!0-9-]*) continue ;; esac
+		[ "$t" -ge -40000 ] && [ "$t" -le 200000 ] || continue
+		rd "$z/type"; ty=$R
+		zone_ignored "$ty" && continue
+		if [ -z "$MAXT" ] || [ "$t" -gt "$MAXT" ]; then MAXT=$t; MAXZ=$ty; fi
+	done
+}
+
+read_bat() {
+	B_ST=""; B_CAP=""; B_UV=""; B_AVG=""; B_UA=""; B_EXT=""
+	if [ -n "$BAT" ] && [ -d "$BAT" ]; then
+		rd "$BAT/status"; B_ST=$R
+		rd "$BAT/capacity"; B_CAP=$R
+		rd "$BAT/voltage_now"; B_UV=$R
+		rd "$BAT/voltage_avg"; B_AVG=$R
+		rd "$BAT/current_now"; B_UA=$R
+	fi
+	if [ -n "$USB" ]; then rd "$USB/online"; B_EXT=$R; fi
+}
+
+load_desc() {
+	n=0; for e in $CPU_PIDS; do n=$((n + 1)); done
+	L_CPU=$n
+	L_GPU=0; [ -n "$GPU_PID" ] && L_GPU=$GPU_CUR
+	L_WIFI=0; [ -n "$WIFI_PID" ] && L_WIFI=1
+}
+
+# sample [EVENT]: one CSV row (+ stdout / kmsg short line)
+sample() {
+	ev=$(printf '%s' "${1:-}" | tr ',\n' ';  ' | sed 's/[; ]*$//')
+	now
+	scan_temps
+	read_bat
+	load_desc
+	row="$(date +%Y-%m-%dT%H:%M:%S),$NOW,$((NOW - T0)),$STATE,$L_CPU,$L_GPU,$L_WIFI"
+	row="$row,$B_ST,$B_CAP,$B_UV,$B_AVG,$B_UA,$B_EXT,$MAXT,$MAXZ$TROW"
+	pwm=""; rpm=""; cst=""
+	if [ -n "$FAN_HW" ]; then rd "$FAN_HW/pwm1"; pwm=$R; rd "$FAN_HW/fan1_input"; rpm=$R; fi
+	if [ -n "$FAN_CDEV" ]; then rd "$FAN_CDEV/cur_state"; cst=$R; fi
+	row="$row,$pwm,$rpm,$cst"
+	cpu7=""
+	for p in $POLICIES; do rd "$p/scaling_cur_freq"; row="$row,$R"; cpu7=$R; done
+	gpuf=""
+	for d in $DEVFREQS; do rd "$d/cur_freq"; row="$row,$R"; case ${d##*/} in *mali*|*gpu*) gpuf=$R ;; esac; done
+	rx=""; tx=""
+	if [ -n "$WIF" ]; then rd "$WIF/statistics/rx_bytes"; rx=$R; rd "$WIF/statistics/tx_bytes"; tx=$R; fi
+	row="$row,$rx,$tx,$ev"
+	if [ "$DRY" = 1 ]; then echo "$row"; return 0; fi
+	echo "$row" >> "$LOGFILE"
+	tC=""; [ -n "$MAXT" ] && tC="$((MAXT / 1000)).$(( (MAXT % 1000 + 1000) % 1000 / 100 ))C"
+	v=${B_AVG:-$B_UV}; [ -n "$v" ] && v="$((v / 1000))mV"
+	short="$PROG: +$((NOW - T0))s $STATE cap=${B_CAP:-?}% v=${v:-?} $B_ST maxT=${tC:-?}($MAXZ) fan=${pwm:-?} gpu=${gpuf:+$((gpuf / 1000000))MHz} cpuN=${cpu7:+$((cpu7 / 1000))MHz} load=c$L_CPU/g$L_GPU/w$L_WIFI"
+	if [ -n "$ev" ]; then
+		echo "$PROG: EVENT $ev" >&2
+		kmsg "$PROG: EVENT $ev | $short"
+	else
+		[ "$QUIET" = 1 ] || echo "$short"
+		[ "$KMSG" = all ] && kmsg "$short"
+	fi
+	LAST_SAMPLE=$NOW
+}
+event() { sample "$1"; }
+
+# --- load control ---------------------------------------------------------------------------------------
+CPU_PIDS=""; GPU_PID=""; GPU_CUR=""; GPU_START=0; GPU_FAILS=0; WIFI_PID=""; WIFI_NEXT=0
+RENDERER_DONE=0
+
+save_pids() {
+	[ "$DRY" = 1 ] && return 0
+	{ for e in $CPU_PIDS; do echo "${e#*:}"; done; [ -n "$GPU_PID" ] && echo "$GPU_PID"; [ -n "$WIFI_PID" ] && echo "$WIFI_PID"; } > "$RUNDIR/pids"
+}
+
+# spawn_cpu CPU: one load thread pinned to CPU -> LASTPID
+spawn_cpu() {
+	c=$1
+	if [ "$CPU_METHOD" = sha ]; then
+		if [ "$HAVE_TASKSET" = 1 ]; then taskset -c "$c" sha256sum /dev/zero >/dev/null 2>&1 </dev/null &
+		else sha256sum /dev/zero >/dev/null 2>&1 </dev/null &
+		fi
+	else
+		if [ "$HAVE_TASKSET" = 1 ]; then taskset -c "$c" sh -c 'while :; do :; done' >/dev/null 2>&1 </dev/null &
+		else sh -c 'while :; do :; done' >/dev/null 2>&1 </dev/null &
+		fi
+	fi
+	LASTPID=$!
+}
+
+spawn_gpu() {
+	GPU_CUR=${GPU_CHAIN%% *}
+	[ -n "$GPU_CUR" ] || return 0
+	echo "=== $(date +%Y-%m-%dT%H:%M:%S) start: $(gpu_describe "$GPU_CUR")" >> "$GPU_LOG"
+	(
+		# The kiosk's GPU Mesa (Panfrost) lives in /opt/mesa-g77; without it glmark2 runs on llvmpipe (CPU).
+		# shellcheck disable=SC1090
+		if [ -n "$MESA_ENV" ]; then . "$MESA_ENV"; fi
+		# GPU_ARGS is split into words on purpose.
+		# shellcheck disable=SC2086
+		case $GPU_CUR in
+		wayland) export XDG_RUNTIME_DIR="$WL_DIR" WAYLAND_DISPLAY="$WL_SOCK"
+		         exec glmark2-es2-wayland --run-forever --off-screen -s "$GPU_SIZE" $GPU_ARGS ;;
+		drm) exec glmark2-es2-drm --run-forever $GPU_ARGS ;;
+		kmscube) exec kmscube ;;
+		cmd) exec sh -c "exec $GPU_CMD" ;;
+		esac
+	) >> "$GPU_LOG" 2>&1 </dev/null &
+	GPU_PID=$!
+	now; GPU_START=$NOW
+}
+
+spawn_wifi() {
+	if [ -n "$WIFI_PORT" ]; then busybox nc "$WIFI_HOST" "$WIFI_PORT" </dev/zero >/dev/null 2>&1 &
+	else ping -q -s 1400 -i 0.01 "$WIFI_HOST" </dev/null >/dev/null 2>&1 &
+	fi
+	WIFI_PID=$!
+}
+
+start_loads() {
+	CPU_PIDS=""
+	for c in $CPU_LIST; do
+		i=0
+		while [ "$i" -lt "$THREADS" ]; do spawn_cpu "$c"; CPU_PIDS="$CPU_PIDS $c:$LASTPID"; i=$((i + 1)); done
+	done
+	if [ "$GPU" = 1 ] && [ -n "$GPU_CHAIN" ]; then spawn_gpu; fi
+	if [ -n "$WIFI_HOST" ]; then spawn_wifi; fi
+	save_pids
+}
+
+stop_loads() {
+	pids=""
+	for e in $CPU_PIDS; do pids="$pids ${e#*:}"; done
+	pids="$pids $GPU_PID $WIFI_PID"
+	[ -n "${pids# * }" ] || { CPU_PIDS=""; GPU_PID=""; WIFI_PID=""; return 0; }
+	# shellcheck disable=SC2086
+	kill -TERM $pids 2>/dev/null
+	i=0
+	while [ $i -lt 5 ]; do
+		alive=""
+		for p in $pids; do kill -0 "$p" 2>/dev/null && alive="$alive $p"; done
+		[ -z "$alive" ] && break
+		sleep 1; i=$((i + 1))
+	done
+	# shellcheck disable=SC2086
+	[ -n "$alive" ] && kill -KILL $alive 2>/dev/null
+	for p in $pids; do wait "$p" 2>/dev/null; done
+	CPU_PIDS=""; GPU_PID=""; WIFI_PID=""
+	save_pids
+}
+
+# Restart dead load processes (running state only).
+check_children() {
+	changed=0; new=""
+	for e in $CPU_PIDS; do
+		c=${e%%:*}; p=${e#*:}
+		if kill -0 "$p" 2>/dev/null; then new="$new $e"; else
+			wait "$p" 2>/dev/null; rc=$?
+			EVENTQ="${EVENTQ}cpu load on cpu$c exited (rc $rc) - restarted; "
+			spawn_cpu "$c"; new="$new $c:$LASTPID"; changed=1
+		fi
+	done
+	CPU_PIDS=$new
+	if [ -n "$GPU_PID" ] && ! kill -0 "$GPU_PID" 2>/dev/null; then
+		wait "$GPU_PID" 2>/dev/null; rc=$?
+		now; ran=$((NOW - GPU_START)); GPU_PID=""; changed=1
+		if [ "$ran" -lt 15 ]; then GPU_FAILS=$((GPU_FAILS + 1)); else GPU_FAILS=0; fi
+		msg="gpu load $GPU_CUR exited (rc $rc) after ${ran}s"
+		if [ "$GPU_FAILS" -ge 3 ]; then
+			case $GPU_CHAIN in *" "*) GPU_CHAIN=${GPU_CHAIN#* } ;; *) GPU_CHAIN="" ;; esac
+			GPU_FAILS=0; RENDERER_DONE=0
+			if [ -n "$GPU_CHAIN" ]; then msg="$msg; 3 quick failures - switching to ${GPU_CHAIN%% *}"
+			else msg="$msg; 3 quick failures and no other GPU tool - continuing WITHOUT GPU load (see $GPU_LOG)"; fi
+		fi
+		EVENTQ="${EVENTQ}$msg; "
+		[ -n "$GPU_CHAIN" ] && spawn_gpu
+	fi
+	if [ "$RENDERER_DONE" = 0 ] && [ -n "$GPU_PID" ] && [ -f "$GPU_LOG" ]; then
+		r=$(grep -m1 -E 'GL_RENDERER' "$GPU_LOG" 2>/dev/null | sed 's/.*GL_RENDERER:[[:space:]]*//')
+		if [ -n "$r" ]; then
+			RENDERER_DONE=1
+			case $r in *llvmpipe*|*softpipe*|*Software*) EVENTQ="${EVENTQ}WARNING gpu load renders on $r (CPU) not the Mali; " ;;
+			*) EVENTQ="${EVENTQ}gpu renderer: $r; " ;; esac
+		fi
+	fi
+	if [ -n "$WIFI_HOST" ]; then
+		if [ -n "$WIFI_PID" ] && ! kill -0 "$WIFI_PID" 2>/dev/null; then
+			wait "$WIFI_PID" 2>/dev/null; rc=$?; WIFI_PID=""; changed=1
+			now; WIFI_NEXT=$((NOW + 10))
+			EVENTQ="${EVENTQ}wifi load to $WIFI_HOST exited (rc $rc) - retry in 10 s; "
+		fi
+		if [ -z "$WIFI_PID" ]; then now; if [ "$NOW" -ge "$WIFI_NEXT" ]; then spawn_wifi; changed=1; fi; fi
+	fi
+	[ "$changed" = 1 ] && save_pids
+	return 0
+}
+
+# --- environment changes (brightness, fan) ---------------------------------------------------------------
+apply_env() {
+	if [ "$BRIGHT" != keep ]; then
+		if [ -n "$BL" ]; then
+			rd "$BL/max_brightness"; mx=$R
+			if [ "$BRIGHT" = max ]; then val=$mx; else val=$BRIGHT; fi
+			if is_uint "$mx" && [ "$val" -gt "$mx" ]; then val=$mx; fi
+			set_rec "$BL/brightness" "$val"
+		else
+			EVENTQ="${EVENTQ}no backlight device - brightness unchanged; "
+		fi
+	fi
+	if [ "$FAN" != auto ]; then
+		if [ -n "$FAN_HW" ]; then
+			if [ "$FAN" = max ]; then val=255; else val=$FAN; fi
+			for z in $FAN_ZONES; do
+				rd "$z/available_policies"
+				case " $R " in
+				*" user_space "*) set_rec "$z/policy" user_space ;;
+				*) EVENTQ="${EVENTQ}$(basename "$z") has no user_space policy - its trips may override the fan; " ;;
+				esac
+			done
+			[ -n "$FAN_ZONES" ] || EVENTQ="${EVENTQ}no thermal zone bound to the fan found - trips may override pwm1; "
+			set_rec "$FAN_HW/pwm1" "$val"
+		else
+			EVENTQ="${EVENTQ}no fan hwmon (pwm1) - fan unchanged; "
+		fi
+	fi
+}
+
+# --- dry run --------------------------------------------------------------------------------------------
+print_plan() {
+	echo "$PROG plan (preset $PRESET)"
+	echo "  CPU load: ${CPU_LIST:-none} x$THREADS thread(s), method $CPU_METHOD, taskset $([ $HAVE_TASKSET = 1 ] && echo yes || echo 'MISSING (unpinned)')${CPU_SKIPPED:+, skipped:$CPU_SKIPPED}"
+	if [ "$GPU" = 1 ]; then
+		if [ -n "$GPU_CHAIN" ]; then
+			for t in $GPU_CHAIN; do echo "  GPU load ($t): $(gpu_describe "$t")"; done
+			echo "  Mesa env: ${MESA_ENV:-none (glmark2 would use the system Mesa: llvmpipe/kms_swrast)}"
+		else echo "  GPU load: requested but no tool available (glmark2-es2-wayland needs a sway socket)"; fi
+	else echo "  GPU load: off"; fi
+	if [ -n "$WIFI_HOST" ]; then
+		if [ -n "$WIFI_PORT" ]; then echo "  Wi-Fi load: busybox nc $WIFI_HOST $WIFI_PORT < /dev/zero"
+		else echo "  Wi-Fi load: ping -q -s 1400 -i 0.01 $WIFI_HOST"; fi
+	else echo "  Wi-Fi load: off"; fi
+	echo "  Brightness: $BRIGHT (backlight: ${BL:-none})"
+	echo "  Fan: $FAN (hwmon: ${FAN_HW:-none}, cooling device: ${FAN_CDEV:-none}, zones:${FAN_ZONES:- none})"
+	echo "  Battery: ${BAT:-NOT FOUND} (external power: ${USB:-none})"
+	echo "  Stops: capacity <= $TARGET % (0 = off), voltage < $MIN_MV mV for 30 s (0 = off), duration $DURATION s (0 = none)"
+	echo "  Thermal: pause > $T_STOP C, resume < $T_RESUME C, $NZONES zones${IGNORE_ZONES:+, ignoring $IGNORE_ZONES}"
+	echo "  Log: $LOGFILE every $INTERVAL s (checks every $CHECK s), GPU output $GPU_LOG, kmsg $KMSG"
+	echo "  Changes it would make (restored on exit):"
+	apply_env
+	echo "  Sample (header + current row):"
+}
+
+# --- main -----------------------------------------------------------------------------------------------
+build_header
+STATE=dry; T0=0; now; T0=$NOW; EVENTQ=""; LAST_SAMPLE=0
+
+if [ "$DRY" = 1 ]; then
+	print_plan
+	[ -n "$EVENTQ" ] && echo "  notes: $EVENTQ"
+	echo "$H"
+	sample ""
+	exit 0
+fi
+
+if [ -z "$SYS" ] && [ "$(id -u)" != 0 ]; then die "must run as root (or use --dry-run)"; fi
+[ -n "$CPU_LIST" ] || [ "$GPU" = 1 ] || [ -n "$WIFI_HOST" ] || die "nothing to load (no CPUs, no GPU, no Wi-Fi host)"
+if [ -z "$BAT" ]; then
+	if [ "$PRESET" = drain ] && [ "$DURATION" = 0 ]; then
+		die "no battery power_supply found (modprobe rp4pro_battery?): drain cannot see the target; pass --duration"
+	fi
+	echo "$PROG: warning: no battery power_supply; capacity / voltage stops disabled" >&2
+fi
+read_bat
+if [ -n "$B_CAP" ] && [ "$TARGET" -gt 0 ] && [ "$B_CAP" -le "$TARGET" ]; then
+	die "battery already at $B_CAP % (target $TARGET %): nothing to do"
+fi
+
+# Lock / run dir. A stale one (owner dead) is restored first.
+mkdir -p "${RUNDIR%/*}" 2>/dev/null
+if ! mkdir "$RUNDIR" 2>/dev/null; then
+	rd "$RUNDIR/pid"
+	if [ -n "$R" ] && kill -0 "$R" 2>/dev/null; then die "already running (pid $R)"; fi
+	echo "$PROG: stale $RUNDIR (pid ${R:-?} gone): restoring its recorded settings" >&2
+	run_restore
+	if [ -f "$RUNDIR/pids" ]; then
+		# shellcheck disable=SC2046
+		kill $(cat "$RUNDIR/pids") 2>/dev/null
+	fi
+	rm -rf "$RUNDIR"; mkdir "$RUNDIR" || die "cannot create $RUNDIR"
+fi
+MAIN=$$
+echo "$MAIN" > "$RUNDIR/pid"
+: > "$RUNDIR/restore"; : > "$RUNDIR/pids"
+mkdir -p "${LOGFILE%/*}" 2>/dev/null
+echo "$H" > "$LOGFILE" || die "cannot write $LOGFILE"
+[ -n "$GPU_CHAIN" ] && : > "$GPU_LOG"
+
+# Guard: if this shell dies without cleanup (SIGKILL), kill the load and restore the settings.
+(
+	trap '' INT HUP
+	trap 'exit 0' TERM
+	while kill -0 "$MAIN" 2>/dev/null; do sleep 2; done
+	if [ -f "$RUNDIR/pids" ]; then
+		# shellcheck disable=SC2046
+		kill -KILL $(cat "$RUNDIR/pids") 2>/dev/null
+	fi
+	run_restore
+	kmsg "$PROG: guard: main process $MAIN died; load killed, settings restored"
+	rm -rf "$RUNDIR"
+) </dev/null >/dev/null 2>&1 &
+GUARD=$!
+
+STOP=""; RC=0
+CLEANED=0
+cleanup() {
+	[ "$CLEANED" = 1 ] && return 0
+	CLEANED=1
+	trap '' INT TERM HUP
+	STATE=stopping
+	stop_loads
+	kill -TERM "$GUARD" 2>/dev/null; wait "$GUARD" 2>/dev/null
+	run_restore
+	STATE=end
+	event "END ${STOP:-exit}; elapsed $((NOW - T0)) s; start capacity ${CAP0:-?} %; thermal pauses $PAUSES; peak ${PEAK:-?} mC ($PEAKZ)"
+	echo "$PROG: log $LOGFILE${GPU_CHAIN:+, GPU output $GPU_LOG}" >&2
+	rm -rf "$RUNDIR"
+}
+# shellcheck disable=SC2329 # called from the traps below
+on_sig() { STOP="signal $1"; RC=$2; }
+trap 'on_sig INT 130' INT
+trap 'on_sig TERM 143' TERM
+trap 'on_sig HUP 129' HUP
+trap 'cleanup' EXIT
+
+PAUSES=0; PEAK=""; PEAKZ=""; LOWV_SINCE=""; BAT_LOST=0
+CAP0=$B_CAP
+STATE=running
+apply_env
+start_loads
+cdesc=none; [ -n "$CPU_LIST" ] && cdesc="$CPU_LIST x$THREADS ($CPU_METHOD)"
+event "START preset=$PRESET cpus=$cdesc gpu=${GPU_CHAIN:-off} wifi=${WIFI_HOST:-off} brightness=$BRIGHT fan=$FAN target=$TARGET% min=${MIN_MV}mV duration=${DURATION}s stop>${T_STOP}C resume<${T_RESUME}C ${EVENTQ}"
+EVENTQ=""
+
+while [ -z "$STOP" ]; do
+	sleep "$CHECK" &
+	wait $! 2>/dev/null
+	[ -n "$STOP" ] && break
+	now
+	el=$((NOW - T0))
+
+	# Thermal cutoff
+	scan_temps
+	if [ -n "$MAXT" ]; then
+		if [ -z "$PEAK" ] || [ "$MAXT" -gt "$PEAK" ]; then PEAK=$MAXT; PEAKZ=$MAXZ; fi
+		if [ "$STATE" = running ] && [ "$MAXT" -gt $((T_STOP * 1000)) ]; then
+			stop_loads; STATE=paused; PAUSES=$((PAUSES + 1))
+			event "THERMAL_PAUSE $MAXZ at $MAXT mC > ${T_STOP} C: all load stopped (pause $PAUSES)"
+		elif [ "$STATE" = paused ] && [ "$MAXT" -lt $((T_RESUME * 1000)) ]; then
+			STATE=running; start_loads
+			event "THERMAL_RESUME max $MAXT mC ($MAXZ) < ${T_RESUME} C: load restarted"
+		fi
+	fi
+
+	# Battery stops
+	read_bat
+	if [ -n "$BAT" ]; then
+		if [ -z "$B_CAP" ] && [ -z "$B_UV" ] && [ "$BAT_LOST" = 0 ]; then
+			BAT_LOST=1
+			if [ "$PRESET" = drain ] && [ "$DURATION" = 0 ]; then STOP="battery readings lost (driver unloaded?)"; RC=1; break; fi
+			event "battery readings lost; capacity / voltage stops disabled"
+		fi
+		if [ -n "$B_CAP" ] && [ "$TARGET" -gt 0 ] && [ "$B_CAP" -le "$TARGET" ]; then
+			STOP="target capacity reached ($B_CAP % <= $TARGET %)"; break
+		fi
+		v=${B_AVG:-$B_UV}
+		if [ "$MIN_MV" -gt 0 ] && is_uint "$v" && [ "$v" -lt $((MIN_MV * 1000)) ]; then
+			[ -n "$LOWV_SINCE" ] || { LOWV_SINCE=$NOW; event "battery $v uV below ${MIN_MV} mV (stops if it stays there 30 s)"; }
+			if [ $((NOW - LOWV_SINCE)) -ge 30 ]; then STOP="minimum voltage ($v uV < ${MIN_MV} mV for 30 s)"; break; fi
+		else
+			LOWV_SINCE=""
+		fi
+	fi
+
+	if [ "$DURATION" -gt 0 ] && [ "$el" -ge "$DURATION" ]; then STOP="duration reached (${DURATION} s)"; break; fi
+
+	[ "$STATE" = running ] && check_children
+	if [ -n "$EVENTQ" ]; then event "$EVENTQ"; EVENTQ=""; fi
+	if [ $((NOW - LAST_SAMPLE)) -ge "$INTERVAL" ]; then sample ""; fi
+done
+
+cleanup
+exit "$RC"
