@@ -75,7 +75,7 @@ PKGS=(
 	# audio (alsamixer/amixer/alsactl/aplay)
 	alsa-utils
 	# remote access
-	dropbear openssh-sftp-server
+	dropbear openssh-sftp-server openssh-server
 	# debug tools
 	evtest kmscube fbset htop i2c-tools pciutils usbutils strace mesa-utils-bin
 	# graphics: Mesa software (llvmpipe, kms_swrast), sway (pixman renderer)
@@ -235,11 +235,14 @@ ln -sf ../rp4pro/README "$ROOT/etc/motd" 2>/dev/null || true
 chroot "$ROOT" /bin/sh -e <<EOF
 usermod -p '$ROOT_HASH' root
 rm -f /etc/dropbear/dropbear_*_host_key /etc/dropbear/dropbear_*_host_key.pub
+# openssh-server (v11+): key-only, host keys made on the device (ssh.service.d/rp4pro.conf)
+rm -f /etc/ssh/ssh_host_*
+chmod 700 /root/.ssh; chmod 600 /root/.ssh/authorized_keys
 mkdir -p /mnt/sd /var/lib/rp4pro
 ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime
 echo 'LANG=C.UTF-8' > /etc/default/locale
 : > /etc/machine-id
-systemctl enable systemd-networkd.service dropbear.service seatd.service \
+systemctl enable systemd-networkd.service ssh.service seatd.service \
 	rp4-kiosk.service rp4-growfs.service rp4-powerkey.service rp4-volkeys.service \
 	rp4-wireless.service rp4-jack.service rp4-charge.service serial-getty@ttyGS0.service
 # cfg80211 only trusts the upstream (sforshee/wens) regulatory.db signature, not Debian's.
@@ -248,6 +251,8 @@ systemctl disable systemd-networkd-wait-online.service 2>/dev/null || true
 systemctl mask systemd-networkd-wait-online.service systemd-firstboot.service \
 	apt-daily.timer apt-daily-upgrade.timer e2scrub_all.timer e2scrub_reap.service \
 	fstrim.timer alsa-restore.service alsa-state.service 2>/dev/null || true
+# dropbear (password login on every interface) replaced by key-only openssh-server in v11
+systemctl disable dropbear.service 2>/dev/null || true
 systemctl set-default multi-user.target
 EOF
 # ttyGS0 getty at 115200 only.
