@@ -1,0 +1,11 @@
+rp4-sdmap loop /mnt/sd/rp4pro/persist.img ro >/dev/null 2>&1; mkdir -p /
+tmp/p; mount -t ext4 -o ro,noload /dev/loop0 /tmp/p; F=/tmp/p/rp4debian/overlay/
+root/upper/.config/retroarch/retroarch.cfg; ls -la $F | cut -c1-80; md5sum $F | 
+cut -c1-12; grep -E "^(audio_driver|assets_directory) " $F; umount /tmp/p; loset
+up -d /dev/loop0; grep -a "hold" /tmp/firstboot.txt | tail -1 | cut -c1-80
+-rw-r--r--    1 0        0           112092 Apr 13  2026 /tmp/p/rp4debian/overla
+665d26cc1a25
+assets_directory = "/usr/share/libretro/assets"
+audio_driver = "alsa"
+rp4-sdboot: [11.19] hold: SD boot skipped
+rp4pro# [6n
