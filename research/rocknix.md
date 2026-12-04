@@ -437,3 +437,104 @@ fresh boot.img to boot_a (with a sanity check and a copy of the previous image o
 9. Volume/power keys: ROCKNIX's input_sense needs KEY_VOLUMEUP/DOWN/KEY_POWER on evdev (mtk-kpd,
    PMIC keys): present in our kernel, untested with ROCKNIX.
 10. Rumble/LEDs (image 21 work), USB host, suspend pad re-init, first-boot STORAGE resize on our msdc1.
+
+## 4. S922X reference build attempt and smoke-test boot design (2026-12-03, no device commands)
+Tree: /Volumes/rp4build/rocknix/distribution = tag 20261202 (1f458414f03e, shallow). /Volumes/rp4build is
+case-sensitive APFS, so the build ran in place (no sparse image). Logs: /Volumes/rp4build/rocknix/build-S922X.log,
+build-S922X.native-arm64-fail.log; wrapper run-build.sh (docker run with a clean env, HOME=/Volumes/rp4build/rocknix/home).
+
+### 4.1 Build status (OBS)
+- Native arm64 (own image from the tree's Dockerfile, rocknix-build:arm64-local) fails at the first host package:
+  config/optimize hard-codes `HOST_CFLAGS="-march=x86-64 ..."`, so make:host configure dies ("C compiler cannot
+  create executables"). Not patched (would no longer be the unmodified build). The scripts/checkdeps comment about
+  "native aarch64 on debian host" is stale for 20261202.
+- amd64 (official ghcr.io/rocknix/rocknix-build:latest under OrbStack emulation, THREADCOUNT=4, make -j8): ran
+  17:35-20:32, reached step 69 of 244 of the FIRST pass (`ARCH=arm`, the 32-bit lib/emulator pass that runs before
+  the aarch64 pass), still building host toolchain packages. Stopped at the owner's request (rc=143). No KERNEL,
+  SYSTEM or .img was produced. Disk: 16 GB (15 GB build.ROCKNIX-S922X.arm, 0.9 GB sources). INF: a full `make
+  S922X` under emulation would take days of CPU and well over 60 GB; options: an x86_64 Linux box, the one-line
+  HOST_CFLAGS fix for a native arm64 build, or simply download the official 20261202 S922X release image and take
+  KERNEL/SYSTEM from it (enough for the smoke test, which only needs SYSTEM + the initramfs sources).
+- So KERNEL/SYSTEM/initramfs paths below are from the source, not from an output tree: KERNEL = arch Image with
+  `CONFIG_INITRAMFS_SOURCE="<initramfs.conf lists> ${BUILD}/initramfs"` (projects/ROCKNIX/packages/linux/package.mk:163;
+  lists from kernel_initramfs_confs: packages/virtual/initramfs/config/initramfs.conf + project/device
+  initramfs.<arch>.conf), i.e. the initramfs is the directory build.ROCKNIX-S922X.aarch64/initramfs, compressed LZO
+  into the Image. Its /init = projects/ROCKNIX/packages/sysutils/busybox/scripts/init (+ functions, device.init,
+  optional platform_init), busybox built from config/busybox-init.conf. Images land in target/ and release/.
+
+### 4.2 S922X boot args and SD layout (OBS, source)
+- extlinux.conf (projects/ROCKNIX/bootloader/mkimage): `APPEND boot=LABEL=ROCKNIX disk=LABEL=STORAGE quiet
+  console=ttyAML0,115200n8 console=tty0 systemd.debug_shell=ttyAML0`, FDT per board, optional FDTOVERLAYS.
+  Kernel CONFIG_CMDLINE="" on S922X.
+- scripts/mkimage + distributions/ROCKNIX/options: msdos table (S922X PARTITION_TABLE=msdos; GPT on others),
+  first 16 MiB (sectors 0-32767) free for U-Boot; p1 starts at sector 32768, FAT32, 2048 MiB, label ROCKNIX, boot
+  flag; p2 right after, ext4, 32 MiB, label STORAGE, contains `.please_resize_me` (init then runs fs-resize.target
+  and grows p2 to the end of the card). p1 files: KERNEL, KERNEL.md5, SYSTEM, SYSTEM.md5, extlinux/extlinux.conf,
+  dtbs/ (or *.dtb), overlays/.
+- For our device later (card can be wiped, owner 2026-12-03): on the Mac, after `diskutil list` identifies the card
+  BY SIZE AND NAME (never guess): write the official S922X .img (dd, or balenaEtcher) - this gives exactly the layout
+  above; the S922X U-Boot in the first 16 MiB is harmless (LK never reads the card). Or by hand: msdos, p1 FAT32
+  start 16 MiB size 2 GiB label ROCKNIX, p2 ext4 label STORAGE (any size; or 32 MiB + an empty `.please_resize_me`
+  file in its root to let ROCKNIX grow it). p1 needs only SYSTEM (+ SYSTEM.md5); KERNEL/dtbs/extlinux are unused
+  on our device because the kernel comes from boot_a. Then boot_a cmdline: `boot=LABEL=ROCKNIX disk=LABEL=STORAGE
+  quiet` + our fixed args. ROMs then go to STORAGE:/roms/<system> (or a second partition, see 4.5).
+
+### 4.3 Network boot support in ROCKNIX init (OBS, scripts/init)
+- boot= and disk= accept `LABEL=`, `UUID=`, `/dev/...` or any absolute path (mount_common; a regular file is
+  loop-mounted by busybox), `FOLDER=`, `NFS=server:/export[,opts]`, `NBD=server:port`, `ISCSI=...`. No HTTP.
+  boot=NFS sets UPDATE_DISABLED + FLASH_NETBOOT; disk=NFS sets STORAGE_NETBOOT. No disk= -> /storage is tmpfs
+  (same as `live`). `toram` copies /flash/SYSTEM to /dev/SYSTEM (RAM) before loop-mounting it.
+  `ip=` is just noted (kernel IP autoconfig does the work).
+- Hooks sourced from /flash: post-flash.sh (after /flash mount), post-sysroot.sh (after SYSTEM mount, before
+  storage), mount-storage.sh (REPLACES the storage mount). `platform_init` in the initramfs root runs before the
+  cmdline is parsed. These let a smoke test change behaviour without touching SYSTEM.
+- Blockers for a pure-kernel NFS boot on our device: (1) the initramfs busybox has no NFS mount helper
+  (FEATURE_MOUNT_NFS off), no wget, ip, ifconfig or udhcp*: the kernel NFS client gets the text options, so the
+  export needs an explicit `addr=` option; (2) `ip=` needs the USB netdev at boot, but our gadget is configfs, built
+  by our initramfs (no legacy g_ether/g_cdc); (3) macOS nfsd and rpcbind listen on all interfaces (no bind-address
+  setting), which breaks the "bind 10.55.0.2 only" rule even with /etc/exports limited to 10.55.0.1;
+  (4) ROCKNIX autostart 081-usbgadget runs `usbgadget --start`, which unbinds EVERY configfs gadget
+  (usb_init_clean_state) and with no saved mode does usb_stop + `set_role host`: that drops ACM+ECM, so an NFS-backed
+  SYSTEM would hang. NFS is therefore NOT recommended. For reference only (if a legacy USB_CDC_COMPOSITE=y gadget
+  were built in): `ip=10.55.0.1::10.55.0.2:255.255.255.0::usb0:off boot=NFS=10.55.0.2:/Volumes/rp4build/rocknix/netboot/flash,addr=10.55.0.2,vers=3,proto=tcp toram`
+  with no disk= (tmpfs storage); /etc/exports: `/Volumes/rp4build/rocknix/netboot/flash -ro -maproot=nobody 10.55.0.1`.
+
+### 4.4 Recommended smoke-test path: HTTP into RAM, ROCKNIX init unchanged (design, INF until run)
+1. Mac: build flash.img = FAT32 image labelled ROCKNIX holding SYSTEM (+ SYSTEM.md5, post-sysroot.sh,
+   mount-storage.sh, noop.sh). Serve it: `python3 -m http.server 8000 --bind 10.55.0.2` from that dir ONLY
+   (tools/serve-rootfs.sh falls back to 0.0.0.0 when 10.55.0.2 is missing: do not use that fallback for ROCKNIX).
+2. boot_a kernel = our 7.3.4 Image with CONFIG_INITRAMFS_SOURCE = ROCKNIX initramfs dir (from any ROCKNIX aarch64
+   build, or unpacked from the official S922X KERNEL) + an overlay list adding: /platform_init and our static busybox
+   at /rp4/busybox (the one in out-rp4pro/initramfs-src). CMDLINE_FORCE string = our fixed args (minus rdinit/
+   rp4pro.netroot) + `boot=/dev/flash.img nofsck quiet` (no disk= -> tmpfs /storage).
+3. platform_init (runs before the boot steps): mount configfs; create our ACM+ECM gadget exactly as our init does;
+   `/rp4/busybox ip addr add 10.55.0.1/24 dev usb0; ip link set usb0 up`; start /rp4/busybox udhcpd for the Mac
+   (as usbnet does); `blockdev --setro` the SD (see 4.5); then `/rp4/busybox wget -O /dev/flash.img
+   http://10.55.0.2:8000/flash.img` (devtmpfs is RAM). ROCKNIX init then loop-mounts /dev/flash.img on /flash and
+   SYSTEM from it, exactly as from a card. RAM: flash.img (~SYSTEM size, INF 1.5-2.5 GB) + tmpfs storage.
+4. /flash/post-sysroot.sh: `mount --bind /flash/noop.sh /sysroot/usr/bin/usbgadget` so ROCKNIX does not tear down
+   our gadget (4.3 item 4). /flash/mount-storage.sh: `mount -t tmpfs -o mode=755 none /storage`, pre-seed
+   /storage/.config/system/configs/system.cfg from /sysroot/usr/config/system/configs/system.cfg with the SD
+   settings of 4.5 (userconfig-setup rsyncs defaults with --ignore-existing, so a pre-seeded file is kept).
+5. Expected warning, not fatal: prepare_sysroot finds no /usr/lib/kernel-overlays/base/lib/modules/$(uname -r)
+   (S922X modules) and waits 60 s ("NEVER TOUCH boot=") before continuing. Our modules can be supplied via
+   /storage/.cache/kernel-overlays/*.conf pointing at a dir with lib/modules/<our uname -r> (kernel-overlays-setup).
+6. Hazard: holding Vol- at boot runs recovery_mode, which exports every /dev/mmcblk? over USB mass storage
+   read-write to the Mac. The setro below makes f_mass_storage open it read-only; still, do not hold Vol- then.
+
+### 4.5 Games from the exFAT card (OBS automount script; design)
+- rocknix-automount (/usr/bin/automount): system.automount=1 (default) scans mmcblk*, sd* partitions with
+  ext4/btrfs/fat/ntfs > 8 GB (skips devices with a boot0, i.e. eMMC), or uses system.gamesdevice if set; mounts it
+  RW at /storage/games-external; if `touch` fails it runs `fsck -Mly` on it and remounts; exFAT -> no overlay ->
+  bind /storage/games-external/roms onto /storage/roms. Then systemd-tmpfiles creates the system dirs there.
+  The card's /Roms matches `roms` (exFAT is case-insensitive); subdirs must use ROCKNIX system names (nes, snes...).
+- Default behaviour WRITES to the card (rw mount, possible fsck repair, dir creation). For a read-only test:
+  in mount-storage.sh set `system.automount=0` and mount the card ourselves:
+  `blockdev --setro /dev/mmcblk1 /dev/mmcblk1p1; mount -t exfat -o ro /dev/mmcblk1p1 /storage/games-internal`
+  -> automount does `start_ms internal`, binding /storage/games-internal/roms to /storage/roms. Submounts move with
+  /storage into /sysroot. Wait for /dev/mmcblk1p1 in platform_init (msdc1 probe) before setro; the whole-disk ro
+  flag covers its partitions (get_disk_ro). Stronger: a smoke-test kernel tweak making mtk-sd get_ro return 1 for
+  msdc1 (mmc core then marks the card read-only at every enumeration). UFS: the scan also looks at sd* (UFS LUs);
+  our ufshcd write-protect params keep those EROFS, and gamesdevice/automount=0 avoids the scan.
+- Saves/ES gamelists that ROCKNIX writes under /storage/roms will fail on a ro card (UNK which ones); RetroArch's
+  default savefile/savestate dirs are under ~/.config (tmpfs), fine for a smoke test.

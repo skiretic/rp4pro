@@ -326,3 +326,8 @@ Newest last. Record anything that changes device state.
   resets it. Recovery recipe: mtkclient write stock boot_a+boot_b (preloader window), boot Android once, adb reboot
   bootloader, fastboot flash. mtkclient now persistent at /Volumes/rp4build/mtkvenv (mfusepy stub; poke filename fix).
   boot_b still holds stock.
+- 2026-12-03 rocknix agent (no device commands): cloned ROCKNIX 20261202 to
+  /Volumes/rp4build/rocknix/distribution; native arm64 docker build fails at once (HOST_CFLAGS -march=x86-64);
+  amd64 emulated `make S922X` ran 17:35-20:32, reached arm pass step 69/244, stopped at the owner's request
+  (no outputs, 16 GB used under /Volumes/rp4build/rocknix). Smoke-test boot design (HTTP flash.img into RAM,
+  ROCKNIX init unchanged, SD read-only) and SD layout written to research/rocknix.md s4.
