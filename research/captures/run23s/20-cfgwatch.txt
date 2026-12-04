@@ -1,0 +1,9 @@
+cat /tmp/cfgwatch.txt | cut -c1-260; grep -c "Saved new config" /run/rp4-retroarch.log; journalctl -u rp4-kiosk --no-pager -n 5 | cut -c1-150
+[?2004lnohup: ignoring input
+279.52 112092 1776109330 | audio_driver = "alsa"materialui_menu_color_theme = "9"menu_driver = "ozone"ozone_menu_color_theme = "1"rgui_menu_color_theme = "4"xmb_menu_color_theme = "4" | ra=956 kiosk=active
+323.92 112092 1776109323 | audio_driver = "alsa"materialui_menu_color_theme = "9"menu_driver = "ozone"ozone_menu_color_theme = "3"rgui_menu_color_theme = "4"xmb_menu_color_theme = "4" | ra=956 kiosk=active
+331.96 112138 1776109331 | audio_driver = "alsa"materialui_menu_color_theme = "9"menu_driver = "ozone"ozone_menu_color_theme = "3"rgui_menu_color_theme = "4"xmb_menu_color_theme = "4" | ra=956 kiosk=active
+1
+Apr 13 19:38:17 rp4pro systemd[1]: Started rp4-kiosk.service - RP4 Pro kiosk on tty1 (sway + RetroArch, fallbacks: kms, getty).
+Apr 13 19:38:17 rp4pro rp4-kiosk[867]: rp4-kiosk: starting sway (gles2 on /dev/dri/card1, transform 90, backends drm,libinput, retroarch input wayland
+[?2004hroot@rp4pro:~# 

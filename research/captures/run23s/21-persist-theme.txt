@@ -1,0 +1,11 @@
+cut -d" " -f1 /proc/uptime; stat -c "%s" /root/.config/retroarch/retroarch.cfg; md5sum /root/.config/retroarch/retroarch.cfg | cut -c1-12; grep -E "^(ozone_menu_color_theme|audio_driver|assets_directory) " /root/.config/retroarch/retroarch.cfg; grep -c "Saved new config" /run/rp4-retroarch.log; pgrep -c retroarch; rp4-sdboot status 2>&1 | grep "squashfs [0-9]"
+[?2004l124.34
+112138
+8fb6e0f37c57
+assets_directory = "/usr/share/libretro/assets"
+audio_driver = "alsa"
+ozone_menu_color_theme = "3"
+0
+1
+rootfs-v11.squashfs 0 1 1
+[?2004hroot@rp4pro:~# 
