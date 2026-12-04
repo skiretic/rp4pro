@@ -1,0 +1,3 @@
+sh /tmp/cft guard
+guard running (pid 394, limit 80000 mC, now 29676 mC)
+rp4pro# [6n

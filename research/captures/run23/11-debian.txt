@@ -1,0 +1,17 @@
+uname -r; ls /sys/class/leds; cat /sys/devices/system/cpu/cpufreq/policy*/scaling_governor; cat /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq; systemctl is-system-running; pgrep -a -f "retroarch|emulationstation|sway|weston|cage|labwc" | head; cat /sys/class/power_supply/*/capacity 2>/dev/null; cat /sys/class/thermal/thermal_zone0/temp
+[?2004l7.3.4-rp4pro-g585117b2665c
+schedutil
+schedutil
+schedutil
+2000000
+437000
+659000
+running
+9515 sway -c /run/rp4-kiosk/sway.config
+9585 swaybg -o * -c #000000
+9587 sh -c /usr/local/bin/rp4-sway-session
+9588 /bin/sh /usr/local/bin/rp4-sway-session
+9589 retroarch --verbose --log-file=/run/rp4-retroarch.log --appendconfig /etc/rp4pro/retroarch-wayland.cfg|/run/rp4-kiosk/retroarch-input.cfg
+98
+34037
+[?2004hroot@rp4pro:~# 

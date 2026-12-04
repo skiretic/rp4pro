@@ -1,0 +1,18 @@
+thermal_zone0 vpu0-thermal 29537
+thermal_zone1 vpu1-thermal 30647
+thermal_zone10 cpu-big1-thermal 28566
+thermal_zone11 cpu-big2-thermal 29799
+thermal_zone12 cpu-big3-thermal 29599
+thermal_zone13 cpu-little0-thermal 30816
+thermal_zone14 cpu-little1-thermal 31602
+thermal_zone15 cpu-little2-thermal 31679
+thermal_zone16 cpu-little3-thermal 31001
+thermal_zone2 gpu0-thermal 28720
+thermal_zone3 gpu1-thermal 28474
+thermal_zone4 infra-thermal 28982
+thermal_zone5 cam-thermal 30816
+thermal_zone6 md0-thermal 29291
+thermal_zone7 md1-thermal 27857
+thermal_zone8 md2-thermal 28890
+thermal_zone9 cpu-big0-thermal 27965
+max 31571 mC (limit 80000)

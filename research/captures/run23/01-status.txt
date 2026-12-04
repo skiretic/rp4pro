@@ -1,0 +1,23 @@
+uname -r; cat /proc/cmdline | tr " " "\n" | grep rp4pro; sh /tmp/cft sta
+tus
+7.3.4-rp4pro-g585117b2665c
+rp4pro=firstboot23
+rp4pro.netroot=0
+rp4pro=firstboot23
+mediatek_cpufreq_mcupm.mode=1
+policy0: gov schedutil cur 1350000 min 500000 max 2000000 hw 1350000 trans 378
+policy4: gov schedutil cur 437000 min 437000 max 2600000 hw 437000 trans 110
+policy7: gov schedutil cur 659000 min 659000 max 2600000 hw 659000 trans 17
+mode 1 cpufreq registered trace 0 sched_dis 1 turbo_dis 0 stress 0
+notify count 202 last 00000a78 00000b80 00000000 000f0f0f; mbox send sta 0x00000000 recv sta 0x00000000
+LL: asked 2000000 kHz idx 0; csram req 0 cur 0 (2000 MHz, fw 2000000 kHz) vproc 987500 vsram 1000000 uV; ppm limit 0 base 15 onoff 00000000; calls fast 386 target 0
+    policy0: governor schedutil fast_switch 1 cur 2000000 min 500000 max 2000000 kHz
+L: asked 437000 kHz idx 15; csram req 15 cur 15 (437 MHz, fw 437000 kHz) vproc 650000 vsram 750000 uV; ppm limit 0 base 15 onoff 00000000; calls fast 110 target 0
+    policy4: governor schedutil fast_switch 1 cur 437000 min 437000 max 2600000 kHz
+B: asked 659000 kHz idx 15; csram req 15 cur 15 (659 MHz, fw 659000 kHz) vproc 650000 vsram 750000 uV; ppm limit 0 base 15 onoff 00000000; calls fast 18 target 0
+    policy7: governor schedutil fast_switch 1 cur 659000 min 659000 max 2600000 kHz
+CCI: csram cur 2 (1400 MHz, fw 1400000 kHz) vproc 987500 vsram 1000000 uV
+pmic (read-only): vproc1 650000 uV vsram1 750000 uV, vproc2 987500 uV vsram2 1000000 uV
+trace budget 0
+max temp 28782 mC (limit 80000)
+rp4pro# [6n

@@ -1,0 +1,1 @@
+244.08 s: cpu-big2-thermal 80688 mC > 80000; governors were: schedutil schedutil schedutil 

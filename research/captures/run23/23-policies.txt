@@ -1,0 +1,3 @@
+policy0: gov userspace cur 500000 min 500000 max 2000000 hw 500000 trans 4979
+policy4: gov userspace cur 437000 min 437000 max 2600000 hw 437000 trans 983
+policy7: gov userspace cur 659000 min 659000 max 2600000 hw 659000 trans 48

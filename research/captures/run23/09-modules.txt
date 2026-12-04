@@ -1,0 +1,22 @@
+cat /sys/devices/system/cpu/cpufreq/policy*/scaling_governor; rp4-module
+s
+schedutil
+schedutil
+schedutil
+rp4pro-init: [359.07] modules: none for 7.3.4-rp4pro-g585117b2665c in the initramfs (option B), rp4-fetch-mods
+rp4-fetch-mods: [359.08] wget http://10.55.0.2:8000/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz
+rp4-fetch-mods: [359.29] sha256 ok b0933d1a5661e2178a22430cc0b1aa3426e6d096f02308d4e405f83f443ad9a0
+rp4-fetch-mods: [359.89] installed rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz from http: 36 modules, 12 firmware files, ufs-ro 4
+rp4pro-init: [359.90] gpu: modprobe gpu-sched
+rp4pro-init: [359.92] gpu: modprobe panfrost  (BEGIN)
+rp4pro-init: [360.38] gpu: modprobe panfrost rc=0 (END) dri: card0 card1 renderD128 
+rp4pro-init: [360.38] gpu: params l2_slow_pwr=N legacy_pgtable=N
+rp4pro-init: [362.39] gpu: +2 s after probe, rpm active
+rp4pro-init: [362.39] audio: modprobe snd-soc-mt8192-afe (BEGIN)
+rp4pro-init: [363.40] audio: modprobe snd-soc-mt6359 (BEGIN)
+rp4pro-init: [363.42] audio: modprobe mt6359-accdet (BEGIN)
+rp4pro-init: [363.43] audio: modprobe snd-soc-aw87390 (BEGIN)
+rp4pro-init: [363.44] audio: modprobe mt6893-rp4pro (BEGIN)
+rp4pro-init: [363.47] audio: card up:  0 [rp4pro         ]: rp4pro - rp4pro
+rp4pro-init: [363.47] modules: done
+rp4pro# [6n

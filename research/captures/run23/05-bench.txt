@@ -1,0 +1,4 @@
+sh /tmp/cft bench 0
+cpu0 before: 1350000 kHz, hw 1350000 kHz
+cpu0: 300 MiB sha256 in 5.76 s; after: hw 1250000 kHz; max temp 33575 mC
+rp4pro# [6n

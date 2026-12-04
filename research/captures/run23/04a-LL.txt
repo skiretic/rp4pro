@@ -1,0 +1,20 @@
+sh /tmp/cft load 4 20 0-3
+load: 4 threads on cpus 0-3 for 20 s; guard on (limit 80000); governors schedutil schedutil schedutil ; hottest cpu-little2-thermal 29969 mC
+  before LL: calls fast 1198 target 0
+  before L: calls fast 170 target 0
+  before B: calls fast 18 target 0
+t+1 s: 2000000/2000000 1740000/1740000 659000/659000 kHz (asked/hw), gov schedutil schedutil schedutil threads 4, hottest cpu-little0-thermal 35301 mC
+t+2 s: 2000000/2000000 1740000/2354000 659000/659000 kHz (asked/hw), gov schedutil schedutil schedutil threads 4, hottest cpu-little0-thermal 36179 mC
+t+3 s: 2000000/2000000 1740000/1740000 659000/659000 kHz (asked/hw), gov schedutil schedutil schedutil threads 4, hottest cpu-little0-thermal 36010 mC
+t+4 s: 2000000/2000000 1855000/1855000 659000/659000 kHz (asked/hw), gov schedutil schedutil schedutil threads 4, hottest cpu-little0-thermal 36549 mC
+t+5 s: 2000000/2000000 1740000/1740000 659000/659000 kHz (asked/hw), gov schedutil schedutil schedutil threads 4, hottest cpu-little3-thermal 37135 mC
+t+10 s: 2000000/2000000 1740000/1740000 659000/659000 kHz (asked/hw), gov schedutil schedutil schedutil threads 4, hottest cpu-little0-thermal 37366 mC
+t+15 s: 2000000/2000000 1740000/1740000 659000/659000 kHz (asked/hw), gov schedutil schedutil schedutil threads 4, hottest cpu-little0-thermal 37798 mC
+t+20 s: 2000000/2000000 1740000/1740000 1632000/1632000 kHz (asked/hw), gov schedutil schedutil schedutil threads 4, hottest cpu-little0-thermal 37798 mC
+  after LL: calls fast 1202 target 0
+  after L: calls fast 649 target 0
+  after B: calls fast 23 target 0
+policy0: gov schedutil cur 1350000 min 500000 max 2000000 hw 1350000 trans 1203
+policy4: gov schedutil cur 437000 min 437000 max 2600000 hw 437000 trans 651
+policy7: gov schedutil cur 1632000 min 659000 max 2600000 hw 1632000 trans 22
+rp4pro# [6n

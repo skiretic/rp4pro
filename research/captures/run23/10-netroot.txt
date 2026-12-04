@@ -1,0 +1,15 @@
+netroot
+netroot: wget http://10.55.0.2:8000/rootfs.squashfs
+Connecting to 10.55.0.2:8000 (10.55.0.2:8000)
+saving to '/netroot/img/rootfs.squashfs'
+rootfs.squashfs        6% |*                               | 28.1M  0:00:15 ETArootfs.squashfs       14% |****                            | 65.2M  0:00:12 ETArootfs.squashfs       22% |*******                         |  102M  0:00:10 ETArootfs.squashfs       30% |*********                       |  139M  0:00:09 ETArootfs.squashfs       38% |************                    |  176M  0:00:07 ETArootfs.squashfs       46% |**************                  |  213M  0:00:06 ETArootfs.squashfs       54% |*****************               |  250M  0:00:05 ETArootfs.squashfs       62% |********************            |  287M  0:00:04 ETArootfs.squashfs       70% |**********************          |  325M  0:00:03 ETArootfs.squashfs       78% |*************************       |  362M  0:00:02 ETArootfs.squashfs       86% |***************************     |  399M  0:00:01 ETArootfs.squashfs       95% |******************************  |  436M  0:00:00 ETArootfs.squashfs      100% |********************************|  458M  0:00:00 ETA
+'/netroot/img/rootfs.squashfs' saved
+netroot: got 481271808 bytes
+netroot: copied /lib/modules/7.3.4-rp4pro-g585117b2665c
+netroot: copied /lib/firmware (BT_FW.cfg WIFI_RAM_CODE_soc3_0_1a_1.bin aw87390_acf.bin bt.cfg mediatek soc3_0_patch_wmmcu_1a_1_hdr.bin soc3_0_ram_bt_1_1_hdr.bin soc3_0_ram_bt_1a_1_hdr.bin soc3_0_ram_mcu_1a_1_hdr.bin soc3_0_ram_wifi_1a_1_hdr.bin soc3_0_ram_wmmcu_1a_1_hdr.bin )
+netroot: rootfs ready on /newroot
+netroot: switching root (busybox init restart -> netroot-switch)
+rp4pro# [6n[!p]104[?7h[6n[32766;32766H[6n[1;1H[!p]104[?7h[6n[32766;32766H[6n[1;1H
+Debian GNU/Linux 13 rp4pro ttyGS0
+
+rp4pro login: 

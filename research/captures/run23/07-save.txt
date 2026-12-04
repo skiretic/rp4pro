@@ -1,0 +1,31 @@
+sh /tmp/cft unguard; sh /tmp/cft save; ls -la /tmp/23-* /tmp/*.txt
+guard stopped
+-rw-r--r--    1 0        0            23040 Dec 31 17:14 /tmp/23-csram.txt
+-rw-r--r--    1 0        0            59704 Dec 31 17:14 /tmp/23-dmesg.txt
+-rw-r--r--    1 0        0            24229 Dec 31 17:14 /tmp/23-fwlog.txt
+-rw-r--r--    1 0        0               92 Dec 31 17:14 /tmp/23-guard-trips.txt
+-rw-r--r--    1 0        0              231 Dec 31 17:14 /tmp/23-policies.txt
+-rw-r--r--    1 0        0             1073 Dec 31 17:14 /tmp/23-state.txt
+-rw-r--r--    1 0        0              636 Dec 31 17:14 /tmp/23-temps.txt
+-rw-r--r--    1 0        0            23040 Dec 31 17:14 /tmp/23-csram.txt
+-rw-r--r--    1 0        0            23040 Dec 31 17:14 /tmp/23-csram.txt
+-rw-r--r--    1 0        0            59704 Dec 31 17:14 /tmp/23-dmesg.txt
+-rw-r--r--    1 0        0            59704 Dec 31 17:14 /tmp/23-dmesg.txt
+-rw-r--r--    1 0        0            24229 Dec 31 17:14 /tmp/23-fwlog.txt
+-rw-r--r--    1 0        0            24229 Dec 31 17:14 /tmp/23-fwlog.txt
+-rw-r--r--    1 0        0               92 Dec 31 17:14 /tmp/23-guard-trips.txt
+-rw-r--r--    1 0        0               92 Dec 31 17:14 /tmp/23-guard-trips.txt
+-rw-r--r--    1 0        0              231 Dec 31 17:14 /tmp/23-policies.txt
+-rw-r--r--    1 0        0              231 Dec 31 17:14 /tmp/23-policies.txt
+-rw-r--r--    1 0        0             1073 Dec 31 17:14 /tmp/23-state.txt
+-rw-r--r--    1 0        0             1073 Dec 31 17:14 /tmp/23-state.txt
+-rw-r--r--    1 0        0              636 Dec 31 17:14 /tmp/23-temps.txt
+-rw-r--r--    1 0        0              636 Dec 31 17:14 /tmp/23-temps.txt
+-rw-r--r--    1 0        0            33777 Dec 31 17:09 /tmp/diag-init.txt
+-rw-r--r--    1 0        0             3625 Dec 31 17:09 /tmp/dmesg-key.txt
+-rw-r--r--    1 0        0            17554 Dec 31 17:09 /tmp/firstboot.txt
+-rw-r--r--    1 0        0              150 Dec 31 17:09 /tmp/input-short.txt
+-rw-r--r--    1 0        0              795 Dec 31 17:09 /tmp/input.txt
+-rw-r--r--    1 0        0              624 Dec 31 17:09 /tmp/pad.txt
+-rw-r--r--    1 0        0             9618 Dec 31 17:09 /tmp/pstore-summary.txt
+rp4pro# [6n

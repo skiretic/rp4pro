@@ -1,0 +1,15 @@
+sh /tmp/cft load 8 30
+load: 8 threads for 30 s; guard on (limit 80000); governors schedutil schedutil schedutil ; hottest cpu-little2-thermal 32373 mC
+  before LL: calls fast 4975 target 0
+  before L: calls fast 974 target 0
+  before B: calls fast 37 target 0
+t+1 s: 500000/500000 437000/437000 659000/659000 kHz (asked/hw), gov userspace userspace userspace threads 0, hottest cpu-little2-thermal 49002 mC
+GUARD TRIPPED: 244.08 s: cpu-big2-thermal 80688 mC > 80000; governors were: schedutil schedutil schedutil 
+the guard set every policy to userspace at the minimum and killed the load; the samples after this are not schedutil
+  after LL: calls fast 4978 target 1
+  after L: calls fast 982 target 1
+  after B: calls fast 48 target 1
+policy0: gov userspace cur 500000 min 500000 max 2000000 hw 500000 trans 4979
+policy4: gov userspace cur 437000 min 437000 max 2600000 hw 437000 trans 983
+policy7: gov userspace cur 659000 min 659000 max 2600000 hw 659000 trans 48
+rp4pro# [6n
