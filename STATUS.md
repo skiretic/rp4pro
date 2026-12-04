@@ -67,7 +67,10 @@ Kernel branches (local only, never push): rp4pro-boot23 (wt-boot23), rp4pro-boot
 - First full `make MT6893` on lolbook DONE (12-04 morning, bd8e723; research/rocknix.md s4.6). PROVISIONAL kernel
   (rp4pro-rocknix21 = boot21 + fan single-zone; tarball build, no CPU fix of 23): do not flash. Outputs in
   /Volumes/rp4build/rocknix-mt6893-out/ (img.gz cfd64ba0, boot_a d829290f, KERNEL, SYSTEM) and lolbook
-  ~/rp4build/out. Lima VM "rocknix" stopped, build state kept. Rebuild on the 23 kernel next.
+  ~/rp4build/out. Lima VM "rocknix" stopped, build state kept.
+- Rebuilt on the 23 kernel (12-04, research/rocknix.md s4.6a): rp4pro-rocknix23 da010b95d = boot23 + fan single-zone.
+  Outputs /Volumes/rp4build/rocknix-mt6893-out-23/ (img.gz 3a953b51, boot_a ada5beaf, KERNEL 9733ed2f, SYSTEM
+  1fb8f3ea). boot_a kernel+ramdisk 19.01 MiB (< 25 MiB). Not booted; flashing needs the owner's go. VM stopped.
 - Follow-ups: voltage battery daemon still on, SM8250-copied emulator configs untested, no git hash in uname.
 
 ## Disk

@@ -456,3 +456,14 @@ Newest last. Record anything that changes device state.
   mods/rp4pro-mods-7.3.4-rp4pro-gb3e160facab8.tar.gz (vendor firmware, not in git). New scripts build23s.sh,
   run23s.sh, check23x.sh (23s|23z); build23.sh gains the 23z variant; series patches-run23/23z. Details and test
   steps: research/handoff-integrator.md "Images 23s / 23z". Disk 80 GB free after (wt-boot23z 1.8 GB + obj-23z).
+- 2026-12-04 rocknix23 agent (no device commands, nothing flashed or pushed): ROCKNIX MT6893 rebuilt on the 23 kernel.
+  New local branch rp4pro-rocknix23 (wt-rocknix23) = rp4pro-boot23 585117b26 + da010b95d (pick of 06fa1bf09, fan one
+  zone); copy kernel/rocknix23/0001. Config from obj-23 + rocknix23.fragment (mkconf23.sh, OrbStack VM): identical to
+  the committed linux.aarch64.conf (mode=1, UFS blacklist, schedutil default), so the ROCKNIX tree is unchanged.
+  Tarball 9e0181b6 -> VM /build/in; run-build.sh now takes the kernel tarball/version from env. Two failed tries:
+  box86 (AUTOREMOVE=yes deletes the arm build dir box86's aarch64 install copies from; use AUTOREMOVE=no) and linux
+  not rebuilt (env change does not invalidate its stamp; `scripts/clean linux` first). Final run THREADCOUNT=2 CML=3,
+  ~45 min, rebuilt linux + the always-cleaned OS/32-bit packages + image. Outputs
+  /Volumes/rp4build/rocknix-mt6893-out-23/: img.gz 3a953b51..., boot_a ada5beaf... (kernel 19930098 + ramdisk 48 B
+  = 19.01 MiB), KERNEL 9733ed2f..., SYSTEM 1fb8f3ea...; uname 7.3.4-rp4pro. VM stopped (disk 6.4 GB free inside,
+  lolbook 19 GiB free). research/rocknix.md s4.6a.

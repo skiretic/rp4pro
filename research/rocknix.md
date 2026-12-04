@@ -435,6 +435,44 @@ fresh boot.img to boot_a (with a sanity check and a copy of the previous image o
   KERNEL: "Linux version 7.3.4-rp4pro" (no git suffix: tarball build), gcc 16.2.0 (ROCKNIX toolchain), forced
   cmdline as above. boot_a = Android boot image v2 (ANDROID! magic) with the stock dtb section. Not booted.
 
+### 4.6a Rebuild on the 23 kernel (2026-12-04; OK; NOTHING flashed, nothing pushed)
+- Kernel: new local branch rp4pro-rocknix23 (worktree /Volumes/rp4build/wt-rocknix23) = rp4pro-boot23 585117b26
+  (MCUPM fast-switch fix, mode=1, schedutil default, MT6360 led-controller removed) + da010b95d (clean pick of
+  06fa1bf09, fan one zone). Copy: kernel/rocknix23/0001 (same diff as kernel/rocknix21/0001). Scratch
+  /Volumes/rp4build/rocknix23-work. Tarball linux-mt6893-rocknix23.tar.gz (`git archive --prefix=linux/ HEAD | gzip -n`)
+  sha256 9e0181b62c62bf6049f0381987065ab019fb23df82399d0a136f81934dd5f494; MT6893_KERNEL_VERSION
+  rp4pro-rocknix23-da010b95d044.
+- Config: obj-23/.config + rocknix/mt6893/tools/rocknix23.fragment (= rocknix21's, comments only), mkconf23.sh
+  (run in the OrbStack debian VM: macOS cp lacks -T). Every fragment line verified; the result is byte-identical
+  to the committed linux.aarch64.conf (image 23's config differs from 21's only in what the fragment overrides), so
+  the ROCKNIX tree (branch mt6893) is unchanged. Cmdline keeps mediatek_cpufreq_mcupm.mode=1 and the UFS module
+  blacklist, no cpufreq.default_governor (schedutil is the Kconfig default). The built .config differs from the
+  committed one only in toolchain values and build-filled INITRAMFS_SOURCE / EXTRA_FIRMWARE (regulatory.db).
+- VM: /build/run-build.sh now takes MT6893_KERNEL_TARBALL / MT6893_KERNEL_VERSION from the env (defaults = the 23
+  tarball/version; old script kept as run-build.sh.rocknix21). The swapfile is not in fstab: `sudo swapon /swapfile`
+  after each VM start. Run: `AUTOREMOVE=no THREADCOUNT=2 CML=3 /build/run-build.sh` in tmux.
+- Two gotchas (both cost one try):
+  1. build_distro cleans box86, pcsx_rearmed-lr, lib32, arm (CLEAN_EMU_32BIT) and the OS-base packages on every run;
+     box86's aarch64 install copies box86.box86rc from the arm pass's build dir, which AUTOREMOVE=yes deletes ->
+     `cp: cannot stat .../build.ROCKNIX-MT6893.arm/build/box86-*/system/box86.box86rc`. Use AUTOREMOVE=no for reruns.
+  2. Changing MT6893_KERNEL_VERSION / TARBALL does NOT invalidate the linux stamp (env values are not hashed): linux was
+     skipped and the image step failed at `ls .../kernel-overlays/base/lib/modules/*`. Fix: clean it first,
+     `CMD="env PROJECT=ROCKNIX DEVICE=MT6893 ARCH=aarch64 scripts/clean linux" /build/run-build.sh`.
+- Rebuilt in the final run: arm pass box86 + pcsx_rearmed-lr (forced clean), aarch64 linux, modules, system-utils,
+  autostart, quirks, kernel-firmware, rocknix, box86, pcsx_rearmed-lr, lib32, emulators, then the image. About 45 min
+  wall at THREADCOUNT=2 CML=3. No OOM. VM disk after: 75 of 82 GB used (6.4 GB free, AUTOREMOVE=no keeps the linux
+  build dir); lolbook host 19 GiB free.
+- Outputs: /Volumes/rp4build/rocknix-mt6893-out-23/ (SHA256SUMS, logs *.log.gz), also VM target/:
+  ROCKNIX-MT6893.aarch64-20261204.img.gz sha256 3a953b518187929c284e8f0add1dd0eee5533500c1ea552e6ad4850f424db913;
+  ROCKNIX-MT6893.aarch64-20261204-boot_a.img (20146176 B) ada5beafdc23a424971d5ff827b62e09be5f75013c6664077968c73f55c5f06f;
+  KERNEL (50567680 B) 9733ed2ffa9122b37c9f71ed71a962322a317b862e053b3e7c14b42e32b62146;
+  SYSTEM (1332514816 B) 1fb8f3ead8a5571df0c3288cc1a5cbd0e156af231a6af9ea77b3d71defde22de;
+  ROCKNIX .tar (not copied) 7199337cf2dc3c90d82fe26b5a65d45a5ae71be23f72073db3f91ac0d481883c.
+- boot_a: kernel 19930098 + ramdisk 48 = 19930146 B (19.01 MiB) <= 25 MiB (M18 limit ~26 MiB); dtb 210272, id
+  6de7fe2b..., header v2. Kernel: "Linux version 7.3.4-rp4pro" (kernel.release 7.3.4-rp4pro, no git suffix: tarball
+  build), aarch64-rocknix-linux-gnu-gcc 16.2.0. Build tree checked: mediatek-cpufreq-mcupm.c = wt-rocknix23's,
+  misc dtsi without the led-controller. Not booted.
+
 ### 4.7 Build tests done
 - Kernel DT: dtc only (4.3). Kernel config: merge + olddefconfig in the VM, every fragment value
   present. The kernel itself, the in-tree vendor Wi-Fi/BT modules and the ROCKNIX image were NOT built.
