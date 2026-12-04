@@ -1,7 +1,7 @@
 # STATUS (current state only) - 2026-12-03 late evening, session 2 second compaction
 
 ## Device now
-- boot_a = **boot-rp4pro-21a.img** (bdabd86b, 21n minus UFS; stick fix, misc20, GPU fix). Running v11. 20g still good.
+- boot_a = **boot-rp4pro-21dt.img** (f63960d6, 21d kernel + tiny ramdisk; boots). Previously 21a: **boot-rp4pro-21a.img** (bdabd86b, 21n minus UFS; stick fix, misc20, GPU fix). Running v11. 20g still good.
   See LOG 2026-12-03 night: 21c loops (rails not the cause), cold boot clears display underflow but not the loop state.
 - **boot_b = STOCK Android boot** (restored from dumps/fw167-adb/boot_b.img). Active slot a.
 - expdb header was zeroed (backup /Volumes/rp4build/expdb-backup-20261203.bin, full 128 MB).
@@ -9,7 +9,8 @@
   rp4-charge 1500 mA, rp4-jack, volkeys mute + top HS 11, rp4-keys.py). Mac http.server on 8000 may be stopped: check
   `lsof -iTCP:8000 -sTCP:LISTEN`, serve with `--bind 10.55.0.2` only.
 
-## IMAGE 21 BOOT LOOP (open, top priority)
+## IMAGE 21 BOOT LOOP: SOLVED (FINDINGS M18). LK panics when kernel_size + ramdisk_size > 26 MiB; pack the tiny
+## ramdisk (pack16.sh <tag> obj-<V> initramfs-tiny.cpio). Recovery recipe below still applies to any LK loop.
 - 21 and 21n (CPU DVFS off) boot-loop ~2-5 s after LK hands off, before the USB console. Afterwards EVERY image loops
   (20g, 17, 20g on boot_b), through warm resets and long press. Booting the stock Android kernel even briefly (until
   adb appears) clears it; 20g then boots. So 21n leaves persistent HW state (likely a PMIC/MT6360 regulator or register

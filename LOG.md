@@ -368,3 +368,7 @@ Newest last. Record anything that changes device state.
   layout, not any UFS/misc20 change.** Loopers all >= 27418624? (21b untested) / 27480064; bootable <= 27334656.
   Agent finding the exact limit, the overrun region and why the state persists (only stock Android clears it).
   Device back on 21a + v11 (display OK).
+- **21dt (21d's looping kernel, byte-identical, repacked with a 512-byte tiny ramdisk; 22116352 bytes) BOOTS.**
+  Confirms the LK limit is on kernel_size + ramdisk_size (<= 26 MiB) and the tiny-ramdisk fix works. Mechanism in
+  FINDINGS M18 (LK hdr_loaded ASSERT). Next: option B (minimal embedded cpio, modules+firmware fetched by netroot)
+  for the next combined image (21 features + USB host + deep sleep). Running 21dt + v11.
