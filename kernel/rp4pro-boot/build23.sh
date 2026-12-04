@@ -7,6 +7,9 @@
 #   23u = rp4pro-boot23u (wt-boot23u) = 23 + the 22u USB-C host picks (mtu3 PHY host mode, tcpci_mt6360
 #         vbus supply, MT6360 TCPC + charger/OTG boost DT, tcpci_mt6360 + mt6360_charger =m without
 #         modalias) + rp4pro_23u.config (firstboot23u).
+#   23z = rp4pro-boot23z (wt-boot23z) = 23 + the four rp4pro-sleep21 deep-sleep commits (cpuidle-psci
+#         linux,s2idle-state hook, s2idle-state on the six idle states, mtk_wdt.sleep_guard, SYST broadcast
+#         timer) + rp4pro_23z.config (firstboot23z).  Checked with check23x.sh 23z (obj-23z = APFS clone of obj-23).
 # Option B: the EMBEDDED initramfs is minimal (init.v6, busybox, usbnet, netroot.v6, netroot-switch,
 # rp4-* tools, ufs-ro.sh; no modules, no firmware), the boot image packs the 512-byte tiny ramdisk
 # (pack16.sh <V> obj-<V> initramfs-tiny.cpio), and modules + firmware + the UFS ro stack go into
@@ -22,7 +25,8 @@ MODE=1
 case "$V" in
 23)  USB=0; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_23.config rp4pro_ufs_mod.config" ;;
 23u) USB=1; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23u.config rp4pro_ufs_mod.config" ;;
-*) echo "variant must be 23 or 23u"; exit 1 ;;
+23z) USB=0; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_23z.config rp4pro_ufs_mod.config" ;;
+*) echo "variant must be 23, 23u or 23z"; exit 1 ;;
 esac
 R=/Volumes/rp4build/out-rp4pro
 K=/Volumes/rp4build/wt-boot$V

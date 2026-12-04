@@ -446,3 +446,13 @@ Newest last. Record anything that changes device state.
   SYSTEM, logs); sha256 in research/rocknix.md 4.6. PROVISIONAL kernel: images 21/21n boot-loop, do not flash.
 - 2026-12-04 ROCKNIX first full build OK on lolbook (bd8e723, provisional kernel, not for flashing). Main Mac rp4build/external2 container at ~200 MiB free.
 - 2026-12-04 disk cleanup (owner OK): old S922X rocknix dir, 18 old obj-* trees, old out-* compile output deleted; 91 GB free. ROCKNIX outputs moved to /Volumes/rp4build/rocknix-mt6893-out (sha256 verified).
+- 2026-12-04 integrator agent (no device commands, nothing flashed or pushed; kernel tree local only): images 23s and
+  23z built and checked (both PASS, both <= 25 MiB kernel+ramdisk). 23s = 23 + init v7 SD boot (no kernel commit,
+  marker via .config as 22s, obj-23s clone of obj-23, release = 23's g585117b2665c, uses 23's tarball):
+  boot-rp4pro-23s.img 1bd5e2ff14da557ee320919385b94ad7e2d73f48abb75760220964791adedec7 (sum 18180736 B).
+  23z = 23 + the four rp4pro-sleep21 commits (clean cherry-picks) + marker commit, new local branch rp4pro-boot23z
+  b3e160fac (worktree /Volumes/rp4build/wt-boot23z, obj-23z clone of obj-23): boot-rp4pro-23z.img
+  d53189b6ae57dd78a78c3ce59ff48fe550cbe69c6f66ea831d8ced85d476bca4 (sum 17874681 B), own tarball
+  mods/rp4pro-mods-7.3.4-rp4pro-gb3e160facab8.tar.gz (vendor firmware, not in git). New scripts build23s.sh,
+  run23s.sh, check23x.sh (23s|23z); build23.sh gains the 23z variant; series patches-run23/23z. Details and test
+  steps: research/handoff-integrator.md "Images 23s / 23z". Disk 80 GB free after (wt-boot23z 1.8 GB + obj-23z).

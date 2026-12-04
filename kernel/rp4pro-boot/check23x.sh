@@ -1,0 +1,186 @@
+#!/bin/bash
+# check23x.sh <23s|23z>: check23.sh for the two image-23 variants (run in the VM after the build + pack16.sh <V> obj-<V> initramfs-tiny.cpio):
+#   23s = image 23 + init v7 SD boot (build23s.sh; tree wt-boot23, release = image 23's, 23's tarball; adds check22s.sh's
+#         SD checks: init.v7, rp4-sdboot, static aarch64 rp4-sdmap, SD boot path built in)
+#   23z = image 23 + the rp4pro-sleep21 deep-sleep commits (build23.sh 23z; tree wt-boot23z, own release + tarball; adds the
+#         sleep checks: s2idle-state/default-off on the six idle states, SYST broadcast timer node, mtk_wdt.sleep_guard,
+#         cpuidle-psci enter_s2idle hook, mem_sleep_default=s2idle, PM_DEBUG)
+# Everything below is check23.sh's list:
+#   CPU DVFS mode=1, no governor/trace on the cmdline, schedutil default, the 21v driver strings, NO MT6360 led-controller.
+#   header vs stock (only kernel_size/ramdisk_size/id differ, dtb section IDENTICAL, kernel gzip FLG 0),
+#   packed ramdisk = initramfs-tiny.cpio, packed kernel = obj Image, kernel_size + ramdisk_size <= 25 MiB,
+#   embedded cpio = initramfs-<V>.cpio, minimal (no modules/firmware), scripts byte-identical to the sources,
+#   Image cmdline marker firstboot<V>, tarball sha256 + layout + vermagic + depmod -e clean (+ UFS),
+#   Wi-Fi/BT firmware sums, panfrost/clock/gamepad params, embedded DT nodes.
+set -e
+V=$1; R=/Volumes/rp4build/out-rp4pro; P=/Volumes/external2/rp4pro
+case "$V" in
+23s) USB=0; SD=1; SLEEP=0; INIT=v7; K=/Volumes/rp4build/wt-boot23; TV=23 ;;
+23z) USB=0; SD=0; SLEEP=1; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=23z ;;
+*) echo "variant must be 23s or 23z"; exit 1 ;;
+esac
+cd $R
+O=$R/obj-$V
+REL=$(cat rel-$V.txt)
+test "$REL" = "$(cat $O/include/config/kernel.release)" || { echo "rel-$V.txt != obj release"; exit 1; }
+case "$REL" in *-dirty|*+) echo "FAIL: release $REL is dirty"; exit 1 ;; esac
+if [ $SD = 1 ]; then
+	test "$REL" = "$(cat rel-23.txt)" || { echo "FAIL: 23s release $REL != image 23's"; exit 1; }
+	echo "23s release = image 23's: uses 23's modules tarball"
+else
+	test "$REL" != "$(cat rel-23.txt)" || { echo "FAIL: 23z release equals image 23's"; exit 1; }
+fi
+TB=$R/mods/rp4pro-mods-$REL.tar.gz
+echo "== $V rel $REL"
+python3 -I $P/kernel/rp4pro-boot/compare_hdr.py $P/dumps/fw167/boot_a.bin boot-rp4pro-$V.img $P/kernel/rp4pro-boot | grep -v ' same '
+python3 -I - "$R/boot-rp4pro-$V.img" "$R/initramfs-tiny.cpio" "$P/kernel/rp4pro-boot" <<'PY'
+import sys, gzip, hashlib
+sys.path.insert(0, sys.argv[3])
+from bootimg_v2 import parse
+h, d = parse(sys.argv[1]); o, n = h['_sections']['ramdisk']
+rd = gzip.decompress(d[o:o+n]); c = open(sys.argv[2], 'rb').read()
+print('packed ramdisk', 'MATCHES' if rd == c else 'DIFFERS FROM', 'initramfs-tiny.cpio (%d B cpio, %d B gz)' % (len(c), n))
+ko, kn = h['_sections']['kernel']
+print('kernel gz FLG 0x%02x' % d[ko + 3], 'sha256', hashlib.sha256(d[ko:ko+kn]).hexdigest()[:16])
+s = kn + n
+print('kernel_size 0x%x + ramdisk_size 0x%x = 0x%x = %d B = %.3f MiB; LK limit 26 MiB (0x1a00000) margin %d B; rule 25 MiB (0x1900000) margin %d B'
+      % (kn, n, s, s, s / 1048576.0, 0x1a00000 - s, 0x1900000 - s))
+if rd != c or d[ko + 3] != 0 or s > 0x1900000:
+    sys.exit('FAIL: ramdisk/FLG/size')
+PY
+gzip -dc Image-$V.gz | cmp - $O/arch/arm64/boot/Image && echo "packed kernel = obj-$V Image"
+gzip -dc $O/usr/initramfs_inc_data | cmp - initramfs-$V.cpio && echo "embedded cpio = initramfs-$V.cpio ($(stat -c %s initramfs-$V.cpio) B raw, $(gzip -9 -n -c initramfs-$V.cpio | wc -c) B gz)"
+X=$(mktemp -d); trap 'rm -rf $X' EXIT
+(cd $X && mkdir cpio && cd cpio && cpio -id --quiet --nonmatching 'dev/*' < $R/initramfs-$V.cpio)
+find $X/cpio -name '*.ko' | grep . && { echo "FAIL: .ko in the embedded cpio"; exit 1; }
+test -e $X/cpio/lib/modules -o -e $X/cpio/lib/firmware -o -e $X/cpio/lib/ufs-ro && { echo "FAIL: modules/firmware dir in the embedded cpio"; exit 1; }
+echo "embedded cpio minimal: $(find $X/cpio -type f | wc -l) files, no modules/firmware: $(cd $X/cpio && find . -type f | sort | tr '\n' ' ')"
+I=$P/kernel/rp4pro-boot/initramfs
+cmp $X/cpio/init $R/initramfs-src/init.$INIT.$V || { echo "FAIL: /init"; exit 1; }
+test "$(diff $I/init.$INIT $X/cpio/init | grep -c '^>')" = 2 || { echo "FAIL: /init differs from init.$INIT by more than VARIANT"; exit 1; }
+for p in "bin/usbnet $I/usbnet.v17" "bin/netroot $I/netroot.v6" "bin/netroot-switch $I/netroot-switch" "bin/rp4-fetch-mods $I/rp4-fetch-mods" \
+	"bin/rp4-ufs-ro $I/rp4-ufs-ro.v6" "bin/rp4-pstore-check $I/rp4-pstore-check" "bin/ufs-ro.sh $P/kernel/ufs/ufs-ro.sh"; do
+	set -- $p; cmp $X/cpio/$1 $2 || { echo "FAIL: /$1 differs from $2"; exit 1; }
+done
+echo "/init = init.$INIT + VARIANT=$V; usbnet, netroot.v6, netroot-switch, rp4-fetch-mods, rp4-ufs-ro.v6, rp4-pstore-check, ufs-ro.sh byte-identical to the repo"
+strings $O/arch/arm64/boot/Image | grep -q "rp4pro=firstboot$V mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0" \
+	&& echo "Image cmdline: rp4pro=firstboot$V mode=1 + UFS blacklist" || { echo "FAIL: Image cmdline"; exit 1; }
+CL=$(strings $O/arch/arm64/boot/Image | grep "rp4pro=firstboot$V " | head -1)
+echo "$CL" | grep -E -q 'cpufreq.default_governor|mediatek_cpufreq_mcupm.trace' && { echo "FAIL: cmdline sets a governor or trace"; exit 1; }
+test "$(echo "$CL" | grep -o 'mediatek_cpufreq_mcupm.mode=[0-9]' | wc -l)" = 1 || { echo "FAIL: cpufreq mode count"; exit 1; }
+grep -q '^CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y' $O/.config && grep -q '^CONFIG_ARM_MEDIATEK_CPUFREQ_MCUPM=y' $O/.config \
+	&& echo "cmdline: no governor/trace override; .config: schedutil default, MCUPM cpufreq built in" || { echo "FAIL: governor/driver config"; exit 1; }
+for s in 'trace budget used up' 'NOT FOLLOWED' 'ABOVE THE VENDOR MAXIMUM' 'target policy%u: %u -> %u kHz, idx %u'; do
+	strings $O/arch/arm64/boot/Image | grep -q "$s" || { echo "FAIL: Image lacks the 21v diagnostics string '$s'"; exit 1; }
+done
+cmp $K/drivers/cpufreq/mediatek-cpufreq-mcupm.c /Volumes/rp4build/wt-boot21v/drivers/cpufreq/mediatek-cpufreq-mcupm.c \
+	&& echo "MCUPM driver source = 21v's (fast-switch fix + diagnostics; Image carries the diagnostics strings)" || { echo "FAIL: driver differs from 21v"; exit 1; }
+strings $O/arch/arm64/boot/Image | grep -o 'rdinit=/init[^"]*firstboot[^ ]*' | head -1
+if [ $SD = 1 ]; then
+	cmp $X/cpio/bin/rp4-sdboot $I/rp4-sdboot || { echo "FAIL: /bin/rp4-sdboot differs from the repo"; exit 1; }
+	cmp $X/cpio/bin/rp4-sdmap initramfs-src/rp4-sdmap.$V && test "$(od -An -tx1 -j18 -N2 $X/cpio/bin/rp4-sdmap | tr -d ' ')" = b700 \
+		&& ! readelf -l $X/cpio/bin/rp4-sdmap | grep -q INTERP && echo "rp4-sdboot = repo; rp4-sdmap: aarch64, static, = initramfs-src/rp4-sdmap.$V ($(stat -c %s $X/cpio/bin/rp4-sdmap) B)" \
+		|| { echo "FAIL: rp4-sdmap"; exit 1; }
+	test -d $X/cpio/sdroot || { echo "FAIL: no /sdroot in the cpio"; exit 1; }
+	for o in EXFAT_FS BLK_DEV_LOOP SQUASHFS SQUASHFS_XZ OVERLAY_FS EXT4_FS JBD2 MMC_MTK MMC_BLOCK KEYBOARD_MTK_KPD BLK_DEV_WRITE_MOUNTED; do
+		grep -q "^CONFIG_$o=y" $O/.config || { echo "FAIL: CONFIG_$o not =y"; exit 1; }
+	done
+	echo "SD boot path built in: EXFAT_FS BLK_DEV_LOOP SQUASHFS(+XZ) OVERLAY_FS EXT4_FS JBD2 MMC_MTK MMC_BLOCK KEYBOARD_MTK_KPD BLK_DEV_WRITE_MOUNTED"
+	D=$(diff $R/obj-23/.config $O/.config | grep '^[<>]' | sed 's/=.*//' | sort -u)
+	test "$D" = "$(printf '< CONFIG_CMDLINE\n< CONFIG_INITRAMFS_SOURCE\n> CONFIG_CMDLINE\n> CONFIG_INITRAMFS_SOURCE\n' | sort -u)" \
+		&& echo ".config = obj-23's except CONFIG_CMDLINE (marker) + CONFIG_INITRAMFS_SOURCE" || { echo "FAIL: .config diff vs obj-23: $D"; exit 1; }
+	test "$(strings $O/arch/arm64/boot/Image | grep 'rp4pro=firstboot23s ' | head -1 | sed 's/firstboot23s /firstboot23 /')" = "$(strings $R/obj-23/arch/arm64/boot/Image | grep 'rp4pro=firstboot23 ' | head -1)" \
+		&& echo "Image cmdline = image 23's with only the marker changed" || { echo "FAIL: cmdline differs from 23 beyond the marker"; exit 1; }
+fi
+strings $O/arch/arm64/boot/Image | grep -q 'not settled' && echo "Image has the cpufreq20 'not settled' check" || { echo "FAIL: cpufreq20 string"; exit 1; }
+# --- tarball
+(cd $R/mods && sha256sum -c rp4pro-mods-$REL.tar.gz.sha256)
+mkdir $X/t && tar xzf $TB -C $X/t
+bad=$(tar tzf $TB | grep -v -E "^(lib/|lib/modules/|lib/modules/$REL/.*|lib/firmware/.*|lib/ufs-ro/.*)$" || true)
+test -z "$bad" || { echo "FAIL: unexpected tar entries: $bad"; exit 1; }
+echo "tarball: owners $(tar tvzf $TB | awk '{print $2}' | sort -u | tr '\n' ' '), entries only lib/modules/$REL, lib/firmware, lib/ufs-ro"
+NK=$(find $X/t/lib/modules -name '*.ko' | wc -l)
+for m in $(find $X/t/lib -name '*.ko'); do
+	test "$(/sbin/modinfo -F vermagic $m | cut -d' ' -f1)" = "$REL" || { echo "FAIL: vermagic $m"; exit 1; }
+done
+echo "tarball: $NK modules in lib/modules + $(ls $X/t/lib/ufs-ro/*.ko | wc -l) in lib/ufs-ro, all vermagic $REL; ufs order $(tr '\n' ' ' < $X/t/lib/ufs-ro/order)"
+cp -a $X/t $X/d
+/sbin/depmod -e -b $X/d -F $O/System.map $REL > $X/depmod.log 2>&1; test ! -s $X/depmod.log || { cat $X/depmod.log; echo "FAIL: depmod -e"; exit 1; }
+cmp $X/d/lib/modules/$REL/modules.dep $X/t/lib/modules/$REL/modules.dep && echo "depmod -e clean; shipped modules.dep = regenerated"
+mkdir -p $X/d/lib/modules/$REL/extra && cp $X/t/lib/ufs-ro/*.ko $X/d/lib/modules/$REL/extra/
+/sbin/depmod -e -b $X/d -F $O/System.map $REL > $X/depmod.log 2>&1; test ! -s $X/depmod.log || { cat $X/depmod.log; echo "FAIL: depmod -e (+UFS)"; exit 1; }
+echo "depmod -e clean with the UFS stack too"
+grep -c . $X/t/lib/modules/$REL/modules.alias | sed 's/^/modules.alias lines: /'
+grep -i ufs $X/t/lib/modules/$REL/modules.alias && { echo "FAIL: ufs alias in lib/modules"; exit 1; }
+(cd $X/t && sha256sum -c --quiet /Volumes/rp4build/wifi-fw/SHA256SUMS) && echo "Wi-Fi/BT firmware in the tarball matches wifi-fw SHA256SUMS (11 files)"
+cmp $X/t/lib/firmware/aw87390_acf.bin $R/fw-$TV/lib/firmware/aw87390_acf.bin || { echo "FAIL: aw87390_acf.bin != fw-$TV"; exit 1; }; echo "aw87390_acf.bin sha256 $(sha256sum $X/t/lib/firmware/aw87390_acf.bin | cut -c1-16)"
+for w in connadp conninfra connfem wmt_chrdev_wifi wlan_drv_gen4m_6893 btif_drv bt_drv_6893; do
+	f=$(find $X/t -name "$w.ko"); test -n "$f" && test -z "$(/sbin/modinfo -F alias $f)" || { echo "FAIL: $w missing or aliased"; exit 1; }
+done
+echo "7 Wi-Fi/BT modules, no aliases"
+W=$(find $X/t -name wlan_drv_gen4m_6893.ko); strings $W | grep -q RP4-REG && echo "wlan wifi19 RP4-REG strings present"
+for w in rp4pro_battery regulator-haptic leds-mt6360 ledtrig-pattern ledtrig-transient hynitron_cstxxx snd-soc-aw87390 mt6893-rp4pro; do
+	test -n "$(find $X/t -name "$w.ko")" || { echo "FAIL: missing $w.ko"; exit 1; }
+done
+echo "misc20 + touch + sound modules present"
+if [ $USB = 1 ]; then
+	for w in tcpci_mt6360 mt6360_charger; do
+		f=$(find $X/t -name "$w.ko"); test -n "$f" && test -z "$(/sbin/modinfo -F alias $f)" || { echo "FAIL: $w missing or aliased"; exit 1; }
+	done
+	echo "usb-c modules tcpci_mt6360 + mt6360_charger present, no aliases"
+else
+	find $X/t -name 'tcpci_mt6360.ko' -o -name 'mt6360_charger.ko' | grep . && { echo "FAIL: usb-c module in 23"; exit 1; }
+fi
+PF=$(find $X/t -name panfrost.ko)
+for p in fault_audit fault_stop_first l2_pwr_max_mhz l2_pwr_count mmu_kbase_flush memattr_impl dvfs_log ptw_uncached l2_slow_pwr clk_switch clk_trace vgpu_boost_uv vgpu_boost_min_mhz; do
+	/sbin/modinfo -F parm $PF | grep -q "^$p:" || { echo "FAIL: panfrost lacks parm $p"; exit 1; }
+done
+echo "panfrost params 0012-0016 + clk_switch/clk_trace/vgpu_boost_uv/vgpu_boost_min_mhz present"
+BI=$O/modules.builtin.modinfo
+PL="clk_mt6893_topckgen.parm=mfg_park_parent clk_mt6893_apmixedsys.parm=mfgpll_vendor_postdiv retroid_pocket_gamepad.parm=invert_x retroid_pocket_gamepad.parm=invert_rx retroid_pocket_gamepad.parm=invert_y"
+[ $USB = 1 ] && PL="$PL mtu3.parm=phy_host_mode"
+for p in $PL; do tr '\0' '\n' < $BI | grep -q "^$p:" || { echo "FAIL: builtin modinfo lacks $p"; exit 1; }; done
+echo "built-in params present: $PL"
+# --- embedded DT (the tree the kernel uses)
+DTS=$X/board.dts
+$O/scripts/dtc/dtc -q -I dtb -O dts $O/arch/arm64/kernel/rp4pro-drm-gpu-audio-board.dtb > $DTS
+for r in 7_vbuck1 vsram_others; do
+	m=$(awk -v r="regulator-name = \"$r\";" 'index($0, r) {f=1; next} f && /regulator-max-microvolt/ {print; exit} f && /}/ {exit}' $DTS)
+	case "$m" in *'<0xc3500>'*|*'"", "\f5"'*) ;; *) echo "FAIL: $r max not 800 mV: $m"; exit 1 ;; esac
+done
+for p in 'rp4pro-ramoops@200000000' 'retroid,rp4pro-adc-battery' 'regulator-haptic' 'mediatek,eint-detect-mode = <0x04>' 'ufs-disable-ah8' 'ldo_vemc_1 {' 'mediatek,mt6893-cpufreq-mcupm'; do
+	grep -q "$p" $DTS || { echo "FAIL: embedded dtb lacks $p"; exit 1; }
+done
+grep -q 'mediatek,mt6360-led' $DTS && { echo "FAIL: embedded dtb still has the MT6360 led-controller"; exit 1; }
+grep -q 'indicator' $DTS && { echo "FAIL: embedded dtb has an indicator LED"; exit 1; }
+echo "embedded dtb: no MT6360 led-controller, no indicator LEDs (the handheld has none)"
+US=$(awk '/ufshci@11270000 \{/{f=1} f&&/status = /{print; exit}' $DTS | tr -d '\t ;')
+test "$US" = 'status="okay"' || { echo "FAIL: ufshci $US"; exit 1; }
+if [ $USB = 1 ]; then
+	grep -q 'mediatek,mt6360-tcpc' $DTS && grep -q 'mediatek,mt6360-chg' $DTS && grep -q 'usb-otg-vbus' $DTS || { echo "FAIL: dtb lacks tcpc/chg/otg"; exit 1; }
+	echo "embedded dtb: MT6360 TCPC + charger + usb-otg-vbus present"
+else
+	grep -q 'mediatek,mt6360-tcpc' $DTS && { echo "FAIL: tcpc in 23"; exit 1; }
+fi
+echo "embedded dtb: 800 mV GPU rail ceilings, ramoops@200000000, misc20 nodes, UFS host okay + ldo_vemc_1 (21n DT)"
+if [ $SLEEP = 1 ]; then
+	test "$(grep -c 'linux,s2idle-state' $DTS)" = 6 || { echo "FAIL: linux,s2idle-state count $(grep -c 'linux,s2idle-state' $DTS) != 6"; exit 1; }
+	test "$(grep -c 'linux,cpuidle-default-off' $DTS)" = 6 || { echo "FAIL: linux,cpuidle-default-off count != 6"; exit 1; }
+	test "$(grep -c '"arm,idle-state"' $DTS)" = 6 || { echo "FAIL: arm,idle-state count != 6"; exit 1; }
+	echo "embedded dtb: 6 idle states arm,idle-state + linux,cpuidle-default-off + linux,s2idle-state"
+	ST=$(awk '/sys_timer@10017000 \{/{f=1} f{print} f&&/\};/{exit}' $DTS)
+	echo "$ST" | grep -q 'mediatek,mt6765-timer' || { echo "FAIL: sys_timer lacks mediatek,mt6765-timer"; echo "$ST"; exit 1; }
+	echo "$ST" | grep -q 'status = "disabled"' && { echo "FAIL: sys_timer disabled"; exit 1; }
+	grep -q 'rp4-clk13m' $DTS && grep -q 'clock-frequency = <0xc65d40>' $DTS || { echo "FAIL: 13 MHz rp4-clk13m fixed clock missing"; exit 1; }
+	echo "embedded dtb: sys_timer@10017000 = SYST broadcast (mt6765-timer compatible, 13 MHz rp4-clk13m)"
+	tr '\0' '\n' < $BI | grep -q '^mtk_wdt.parm=sleep_guard:' || { echo "FAIL: mtk_wdt.sleep_guard param missing"; exit 1; }
+	grep -q 'sleep_guard' $K/drivers/watchdog/mtk_wdt.c && grep -q 'linux,s2idle-state' $K/drivers/cpuidle/cpuidle-psci.c || { echo "FAIL: sleep sources missing"; exit 1; }
+	strings $O/vmlinux | grep -q 'linux,s2idle-state' || { echo "FAIL: vmlinux lacks the s2idle-state property name"; exit 1; }
+	grep -q '^CONFIG_MTK_TIMER=y' $O/.config && grep -q '^CONFIG_ARM_PSCI_CPUIDLE=y' $O/.config && grep -q '^CONFIG_PM_DEBUG=y' $O/.config && grep -q '^CONFIG_SUSPEND=y' $O/.config \
+		|| { echo "FAIL: sleep config (MTK_TIMER, ARM_PSCI_CPUIDLE, PM_DEBUG, SUSPEND)"; exit 1; }
+	strings $O/arch/arm64/boot/Image | grep "rp4pro=firstboot$V " | grep -q 'mem_sleep_default=s2idle ' || { echo "FAIL: cmdline lacks mem_sleep_default=s2idle"; exit 1; }
+	echo "sleep: mtk_wdt.sleep_guard param, cpuidle-psci s2idle-state hook, MTK_TIMER/ARM_PSCI_CPUIDLE/PM_DEBUG/SUSPEND =y, mem_sleep_default=s2idle"
+fi
+sha256sum boot-rp4pro-$V.img
+ls -l boot-rp4pro-$V.img
+echo "== $V checks PASS"

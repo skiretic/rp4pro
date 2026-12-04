@@ -863,3 +863,59 @@ Without `rp4-ufs-ro` it behaves as image 18 (only built-in difference: VEMC/VUFS
 Test: research/ufs-bringup.md s7.3 (busybox stage, read-only, no netroot before step 5). Fallback 18.
 For image 19+: to carry UFS, cherry-pick the five commits and add the build18u.sh initramfs block (ufs-ro dir +
 scripts); keep the ufs fragment LAST (it sets CONFIG_CMDLINE, so re-base its cmdline on the new defconfig's).
+
+### Images 23s / 23z (2026-12-04, integrator agent; built + checked, NOT flashed, nothing pushed)
+Both are image 23 (rp4pro-boot23 585117b26: DVFS fix, mode=1, schedutil, no MT6360 LED node) plus one thing each.
+Packed with the 512-byte tiny ramdisk (pack16.sh), both well under the 25 MiB rule (FINDINGS M18).
+
+| Image | sha256 | file B | kernel+ramdisk | release | modules tarball (out-rp4pro/mods/) |
+|---|---|---|---|---|---|
+| boot-rp4pro-23s.img | 1bd5e2ff14da557ee320919385b94ad7e2d73f48abb75760220964791adedec7 | 18397184 | 18180736 B = 17.339 MiB (margin 8033664 B) | 7.3.4-rp4pro-g585117b2665c (= 23) | 23's: rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz |
+| boot-rp4pro-23z.img | d53189b6ae57dd78a78c3ce59ff48fe550cbe69c6f66ea831d8ced85d476bca4 | 18089984 | 17874681 B = 17.047 MiB (margin 8339719 B) | 7.3.4-rp4pro-gb3e160facab8 | own: rp4pro-mods-7.3.4-rp4pro-gb3e160facab8.tar.gz (sha256 ba2a148c0551a14a...) |
+
+**23s = 23 + SD boot (init v7, as 22s = 22 + init v7).** No kernel commit: same tree (wt-boot23 @ 585117b2665c), obj-23s
+= APFS clone of obj-23, .config = obj-23's except CONFIG_CMDLINE (marker rp4pro=firstboot23s, sed as 22s did) and
+CONFIG_INITRAMFS_SOURCE, so the release and the tarball are image 23's. Embedded cpio = 23's + init.v7 (VARIANT=23s),
+/bin/rp4-sdboot, static aarch64 /bin/rp4-sdmap, /sdroot. Scripts: kernel/rp4pro-boot/build23s.sh, run23s.sh (Mac:
+clone + build + pack + check), check23x.sh 23s. Check PASS (check23s.log): all check23.sh checks (header, dtb
+section identical, FLG 0, tiny ramdisk, size rule, cmdline mode=1 and no governor/trace, 21v driver, tarball
+sha256/vermagic/depmod -e, firmware sums, DT: no LED node) + check22s.sh's SD checks (init.v7 + VARIANT only,
+rp4-sdboot = repo, rp4-sdmap static aarch64, SD boot path =y) + .config/cmdline = 23's except the marker.
+Test: research/sd-install.md s12 "first device test", with these substitutions: stage the card with
+`--mods /Volumes/rp4build/out-rp4pro/mods/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz` (23's tarball) and flash
+boot-rp4pro-23s.img in step 2; the banner says variant 23s / firstboot23s. Fallback 23 (v7 off = flash 23 or 22).
+Then 23's own checks (research/cpufreq-fan.md s8) apply on the SD-booted Debian as well.
+
+**23z = 23 + the rp4pro-sleep21 deep-sleep groundwork.** Branch rp4pro-boot23z (worktree /Volumes/rp4build/wt-boot23z,
+local only) = rp4pro-boot23 + four clean cherry-picks (no conflicts, none obsolete: 23 descends from boot19 = the
+sleep21 base, none of the four was in 23) + config commit:
+494766cab (= b22e24710) cpuidle-psci ->enter_s2idle for states with linux,s2idle-state; a4ca94c26 (= f99623451) the
+six idle states get linux,s2idle-state; 912f9ab5a (= 6cea479fd) mtk_wdt.sleep_guard (default 0); 0faa334b0
+(= 759a74acb) systimer@10017000 = SYST broadcast clockevent, 13 MHz fixed clock; b3e160fac rp4pro_23z.config
+(= rp4pro_23.config with marker firstboot23z). Series kernel/rp4pro-boot/patches-run23/23z/0001-0005. No other config
+change needed (MTK_TIMER, ARM_PSCI_CPUIDLE, PM_DEBUG, PM_SLEEP_DEBUG, SUSPEND already =y in 23). Build:
+build23.sh 23z (obj-23z = APFS clone of obj-23; new worktree, so effectively a full build), pack16.sh 23z obj-23z
+initramfs-tiny.cpio, check23x.sh 23z. Build warnings: 2102, same count as 23; dtc warnings pre-existing.
+Check PASS (check23z.log): all check23.sh checks + embedded dtb has 6x "arm,idle-state" + linux,cpuidle-default-off
++ linux,s2idle-state, sys_timer@10017000 with mediatek,mt6765-timer and the 13 MHz rp4-clk13m, builtin param
+mtk_wdt.sleep_guard, vmlinux has the s2idle-state hook, mem_sleep_default=s2idle on the cmdline. Initramfs = 23's
+(init v6, VARIANT=23z). Boot behaviour should equal 23 (states default-off, guard 0); the one boot-time change is
+the SYST timer registering as the broadcast device (only programmed while a CPU is in a local-timer-stop state).
+If timers misbehave, drop 0faa334b0 (suspend.md 8.5).
+Test (research/suspend.md s8.3, one step per boot session, owner present, USB cable unplugged for the sleep itself):
+1. Boot 23z, busybox stage. Load modules as usual (needs the 23z tarball on the card / rootfs server, NOT 23's).
+2. Step 0 (read-only): `cat /sys/power/mem_sleep /sys/power/state; ls /sys/devices/system/cpu/cpu0/cpuidle/`
+   (expect state0-4, state1-4 disabled), `cat /sys/devices/system/clockevents/broadcast/current_device`
+   (expect mtk-clkevt), MCUPM mbox3 and SPM baseline devmem reads as in s8.3 step 0. Also 23's cpufreq status.
+3. Wait for uptime > 60 s. Step 2 (first deep experiment): `echo N > /sys/module/printk/parameters/console_suspend;
+   echo 1 > /sys/module/mtk_wdt/parameters/sleep_guard; echo 1 > /sys/power/pm_print_times`; SPM baseline;
+   `for c in /sys/devices/system/cpu/cpu[0-7]/cpuidle; do echo 0 > $c/state4/disable; done`. The busybox has NO
+   rtcwake applet (devmem yes): use `echo 0 > /sys/class/rtc/rtc0/wakealarm; echo +20 >
+   /sys/class/rtc/rtc0/wakealarm; echo freeze > /sys/power/state` (or rtcwake -m freeze -s 20 from Debian). Then
+   `dmesg | tail -60`, SPM regs again, `cat /sys/devices/system/cpu/cpu*/cpuidle/state4/s2idle/usage`.
+   PASS = back after ~20 s, s2idle/usage = 1 on all 8 CPUs, SPM_BK_PCM_TIMER / BK_WAKE_EVENT changed (bit 6 EINT).
+   Then power-key wake (`echo mem > /sys/power/state`, press within 25 s while the guard is on).
+4. Steps 3-7 of s8.3 only after step 2 passes. Hang = guard resets in <= 31 s (warm, pstore kept); if it does
+   not, long-press power, then read pstore + expdb. Never leave sleep_guard on with a sleep > 31 s.
+Device-only unknowns (cannot be settled offline): MCUPM handshake need (S23/S30a), SPM with no modem (S30b), TF-A
+rc defaults (S30c), whether TOPRGU counts in SPM sleep (S30d).
