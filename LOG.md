@@ -305,3 +305,10 @@ Newest last. Record anything that changes device state.
   Tests: dtc of the ROCKNIX board tree, config olddefconfig, rp4pro-bootimg.sh byte-identical to image 19,
   Mesa 26.2.4 + ROCKNIX patches + G77 full build OK. Repo: rocknix/mt6893/ (series + tools), kernel/rocknix/,
   kernel/gpu/mesa/0001-panfrost-add-the-Mali-G77-26.2.4.patch, research/rocknix.md section 4.
+- 2026-12-03 sleep21 agent (no device commands, nothing pushed or flashed): deep-sleep research, suspend.md s8 (S18-S30,
+  ranked plan, risks). Stock "mem" = s2idle + cpuidle state 0x1010100 -> TF-A SPM; vendor kernel does no per-suspend HW
+  work; boot-time MCUPM mbox3 handshake + LPM SIP setup documented. Mainline blocker: hrtimer-only broadcast + no
+  ->enter_s2idle. Branch rp4pro-sleep21 (wt-sleep21, on rp4pro-boot19 e676afe66): b22e24710 cpuidle-psci flat
+  enter_s2idle (DT linux,s2idle-state), f99623451 dts states marked, 6cea479fd mtk_wdt.sleep_guard (default off),
+  759a74acb dts systimer broadcast. Copies kernel/sleep21/0001-0004 + build.sh; check build PASSED (out-sleep21/obj,
+  rel g759a74acbd2b). Vendor sources read via gh API, not stored in git.

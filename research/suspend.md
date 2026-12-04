@@ -185,3 +185,127 @@ pstore. Confirm on the next sleep run: `dmesg | grep -a -E 'CHOPIN-(WAKEUP|ABORT
 "WARNING:". If a real `WARNING:` line appears, save it (it would be a different site). Optional for a
 later image: gate the two dump_stack() calls behind `pm_debug_messages` (keep the one-line names), or
 drop the stacks once suspend is in the rootfs.
+
+## 8. Deep sleep: what stock really does, what mainline misses, ranked plan (2026-12-03, sleep21 agent)
+
+Offline only: no device access, nothing flashed or pushed. New sources: V = TALIH vendor 4.19
+(github TALPAD-BOOM-Developers/TALIH-PD2-Kernel, branch susfs+resukisu, read via gh API, not copied into git):
+drivers/misc/mediatek/lpm/{mtk_lpm_module.c, platform/mtk_lpm_irqremain.c, mtk_lpm_rc.c,
+mtk_lpm_resource_ctrl.c, inc/mtk_lpm_module.h}, lpm/modules/platform/mt6885/{mt6885.c, mtk_lp_plat_apmcu.c,
+mtk_lp_plat_apmcu_mbox.c, idles/mt6885_mcusys.c, suspend/mt6885_suspend.c}, lpm/modules/debug/mt6885/mt6885_logger.c,
+lpm/modules/include/mt6885/{mt6885_spm_reg.h, mt6885_pcm_def.h, mtk_lp_plat_apmcu_mbox.h},
+drivers/cpuidle/cpuidle-mediatek.c, include/mt-plat/mtk_secure_api.h (mt6893 builds the mt6885 lpm platform).
+K = kernel tree rp4pro-boot19 (7.3.4). Plus device-snapshot/{dmesg.txt, live.dts, proc_interrupts.txt},
+dumps/fw167-adb/tee_a.img strings, firstboot1/expdb-after.txt.
+
+### 8.1 Findings
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| S18 | OBS | Stock "mem" IS s2idle. mtk_lpm reads `suspend-method = "s2idle"`, sets NOSYSCORE_CB and forces `mem_sleep_current = PM_SUSPEND_TO_IDLE`; PSCI SYSTEM_SUSPEND is never called on stock. The deep power comes from the cpuidle state named `s2idle` (PSCI CPU_SUSPEND param 0x1010100), entered by every CPU during s2idle | V mtk_lpm_module.c:367-424; live.dts mtk_lpm + idle-states; dmesg.txt:2160 |
+| S19 | OBS | The vendor cpuidle driver enters every state with plain `arm_cpuidle_suspend(idx)` = PSCI CPU_SUSPEND with the DT param, the same SMC mainline cpuidle-psci issues. Vendor code only wraps prepare/resume hooks around it | V cpuidle-mediatek.c:30-57, 73-79 |
+| S20 | OBS | Those hooks do no hardware work at suspend time. s2idle model: the last CPU runs syscore_suspend, then `__mt6885_suspend_prompt` which only ORs flags into a static variable (`mt6885_do_mcusys_prepare_pdn` = bookkeeping) and reads modem sleep counters; CCCI notifies the modem (no modem under mainline). The SPM hand-off is TF-A's alone, triggered by state id 0x100 on the last CPU (S5) | V mt6885_suspend.c:153-322; mt6885.c:18-48 |
+| S21 | DER | So answer to "PSCI SYSTEM_SUSPEND or vendor SMC/SPM path": TF-A implements SYSTEM_SUSPEND (S3: hook present, id 0x101), but the path stock ships and MediaTek tested is s2idle + CPU_SUSPEND 0x1010100 -> TF-A mt_cpu_pm -> SPM `pcm_suspend` firmware. No per-suspend vendor SMC is needed. Mainline already issues the right SMC once state4 is enabled on all CPUs | S18-S20, S3-S5 |
+| S22 | OBS | Firmware-facing setup the vendor kernel does ONCE at boot (mainline does none): (a) SIP `MTK_SIP_MTK_LPM_CONTROL` = 0xC2000507, x1 = 0xDA000000 \| user<<16 \| uid: irq-remain list (cpu_pm uid 2/3/4 + cpu_pm_lp 1-5), stock list = keypad edge (wake src 0x4), MD WDT edge (0x2000000), level IRQs of mali/vpu/mdla/edma/i2c0/btif/bt (wake src 0); constraints rc_bus26m/syspll/dram value 1 -> spm_dbg uid 18 (DOE_RC) SET id 0/1/2; resource-ctrl list -> spm_dbg uid 17 SET id,value. (b) mcusysoff prompt only GETs MCUSYS_STATUS (read). TF-A defaults without the DOE calls: UNK | V mtk_lpm_irqremain.c:184-291, mtk_lpm_rc.c, mtk_lpm_resource_ctrl.c, mtk_lpm_module.h:27-180, mtk_secure_api.h:259; live.dts mtk_lpm; dmesg.txt:2194-2232 |
+| S23 | OBS | MCUPM handshake at boot (kernel thread): wait MCUPM mbox3 TASK_STA == 1 (INIT), then ARMPLL_MODE = 2 (OFF), BUCK_MODE = 2 (OFF), PWR_CTRL_EN = MCUSYS \| BUCK \| ARMPLL (\| CM), AP_READY = 1. Until MCUPM is ready AND uptime > 60 s the vendor blocks CPU-off states with a 2 us QoS. Stock dmesg matches: "MCUSYSOFF Didn't enter low power scenario" every 5 s until 63 s, then "MCUSYSOFF wake up by R12_SYS_TIMER_EVENT_B / R12_EINT_EVENT_B" | V mtk_lp_plat_apmcu_mbox.c:147-187, mtk_lp_plat_apmcu_mbox.h; mtk_lp_plat_apmcu.c:28-43, 220-248, 321-339; dmesg.txt:9356-16653, 22179 |
+| S24 | DER | mbox3 slot addresses (mt6893.dtsi mcupm `mbox3_base` 0x1031fec0, 4-byte slots): AP_READY 0x1031fec0, PWR_CTRL_EN 0x1031fed0, BUCK_MODE 0x1031fed8, ARMPLL_MODE 0x1031fedc, TASK_STA 0x1031fee0. INF: slot n = base + 4n (as our cpufreq driver's mbox0/1 send area at +0). Nothing in mainline writes them | K mt6893.dtsi:5489-5492; V mtk_lp_plat_apmcu_mbox.h:37-89 |
+| S25 | OBS | Firmware loaders: SPM `pcm_suspend` by TF-A from spmfw at boot (S6); SSPM and MCUPM by the bootloader ("[PART] part: sspm_a img: tinysys-sspm", "[BLDR] MCUPM part. load & reset finished"), before the kernel, on every boot incl. ours. The kernel loads none | expdb-after.txt:101051-101113, 104899-104961 |
+| S26 | OBS | Stock binds `systimer@10017000` ("mediatek,mt6893-timer", "mediatek,mt6765-timer", clk13m 13 MHz) and uses it as the tick broadcast (GIC 265 "systimer@10017000", ~70k IRQs in /proc/interrupts). Our dtsi node is only "mediatek,sys_timer" (no driver) with clocks = CLK_TOP 148 (spmi_mst_sel), so mainline has only the hrtimer broadcast (rating 0, FEAT_HRTIMER) | live.dts:4765-4771; proc_interrupts.txt:1; K mt6893.dtsi:2418-2424, timer-mediatek.c:284-341, tick-broadcast-hrtimer.c:81-82, arm64/kernel/time.c:62 |
+| S27 | DER | Consequence (corrects s3 stage 1d): with the hrtimer broadcast, the CPU that owns it gets -EBUSY in tick_broadcast_enter and cpuidle falls back to the deepest non-TIMER_STOP state = WFI. All six MTK states are local-timer-stop. And today's s2idle on flat cpuidle-psci has no ->enter_s2idle (only the OSI variant sets one), so s2idle takes the normal idle path with timekeeping running and needs the broadcast too. So at least one CPU always stays in WFI, its cluster and MCUSYS never power down and TF-A never runs SPM, even with state4 enabled; state4 `usage` would still grow on 7 CPUs (misleading proof) | K tick-broadcast.c:783-801; cpuidle.c:224-239; cpuidle-psci.c:253-269; cpuidle.c find_deepest_state/cpuidle_enter_s2idle; sched/idle.c:213-230 |
+| S28 | OBS | Proof-of-SPM readout exists in plain MMIO (the vendor logger reads it after each wake): SPM base 0x10006000 + 0x634 SPM_BK_WAKE_EVENT (r12 wake reason: bit0 PCM timer, 2 KP, 6 EINT, 16 SYS_TIMER, 22 SYS_CIRQ), +0x640 SPM_BK_PCM_TIMER (sleep length, 32 kHz ticks), +0x638 SPM_BK_VTCXO_DUR (26 MHz-off time), +0x17c VTCXO_EVENT_COUNT_STA (low 16 = 26M-off count), +0x110 PCM_REG13, +0x160 SUBSYS_IDLE_STA, +0x114 SRC_REQ_STA_0, +0x84c PCM_WDT_LATCH_SPARE_0 (debug flag). These only change when SPM ran a sleep | V mt6885_logger.c:172, 223-320; mt6885_spm_reg.h:22-474; mt6885_pcm_def.h:80-111 |
+| S29 | EXT | Upstream precedent: mt8192.dtsi uses cpuidle-psci flat states with the same MTK encoding (0x00010001 cpu, 0x01010002 cluster/mcusys) plus the SYST systimer as broadcast; mt8192 TF-A is the open-source branch of the same MTK lp framework (mt_cpu_pm / mt_spm / rc constraints) with SPM and MCUPM firmware loaded by the boot firmware, and those Chromebooks suspend with no kernel SPM driver | K mt8192.dtsi:709-715 and idle-states; INF for the Chromebook suspend mode |
+| S30 | UNK | (a) MCUPM TASK_STA/PWR_CTRL_EN values under mainline and whether mcusys-off needs the S23 handshake (risk: hang at entry/resume, or just CPU buck/PLL left on). (b) SPM suspend with the modem never booted (TF-A string "[SPM] error: md_sleep = %d"). (c) TF-A rc constraint defaults without the DOE SMCs. (d) Whether TOPRGU counts during SPM suspend (S17). (e) CPU hotplug (PSCI CPU_OFF/ON) never run on this TF-A under mainline: prerequisite for PSCI SYSTEM_SUSPEND | S22-S24; tee_a.img strings |
+
+Wake sources (unchanged from S11, confirmed against stock): power key and RTC alarm are MT6359 IRQs muxed onto EINT
+GPIO222 -> EINT controller -> SPM EINT event (stock "wake up by R12_EINT_EVENT_B"); mt6358-irq arms the EINT as wake.
+Volume keys (mtk-kpd, GIC 106 edge) are a stock irq-remain entry (KP wake src 0x4): without the S22 irq-remain push an
+edge arriving while MCUSYS is off may be lost; not a wake source for us anyway. RTC = `rtcwake`.
+
+Devices for an SPM sleep: UFS unloaded (13u/18u modules stay out). GPU (panfrost PM ops, no MFG domain, rail stays on,
+G39), display (mediatek-drm PM ops; display MTCMOS never powered down by us), Wi-Fi/BT (conninfra wakelocks were chopin's
+main abort source: `rfkill block all` and unload the modules, or test in busybox where they are not loaded), USB gadget
+(mtu3 ip_awake_during_suspend keeps the USB IP and its SPM resource request on: test with the cable unplugged and, for
+the best case, the UDC unbound), audio card (snd_soc_pm_ops), fan, touch, gamepad (s2). Anything left on only makes SPM
+pick a shallower mode (SRC_REQ_STA / SUBSYS_IDLE_STA show who); it should not prevent the wake.
+
+### 8.2 Kernel branch rp4pro-sleep21 (on rp4pro-boot19 e676afe66, worktree /Volumes/rp4build/wt-sleep21, local only)
+
+| commit | what | effect at boot |
+|---|---|---|
+| b22e24710 | cpuidle-psci: a flat state with the local DT property `linux,s2idle-state` gets `psci_enter_idle_state` as ->enter_s2idle | none (no property upstream) |
+| f99623451 | dts rp4pro: the six stock states carry `linux,s2idle-state` | none: states still default-off |
+| 6cea479fd | mtk_wdt: `mtk_wdt.sleep_guard` (bool, 0644, default 0): reload and keep a running watchdog running across sleep, so a hang in SPM resets after 31 s and keeps pstore | none unless set |
+| 759a74acb | dts rp4pro: systimer@10017000 gets the SYST compatibles + a 13 MHz fixed clock = broadcast clockevent as stock | registers "mtk-clkevt" as broadcast; only programmed while a CPU sits in a TIMER_STOP state (all disabled). Separate so it can be dropped |
+
+Copies: kernel/sleep21/0001-0004 + build.sh. Check build: see 8.6.
+
+With 0001+0002, s2idle with state4 enabled freezes the tick (tick_freeze, timekeeping suspended), every CPU reaches
+CPU_SUSPEND 0x1010100 regardless of the broadcast device, and only real wake IRQs end the sleep. 0004 is only needed for
+deep states at RUNTIME (mcusysoff while awake), not for system s2idle.
+
+### 8.3 Ranked plan (each step one boot session, owner present, USB cable unplugged for the sleep itself)
+
+0. Read-only on image 18/19 (no new kernel, no writes):
+   `cat /sys/power/mem_sleep /sys/power/state; ls /sys/devices/system/cpu/cpu0/cpuidle/` (expect `[s2idle] deep`:
+   "deep" listed proves S3; state0-4 present, state1-4 disabled; note cpu0-3 and cpu4-7 orders are the same);
+   MCUPM mbox3: `for a in 0x1031fec0 0x1031fed0 0x1031fed8 0x1031fedc 0x1031fee0; do busybox devmem $a 32; done`
+   (S24: AP_READY, PWR_CTRL_EN, BUCK, ARMPLL, TASK_STA; TASK_STA 1 = MCUPM waits for the AP config, 2/3 = ready);
+   SPM baseline: `for o in 0x634 0x640 0x638 0x17c 0x110 0x160 0x114 0x84c; do printf "%s " $o; busybox devmem $((0x10006000+o)) 32; done`.
+1. Runtime cpuoff/clusteroff (state1/2), image 19, uptime > 60 s (vendor waits 60 s, S23): enable on all CPUs, idle and
+   under load for minutes, check `usage` grows. Hrtimer broadcast still keeps one CPU in WFI: expected. This alone is a
+   runtime idle-power win and exercises the TF-A CPU/cluster path. Stop on hang (watchdog + panic image).
+2. FIRST DEEP EXPERIMENT (sleep21 image, busybox, minimal risk): s2idle into SPM, RTC wake, watchdog armed.
+   ```
+   echo N > /sys/module/printk/parameters/console_suspend     # pstore console keeps logging in sleep
+   echo 1 > /sys/module/mtk_wdt/parameters/sleep_guard        # hang -> reset in <= 31 s, log kept
+   echo 1 > /sys/power/pm_print_times
+   (SPM baseline as step 0)
+   for c in /sys/devices/system/cpu/cpu[0-7]/cpuidle; do echo 0 > $c/state4/disable; done   # s2idle only
+   rtcwake -m freeze -s 20; dmesg | tail -60
+   (SPM regs again; cat /sys/devices/system/cpu/cpu*/cpuidle/state4/s2idle/usage)
+   ```
+   PASS = back after ~20 s, `state4/s2idle/usage` = 1 on all 8 CPUs (proves ->enter_s2idle), and SPM_BK_PCM_TIMER /
+   BK_WAKE_EVENT changed (BK_WAKE_EVENT bit 6 EINT for the RTC alarm via the PMIC) = SPM ran. BK_VTCXO_DUR > 0 = 26 MHz
+   was off (real deep sleep). If the regs did not change: TF-A took a shallower path; read SRC_REQ_STA / SUBSYS_IDLE_STA.
+   Then repeat with power-key wake (`echo mem > /sys/power/state`, sleep_guard 1 still: press within 25 s).
+3. Same with state1-3 also enabled (deepest wins), then 10x loop with RTC 20 s, then Debian + display + Wi-Fi off.
+4. If step 2 hangs or never wakes: read pstore + expdb (TF-A prints SPM regs after a reset, expdb-after.txt:70447-70508),
+   then add the MCUPM handshake (S23; small driver or mcupm cpufreq extension, owner go: it makes MCUPM switch CPU bucks
+   and ARMPLL off in mcusys-off) and, if wakes are lost, the irq-remain/DOE SMCs (S22).
+5. Runtime mcusysoff (state3) with 0004 (systimer broadcast): `cat /sys/devices/system/clockevents/broadcast/current_device`
+   = mtk-clkevt; enable state3 after 60 s uptime. Gives screen-on idle savings.
+6. PSCI SYSTEM_SUSPEND (`deep`) only if 2-4 fail and step "hotplug" passes first (`echo 0 > cpuN/online` for 1-7, back
+   to 1). Same SPM firmware behind it (S3, id 0x101), but untested by MediaTek on this product and adds hotplug.
+7. Rootfs: rp4-powerkey suspend mode (s6) + a oneshot that enables the validated states after 60 s uptime.
+
+### 8.4 s2idle power without SPM (if 2-4 stall)
+
+- Runtime: cpuoff/clusteroff (step 1), then mcusysoff with the systimer (step 5). CPU DVFS stays off (cpufreq mode 0,
+  13b refused): CPUs run at the bootloader OPP, so idle states are the only CPU lever until cpufreq20 lands.
+- s2idle as today (WFI) + 0001/0002 with only state1/2 enabled: all CPUs power off with the tick frozen, no timer
+  wakeups; clusters can go off (TF-A cluster level 1), MCUSYS stays on. Low risk, measurable with the S15 coulomb counter.
+- Devices: display off through DRM (`swaymsg output * power off`, backlight 0); GPU runtime-suspends L2/cores after 50 ms
+  (rail and MFG MTCMOS stay on, G39); Wi-Fi `rfkill block all` + modules out; unbind the UDC when unplugged; touch
+  reset/VTP off and gamepad MCU sleep (s3 stage 3); fan stops through pwm-fan PM.
+
+### 8.5 Risks and recovery
+
+- Hang inside TF-A/SPM with the watchdog stopped (default) = dead until PMIC long-press (cold reset, DRAM and pstore lost;
+  chopin's "sleeps dead"). Hence `mtk_wdt.sleep_guard=1` for every SPM test: TOPRGU resets after <= 31 s, warm, pstore at
+  0x200000000 survives (M1), console-ramoops has the log up to the freeze if console_suspend = N. UNK S30(d): if SPM
+  pauses TOPRGU in suspend, the guard cannot fire; fall back to long-press and expdb (kedump keeps SYS_PSTORE_RAW only
+  for the old 0x48090000 window, so the TF-A/LK expdb log is the evidence then).
+- With the guard on, any sleep longer than 31 s resets: guard only with `rtcwake -s 20` and quick power-key tests.
+- No wake (SPM wake mask): RTC alarm and power key are both EINT; if neither wakes, long-press, then S22 irq-remain/DOE.
+- Resume garbage on the panel (chopin AMOLED; ours LCD): `swaymsg output '*' power off; ... on`.
+- 0004 changes the broadcast device at every boot: if timers misbehave (stalls only while a TIMER_STOP state is used),
+  drop it; 0001-0003 alone suffice for system s2idle.
+- Enabling states before MCUPM is up / uptime < 60 s: avoid (vendor blocks it, S23).
+
+### 8.6 Check build
+PASSED 2026-12-03: kernel/sleep21/build.sh in the Debian VM, obj /Volumes/rp4build/out-sleep21/obj, image 19 config
+(rp4pro_defconfig + rp4pro_drm_gpu_audio + rp4pro_wifi, INITRAMFS_SOURCE empty), Image + modules + drm-gpu-audio dtb,
+rel 7.3.4-rp4pro-g759a74acbd2b. W=1 on cpuidle-psci.o and mtk_wdt.o: 0 warnings. Built dtb: 6x linux,s2idle-state,
+6x linux,cpuidle-default-off, sys_timer@10017000 with the SYST compatibles and the 13 MHz rp4-clk13m (unique phandle);
+dtc warnings identical to image 19 (55 duplicate unit-address, pre-existing audio interrupt-cells). Not packed into a
+boot image (integrator: rebuild with build19.sh-style initramfs, marker, then test 8.3 step 0-2). Not flashed.
