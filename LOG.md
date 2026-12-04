@@ -360,3 +360,7 @@ Newest last. Record anything that changes device state.
 - Cold power cycle (unplugged, long press off, power on) does NOT clear the loop state; only stock Android does.
 - mtkclient write can fail once with "unpack requires a buffer of 12 bytes" (DA handshake); retry works.
 - Device: boot_a = 21a (bdabd86b) + rootfs v11. boot_b stock. Agent building 21d/21e (21f optional).
+- 21d (21c + UFS host/M-PHY disabled) LOOPS from a clean state. Remaining 21a-vs-21d diff touches no hardware (UFS =m
+  blacklisted, ro-lock code in modules, /lib/ufs-ro initramfs stage). New hypothesis: packed boot image size/layout
+  (all loopers 27480064 bytes; bootable images <= 27334656). Agent building 21h (21d minus ufs-ro stage, smaller)
+  and 21g (21a padded to looper size). Recovered via stock Android -> fastboot 21a; display OK.
