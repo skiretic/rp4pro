@@ -1,0 +1,6 @@
+# rp4pro: re-apply the MT6360 charger limits (rp4-charge, AICR/ICHG 1500 mA) when USB power
+# comes back: the misc20 battery driver (image 21+, rp4pro_battery) sends a change event on
+# its "rp4pro-usb" supply when CHRDET flips (10 s poll). Guards against the limits falling
+# back to the 500 mA defaults on replug. rp4-charge.service is a oneshot (RemainAfterExit),
+# so restart runs it again.
+ACTION=="change", SUBSYSTEM=="power_supply", KERNEL=="rp4pro-usb", ATTR{online}=="1", RUN+="/usr/bin/systemctl --no-block restart rp4-charge.service"

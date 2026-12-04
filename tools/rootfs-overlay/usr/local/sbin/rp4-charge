@@ -7,7 +7,8 @@
 # mt6360 MFD core owns 0x34, hence i2cset/i2cget -f; its regmap is uncached and the PMU bank
 # has no CRC, so plain SMBus byte access is correct and leaves no stale cache.
 # The bus is found by name (the i2c client "N-0034" whose of_node is mediatek,mt6360), not
-# hardcoded (Linux i2c-0 on image 18). Run by rp4-charge.service at boot.
+# hardcoded (Linux i2c-0 on image 18). Run by rp4-charge.service at boot and again on USB
+# power-on (65-rp4-charge.rules: change event of the rp4pro-usb supply going online).
 ADDR=0x34
 log() { echo "rp4-charge: $*"; echo "rp4-charge: $*" > /dev/kmsg 2>/dev/null; }
 BUS=
