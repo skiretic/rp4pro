@@ -5,8 +5,9 @@ userspace with a RetroArch kiosk on the Retroid Pocket 4 Pro (MediaTek MT6893/Di
 Mali-G77 MC9, 8 GB RAM, 750x1334 DSI panel). The long-term goal is a ROCKNIX-like handheld
 image with every function working at stock level.
 
-This is a private working repo: research notes, patches, build scripts and tools. Kernel
-sources, built images, root filesystems, firmware and device dumps are kept out of git.
+This is the project's working repo: research notes, patches, build scripts and tools,
+published as-is while bring-up continues. Kernel sources, built images, root filesystems,
+vendor firmware and flash dumps are kept out of git.
 
 ## Status (image 18 + rootfs v9, December 2026)
 
@@ -64,4 +65,4 @@ preloader mode, back to Android) are in STATUS.md and research/handoff-integrato
 - Never push the kernel tree: its origin is a public repo that is not ours. Our patches live
   here under kernel/.
 - Never commit vendor firmware, device dumps, built images, or Wi-Fi credentials.
-- Stage files by name; this repo and the memory repo are private.
+- Stage files by name. This repo is public: no secrets, credentials or vendor firmware.
