@@ -372,3 +372,11 @@ Newest last. Record anything that changes device state.
   Confirms the LK limit is on kernel_size + ramdisk_size (<= 26 MiB) and the tiny-ramdisk fix works. Mechanism in
   FINDINGS M18 (LK hdr_loaded ASSERT). Next: option B (minimal embedded cpio, modules+firmware fetched by netroot)
   for the next combined image (21 features + USB host + deep sleep). Running 21dt + v11.
+- 21t (image 21 kernel, mode=1, tiny ramdisk; ac7a7ca4) boots. MCUPM DVFS "running" but requests never take effect:
+  all clusters stay at OPP 15 (lowest: 500/437/659 MHz) under load and with policy0 pinned to 2 GHz (same 23.3 s
+  timing, total_trans 0). Firmware also reported OPP 15 on mode=0 images: CPUs have been at minimum all along.
+  Logs research/captures/run21t/. Fable agent debugging, building 21v.
+- misc20 on hardware (21t + v11): battery % OK (100 % Full 4.36 V, RetroArch meter shows it), vibration OK
+  (regulator-haptic FF_RUMBLE felt), headphone jack detect OK (rp4-jack switches profile, sound in headphones, vol
+  keys work). MT6360 green/blue indicator sinks (led@1/@2) light nothing visible; the visible LED (near the D-pad) is
+  probably ISINK1 (stock rgbled led1 "cc_mode"); led@0/@3 enable requested for image 22.
