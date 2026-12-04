@@ -1,0 +1,97 @@
+From 1e6341cb70adab19ee70240c43c2428da4def155 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 18:34:57 -0500
+Subject: [PATCH 1/2] usb: typec: tcpci_mt6360, arm64: dts: rp4pro: name the
+ TCPC supply otg-vbus, not vbus
+
+Image 23u: 11f00000.i2c5 never probes ("deferred probe pending: (reason
+unknown)"), so the MT6360 at 5-0034 is missing and with it ldo2/ldo3:
+no SD card (msdc), no touch, no battery monitor.
+
+i2c-mt65xx asks for an optional bus regulator with
+devm_regulator_get_optional(&pdev->dev, "vbus").  of_get_regulator()
+first reads vbus-supply from the bus node itself and then falls back
+to of_get_child_regulator(), which walks ALL descendants of the bus
+node for a property of that name.  The TCPC node below
+i2c5/pmic@34 carried vbus-supply = <&otg_vbus>, so the lookup found
+the usb-otg-vbus node; no regulator device exists for it (it belongs
+to mt6360_charger, a module, behind this very bus), so
+of_regulator_dev_lookup() returns -EPROBE_DEFER and mtk_i2c_probe()
+returns it without a message.  The bus can never come up.  Had the
+regulator existed, the bus would have taken the OTG boost as its bus
+supply and enabled 5 V VBUS around every transfer.
+
+Rename the supply in both places (property otg-vbus-supply, id
+"otg-vbus"); still optional, same error handling.  No vbus-supply is
+left anywhere in the board device tree, so the i2c5 lookup returns
+-ENODEV as on image 23.
+---
+ .../dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi  |  7 ++++++-
+ drivers/usb/typec/tcpm/tcpci_mt6360.c             | 15 +++++++++++----
+ 2 files changed, 17 insertions(+), 5 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi
+index bdf04eb02..ec4956034 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi
+@@ -19,6 +19,11 @@
+  * Both drivers are modules (CONFIG_CHARGER_MT6360=m, CONFIG_TYPEC_MT6360=m);
+  * with neither loaded these nodes change nothing.
+  *
++ * The TCPC's supply is otg-vbus-supply, never vbus-supply: i2c-mt65xx looks
++ * up an optional "vbus" bus regulator and the regulator core searches every
++ * descendant of the bus node for that property, so a vbus-supply anywhere
++ * below i2c5 makes the bus wait for the charger behind it (image 23u).
++ *
+  * PDOs as chopin's working TCPM node (5 V only, USB comm, no data-swap or
+  * dual-role flags advertised); try-power-role sink so a dual-role partner
+  * (a Mac's USB-C port) leaves this port in the device role.
+@@ -43,7 +48,7 @@ tcpc {
+ 		compatible = "mediatek,mt6360-tcpc";
+ 		interrupts-extended = <&pio 25 IRQ_TYPE_LEVEL_LOW>;
+ 		interrupt-names = "PD_IRQB";
+-		vbus-supply = <&otg_vbus>;
++		otg-vbus-supply = <&otg_vbus>;
+ 		/* resolved lazily by TCPM (tcpm_role_sw_lookup, chopin) */
+ 		usb-role-switch = <&{/usb@11201000}>;
+ 
+diff --git a/drivers/usb/typec/tcpm/tcpci_mt6360.c b/drivers/usb/typec/tcpm/tcpci_mt6360.c
+index bf2a450ef..df640252f 100644
+--- a/drivers/usb/typec/tcpm/tcpci_mt6360.c
++++ b/drivers/usb/typec/tcpm/tcpci_mt6360.c
+@@ -158,9 +158,16 @@ static int mt6360_tcpc_init(struct tcpci *tcpci, struct tcpci_data *tdata)
+  * rp4pro: source VBUS.  The MT6360 TCPC has no VBUS switch of its own; on
+  * this board the 5 V for a sink partner (OTG) is the MT6360 charger's boost
+  * (stock live.dts otg_vbus "usb-otg-vbus" under mt6360_chg).  Follow the
+- * tcpci_mt6370 pattern with an optional "vbus" supply, but track our own
+- * enable so a boost left on by the bootloader cannot unbalance the count.
++ * tcpci_mt6370 pattern with an optional supply, but track our own enable
++ * so a boost left on by the bootloader cannot unbalance the count.
+  * Return 0 so tcpci still issues the TCPC VBUS commands as before.
++ *
++ * The supply is "otg-vbus" (otg-vbus-supply), NOT "vbus": the TCPC node
++ * sits below an I2C bus node, and i2c-mt65xx asks for its own optional
++ * "vbus" bus regulator, which the regulator core also searches for in
++ * every descendant node (of_get_child_regulator).  A vbus-supply here is
++ * taken for the bus supply, and the bus then defers on a regulator that
++ * lives behind it (image 23u: no i2c5, no MT6360, no SD card).
+  */
+ static int mt6360_tcpc_set_vbus(struct tcpci *tcpci, struct tcpci_data *tdata,
+ 				bool source, bool sink)
+@@ -213,11 +220,11 @@ static int mt6360_tcpc_probe(struct platform_device *pdev)
+ 
+ 	mti->tdata.init = mt6360_tcpc_init;
+ 
+-	mti->vbus = devm_regulator_get_optional(&pdev->dev, "vbus");
++	mti->vbus = devm_regulator_get_optional(&pdev->dev, "otg-vbus");
+ 	if (IS_ERR(mti->vbus)) {
+ 		ret = PTR_ERR(mti->vbus);
+ 		if (ret != -ENODEV)
+-			return dev_err_probe(&pdev->dev, ret, "Failed to get vbus supply\n");
++			return dev_err_probe(&pdev->dev, ret, "Failed to get otg-vbus supply\n");
+ 		mti->vbus = NULL;
+ 	} else {
+ 		mti->tdata.set_vbus = mt6360_tcpc_set_vbus;
+-- 
+2.56.1
+

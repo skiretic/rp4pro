@@ -5,6 +5,10 @@
 #   23z = image 23 + the rp4pro-sleep21 deep-sleep commits (build23.sh 23z; tree wt-boot23z, own release + tarball; adds the
 #         sleep checks: s2idle-state/default-off on the six idle states, SYST broadcast timer node, mtk_wdt.sleep_guard,
 #         cpuidle-psci enter_s2idle hook, mem_sleep_default=s2idle, PM_DEBUG)
+#   23u2 = image 23u + the TCPC supply rename (build23.sh 23u2; branch rp4pro-boot23u2 in wt-boot23u, obj-23u rebuilt in
+#         place, own release + tarball; adds check23.sh's 23u checks (USB=1) and the fix checks: no vbus-supply below any
+#         i2c bus node of the embedded dtb, tcpc otg-vbus-supply -> the usb-otg-vbus regulator node, tcpci_mt6360.ko
+#         asks for "otg-vbus" and has no bare "vbus" id)
 # Everything below is check23.sh's list:
 #   CPU DVFS mode=1, no governor/trace on the cmdline, schedutil default, the 21v driver strings, NO MT6360 led-controller.
 #   header vs stock (only kernel_size/ramdisk_size/id differ, dtb section IDENTICAL, kernel gzip FLG 0),
@@ -15,12 +19,13 @@
 set -e
 V=$1; R=/Volumes/rp4build/out-rp4pro; P=/Volumes/external2/rp4pro
 case "$V" in
-23s) USB=0; SD=1; SLEEP=0; INIT=v7; K=/Volumes/rp4build/wt-boot23; TV=23 ;;
-23z) USB=0; SD=0; SLEEP=1; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=23z ;;
-*) echo "variant must be 23s or 23z"; exit 1 ;;
+23s) USB=0; SD=1; SLEEP=0; FIX=0; INIT=v7; K=/Volumes/rp4build/wt-boot23; TV=23; OV=23s ;;
+23z) USB=0; SD=0; SLEEP=1; FIX=0; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=23z; OV=23z ;;
+23u2) USB=1; SD=0; SLEEP=0; FIX=1; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=23u2; OV=23u ;;
+*) echo "variant must be 23s, 23z or 23u2"; exit 1 ;;
 esac
 cd $R
-O=$R/obj-$V
+O=$R/obj-$OV
 REL=$(cat rel-$V.txt)
 test "$REL" = "$(cat $O/include/config/kernel.release)" || { echo "rel-$V.txt != obj release"; exit 1; }
 case "$REL" in *-dirty|*+) echo "FAIL: release $REL is dirty"; exit 1 ;; esac
@@ -28,7 +33,16 @@ if [ $SD = 1 ]; then
 	test "$REL" = "$(cat rel-23.txt)" || { echo "FAIL: 23s release $REL != image 23's"; exit 1; }
 	echo "23s release = image 23's: uses 23's modules tarball"
 else
-	test "$REL" != "$(cat rel-23.txt)" || { echo "FAIL: 23z release equals image 23's"; exit 1; }
+	test "$REL" != "$(cat rel-23.txt)" || { echo "FAIL: $V release equals image 23's"; exit 1; }
+fi
+if [ $FIX = 1 ]; then
+	test "$REL" != "$(cat rel-23u.txt)" || { echo "FAIL: 23u2 release equals image 23u's"; exit 1; }
+	test "$(git -C $K branch --show-current)" = rp4pro-boot23u2 || { echo "FAIL: $K is not on rp4pro-boot23u2"; exit 1; }
+	test -z "$(git -C $K status --porcelain --untracked-files=no)" || { echo "FAIL: $K dirty"; exit 1; }
+	H=$(git -C $K rev-parse --short=12 HEAD)
+	case "$REL" in *-g$H) echo "23u2 release = HEAD of rp4pro-boot23u2 ($H), differs from 23's and 23u's" ;; *) echo "FAIL: release $REL is not HEAD $H"; exit 1 ;; esac
+	test "$(git -C $K rev-list --count rp4pro-boot23u..HEAD)" = 2 && test "$(git -C $K merge-base rp4pro-boot23u HEAD)" = "$(git -C $K rev-parse rp4pro-boot23u)" \
+		&& echo "rp4pro-boot23u2 = rp4pro-boot23u + 2 commits: $(git -C $K diff --stat rp4pro-boot23u HEAD | tail -1 | sed 's/^ *//')" || { echo "FAIL: branch is not 23u + 2"; exit 1; }
 fi
 TB=$R/mods/rp4pro-mods-$REL.tar.gz
 echo "== $V rel $REL"
@@ -48,7 +62,7 @@ print('kernel_size 0x%x + ramdisk_size 0x%x = 0x%x = %d B = %.3f MiB; LK limit 2
 if rd != c or d[ko + 3] != 0 or s > 0x1900000:
     sys.exit('FAIL: ramdisk/FLG/size')
 PY
-gzip -dc Image-$V.gz | cmp - $O/arch/arm64/boot/Image && echo "packed kernel = obj-$V Image"
+gzip -dc Image-$V.gz | cmp - $O/arch/arm64/boot/Image && echo "packed kernel = obj-$OV Image"
 gzip -dc $O/usr/initramfs_inc_data | cmp - initramfs-$V.cpio && echo "embedded cpio = initramfs-$V.cpio ($(stat -c %s initramfs-$V.cpio) B raw, $(gzip -9 -n -c initramfs-$V.cpio | wc -c) B gz)"
 X=$(mktemp -d); trap 'rm -rf $X' EXIT
 (cd $X && mkdir cpio && cd cpio && cpio -id --quiet --nonmatching 'dev/*' < $R/initramfs-$V.cpio)
@@ -180,6 +194,59 @@ if [ $SLEEP = 1 ]; then
 		|| { echo "FAIL: sleep config (MTK_TIMER, ARM_PSCI_CPUIDLE, PM_DEBUG, SUSPEND)"; exit 1; }
 	strings $O/arch/arm64/boot/Image | grep "rp4pro=firstboot$V " | grep -q 'mem_sleep_default=s2idle ' || { echo "FAIL: cmdline lacks mem_sleep_default=s2idle"; exit 1; }
 	echo "sleep: mtk_wdt.sleep_guard param, cpuidle-psci s2idle-state hook, MTK_TIMER/ARM_PSCI_CPUIDLE/PM_DEBUG/SUSPEND =y, mem_sleep_default=s2idle"
+fi
+if [ $FIX = 1 ]; then
+	# FINDINGS U1/U2: i2c-mt65xx asks for an optional "vbus" bus regulator and the regulator core searches every
+	# descendant of the bus node for vbus-supply; 23u's tcpc vbus-supply kept i2c5 (and the MT6360 behind it) deferred.
+	python3 -I - "$DTS" <<'PY'
+import re, sys
+path = []; sup = []; ph = {}; name = {}
+for line in open(sys.argv[1]):
+    s = line.strip()
+    m = re.match(r'^(\S+)\s*\{$', s)
+    if m:
+        path.append(m.group(1)); continue
+    if s == '};':
+        path.pop(); continue
+    p = '/' + '/'.join(path[1:])
+    m = re.match(r'^(\S+-supply) = <(0x[0-9a-f]+)>;$', s)
+    if m:
+        sup.append((p, m.group(1), int(m.group(2), 16)))
+    m = re.match(r'^phandle = <(0x[0-9a-f]+)>;$', s)
+    if m:
+        ph[int(m.group(1), 16)] = p
+    m = re.match(r'^regulator-name = "(.*)";$', s)
+    if m:
+        name[p] = m.group(1)
+bus = [x for x in sup if re.search(r'/i2c[^/]*/', x[0])]
+print('embedded dtb: %d *-supply properties, %d of them below an i2c bus node:' % (len(sup), len(bus)))
+for p, n, h in bus:
+    print('  %s %s -> %s (%s)' % (p, n, ph.get(h), name.get(ph.get(h))))
+bad = [x for x in sup if x[1] == 'vbus-supply']
+if bad:
+    sys.exit('FAIL: vbus-supply present: %r' % bad)
+print('no "vbus-supply" property anywhere in the embedded dtb (so none below i2c5@11f00000 or any other i2c bus)')
+if not any(p.lower().startswith('/i2c5@11f00000/') for p, n, h in bus):
+    sys.exit('FAIL: no supply below i2c5@11f00000 (tcpc otg-vbus-supply expected)')
+t = [x for x in sup if x[0].lower() == '/i2c5@11f00000/pmic@34/tcpc']
+if len(t) != 1 or t[0][1] != 'otg-vbus-supply':
+    sys.exit('FAIL: tcpc supplies: %r' % t)
+tgt = ph.get(t[0][2])
+if tgt is None or tgt.lower() != '/i2c5@11f00000/pmic@34/charger/usb-otg-vbus-regulator' or name.get(tgt) != 'usb-otg-vbus':
+    sys.exit('FAIL: tcpc otg-vbus-supply -> %r (%r)' % (tgt, name.get(tgt)))
+print('tcpc: otg-vbus-supply = <0x%x> -> %s, regulator-name "%s"' % (t[0][2], tgt, name[tgt]))
+PY
+	KO=$(find $X/t -name tcpci_mt6360.ko)
+	strings -a $KO | grep -qx 'otg-vbus' || { echo "FAIL: tcpci_mt6360.ko lacks the otg-vbus supply id"; exit 1; }
+	strings -a $KO | grep -qx 'vbus' && { echo "FAIL: tcpci_mt6360.ko still has a bare vbus id"; exit 1; }
+	strings -a $R/modstage-23u/lib/modules/$(cat rel-23u.txt)/kernel/drivers/usb/typec/tcpm/tcpci_mt6360.ko | grep -qx 'vbus' \
+		&& echo "control: image 23u's tcpci_mt6360.ko does have the bare vbus id (the check tells the two apart)" || echo "note: 23u control module not available or without a bare vbus string"
+	echo "tcpci_mt6360.ko (tarball): supply id strings: $(strings -a $KO | grep -i 'vbus' | grep -v 'VBUS source' | tr '\n' '|')"
+	grep -q 'devm_regulator_get_optional(&pdev->dev, "otg-vbus")' $K/drivers/usb/typec/tcpm/tcpci_mt6360.c && ! grep -q 'regulator_get[a-z_]*(&pdev->dev, "vbus")' $K/drivers/usb/typec/tcpm/tcpci_mt6360.c \
+		&& grep -q 'otg-vbus-supply = <&otg_vbus>;' $K/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi || { echo "FAIL: source does not carry the rename"; exit 1; }
+	grep -q '^CONFIG_I2C_MT65XX=y' $O/.config && grep -q 'devm_regulator_get_optional(&pdev->dev, "vbus")' $K/drivers/i2c/busses/i2c-mt65xx.c \
+		&& echo "fix: source has the otg-vbus lookup + property; i2c-mt65xx (built in) still asks for its optional vbus bus regulator, now -ENODEV as on image 23" \
+		|| { echo "FAIL: i2c-mt65xx not built in or its vbus lookup moved"; exit 1; }
 fi
 sha256sum boot-rp4pro-$V.img
 ls -l boot-rp4pro-$V.img

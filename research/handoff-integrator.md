@@ -919,3 +919,54 @@ Test (research/suspend.md s8.3, one step per boot session, owner present, USB ca
    not, long-press power, then read pstore + expdb. Never leave sleep_guard on with a sleep > 31 s.
 Device-only unknowns (cannot be settled offline): MCUPM handshake need (S23/S30a), SPM with no modem (S30b), TF-A
 rc defaults (S30c), whether TOPRGU counts in SPM sleep (S30d).
+
+### Image 23u2 (2026-12-04, build agent; built + checked, NOT flashed, nothing pushed)
+23u2 = 23u + one fix for FINDINGS U1/U2 (23u: 11f00000.i2c5 deferred forever, so no MT6360, SD card, touch, battery).
+Cause confirmed from source (wt-boot23u): mtk_i2c_probe -> devm_regulator_get_optional(dev, "vbus")
+(i2c-mt65xx.c:1420) -> _regulator_get(OPTIONAL_GET) -> regulator_dev_lookup -> regulator_dt_lookup ->
+of_regulator_dev_lookup -> of_get_regulator: no vbus-supply on the i2c5 node, then of_get_child_regulator()
+(of_regulator.c:582-628) recurses through every descendant and returns the phandle target of pmic@34/tcpc
+vbus-supply (usb-otg-vbus-regulator). No regulator device exists for that node (mt6360_charger is a module behind
+this bus), so of_regulator_dev_lookup returns -EPROBE_DEFER (of_regulator.c:680), _regulator_get_common passes it
+on, and the probe returns it at line 1425 with no message ("reason unknown"). Had the charger been bound, the bus
+would have taken the OTG boost as its bus regulator and enabled 5 V VBUS around every transfer (mtk_i2c_transfer),
+so the old name was wrong in either load order. 19h, 22u and branch rp4pro-usb21 carry the same property: do not
+flash 19h/22u.
+Fix (branch rp4pro-boot23u2, LOCAL ONLY, checked out in the SAME worktree /Volumes/rp4build/wt-boot23u; series
+kernel/rp4pro-boot/patches-run23/23u2/0001-0002):
+- 1e6341cb7 tcpc node: `otg-vbus-supply = <&otg_vbus>;` (was vbus-supply); tcpci_mt6360.c:
+  devm_regulator_get_optional(&pdev->dev, "otg-vbus") (was "vbus"), still optional, same error handling; comments.
+- 1555fa8b6 rp4pro_23u2.config (= rp4pro_23u.config with marker rp4pro=firstboot23u2).
+Checked before building: the tcpc property was the only vbus-supply in the whole embedded dtb (25 *-supply
+properties; below i2c buses only touchscreen@1a vdd-supply and this one); i2c-mt65xx asks only for "vbus"; the
+MT6360 core, ADC and charger request no supply; the MT6360 regulators resolve BUCK1_VIN/BUCK2_VIN/LDO_VIN1-3 through
+the pmic@34 node (no such properties, dummy as on 23); tcpm/tcpci_register_port request none (tcpci.c "vdd" is the
+generic I2C tcpci_probe, not used here); nothing asks for "otg-vbus" and no regulator is named "vbus" or "otg-vbus".
+fw_devlink sees "-supply" either way (tcpc -> charger link unchanged, only matters once the modules load).
+With neither module loaded the built-in code equals 23u's (only the dtb, the marker and the release differ), so the
+gadget path is 23u's (seen working, U1) and i2c5 -> MT6360 core -> ldo2/ldo3/ldo5 -> msdc, touch, battery is 23's.
+Expect in the log: no 'deferred probe pending' for i2c5, 'Failed to locate of_node' only for mt6360-adc and
+mt6360-led (chg and tcpc now have nodes), 'vtp: Bringing ...', mmc0/mmcblk0.
+Build (no second tree or obj dir): `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run23u2.sh'` =
+build23.sh 23u2 (K=wt-boot23u, O=obj-23u rebuilt in place, incremental, 90 s; new branch check) + pack16.sh 23u2
+obj-23u initramfs-tiny.cpio + check23x.sh 23u2. obj-23u now holds 23u2: check23.sh 23u can no longer be rerun;
+boot-rp4pro-23u.img, Image-23u.gz and 23u's tarball are untouched. Embedded initramfs = 23u's (init v6,
+VARIANT=23u2, own cpio initramfs-23u2.cpio).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-23u2.img sha256 cafe73bbcfe3f1677588ea6da08fb4414bbdca07fae00130898318679317d3ff
+  (18092032 B, rel 7.3.4-rp4pro-g1555fa8b6e3a); kernel 0x110c2b9 + ramdisk 0x5a = 17875731 B = 17.048 MiB
+  (8338669 B under 25 MiB, 9387245 B under the 26 MiB LK limit).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-g1555fa8b6e3a.tar.gz (4065851 B) sha256
+  56aa379c896615985c049c1261322ed2405665bcbe81a6eabc4e913ea19e7955, also copied with its .sha256 to
+  /Volumes/rp4build/rootfs/v11/ (vendor firmware inside: never in git).
+Check PASS (out-rp4pro/check23u2.log): all check23.sh 23u checks (header vs fw167 boot_a: only kernel_size,
+ramdisk_size, id differ; dtb section IDENTICAL; FLG 0; tiny ramdisk 512 B; size rule; minimal 16-file cpio;
+cmdline firstboot23u2 mode=1, no governor/trace; 21v driver; tarball sha256, 38 + 4 modules all vermagic,
+depmod -e clean with and without UFS, Wi-Fi/BT firmware sums 11 files, no aliases; DT: TCPC + charger + OTG, no LED)
+plus the fix checks: release = HEAD 1555fa8b6e3a and branch = 23u + 2 commits (3 files); embedded board dtb (found
+byte-identical inside the Image) has no vbus-supply anywhere; tcpc otg-vbus-supply = <0x23> ->
+/i2c5@11F00000/pmic@34/charger/usb-otg-vbus-regulator ("usb-otg-vbus"); tcpci_mt6360.ko has the string "otg-vbus"
+and no bare "vbus" (23u's module has it: control). Build log: 0 warnings in the rebuilt files.
+Test: flash 23u2 instead of 23u, rp4-modules with the g1555fa8b6e3a tarball, confirm SD card / touch / battery as
+on 23, then the 23u host-mode plan (modprobe mt6360_charger, then tcpci_mt6360). Fallback 23 (cd5ae8ad).
+Note: research/captures/run23u/klog.txt is an empty file; the 'deferred probe pending' line of U1 is not in the
+saved captures (01-boot.txt holds only the mtu3 lines).

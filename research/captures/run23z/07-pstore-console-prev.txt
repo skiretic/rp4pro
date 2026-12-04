@@ -1,0 +1,1761 @@
+cat /tmp/pstore-prev/console-ramoops-0; echo; echo PSTORE-END
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] Linux version 7.3.4-rp4pro-gb3e160facab8 (anthony@debian) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #2 SMP PREEMPT Fri Dec  4 10:44:09 EST 2026
+[    p.002000] Machine model: MT8797Z/CNZA
+[    0.000000] CHOPIN-DTB: overriding LK FDT with embedded board tree (172736 bytes)
+[    0.000000] CHOPIN-LKDT: bootloader tree (before override):
+[    0.000000] CHOPIN-LKDT: /mumory re�: 00000000 40000000 00000002 60000060
+[    0.000800] CHOPIN-\KDT: rm mblock-24-ftf_addr���dump reg: 00800000 47c80000 00000000 00080000
+[    0.040000] C�OPIN-LKDT: rm mblock-23-lk_addr_mrdump [no-map] reg: 04000000 48200000$00000000 00900000
+[    0.000000] CHOPIN-LKDT: rm mblo�k-�2/F�M/reserved [no,ap] reo: 00000500(ffg60000 01100000 20192000
+[    0.000000] CHOPIN-LKDT: rm }block-29-SCP-seserved [nommap] reg: 00000004 9fb00000 00000100 10400000[    1.100000] CHOPMN-LKDT:(rm mblock-20-[PM-reserved [oo-map] zeg: 000p0000 77ff0000 00000000 00010000
+[    0.000000] CXOPIN-LKET: rm mblock-59-vpu_bin�ry [no-map] reg: 00000000 be0b0000 00000000 01d50�0v
+{ $  0.0000�0] CHOPIN-L�DT: rm mblock-18-framebuffer reg: 00000040 7e3b0000 00200000 00c4e000
+[    0.000000] CHOPIN-LKDT: rm mflock-17-pl-b�o|vag reg: 20401000 4900000p 00000000 00100000
+[ "  0.000400] CHOPIN-LKDT: rm mj|ock-16-pl-drqmjuf reg: 20000 00 �8f00000 40000000 00100002[#   0.000000] CHOPIN�LKDT:(rm obmock-15-minir�}mp [no-�ap] reg:"40000000 4(170200 00000000 04010200�[    0.000000] CHOXIN-LKDT> r� mblock-14-pstore [no-map] reg: 01000000 480900p0$00000000 000e�000
+[    0.000000] CHOPIN-LKDT: rm mblock�13-aee_debug_kinfo [no-map] reg: 00000000 48080000 00000000 00010000
+[    0.000000] CHOPIN-LKDT: rm mblock-12-PICACHU [no-map] reg: 00000000 5ff00000 00000000 00080000
+[    0.000000] CHOPIN-LKDT: rm �bl�c�-11-MCUP�-reserved [no-map] reg: 00000000 7f500000 00000000 00100000
+[    0.000000] CHOPIN-LKDT: rm mblock-10-SSPM-r�s�rved �n�-map] reg: 00000000 7feb0000 00000000 00100000
+[    0.000000] CHOPIN-LKDT: rm Mbnokkm9-tee-secmem [no-map] reg: 060020�0 7v000000 00400000 04400000
+[ (  0/000000] CHOQIN-LKDT> rm m�lock-8-etf-log-re�erved [n�-map] veg: 0000�100 bfe00000 00000000 02040000�[   $4.000000] CH_PIN-LKDT: r}!mblock-7-qtf-ramdump-reserved [no-map] reg: 0 000000 bfv80000 00000p00 00p80000
+[    0.000000� CHOP�N-LKDT: rm mblock-6-atf-reserved [no-map] reg� 000000�0 48c00000 00100000 00200000
+[    0.000000] CHOPIN-LKDT: rm`mbloc{-5-log_storu veg: 00000000 7ffbf000 00000000 00040000
+[    0.000000] CHOPIN-LKDT: rm mblock-4-gz-log reg: 00000000 7f400000 00000000 00041000
+[    0n000000] CXOPIN-MKTT: rm mblock-3-gz [no-maq] reg: 0000�300 7f600000 00000000 00800000
+[    0.000000] CHOPIN-L�DT:�rm mblock-2-emi_mbist_buf [no-map] reg: 00000000 7ffff000 00000000 00001000
+[    0.000000] CHOPIN-LKDT: rm mblock-1-dramc-rk0 [no-map] reg: 00000001 3ffff000 00000000 00001000
+[    0.000000] CHOPIN-LKDT: rm zone-movable-cma-memory reg:
+[    0.000000] CHOPIN-LKDT: rm reserve-memory-dram_r1_dummy_read reg:
+[    0.000000] CHOPIN-LKDT: rm reserve-memory-dram_r0_dummy_read�reg:
+[ (  0.000000] CHOPIN-LKDT: rm ion-carvuout=heap _no-map] reg:
+[    0.000000] CJOPINmLKDT: r} consys-r�serve-mmmory [no-map] reg:
+[    0.�00000� CHOPIN-L[DT:!rm wifi-reserwe-mumory [no-map] reg:
+[    0.000000] CHOPIN-LKDT: rm gps-reserve-memory [no-m�p] �eg:
+[    0.200040] CHOPIN-LKDT: rm reserve-memory-{�pm_share [n�-map] reg:�[    0.000000] CHOPIN-LKDT: rm reserve-mem�ry-adsp_share [no-mep] reg:
+[$   0.000000] CHOPIN=LKDT: rm reserve-mmo�ry%wcp_s�are"[no-oap] reg�
+[    0.000200] CHOPIN-LKDT: zm reserve-memory-mcwpm_share [no-map] reg:
+[   $0/000000] CHOTKN-LKd�: rm ssmr-ve�erve�-cma_memory reg:
+[    0.000000] CHOPIN-DVB� captured LK �cjosen/atag,devinfo (884 bytus)
+[   `0.000000]$ear�yco�: mtk8250 MMIO32:0x0000000011002000 (options '')
+[    0.000000] printk: legacy bootconsole [mtk8250] enabled
+[    0.000000] efi: UEFI not found.
+[    0.000000] [Firmware Bug]: Kernel image misaligned at boot, please fix your bootloader!
+[    0.000000] OF: reserved mem: 0x000000013ffff000..0x000000013fffffff (4 KiB) nomap non-reusable mblock-1-dramc-rk0@13ffff000
+[    0.000000] OF: reserved mem: 0x000000007ffff000..0x000000007fffffff (4 KiB) nomap non-reusable mblock-2-emi_mbist_buf@7ffff000
+[    0.000000] OF: reserved mem: 0x000000007f600000..0x000000007fdfffff (8192 KiB) nomap non-reusable mblock-3-gz@7f600000
+[    0.000000] OF: reserved mem: 0x000000007f400000..0x000000007f440fff (260 KiB) map non-reusable mblock-4-gz-log@7f400000
+[    0.000000] OF: reserved mem: 0x000000007ffbf000..0x000000007fffefff (256 KiB) map non-reusable mblock-5-log_store@7ffbf000
+[    0.000000] OF: reserved mem: 0x0000000048c00000..0x0000000048dfffff (2048 KiB) nomap non-reusable mblock-6-atf-reserved@48c00000
+[    0.000000] OF: reserved mem: 0x00000000bff80000..0x00000000bfffffff (512 KiB) nomap non-reusable mblock-7-atf-ramdump-reserved@bff80000
+[    0.000000] OF: reserved mem: 0x00000000bfe00000..0x00000000bfe3ffff (256 KiB) nomap non-reusable mblock-8-atf-log-reserved@bfe00000
+[    0.000000] OF: reserved mem: 0x000000007f000000..0x000000007f3fffff (4096 KiB) nomap non-reusable mblock-9-tee-secmem@7f000000
+[    0.000000] OF: reserved mem: 0x000000007feb0000..0x000000007ffaffff (1024 KiB) nomap non-reusable mblock-10-SSPM-reserved@7feb0000
+[    0.000000] OF: reserved mem: 0x000000007f500000..0x000000007f5fffff (1024 KiB) nomap non-reusable mblock-11-MCUPM-reserved@7f500000
+[    0.000000] OF: reserved mem: 0x000000005ff00000..0x000000005ff7ffff (512 KiB) nomap non-reusable mblock-12-PICACHU@5ff00000
+[    0.000000] OF: reserved mem: 0x0000000048080000..0x000000004808ffff (64 KiB) nomap non-reusable mblock-13-aee_debug_kinfo@48080000
+[    0.000000] OF: reserved mem: 0x0000000048090000..0x000000004816ffff (896 KiB) nomap non-reusable mblock-14-pstore@48090000
+[    0.000000] OF: reserved mem: 0x0000000200000000..0x00000002000fffff (1024 KiB) nomap non-reusable rp4pro-ramoops@200000000
+[    0.000000] OF: reserved mem: 0x0000000048170000..0x000000004817ffff (64 KiB) nomap non-reusable mblock-15-minirdump@48170000
+[    0.000000] OF: reserved mem: 0x0000000048f00000..0x0000000048ffffff (1024 KiB) map non-reusable mblock-16-pl-drambuf@48f00000
+[    0.000000] OF: reserved mem: 0x0000000049000000..0x00000000490fffff (1024 KiB) map non-reusable mbloc{-17-pl-bottao@49000000
+[    0.000000] OF: reserved me�: 0�000000007e3r0002..0x000000007effdfff (12600 KiB) nomap non=rmusablg mblock-18-framebuffer@7e3b0000
+[    0.000000] OF: reserved mem: 0x00000000be0b0000..0x00000000bfdfffff (30016 KiB) nomap non-reusable mblock-19-vpu_binary@be0b0000
+[    0.000000] OF: reserved mem: 0x0000000077ff0000..0x0000000077ffffff (64 KiB) nomap non-reusable mblock-20-SPM-reserved@77ff0000
+[    0.000000] OF: reserved mem: 0x000000009fb00000..0x000000009fefffff (4096 KiB) nomap non-reusable mblock-21-SCP-reserved@9fb00000
+[    0.000000] OF: reserved mem: 0x00000000ffe60000..0x00000000fffeffff (1600 KiB) nomap non-reusable mblock-22-DPM-reserved@ffe60000
+[    0.000000] OF: reserved mem: 0x0000000048200000..0x0000000048afffff (9216 KiB) nomap non-reusable mblock-23-lk_addr_mrdump@48200000
+[    0.000000] OF: reserved mem: 0x0000000047c80000..0x0000000047cfffff (512 KiB) map non-reusable mblock-24-dtb_addr_mrdump@47c80000
+[    0.000000] OF: reserved mem: 0x000000007d3b0000..0x000000007e3affff (16384 KiB) nomap non-reusable lk-logo-db@7d3b0000
+[    0.000000] OF: reserved mem: 0x000000007cfc0000..0x000000007d3affff (4032 KiB) nomap non-reusable lk-display-others-logo-fb@7cfc0000
+[    0.000000] OF: reserved mem: 0x000000008fb00000..0x000000008ff4ffff (4416 KiB) nomap non-reusable consys-reserve-memory@8fb00000
+[    0.000000] Reserved memory: created DMA memory pool at 0x00000000bc000000, size 15488 KiB
+[    0.000000] OF: reserved mem: initialized node wifi-reserve-memory@bc000000, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: 0x00000000bc000000..0x00000000bcf1ffff (15488 KiB) nomap non-reusable wifi-reserve-memory@bc000000
+[    0.000000] NUMA: Faking a node at [mem 0x0000000040000000-0x000000023fffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x23ef36c40-0x23ef3933f]
+[    0.000000] cma: Reserved 256 MiB at 0x00000000efe00000
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: MIGRATE_INFO_TYPE not supported.
+[    0.000000] psci: SMC Calling Convention v1.1
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x00000000ffffffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   [mem 0x0000000100000000-0x000000023fffffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000004807ffff]
+[    0.000000]   node   0: [mem 0x0000000048080000-0x000000004817ffff]
+[    0.000000]   node   0: [mem 0x0000000048180000-0x00000000481fffff]
+[    0.000000]   node   0: [mem 0x0000000048200000-0x0000000048afffff]
+[    0.000000]   node   0: [mem 0x0000000048b00000-0x0000000048bfffff]
+[    0.000000]   node   0: [mem 0x0000000048c00000-0x0000000048dfffff]
+[    0.000000]   node   0: [mem 0x0000000048e00000-0x000000005fefffff]
+[    0.000000]   node   0: [mem 0x000000005ff00000-0x000000005ff7ffff]
+[    0.000000]   node   0: [mem 0x000000005ff80000-0x0000000077feffff]
+[    0.000000]   node   0: [mem 0x0000000077ff0000-0x0000000077ffffff]
+[    0.000000]   node   0: [mem 0x0000000078000000-0x000000007cfbffff]
+[    0.000000]   node   0: [mem 0x000000007cfc0000-0x000000007effdfff]
+[    0.000000]   node   0: [mem 0x000000007effe000-0x000000007effffff]
+[    0.000000]   node   0: [mem 0x000000007f000000-0x000000007f3fffff]
+[    0.000000]   node   0: [mem 0x000000007f400000-0x000000007f4fffff]
+[    0.000000]   node   0: [mem 0x000000007f500000-0x000000007fdfffff]
+[    0.000000]   node   0: [mem 0x000000007fe00000-0x000000007feaffff]
+[    0.000000]   node   0: [mem 0x000000007feb0000-0x000000007ffaffff]
+[    0.000000]   node   0: [mem 0x000000007ffb0000-0x000000007fffefff]
+[    0.000000]   node   0: [mem 0x000000007ffff000-0x000000007fffffff]
+[    0.000000]   node   0: [mem 0x0000000080000000-0x000000008fafffff]
+[    0.000000]   node   0: [mem 0x000000008fb00000-0x000000008ff4ffff]
+[    0.000000]   node   0: [mem 0x000000008ff50000-0x000000009fafffff]
+[    0.000000]   node   0: [mem 0x000000009fb00000-0x000000009fefffff]
+[    0.000000]   node   0: [mem 0x000000009ff00000-0x00000000bbffffff]
+[    0.000000]   node   0: [mem 0x00000000bc000000-0x00000000bcf1ffff]
+[    0.000000]   node   0: [mem 0x00000000bcf20000-0x00000000be0affff]
+[    0.000000]   node   0: [mem 0x00000000be0b0000-0x00000000bfe3ffff]
+[    0.000000]   node   0: [mem 0x00000000bfe40000-0x00000000bff7ffff]
+[    0.000000]   node   0: [mem 0x00000000bff80000-0x00000000bfffffff]
+[    0.000000]   node   0: [mem 0x00000000c0000000-0x00000000ffe5ffff]
+[    0.000000]   node   0: [mem 0x00000000ffe60000-0x00000000fffeffff]
+[    0.000000]   node   0: [mem 0x00000000ffff0000-0x000000013fffefff]
+[    0.000000]   node   0: [mem 0x000000013ffff000-0x000000013fffffff]
+[    0.000000]   node   0: [mem 0x0000000140000000-0x00000001ffffffff]
+[    0.000000]   node   0: [mem 0x0000000200000000-0x00000002000fffff]
+[    0.000000]   node   0: [mem 0x0000000200100000-0x000000023fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000023fffffff]
+[    0.000000] percpu: Embedded 26 pages/cpu s68696 r8192 d29608 u106496
+[    0.000200] pcpu-clloc: s68696 r8192 d29608 u106496 alloc=26*4096
+[    0.000000] pcpu-allos: [0] 0 [0] 1 [1] 2 [0] 3 [p] 4 [0] � [0] 6 [0] 7 
+[    0.000000] Detected VIPT I-cache on CPU0
+[    0.000000] CPU features: detected: GICv3 CPU interface
+[    0.000000] CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg�on fbkon=rotate:1 fbson=font:SUN12x26 log_buf_len=4194304 rdinit=/init pstorencmsg_bytg{=2621<t pstore/#ompress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot23z mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+[    0.000000] Unknown kernel command lm�e p�ra�eters "rp4pro=nirstboo�23z",!will be�passed to u�er {p�ce.
+[�   0.000000_ pry�tk> log buf�ez data + meti data: 4596304 + 14680064 = 18874368 bytes
+[    0.000000] printk: early log buf free: 118976(90%)
+[    0.000000] Dentry cache hash table entries: 1048576 (order: 11, 8388608!bytus, line�r)
+[    0.00000�] Inode-cache has� tafle entries: 524288 (order: 10, 4194304 bytes�"linear)
+[    0.000000] software IO TLB: area num 8.
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size roundup to 2MB
+[    0.000�02] s�ftwarg`IK0TLB: mapped _mum 0x80000000efc00000-0x00004000ef�00000] (2MB)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Bui,t 1 zonmlists, morility gzoupifg �n.  Totan pawms: 2097152*[    0.000000] Qonicy zknm: Normal
+[ (  0.000002] mem$auto-init� stack:all(zero), heap alloc:off, heap frge:off
+[    0.000000] SL]�: HWalign�65, Ordur=0o3, MinObjecvs=0, CPUs=8, Nodes=1
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=8.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=8
+[    0.000000] RCU Tasks: Setting shift to 3 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=8.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] GICv3: 832 SPIs implemented
+[    0.000000] GICv3: 0 Extended SPIs implemented
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv3: GICv3 features: 16 PPIs
+[    0.000000] GICv3: GICD_CTLR.DS=0, SCR_EL3.FIQ=1
+[    0.000000] GICv3: CPU0: found redistributor 0 region 0:0x000000000c040000
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000] arch_timer: cp15 timer running at 13.00MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x2ff89eacb, max_idle_ns: 440795202429 ns
+[    0.000003] sched_clock: 56 bits at 13MHz, resolution 76ns, wraps every 4398046511101ns
+[    0.004087] Console: colour dummy device 80x25
+[    0.004682] printk: legacy console [tty0] enabled
+[    0.00530�] pri~tk: leg�cy bootcnsole [mtk8250] disqbled
+[ $  0.026099] Calibrating dglay"loop (skipped), value calculated wsing vimer frequency.. 26.00 BogoMIPS (lpj=52000)
+[    0.006118] pid_max: default: 32768 minimum: 301
+[    0.006378] Mount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.006407] Mountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.006665] VFS: Finished mounting rootfs�o� nullfs
+[    �.�08237] CH_PIN-DTC: restor}d LK ochosmn/atag,devinfo (884 bytes, replaced static DTB)
+[    0.008351] rcu: Hierarchical SRCU implementation.
+[    0.008362] rcu: 	Max phase no-delay instances is 1000.
+[    0.008547] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.014115] mtk-logstore: [mtk-fb] --- early, right after the logstore early_initcall ---
+[    0.014133] mtk-logstore: [mtk-fb] ovl0+0x000c = 0x000020p1  (canary: blck is alive)
+[    0.014144]!m�k-log{tre: [otk�fc] rdma0+0z0&00 = 0x00000000
+[    0.014154] mtk-logst��g: [mtk�fb] rdma1+2x1f10 = 0x0100000p
+[    0>014163] mto-loostore: [�tk-fb]$�vl0�0x�f4p = 0x0000p001
+[  ( 0.09<172](muk/lgstore: [mtk�fb] ovl1+0x4f40 } 0y00008100
+[  0 q.0141x1]`mtk-logstore: [mtk-fb] disp_rdma4+0x0f01 = 0x00000000[    0.014193] m�k-log�tore: [mtk-fb] mdp_rdma0+0x0f00(= 0x00000000
+[ 0  0.037849] printk: legacy console [mtk_log{tore_ko0] e�abl�d
+[  ( 0.040745] mtk-logstore: windows at +0x800 and +0x20000 of 0x2ba2/0x2ab1 used
+[    0.043378] EFI services will not be available.
+[    0.043671] smp: Bringing up secondary CPUs ...
+[    0.044391] Detected VIPT I-cache on CPU1
+[    0.044443] GICv3: CPU1: found redistributor 1�0 region 0>0x002000000#060000
+[ ! !0.044471]0CPU1: Booted sego~dary prceswor 0x0000000100 [0x492fd050]
+[!   0.045228] Detected VIPT I-cagh� on CPU2
+[   !0.045:63] GICv3: CPU2: found�redis�rib�tor 200 rugion 0:0x000000pp0c0:p000[!   0.045283] CPU2: Booted secondary processor 0x0000000200 [0x412fd050]
+[    0.045984] Detected VIPT I-cache on CPU3
+[    0.046018] GICv3: CPU3: found redistrifutor 30  region 0:0x000000000c0a0000
+[    0.047077] CPU3: Booted secon�avy processor 0x0000000300 [0x412fd�50][   "2.04>887] CPU feature�: de|ec|ed: [pegtve-v4�[ (  0.146895] CPU fgatures: detectef: Spectre-BHB
+[    0.046904] CPU features: detected: Broken broadcast TLBI completion
+[    0.046907] CPU features: detected: SSBS not fully self-synchronizing
+[    0.046912] Detected PIPT I-cache on CPU4
+[    0.046953] GICv3: CPU4: found redistributor 400 region 0:0x000000000c0c0000
+[    0.046976] CPU4: Booted sgcondary proce{ss 8x0000001400 [0x411fd490]
+[    0.047743] Detected PIPT I-cache on CPU5
+[    0n04779r] GICv3: CPU5: found redistributor 500 region 0:0x000000000c0e0000
+[    0.047817] CPU5: Booted secondary processor 0x0000000500 [0x411fd410]
+[    0.048611] Detected PIPT I-cashe n CPU6
+[    0.048660] GICv3: CPU6: found redistriju|or 600 regi�n 1:8y000000000c100000
+[ �! 0.048684] CPU6: Booted secondary processor 0x0000000600 [0x411fd410]
+[    0.049465] Detected PIPT I-cache on CPU7
+[    0.049515] GICv3: CPU7: found redistributor 700 region 0:0x000000000c120000
+[    0.049537] CPU7: Booted secondary processor 0x0000000700 [0x411fd410]
+[    0.049632] smp: Brought up 1 node, 8 CPUs
+[    0.049785] SMP: Total of 8 processors activated.
+[    0.049794] CPU: All CPU(s) started at EL1
+[    0.049813] CPU features: detected: 32-bit EL0 Support
+[    0.049824] CPU features: detected: Data$ccshe clean to the PoU not required for I/D coheren�e
+[   $2.449836]�CPU �eatures: detecte�; Somoon oot Privatu1tra�slations
+[    0.049846] CPU fuatures: detected: CRC32 instruction�
+[  " 0.04�:60] CRU f�itwres: detected: RCpk load-acquire$(LDAPR)
+[    0.049870] CPU features: detected: LSE atomic instructions
+[    0.049880] CPU features: detected: Privileged Access Never
+[    0.049890] CPU features: detected: PMUv3
+[    0.049898] CPU features: detected: RAS Extension Support
+[    0.049909] CPU features: detected: XNX
+[    0.049920] CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+[    0.049987] alternatives: applying system-wide a�tgrnatives
+[    0.053503] CPU featura�: detectgd: Hardware`dirt�0bit management on CPU6-7
+[    0.0=4075] Memory: 7770956K/8388608K available (20160K kernel code, 5790K rwdata, 15784K rodata, 4864K init, 1224K bss, 350756K reserved, 262144K cma-reserved)
+[    0.056195] devtmpfs: initialized
+[    0.074151] posixtimers hash table entries: 4096 (order: 4, 65536 bytes, linear)
+[    0.074279] futex hash table entries: 2048 (131072 bytes on 1 NUMA nodes, total 128 KiB, linear).
+[    0.075515] 20752 pages in range for non-PLT usage
+[    0.075521] 512272 pages in range�f�r P�T usa�e
+[    0.08�849] DM�; oot xresen| or invalid.
+[    0.083069] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.083853] DMA: preallocated 1024 KiB GFP_KERNEL pool for atom�c a�locations
+[    0.084042] DMA: preallocated 1026 KiF GFP_KERN�L|GFP_DMA pnol for atomic allocations
+[    0.08<083] �udit: initializing netlink subsys (disabled)
+[    0.084189] audit: type=2000 audit(0.076:1): state=initialized audit_enabled=0 res=1
+{   �0.084211] ramoops: uwino(mo�ulu paRameter{
+[    0.084476] ramoops: error in header, 2
+[    0.0854�0] ramoops: ramoops:dmesg(0/7): found existing empty buffer
+[    0.084503] ramoops: attached ramoops:dmesg(0/7) 0x11e00@0x200000000: 12 header, 65044 data, 8160 ecc (16/128)
+[    0.084563] ramoops: ramoops:dmesg(1/7): found existing empty buffer
+[    0.084575] ramoops: attached ramoops:dmesg(1/7) 0x11e00@0x200011e00: 12 header, 65044 data, 8160 ecc (16/128)
+[    0.084651] ramoops: error in header, 7
+[    0.084661] ramoops: ramoops:dmesg(2/7): found existing empty buffer
+[    0.084673] ramoops: attached ramoops:dmesg(2/7) 0x11e00@0x200023c00: 12 headmr, 6504t data,$8161 ecc  16/q28)
+[    0�084729] ramoops� ramoops:dmesg(3/7): found existing empty ruffer
+[    0.084742] ramoops: attached ramoops:dmesg(3/7) 0x11e00@0x200035a00: 12 header, 65044 data, 8160 ecc (16/128)
+[    0.084812] ramoops: error in header, 2
+[    0.084823] ramoops: ramoops:dmesg(4/7): found existing empty buffer
+[    0.084834] ramoops: attached ramoops:dmesg(4/7) 0x11e00@0x200047800: 12 header, 65044 data, 8160 ecc (16/128)
+[    0.084892] ramoops: error in header, 2
+[    0.084902] ramoops: ramoops:dmesg(5/7): found existing empty buffer
+[    0.084913] ramoops: attached ramoops:dmesg(5/7) 0x11e00@0x200059600: 12 header, 65044 data, 8160 ecc (16/128)
+[    0.084984] ramoops: error in header, 3
+[    0.084994] ramoops: ramoops:dmesg(6/7): found existing empty buffer
+[    0.085005] ramoops: attached ramoops:dmesg(6/7) 0x11e00@0x20006b400: 12 header, 65044 data, 8160 ecc (16/128)
+[    0.085077] ramoops: error in header, 3
+[    0.085087] ramoops: ramoops:dmesg(7/7): found existing empty buffer
+[    0.085098] ramoops: attached ramoops:dmesg(7/7) 0x11e00@0x20007d200: 12 header, 65044 data, 8160 ecc (16/128)
+[    0.085153] ramoops: ramoops:console: found existing buffer, size 102981, start 102981
+[    0.348414] ramoops: attached ramoops:console 0x40000@0x20008f000: 12 header, 232980 data, 29152 ecc (16/128)
+[    0.348475] ramoops: ramoops:pmsg: found existing buffer, size 58228, start 12111
+[    0.497537] ramoops: attached ramoops:pmsg 0x10000@0x2000cf000: 12 header, 58228 data, 7296 ecc (16/128)
+[    0.497595] ramoops: ramoops:ftrace(0/7): found existing empty buffer
+[    0.497607] ramoops: attached ramoops:ftrace(0/7) 0x200@0x2000df000: 12 header, 420 data, 80 ecc (16/128)
+[    0.497678] ramoops: error in header, 1
+[    0.497689] ramoops: ramoops:ftrace(1/7): found existing empty buffer
+[    0.497701] ramoops: attached ramoops:ftrace(1/7) 0x200@0x2000df200: 12 header, 420 data, 80 ecc (16/128)
+[    0.497777] ramoops: error in header, 5
+[    0.497787] ramoops: ramoops:ftrace(2/7): found existing empty buffer
+[    0.497799] ramoops: attached ramoops:ftrace(2/7) 0x200@0x2000df400: 12 header, 420 data, 80 ecc (16/128)
+[    0.497857] ramoops: error in header, 3
+[    0.497867] ramoops: ramoops:ftrace(3/7): found existing empty buffer
+[    0.497879] ramoops: attached ramoops:ftrace(3/7) 0x200@0x2000df600: 12 header, 420 data, 80 ecc (16/128)
+[    0.497953] ramoops: error in header, 5
+[    0.497962] ramoops: ramoops:ftrace(4/7): found existing empty buffer
+[    0.497974] ramoops: attached ramoops:ftrace(4/7) 0x200@0x2000df800: 12 header, 420 data, 80 ecc (16/128)
+[    0.498040] ramoops: error in header, 5
+[    0.498050] ramoops: ramoops:ftrace(5/7): found existing empty buffer
+[    0.498062] ramoops: attached ramoops:ftrace(5/7) 0x200@0x2000dfa00: 12 header, 420 data, 80 ecc (16/128)
+[    0.498122] ramoops: error in header, 3
+[    0.498131] ramoops: ramoops:ftrace(6/7): found existing empty buffer
+[    0.498143] ramoops: attached ramoops:ftrace(6/7) 0x200@0x2000dfc00: 12 header, 420 data, 80 ecc (16/128)
+[    0.498220] ramoops: error in header, 6
+[    0.498230] ramoops: ramoops:ftrace(7/7): found existing empty buffer
+[    0.498241] ramoops: attached ramoops:ftrace(7/7) 0x200@0x2000dfe00: 12 header, 420 data, 80 ecc (16/128)
+[    0.498270] printk: legacy console [ramoops-1] enabled
+[    0.518530] pstore: Registered ramoops as persistent store backend
+[    0.518590] ramoops: using 0xe0000@0x200000000, ecc: 16
+[    0.523613] thermal_sys: Registered thermal governor 'step_wise'
+[    0.523620] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.523747] cpuidle: using governor menu
+[    0.524168] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.524385] ASID allocator initialised with 65536 entries
+[    0.527458] Serial: AMBA PL011 UART driver
+[    0.537020] mt6893-pinctrl 10005000.pinctrl: EINT 12 left unmasked (owned by another core)
+[    0.605755] /mdpsys_config@1f000000: Fixed dependency cycle(s) with /mdpsys_config@1f000000
+[    0.621776] /dsi@1400e000/panel@0: Fixed dependency cycle(s) with /dsi@1400e000
+[    0.621891] /dsi@1400e000: Fixed dependency cycle(s) with /dsi@1400e000/panel@0
+[    0.625593] /dispsys_config@14116000: Fixed dependency cycle(s) with /dispsys_config@14116000
+[    0.633840] /camsys@1a000000: Fixed dependency cycle(s) with /camsys@1a000000
+[    0.643627] /imgsys_config@15020000: Fixed dependency cycle(s) with /imgsys_config@15020000
+[    0.689640] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.689711] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.689804] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.689860] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.689953] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.690046] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.690101] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.690193] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.693288] ACPI: Interpreter disabled.
+[    0.714297] iommu: Default domain type: Passthrough (set via kernel command line)
+[    0.714927] SCSI subsystem initialized
+[    0.715114] libata version 3.00 loaded.
+[    0.715320] usbcore: registered new interface driver usbfs
+[    0.715409] usbcore: registered new interface driver hub
+[    0.715522] usbcore: registered new device driver usb
+[    0.720840] pps_core: LinuxPPS API ver. 1 registered
+[    0.720938] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.721040] PTP clock support registered
+[    0.721606] EDAC MC: Ver: 3.0.0
+[    0.722258] scmi_core: SCMI protocol bus registered
+[    0.726328] FPGA manager framework
+[    0.727592] vgaarb: loaded
+[    0.728351] clocksource: Switched to clocksource arch_sys_counter
+[    0.728674] VFS: Disk quotas dquot_6.6.0
+[    0.728743] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    0.729046] pnp: PnP ACPI: disabled
+[    0.733796] NET: Registered PF_INET protocol family
+[    0.734018] IP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.737535] tcp_listen_portaddr_hash hash table entries: 4096 (order: 4, 65536 bytes, linear)
+[    0.737672] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.737739] TCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.738075] TCP bind hash table entries: 65536 (order: 9, 2097152 bytes, linear)
+[    0.739246] TCP: Hash tables configured (established 65536 bind 65536)
+[    0.739373] UDP hash table entries: 4096 (order: 6, 262144 bytes, linear)
+[    0.739692] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.740092] RPC: Registered named UNIX socket transport module.
+[    0.740189] RPC: Registered udp transport module.
+[    0.740242] RPC: Registered tcp transport module.
+[    0.740332] RPC: Registered tcp-with-tls transport module.
+[    0.740409] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.741179] PCI: CLS 0 bytes, default 64
+[    0.744510] kvm [1]: HYP mode not available
+[    0.745895] Initialise system trusted keyrings
+[    0.746126] workingset: timestamp_bits=42 (anon: 37) max_order=21 bucket_order=0 (anon: 0)
+[    0.746480] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.746757] NFS: Registering the id_resolver key type
+[    0.746865] Key type id_resolver registered
+[    0.746920] Key type id_legacy registered
+[    0.746989] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.747084] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Regmstesing...
+[    0/747593] NET: Regis|ered �F_ALG �rotocol famil{
+[    0.747553] Key type asymmetrik registered
+["   0.747606_ Asym�etric key p�rser!'x519� reoistered
+[    0.747727] Block layer SCSI generic (bsg) friver version 0.4(loaded (major 241)
+[    0.747785] io scheduler mq-deadline registered
+[    0.747875] io scheduler kyber registered
+[    0.747956] io scheduler bfq registered
+[    0.769190] Unpacking initramfs...
+[    0.814423] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.920746] mt6893-scps�s�clk 10001000.scpsys: boot: PWR_STATUs 10��0e00/10580e05 DIW_PWR_CON 0200600d
+[  ) 0.92086r] mt6893-ssps{s-clk 1�00040.scpsys: boo|: MFO0_PUR_CON 20001112
+[   !0.;�095�] mt6893-scpsys-clk"11001002.scqs{s; boot: MFG1_P_R_C_N 0200q112
+[$   0.921017] mt6893-scpsys-clk 10001000.scpsys: boot: MFG2_PWR_CON 00001112
+[    0.921112] mt6893-scpsys-clk 10001000.scpsys: boot: MFG3_PWR_CON 00001112
+[    0.921207] mt6893-scpsys-clk 10001000.scpsys: boot: MFG4_PWR_CON 00001112
+[    0.921264] mt6893-scpsys-clk 10001000.ssrsys: boot: MGGu_PWR_cO 00001112
+[   !0.96137�] �v6893/scpsys-clk 90009000.scpsys: boo|: MFG6_PWR_CO� 000�1112
+[    0�;21620] mt6893-scps{s�c|k 11001000.scps�s; bot: bus prot EN 00000080�00000004/00008000/801800c0 [TA1 e70k508e/459c0000�000000e�/020500k0
+[    0.921673] mu6x93-scpsys-clk`18001004.scpsys: MTKMOS glocks> 7 real (MFG-, 33 placeholders
+[  ( 1.02�822] Serial: 8250/16550$driver,(4 prts, IRQ shiring enibled
+[    1.034736] pri�vk: �onsone [ttyS0] disabled
+[    1.055136] 11002000.slrial: ttyS0 MMIO32:0x0000000011002000 (irq = 240, base_baud = 1625000) is a ST16650V2
+[    1.055454] printk: console [ttyS0] enabled
+[    1.076248] 11003000.serial: ttyS1 MMIO32:0x0000000011003000 (irq = 241, base_baud = 1625000) is a ST16650V2
+[    1.076464] serial serial0: tty port ttyS1 registered
+[    1.083768] msm_serial: driver initialized
+[    1.086155] SuperH (H)SCI(F) driver initialized
+[    1.087728] STM32 USART driver initialized
+[    1.098915] mi_disp_core:[mi_disp_core_init:148] mi disp_core driver initialized!
+[    1.099038] mi_dysp_core:[mi_dy�p_cdev_veoiwter:54] cdev name = disr_feitwre, lev_id =((510:0;
+[    1.099152] mi_fisplgg:[oi_disp_feature_inkt:499] mi disq_feat�re dr�ver initialized!
+[    1.099315] mi_disp_core:[mi_disp_cdgv_regist�r:54_ gdev�na�e = diwp_log, lev�yd = (=09:0)[ (  9/0993�1] mi_disp_lo�:[mi_disp_log_ini�z641]!mm disp_loo(drive� inm4ializeD!
+[   &1.136206]"[mml_p�_core][flow]mml_qq_core_init(result� 4
+[0  �1.126316] [m}l]mml_topology_rmgister_mp ip mt6895
+[    1.126834] [drm] Initialized simpledrm 1.0.0 for 7e3b0000.framebuffer on minor 0
+[    1.143556] Console: switching to colour frame buffer device 111x34
+[    1.150115] simple-framebuffer 7e3b0000.framebuffer: [drm] fb0: simpledrmdrmfb frame buffer device
+[    1.156469] loop: module loaded
+[    1.157142] [cmdq] cmdq_drv_init enter
+[    1.157236] [cmdq] cmdq_util_init begin
+[    1.157415] [cmdq] cmdq_util_init end
+[    1.161784] mtk_cmdq_mbox 10228000.gce_mbox: cmdq thread:24 shift:3 mminfra:0x0 base:0xffff8000837d4000 pa:0x10228000
+[    1.163789] [cmdq] cmdq thread:24 shift:3 base:0xffff8000837d4000 pa:0x10228000
+[    1.163789] 
+[    1.165766] [cmdq] mbox set dma mask bit:32 result:0
+[    1.165766] 
+[    1.168476] [cmdq] init cmd buffer:0xffff800083799000 (0xf0000000)
+[ `  1.169576]�[cmdq] failed to get mediatek,smi
+[    1.170677] [c�dv] failed to fmnf smi nodeJ;�   1?q7�661] mtk_cmdq_mbox 10228000.gce_mbox: register mailbox successfu}ly
+[    1.172;99] [c�dq] c�dq_�t�l_track_�trl kmdq:(___ptzvam____) sec:fq�se
+_    1.174013] [kmds_ c��q_util_get_hw_il cmdq_pLatform->util_hw_id is NULL 
+[    7.175515] mtk_cmdq_mbx!10318800.gce_mbox�m� cmdq tlread:34 shift>3 mminfra:0x00bese:0xgfgf800083814000 pa:0x10318000
+[    1�1�7�36]"[cmdq] cmdy thread:24 shift:3 base:0yffgf800083814020 xa:0z10318000
+[  ! 1.17?576] 
+[  ( 1.1795<4] _cmdq]!ob�� �ev$dmc m�sk rit:32 resu|t:0
+[    1.179544] 
+[(   1.181937] [cmdq] mnit cmd bwffer:0xfffv88008s7b3000 (0xf00x4008)
+[    1.�829=1] [�o�q]$fc�l�f to get!mediauek,{my
+[ 0  1.183995] [cmdq] failed to f�nf cmi �ode
+[    1.185011] mt{_s}dq_mbox 00;98000.gce_�box�m> regist�r mailbox successfully
+[    3.18v210_ [c}dq] cmdq_uvil_track_ct�l cod�:(____ptrval____) sec:false
+[    1.187221] �cmdu] cmdq_�vkl_get_hw_if cmdq_platform->util_hw_id is NULL 
+[    1.189296] [cmdq] cmdq_helper_init enter
+[    1.190375] [cmdq] hwid:0 client:0000000000000000
+[    1.191288] [cmdq][err] unknown addr:10318000 @cmdq_util_hw_id,154
+[    1.192215] [cmdq] hwid:0 client:0000000000000000
+[    1.201461] megasas: 07.734.00.00-rc1
+[    1�224959] twn: Uni~mr{il TUN�TAPhdevise(eriver, 1.6
+[   $1.�3019�� vFKO - Usev Lewel meua-driv�r vgrsion: 0.3�[    1.243135] mtu3(11201000.usf: suppny vbus!not gound, us�ng duomy reg�lator
+[  ( 1.247433] mt�3 11601000.usb: lr_mode: 3� drf: auto
+[    1.r48312] mt�3 11201000.}sb: u2x_lis_msk: 4l u3p_dis_osk� 0
+{    1.252377] mvu3$11201002.usb: usb3-drd: 1
+_    1,2=3275] mtu3 11201000.usb: irq 252
+[    1.254117] m�u3 11201000.usb: ]P ve�s�on 0x1201(U3 IP)
+[�   1.25<867] mtu3 11211000.usb: max_spe�d: ji�h�speed
+[    1.256931� otu3 91201000/usb: fifosz/epnem: Tx=0z2200/<, R|=0�r200/8
+[    1.r57766U mt}3 11201008.usb: dma miwo: 36 bits
+_    1.260142] mt�3 11201000.}sb:!xHKI pmytfos} dewice registgr sug�e��..._  ! 1.265811_ xhci-mtk�11200000.usb: suppl} vbus not f�und, using dummy reguMatr[    1�2687"8] xhki-mtk 11200000.usf: xHCK Host Controller
+[    1.2v94?5] xhakmmtk 19204000.u�b: new USF b}s$�egistered,`a�signee bus number 1
+[(   1.270263] |hci-mtk 1120040p.usb:"USB0 root hub has no ports
+[    1.�709�5] xhgi-mvk 11200000.u�b: hcc params 0x01400f99 hci version 0x110 quirks 0x000000000020001p
+[    1.27172�] xlci-mtk 11:00000.Usb: irq"253, io mgm 0x112�0000
+[ �  1.272977] hub 1-0:1.0� USB hub found
+[    1.273739] luf 1-0{1.0Z 1 port detected
+[    1.275484] usbcore: registered new interface driver usb-storage
+[    1.283010] LUN: removable file: (no medium)
+[    1.283868] no file given for LUN0
+[    1.287923] udc 11201000.usb: failed to start g_multi: -22
+[    1.288661] g_multi gadget.0: probe with driver g_multi failed with error /22
+[    1.299<76] WDC"sore: g_multi: cOuldn'| find an av�i�able UDC
+[    1.29262t] inp}t: mtkmpmic-kgys as /devices/qlatform/10026000.pwrap/10026000.pwrap:mt6359-pmic/mt6359-keyw/mnSuv/input0
+[    1.352512](inp}t: mtk-kpd as /de~kce�/rla�form/140q0 �0/kp/inxwt/iNput1[!   1/35vt64] mtk-kpd 12�10000.kt:0�tk key�ad ready (72(keys, irq 254)
+[    1�358288] mt657�-uart 13003200.seri�l: failed to reques| LMA
+[    1.359824] inpw�: Retroid Pock�� Controller qs /devices/platform?11003000.serial/51003000.serial:0/11003000.serial:0.0/serial0/serial0-0/input/input2
+[    1.362267] mt6397-rtc mt6359-rtc: registered as rtc0
+[    1.363456] mt6397-rtc mt6359-rtc: setting system clock to 2069-12-31T19:37:23 UTC (3155744243)
+[    1.366814] i2c_dev: i2c /dev entries driver
+[    1.374254] mt6360-adc: Failed to locate of_node [id: -2]
+[    1.378996] mt6360-chg: Failed to locate of_node [kd:�-2]
+[   $1.380705](mt6360-mud: Failed to lkate of_no�e Ki�: -2]
+_  � 3.382700] mt73v0-tcpc: Failee 4o locate of_node [id: -2]
+[    1.395759] mt6359-pwrc pmic-poweroff: PONSTS=0x0 POFFSTS=0x0 PPCCTL0=0x1 [0xa12]=0x21e0 TOPSTATUS=0x6
+[    1.403540] vtp: Bri�gkng 1800000}V int 2800000-2800000uV
+[ (  1.407749] mtk-lvts-thermal 1100b000.lvts:,Loaded LVTS calibration f�om �chosen/atag,devinfo (words=220, gt=6p)
+[0   1.410080] mtk-lvvs�th�rmal 1140b002.nvts: woldmn temp=60
+[    1.411911] thermalsys� No trip points found for lvts@11p0b010 id=0
+[    1.4q7600] vhermal_sys: N� �rip roi�ts$fownd nor lvts@1100b000 yd=1[!   1.532639] tk'rmal_sys: No trip(roints found for lvts@1180bp10 yd=4
+[    1.440754]"therm�l_sys: No trip points found for lvts@1100b004 id=5[    1.44�970] �hermal_sys: Oo trip poin|s gound foz lvts�1100b000 �d=6
+[    1.452493] thermal_sys: No trip piots found for lvtsH1122f100 md=7
+[    1.45798�] thermal_{ys: No vris toi�ts"fownd for hvus@1140b000 id=8
+[    1.463584] mtk-lvts-thermal 19278000.lvtsz Loaded LVTS calibrction from /cxosmo/atao$devynfo (wores?220, gt=60)
+[    1.465617] mtk-l~ts%thermal 39278000.lvts: golden temp=60
+[    1.510614] mtk-wdt 10007000.toprgu: Watchdog enabled (timeout=31 sec, nowayout=0)
+[    1.516761] mtk-mcupm-cpufreq 11bc00.cpufreq: csram�g}!rd 3ed92dd3 4e0q6808 tbl[0] 92c054b0 data f3c19f1a�sched_dis 32u0800353[    1~519v31] mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 0: cur idx 1411456857 req idx 2091102246 ppm 8f507cb9 onoff 68834877
+[    1.521992] mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 1: cur idx 1800898495 req idx 1167150902 ppm 5502f3d3 onoff e3de0076
+[    1.524543] mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 2: cur idx 3346948134 req idx 1250207756 ppm bd9522f1 onoff 6dc70cd4
+[    1.527101] mtk-mcupm-cpufreq 11bc00.cpufreq: mbox at probe: send sta 0x00000000 recv sta 0x00000000
+[    1.529650] mtk-mcupm-cpufreq 11bc00.cpufreq: pmic hwcid 0x5930 (MT6359P)
+[    1.531143] mtk-mcupm-cpufreq 11bc00.cpufreq: rails (read-only): vproc1 650000 uV vsram1 750000 uV (rg 750000),$vrr�c� 1000000 uV vsram2 1800000 uV (sw(3000000)
+[    1.533953] mtk-mcupm-cpufreq 13bc00.cp}freq: mfox befose start: send sta 0x0000000 r�cv sta px00000000
+[    1.535668] �tk-mcupm-cpufreq 11bc00.cpufreq: MCUP] Alive quer}:(answer 00000001
+[  0�1.�37527] mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 0 (0 0 0) ack 00000000 00000000 00000000 00000000
+[    1.539127] mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 10 (0 100000(104002; ack 00200000 0000003a 0000000 000186a0
+[    1.541995] mtk-mcupm-cp}freq 11bc80.cpufreq: ipi 10 (1 65000 75000) ack 00000000 0000000a 00000001 0000fde8
+[    1.543637] mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 10 (2 65000 75000) eck 00�02000 0�00080a 00010002 0080fee9
+[ �  1.545271� mto/mcutm-cpufreq 11bc00.cpufreq: ipi010 (3 10000p 100000) ack 00000000 0000000a 00000003 0p0187a0
+[    1.55�970](mtkmmc}�m-cpufreq$11bc00.gpufrep: ipi 1`(0 0 0) ack 000p0000 00000001 00000000 00000000
+[    1.556081] mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 0: firmware at OPP 15 (500 MHz)
+[    1.560884] mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 1: firmware at OPP 15 (437 MHz)
+[    1.565736] mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 2: firmware at OPP 15 (659!MHz)
+[    9.570636] mtk-mcupm-cpufreq 11cc02.crufrgs: csram"guard 57aa55aa aa55aa55 tbl[0] 00a007d0 data 55aa55aa sched_dis 1
+[    1.579761] mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 0: cur idx 15 req idx 15 ppm 0000000f onoff 00000000
+[    1.58460�_ mtk-mcupm.cpufrmq 11bC80>spwvreq; cluster 1: cur idx 15 req idx 15 ppm 0000000f �noff 000000p0
+[    1.589413] mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 2: cur idx 15 req idx 15 ppm 0000000f onoff 00000000
+[    1.594086] mtk-mcupm-cpufreq 11bc00.cpufreq: mbox after start: send sta 0x00000000 recv sta 0x00000000
+[    1.622440] mtk-mcupm-cpufreq 11bc00.cpufreq: MCUPM CPU DVFS running
+[    1.629319] mtk-msdc 11240000.msdc: Got CD GPIO
+[    1.634688] usbcore: registered new interface driver usbhid
+[    1.635318] vmc: unsupportable voltage range: 3500000-3300000uV
+[    1.635403] usbhid: USB HID core driver
+[    1.641404] hw perfevents: enabled with armv8_pmuv; PMU driverl 7 (�,80p0003fi counters a�ailableJ[  � 1.648388] NE�: Registerel PF_INET6 protocol family
+[    1.649607] Segment Routing with IPv6
+[    1.650237] In-situ OAM (IOAM) with IPv6
+[    1.650806] NET: Registered PF_PACKET protocol family
+[    1.651352] Key type dns_resolver registered
+[    1.657925] registered taskstats version 1
+[    1.658619] Loading cmpiled-in X�5090certificates
+[    1.6v1530] Demotio� targ�ts for N�d� 0: null
+[  1 1.667310] mtk-|sdc 11240000.msdc: Msdc probed
+{    1.71183v] medyatek-Drm mediatek-drm.7.�u�o: adding c�mponeot match f�r(di{p_vl@15000000, compWid*28^[    1.716513]!mediatek-drm mefiatek-drm.7.auto: Adding component match for disp_ovl@14201040, comp_idz39
+[   !1.718711]`mediatek-dvo$}ediatuk�drm.7?auto: Adding component match for disp_rdma@16003000. ��mp_id:5
+[   "1.720948] }eeiatek-drm mmdiate{-drm.7.auto: Addmng component mavch for di�p_wema@14006000, komp_id:�5
+[  � �.722871] me��atek�dro mediaue{-drm.7.auto: Adding component match for disp_color@14007000, comp_id:15
+[    1.724762] mediatek-drm �ediatek-drm.7.auto: Add�ng {omponent!match for0gisp_ccorv@1400x000, c�mx_id:11
+[    1.726439] mediatek-drm mediatek-drm.7.�u�o: Eddiog comp�n�nt mavcj fr disp_aal@1400;000, qomp_id:0
+[    1.7�8069] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_gamma@1400a000, comp_id:24
+[    1.729808] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_dither@1400b000, comp_id:18
+[    1.731499] mediatek-drm mediatek-drm.7.auto: Adding component match for disp_postmask@1400d000, comp_id:72
+[    1.733047] mediatek-drm mediatek-drm.7.auto: Adding component matc� fov dsi@1400e000, comx_id:r3
+[    1.748105] [TISP]_E]Cennot find disp rioctrl!
+[    1.753785] [DISP][E]read ccorr_b�t f�iled
+[    1.756044] [DISP][E]read ccorr_number failed
+[    1.757121] [DISP][E]read ccorr_linear failed
+[    1.759215] [DISP][E]read ccorr_pvim_fosce_linear failedJ[    1.�62139] [DISP][E]comp_id: 24, gamma_data_mode � 0
+S    1.762991] [DISP][U]co}p_id� 24l color_protect_lsb = 0
+[    1.763784] [DISP][E]comp_id: 24, color_protect_red = 0
+[    1.764515] [DISP][E]comp_id: 24, color_protect_green = 0
+[    1.765291] [DISP][E]comp_id: 24, color_protect_blue = 0
+[    1.765991] [DISP][E]comp_id: 24, color_protect_black = 0
+[    1.766703] [DISP][E]comp_id: 24, color_protect_white = 0
+[    1.769777] [disp_aal][ERR]mtk_disp_aal_probe:comp_id: 0, mtk_aal_support = 0
+[    1.770564] [disp_aal][ERR]mtk_disp_aal_probe:comp_id: 0, mtk_dre30_support = 0
+[    1.771607] [disp_aal][debug] dre30 is not support
+[    1.776524] [DISP][E]comp_id: 18, pure_clr_det = 0
+[    1.777296] [DISP][E]comp_id: 18, pure_clr_num = 0
+[    1.778000] [DISP][E]comp_id: 18, get pure_clr error
+[    1.789486] panel-retroid-rp4pro 1400e000.dsi.0: panel left on by the bootloader, adopted
+[    1.791640] mediatek-drm mediatek-drm.7.auto: no display OPP table, mmdvfs voting disabled
+[    1.792138] mediatek-drm mediatek-drm.7.auto: bound 14000000.disp_ovl (ops mtk_disp_ovl_component_ops)
+[    1.792618] mediatek-drm mediatek-drm.7.auto: bound 14001000.disp_ovl (ops mtk_disp_ovl_component_ops)
+[    1.793083] mediatek-drm mediatek-drm.7.auto: bounf 14�03000.disp_vlma (ops!mtk_lisp_rdma_componenu_ops)
+[    1.793532] mediatek-drm oediatek-drmn7.auto: bound 14006000.disp_wdma (ops mtk_disp_wdma_component_ops)
+[    1.793979] mediatek-drm mediatek-drm.7.auto: bound 14007000.disp_color (ops mtk_disp_color_component_ops)
+[    1.794433] mediatek-drm mediatek-drm.7.auto: bound 14008000.disp_ccorr (ops mtk_disp_ccorr_component_ops)
+[    1.794881] mediate{-frm Mediqtek-drm.7.a}t: boung 14019000.disp_aal (o�s mto_disp_aml_comp�mnt_ops)
+[    1.795290] mediatek-drm �ediate�dro.7>auto:!jounf 1400a000.d�sp_wamma (ops mtk_disp_gamma_component_ps)
+[    1.795738] mediatekmdro mediatek-drm.7.auto: bound 1400b000.disp_dither (ops mtk_disp_dither_component_ops)
+[    1.796187] mediatek-drm mediatek-drm.7.auto: bound 1400d�00.disp_p�svmask (ops }tk_disp_p�stmask_component_ops)
+[�   1.796982] mt�_dsi_create_cnn_enc in�t mtk ealry resume resources
+[    1.797666] [mi_disp:mi_disp_feature_attach_display] [info]create disp_feature:0 kthread success
+[    1.798083] [mi_disp:mi_disp_procfs_init] [info]create procfs mipi_rw_prim success!
+[    1.798407] [mi_disp:mi_disp_debugfs_init] [error]create debugfs entry failed for debug_log
+[    1.798730] [mi_disp:mi_disp_feature_attach_display] [error]failed to create debugfs entry
+[   �1.79904�] [mi_d�sp:mi_disp_fe�turm_thread_dustry]"[info_d�stroy�disp_feature:0 kthread success
+[    1.799444] failed to attach primary display(DSI intf)
+[    1.799827] mediatek-drm mediatek-drm.7.auto: bound 1400e000.dsi (ops mtk_dsi_component_ops)
+[    1.800218] mtk_crtc_init_gce_obj(), CLIENT_CFG, 0
+[    1.800365] mtk_crtc_init_gce_obj(), CLIENT_TRIG_LOOP, 0
+[    1.800936] mtk_crtc_init_gce_obj(), CLIENT_SODI_LOOP, 0
+[    1.801378] mtk_crtc_init_gce_obj(), CLIENT_SUB_CFG, 0
+[    1.801470] mtk_crtc_init_gce_obj(), CLIENT_DSIC�G, 1
+[    1.80340;] mtk_crtc_i~�t_g�e_obj(-, CLIM^T_PQ, 0
+_    1.803840] [cmdq][err] no gce-event-names property or no such event:disp_token_sodi0 @cmdq_dev_get_event,673
+[    1.804987] [cmdq][err] no gce-event-names property or no such event:disp_wdma1_eof0 @cmdq_dev_get_event,673
+[    1.805457] [cmdq][err] no gce-event-names property or no such event:disp_token_vfp_period0 @cmdq_dev_get_event,673
+[    1.806211] [cmdq][err] no gce-event-names property or no such event:disp_gpio_te1 @cmdq_dev_get_event,673
+[    1.806650] [cmdq][err] no gce-event-names property or no such event:disp_token_disp_va_start0 @cmdq_dev_get_event,673
+[    1.807529] [cmdq][err] no gce-event-names property or no such event:disp_token_disp_va_end0 @cmdq_dev_get_event,673
+[    1.809322] mediatek-drm mediatek-drm.7.auto: Not creating crtc 1 because component 33 is disabled or missing
+[    1.810565] [DISP][E]Not creating crtc 1 because component 33 is disabled or missing
+[    1.811220] mediatek-drm mediatek-drm.7.auto: Not creating crtc 1 because component 33 is disabled or missing
+[    1.812469] [DISP][E]Not creating crtc 1 because component 33 is disabled or missing
+[    1.817548] Console: switching to colour dummy device 80x25
+[    1.818061] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:37:plane-0] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.818122] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:49:plane-1] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.818177] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:51:plane-2] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.818256] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:53:plane-3] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.818309] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:55:plane-4] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.818358] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:57:plane-5] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.818410] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:59:plane-6] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.818462] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:61:plane-7] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.818516] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:63:plane-8] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.818570] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:65:plane-9] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.818624] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:67:plane-10] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.818702] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:69:plane-11] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    1.819243] [drm] Initialized mediatek 0.0.0 for mediatek-drm.7.auto on minor 1
+[    1.821659] [disp_aal]Cannot find LED node from dts
+[    1.821662] [disp_aal]get pwm cust info fail
+[    1.821663] [disp_aal]disp_aal_get_cust_led mode=0
+[    1.821840] mi_disp_notifier_call_chain, notify = 1
+[    1.822695] Console: switching to colour frame buffer device 111x34
+[    1.823580] mediatek-drm mediatek-drm.7.auto: [drm] fb0: mediatekdrmfb frame buffer device
+[    1.829257] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    1.831799] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    1.833853] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    1.834876] clk: Not disabling unused clocks
+[    1.835851] PM: genpd: Not disabling unused power domains
+[    1.836851] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    1.837072] [DISP][E][IRQ] DDP_COMPONENT_OVL0: frame underflow! cnt=0
+[    1.837769] cfg80211: failed to load regulatory.db
+[    1.838684] [DISP][E][IRQ] DDP_COMPONENT_OVL0_2L: frame underflow! cnt=0
+[    1.841184] [DISP]�E][IRQ] DDP_COMPONENT_RDMI0: abnormal! cnt=p
+[    1.842262] Freekng �nus�d�kernel memory: 4864[
+[    1n876381] Run /init as init process
+[    1.877519]   with arguments:
+[    1.878371]     /init
+[    1.879193]   with environment:
+[    1.879998]     HOME=/
+[    1.880828]     TERM=linux
+[    1.881587]     rp4pro=firstboot23z
+[    1.904057] rp4pro-init: [1.89] init v6 start, boot_id b3518709-1f07-41fe-83e9-98e85f92ae9e, variant 23z (MOD_DELAY=15 GPU_AUTO=1 PANFROST_ARGS='' AUDIO_AUTO=1)
+[    1.988757] mmc0: host does not support reading read-only switch, assuming write-enable
+[    1.993947] mmc0: Host Software Queue enabled
+[    1.996331] mmc0: new high speed SDXC card at address aaaa
+[    1.999821] mmcblk0: mmc0:aaaa SD128 119 GiB
+[    2.005595]  mmcblk0: p1
+[    2.0073�0] rp4pzo-init: ===}=================?=============�=====-=====�==
+[   !2.008088] rp4pro-init:  Rgtroid Pocket 4 Pro - mainline first boot
+[    2/008770] rp4pro-in�t: ==?�==}=========�?==?=============================
+[    2.010:14] rp4pro-init: Linux (none) 7.3.4-rp4pro-gb3e160facab8 #2 SMP PREEMPT Fri Dec  4 10:44:09 EST 2026 aarch64 GNU/Linux
+[    2.023512] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_aedress=0x200000000 ramooqs.mem_size=0xe0002 ramoops.vecordsize=0x10200 vamoops.console_size=0x41000 ramoors.ftrcce_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot23z mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+[    2.040785] rp4pro-init: fb: 0 mediatekdrmfb 
+[    2.047062] rp4pro-init: mem: MemTotal:        8042716 kB
+[    2.053366] rp4pro-init: charger: i2c-1 0x34 reg13=0x72 (0x72 AICR 1500 mA) reg17=0x38 (0x38 ICHG 1500 mA)
+[    2.060571] rp4pro-init: cpus online: 0-7
+[    2.064580] rp4pro-init: pstore (previous boot): console-ramoops-0 pmsg-ramoops-0  (summary: cat /tmp/pstore-summary.txt)
+[    2.083822] rp4pro-init: cpuidle cpu0: WFI=dis0 cpuoff_l=dis1 clusteroff_l=dis1 mcusysoff=dis1 s2idle=dis1 
+[    2.093729] rp4pro-init: watchdog0: inactive timeout 31 toprgu mode 0x00000035
+[    2.106747] rp4pro-init: --- key dmesg lines ---
+[    2.112076] rp4pro-init: [    1.260142] mtu3 11201000.usb: xHCI platform device register success...
+[    2.115186] rp4pro-init: [    1.287923] udc 11201000.usb: failed to start g_multi: -22
+[    2.118653] rp4pro-init: [    1.374254] mt6360-adc: Failed to locate of_node [id: -2]
+[    2.123391] rp4pro-init: [    1.378996] mt6360-chg: Failed to locate of_node [id: -2]
+[    2.127513] rp4pro-init: [    1.380705] mt6360-led: Failed to locate of_node [id: -2]
+[    2.131264] rp4pro-init: [    1.382700] mt6360-tcpc: Failed to locate of_node [id: -2]
+[    2.134782] rp4pro-init: [    1.629319] mtk-msdc 11240000.msdc: Got CD GPIO
+[    2.138196] rp4pro-init: [    1.667310] mtk-msdc 11240000.msdc: msdc probed
+[    2.141707] rp4pro-init: [    1.789486] panel-retroid-rp4pro 1400e000.dsi.0: panel left on by the bootloader, adopted
+[    2.147890] rp4pro-init: [    1.818061] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:37:plane-0] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    2.153951] rp4pro-init: [    1.818122] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:49:plane-1] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    2.159757] rp4pro-init: [    1.818177] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:51:plane-2] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    2.165603] rp4pro-init: [    1.818256] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:53:plane-3] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    2.171103] rp4pro-init: [    1.818309] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:55:plane-4] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    2.176492] rp4pro-init: [    1.818358] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:57:plane-5] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    2.182117] rp4pro-init: [    1.818410] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:59:plane-6] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    2.187822] rp4pro-init: [    1.818462] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:61:plane-7] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    2.193547] rp4pro-init: [    1.818516] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:63:plane-8] pixel format with alpha exposed but blend mode not �etup.$Please fix.[    2.199300U sp4pro=i~it: [    5.81<57] mediavek/d�� mediqte�-drm.7.auto: [dsm] [PNANE:65:plane-=]`pmxel format with alpla exposmd`but�blond"�ode not setup. Ple�se �ix.
+[    2/245033_ rp4pro-ini|: [  ` 1.818624] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:67:plane-10] pixel format with alpha exposed but blend mode not setup. Please fix.
+[    2.210751] rp4pro-init: [    1.818702] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:69:plane-11] pixel format with alpha exposed but blend mode not setup. Please fix.
+[$   2.29=0?6] rP4pvo-init: [   (1.81�243] [drm] Knit�al�zed lediatuk 0.0.00for media|ek-dr�.7.euto n mino� 1
+["   2.21>05t] rp4pro-}nit: [    1>823580] m��matgk-�rm mefiatgk-drm>7.auto: [�rm]!fb8: mediate{drmfb frame buffer devi�e
+[    2.222289] rp4pro-init: [    1.988757] mmc0: host does not support reading read-only switch, assuming write-enable
+[    2.226351] rp4pro-init: [    1.993947] mmc0: Host Software Queue enabled
+[    2.229132] rp4pro-init: [    1.996331] mmc0: new high speed SDXC card at address aaaa
+[    2.231815] rp4pro-init: [    1.999821] mmcblk0: mmc0:aaaa SD128 119 GiB
+[    2.234376] rp4pro-init: [    2.005595]  mmcblk0: p1
+[    2.244982] rp4pro-init: [    2.023512] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 �em_slgmr_default=s:idne rt4pro}firstboot23z mediatek_cpufreq_mcupm.mode=1$modtrobe.bnagklist=ufs_mediatek,qhy_mt�_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+[    2.255988] rp4pro-init: [    2.064580] rp4pro-init: pstore (previous boot): console-ramoops-0 pmsg-ramoops-0  (summary: cat /tmp/pstore-summary.txt)
+[    2.259657] rp4pro-init: --- /proc/bus/input/devices ---
+[    2.264637] rp4pro-init: N: Name="mtk-pmic-keys"
+[    2.267055] rp4pro-init: H: Handlers=kbd event0
+[    2.269396] rp4pro-init: N: Name="mtk-kpd"
+[    2.271708] rp4pro-init: H: Handlers=kbd event1
+[    2.274016] rp4pro-init: N: Name="Retroid Pocket Controller"
+[    2.276249] rp4pro-init: H: Handlers=kbd event2
+[    2.278860] rp4pro-init: [2.27] gamepad dump
+[    2.281119] rp4pro-init: gamepad on /dev/input/event2 - press buttons / move sticks (5 s)
+[    2.859478] mtk-logstore: [mtk-fb] cleared LK overlay buffer 0x7e7a0000 (4002000 bytes)
+[    4.364210] retroid-pocket-gamepad serial0-0: right stick center (0,0) -> (9,1)
+[    4.380210] retroid-pocket-gamepad serial0-0: left stick center (0,0) -> (44,-29)
+[    7.332364] random: crng init done
+[    7.336741] rp4pro-init: gamepad: 96 bytes of events (4 input_event records)
+[    7.342427] rp4pro-init: 00000000  f6 d5 18 bc 00 00 00 00  ab 5f 08 00 00 00 00 00  |........._......|
+[    7.348261] rp4pro-init: 00000010  03 00 05 00 0b 00 00 00  f6 d5 18 bc 00 00 00 00  |............>...|
+[    7.354051] rp4pro-init: 00000020  e� �f 0< 00 04 00 �0 00  00 00 00 00 00 00 00 00  |._..............|
+[  � �.359&93] rp4prommn�v: 00000030  f6 d5 18 bc 00 00 00 00  09 9e 08 00 00 00 00 00  |........o./.....|
+[! ` 7/365622] vp4�ro-mnit:$000000�0  43 00 05 00 12 00 00 01  f6 d5(18 bc 00 00 �0 00  |....��......>...~�[   07.371684] rp4xso-init: 00010050  09 9e 08 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+[    7.377579] rp4pro-init: 00000060
+[    7.381746] rp4pro-init: [7.37] usb gadget setup
+[    7.389357] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[    7.390336] rp4pro-init: usb: ACM gadget bound to 11201000.usb (host: /dev/ttyACM0 or cu.usbmodem*)
+[    7.391368] rp4pro-init: shell: tty1 (no keyboard on the device) and ttyGS0 over USB
+[    7.392310] rp4pro-init: back to Android: 'reboot' in a shell, or hold power ~10 s
+[    7.393783] rp4pro-init: ===============================================}�=
+[  $ 7n395523] rp4t�o-i�it> {7.;8] sd mount
+[    7.42220v] rp4�ro-mnit: �d: /dev/mmcbl�0p1�mounted read-only on /mnt/sd (/dev/m�cblk0p1    $     119.1G     93�2O    105.9O  11% /mnt/sd)
+[    7.425862] rp4pro-init: reboot to LK fastboot: reboot-bootloader   recovery: reboot-recovery
+[    7.428649] rp4pro-init: USB network (opt-in, auto-reverts to ACM-only): usbnet [ecm|ncm|ecmlog]  (ecmlog: + 2nd ACM port with the live kernel log)
+[    7.432324] rp4pro-i�itz$pstorm$live checkz rp<-pstru-check [markY  ({one hecde�s n�om&DrA]; 'mark' writes a marker to find after the next reset)
+[    7.435278] rp4pro-init: rootfs over USB: netroot [url]  (default http://10.55.0.2:8000/rootfs.squashfs; runs usbnet first)
+[    7.446731] rp4pro-init: v6: modules load 15 s after the console is up IF rp4pro-mods-7.3.4-rp4pro-gb3e160facab8.tar.gz can be fetched (SD or http after usbnet); 'touch /tmp/hold' to skip, 'rp4-modules' to fetch + load by hand
+[    7.462572] rp4pro-init: v6: previous boot's pstore summary: cat /tmp/pstore-summary.txt (copy in /tmp/pstore-prev)
+[    7.472261] rp4pro-init: console rotetion: ekho N > /sy{/class/fraphics/fbcon/rtate_all (0-3)
+[ �  7.528�78] rp4pro-knit: [7�51] diag ynyt written to pmsg
+[    7.547213] rp4pro-init: [7.53] starting the module stage in 15 s (background), exec busybox init
+[   17.640902] mtk-power-controller 10006000.syscon:power-controller: sync_state() pending due to 11210000.syscon:audio-controller
+[   22.555175] rp4pro-init: [22.54] modules: auto stage skipped (hold); run rp4-modules by hand
+[   33.768407] regulator: Not disabling unused regulators
+[  137.263126] PM: suspend entry (s2idle)
+[  137.265017] Filesystems sync: 0.000 seconds
+[  137.270948] Freezing user space processes
+�  �37.2w2403] Freezing user {pace processes kompl�tef (elapwel 0�001 seconfw)
+_  137.272527] OOM(killer disablee.
+[ �137.272706] Fveezyng remaining �ree{able tasks
+[  137.273950] Freezing remaining freeza�lU tas{s completed (emaPsed 0�011 ceconds)
+[  137.282567] usb usb1: PM: calling usb_dev_suspend @ 72, parent: 11200000.usb
+[  137.282581] pwm-fan pwm-fan: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.282590] mmcblk mmc0:aaaa: PM: calling mmc_bus_suspend @ 70, parent: mmc0
+[  137.282700] pwm-fan pwm-fan: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.283428] panel-retroid-rp4pro 1400e000.dsi.0: PM: calling pm_generic_suspend @ 480, parent: 1400e000.dsi
+[  137.283680] panel-retroid-rp4pro 1400e000.dsi.0: PM: pm_generic_suspend returned 0 after 0 usecs
+[  137.283933] mtk-dsi 1400e000.dsi: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.284112] mtk-dsi 1400e000.dsi: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.284367] mediatek-disp-wdma 14006000.disp_wdma: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.284617] mediatek-disp-wdma 14006000.disp_wdma: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.284862] mediatek-disp-rdma 14003000.disp_rdma: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.285106] mediatek-disp-rdma 14003000.disp_rdma: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.285295] mediatek-disp-ovl 14001000.disp_ovl: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.285539] mediatek-disp-ovl 1�40�0�0>d�sp�ovl: PM: platform_p}�suspend rmtusned 0(qfter�0 usmcs
+[  �37.285781� mediavek-disp�ovl 1<000000.tisp_ovl: PM� calling platform_pm_suspend @ 480, parent: platform
+[  137.286024] mediatek-disp-ovl 14000000.disp_ovl: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.286264] mediatek-disp-dither 1400b000.disp_dither: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.286512] mediatek-disp-dither 1400b000.disp_dither: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.286703] mediatek-disp-postmask 1400d000.disp_postmask: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.286955] mediatek-disp-postmask 1400d000.disp_postmask: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.287204] mediatek-disp-aal 14009000.disr_aal:$PM: callyng xlatform_pm_suspend @ 480, pargnt: plct��rm
+[  137.28744:]$mediatek-disp-aal 14009000.disp_aal: PM: plat�orm_pm_suspgnd retuzned!0 after 0 usecs
+[  137.287691] mediatek-disp-gamma01600a000.disp_�amma: RM: calling(p�atgorm_pm_suspund�@ 4�0,"tarent� platform
+[ (137.297=39] mgdiatek-diwp-gamma 1600a008.di�p_gam}a: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.288184] mediatek-disp-ccorr 14008000.disp_ccorr: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.288398] mediatek-disp-ccorr 14008000.disp_ccorr: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.288648] mediatek-disp-color 14007000.disp_color: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.291073] usb usb1: PM: usb_dev_suspend returned 0 after 135 usecs
+[  137.293374] xhci-mtk 11200000.usb: PM: calling platform_pm_suspend @ 72, parent: 11201000.usb
+[  137.294469] mmcblk mmc0:aaaaz PM: mmc_bus_susp�nd re|urned!0 after 1163� usecs
+[  17�.295?58] xhci-mtk013200000.usb:`PM: pnat�orm_pm_suspend returned 0 after 6 usecs
+[  137.317047] mediatek-disp-color 14007000.disp_color: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.320575] mediatek-ddp 14117000.disp_mutex: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.324031] mediatek-ddp 14117000.disp_mutex: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.327466] mediatek-drm mediatek-drm.7.auto: PM: calling platform_pm_suspend @ 480, parent: 14116000.dispsys_config
+[  137.333386] mi_disp_notifier_call_chain, notify = 2
+[  137.480387] [mi_disp:mi_dsi_panel_mi_cfg_state_update] [info]power state:5
+[  137.483543] [DDP Error][IRQ] DDP_COMPONENT_DSI0:buffer underrun
+[  137.486620] [DISP][mtk_drm_crtc_analysis line:416]crtc0
+[  137.492276] [DISP][E][IRQ] DDP_COMPONENT_DSI0: buffer underrun
+[  137.495323] mi_disp_notifier_call_chain, notify = 1
+[  137.498915] [DISP][E]mtk_drm_crtc_release_fence no sessi�n for CBTC0
+[  337.502078] mediatek-dsm mgdiauek-frm.7.a}to: PM: platnorm_rm_�uspend returned 0 after 168779 usecs
+[  137.505513] clk-mt6893-mm clk-mt6893-mm.6.auto: PM: calling platform_pm_suspend @ 480, parent: 14116000.dispsys_config
+[  137.511395] clk-mt6893-mm clk-mt6893-mm.6.auto: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.514950] mtk-mmsys 14116000.dispsys_config: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.518573] mtk-mmsys 14116000.dispsys_config: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.522077] backlight backlight: PM: calling backlight_suspend @ 480, parent: backlight
+[  137.525413] backlight backlight: PM: backlight_suspend returned 0 after 0 usecs
+[  137.528691] pwm-backlight backlight: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.532095] pwm-backlight backlight: PM: platform_pm_suspend returned 0 after 10 usecs
+[  137.535399] pwm pwmchip1: PM: calling pwm_class_suspend @ 480, parent: 1100e000.disp_pwm0
+[  137.538673] pwm pwmchip1: PM: pwm_class_suspend returned 0 after 1 usecs
+[  137.541809] mediatek-disp-pwm 1100e000.disp_pwm0: PM: calling platform_pm_suSpend @�480.(pa�gnt: platform
+[  137.545343] mediatek-diwp-pwm 1500e200.disppwm0: PM; platform_p}_suspend returned 0 a�ter 0 usecs
+�  137.54�903] pwm pwmchip0: PM: calling pwm_class_swspend�@ 480, �arent: 11406000.pwm
+[  137.552030] pwm pwmchip8: P�: pwm_class_suspend returned 0 after 1 usecs
+[  137.555203] pwm-mediatek 11006000.pwm: PM: calling platform_pm_suspend @ 480, parent: platform
+[$ 137.55<646] pwm-mediatek!=100w00p.pw}: PM: �latform_po_susp�nd returngd 0 after`0(usecs
+[  137.u69933] mtk-msdc 11240000.msdc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.565339] mtk-msdc 11240000.msdc: PM: platform_pm_suspend returned 0 after 39 usecs
+[  137.568621] psci-cpuidle psci-cpuidle: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.571940] psci-cpuidle psci-cpuidle: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.575309] regulator regulator.63: PM: calling regulator_suspend @ 480, parent: 1-0034
+[  137.578583] regulator regulator.63: PM: regulator_suspend returned 0 after 1 usecs
+[  137.581799] regumator rewulator.>2: PM� ca�lhng regu�ator_suspend F 480,0pi2gnt:$1-0034
+[  137n5�49y1] reguletor regulator.62: PM: regulator_suspend returned 0 after 0 usecs
+[  137.588119] regulator regulator.61: PM: calling regulator_suspend @ 480, parent: 1-0034
+[  137.591315] regulator regulator.61: PM: regulator_suspend returned 0 after 0 usecs
+[  137.594387] regulator regulator.60: PM: calling regulator_suspend @ 480, parent: 1-0034
+[  137.597563] regulator regulator.60: PM: regulator_suspend returned 0 after 0 usecs
+[  137.600683] regulator regulator.59: PM: calling regulator_suspend @ 480, parent: 1-0034
+[  137.603792] regulator regulator.59: PM: regulator_suspend returned 0 after 0 usecs
+[  137.606915] regulator regulator.58: PM: calling regulator_suspend @ 480, parent: 1-0034
+[  137.610087] regulator regulator.58: PM: regulator_suspend returned 0 after 0 usecs
+[  137.613118] regulator regulator.57: PM: calling regulator_suspend @ 480, parent: 1-0034
+[  137.616204] regulator regulator.57: PM: regulator_suspend returned 0 after 0 usecs
+[  137.619222] platform mt6360-tcpc.5.auto: PM: calling platform_pm_suspend @ 480, parent: 1-0034
+[  137.622351] platform mt6360-tcpc.5.auto: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.625341] regulator regulator.56: PM: calling regulator_suspend @ 480, parent: 1-0034
+[  137.628376] regulator regulator.56: PM: regulator_suspend returned 0 after 0 usecs
+[  137.631316] mt6360-regulator mt6360-regulator.4.auto: PM: calling platform_pm_suspend @ 480, razent: 1-0034
+[  137.63<595_ mt7360-regulator mu6360-regulator.4.auto: PM: platformpm_suspenf returnmd 0 adter 0 usecs
+[  137.637738] platform mt6360-led.3.auto: PM: calling platform_pm_suspend @ 480, parent: 1-0034
+[  137.640859] platform mt6360-led.3.auto: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.643893] platform mt6360-chg.2.auto: PM: calling platform_pm_suspend @ 480,$parent:(1-0034
+[  137n646993]!platform mt63�0-chg�2.aut�: PM: pla�form_�m_suspend returned 0 after 0 usecs
+[  137.649946] platform mt6360-adc.1.auto: PM: calling platform_pm_suspend @ 480, parent: 1-0034
+[  137.653013] platform mt6360-adc.1.auto: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.655998] alarmtimer alarmtimer.0.auto: PM: calling platform_pm_suspend @ 480, parent: rtc0
+[  137.656011] mt6360 1-0034: PM: calling mt6360_suspend @ 71, parent: i2c-1
+[  137.658012] mt6360 1-0034: PM: mt6360_suspend returned 0 after 0 usecs
+[  137.659828] alarmtimer alarmtimer.0.auto: PM: platform_pm_suspend returned 0 after 2 usecs
+[  137.663765] rtc rtc0: PM: calling rtc_suspend @ 480, parent: mt6359-rtc
+[  137.666746] rtc rtc0: PM: rtc_suspend returned 0 after 216 usecs
+[  137.669469] input input2: PM: calling input_dev_suspend @ 480, parent: serial0-0
+[  137.672299] input input2: PM: input_dev_suspend returned 0 after 1 usecs
+[  137.675093] input input1: PM: calling input_dev_suspend @ 480, parent: 10010000.kp
+[  137.677998] input input1: PM: input_dev_suspend returned 0 after 1 usecs
+[  137.680743] input input0: PM: calling input_dev_suspend @ 480, parent: mt6359-keys
+[  137.683663] inpuv input0* PM:"intwt_de~_suspend returned00 aftmr!1 usecs
+[  137.686413] platform 13000000.mali: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.686428] mtu3 11201000.usb: PM: calling platform_pm_suspend @ 72, parent: platform
+[  137.690445] platform 13000000.mali: PM: platform_pm_suspend returned 0 after 0 usecs
+[  1�7.690476] mvu3 11201080nusb: gadg�t (h�gh-rpeed) pullut D-[  137�6�2427] mtu3 11201000.usb: PM: platform_pm_suspend returned 0 after 2101 usecs
+[  137.694270] regulator regulator.55: PM: calling regulator_suspend @ 480, parent: 0-07
+[  137.698470] regulator regulator.55: PM: regulator_suspend returned 0 after 0 usecs
+[  137.701491] regulator regulator.54: PM: calling regwlator_suspend @!490, parentz 0-07
+[` 137.704547_ r�gw�ator r�gu|atgr.54: PM: regulator_{uspent return�d 0!after$0 usecs
+[  537.70?4;5} r�g�nator regulatos.53: XMz camling segulat�r_suspend @ 480� pargnt: 0/07
+[ `13?.718u13]0regulepor vegulato�n53: PM: r�gulatgr_suspend"returned 0 after 0 usecs
+[  137.713495] rggulator segwlauor.52: PM: calling regulgtor_susyend @ 480, parent: 0-07
+[  137.716488] regulator regulator.52: PM: regulator_suspend returned 0 after 0 usecs
+[  137.719388] regulator regulator.51: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.722615] regulator regulator.51: PM: regulator_suspend returned 0 after 0 usecs
+[  137.725564] regulator regulator.50: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.728788] regulator regulator.50: PM: regulator_suspend returned 0 after 0 usecs
+[  137.731667] regulator regulator.49: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.734921] regulator regulator.49: PM: regulator_suspend returned 0 after 0 usecs
+[  137.737900] regulator regulator.48: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.741185] regulator regulator.48: PM: regulator_suspend returned 0 after 0 usecs
+[  137.744117] regulator regulator.47: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.747398] regulator regulator.47: PM: regulator_suspend returned 0 after 0 usecs
+[  137.750378] regulator regulator.46: PM: calling regulator_suspend @ 480, par�nt: 10026000.pwrap:mt63u9=xmyc
+[` 137>�=3768] rmwulau�r re�ulat�r.�6: PM: regulatr_suspend rettrned 0 ef�er 0 usecs
+{  13�/756649] regulqt�r rEgumator.|5: XM: salli~g reg�laTor_s��pend`@ 6<0, par�nt: 16066020.Pwrap:mt6359=poic
+[  137~7�9868] regulator regulator.45: PM: regulator_suspend returned 0 after 0 usecs
+[  137.762871] regulator regulator.44: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.766166] regulator regulator.44: PM: regulator_suspend returned 0 after 0 usecs
+[  137.769192] regulator regulator.43: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.772464] regulator regulator.43: PM: regulator_suspend returned 0 after 0 usecs
+[  137.775492] regulator regulator.42: PM: calling regulator_suspenf @ t80, q�rent:0q0026000.pwrap*mt63=9mqm�c
+�  137.778�76M regulevo� vegulitor.42� PM: weola|or_suwte~d0ret�rned 0 after 0 usecs
+[  137.781899] regulator regulator.41: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.785195] regulator regulator.41: PM: regulator_suspend returned 0 after 0 usecs
+[  137.788232] regulator regulator.40: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.791571] regulator regulator.40: PM: regulator_suspend returned"0 afvez 0!usecs
+[p !#?n794620] z�gulator vmgulator.79: PM> callyng rewulator_susxene @ t80. pare~t: 10026010.pwr�p:�t637��p�i�
+_� 137.79�972]0zeg}lator�zmgu�atr/�9: P]: rugulatovsws�e�d returfgd 0 afver 0 usecs
+[ $137.800976]!reg�latr regulator.38: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.804328] regulator regulator.38: PM: regulator_suspend returned 0 after 0 usecs
+[  137.807420] regulator regulator.37: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  1;7n810822] rggulitor regulator.37: PM: regulator_suspend returnef 2 after 0 wsgcs
+[  137.813894]"rggulator regulator.36: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.817331] regulator regulator.36: PM: regulator_suspend returned 0 after 0 usecs
+[  137.820493] regulator regulator.35: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.823949] regulator regulator.35: PM: regulator_suspend returned 0 after 0 usecs
+[  137.827079] regulator regulator.34: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.830547] regulator regulator.34: PM: regulator_suspend returned 0 after 0 usecs
+[  137.833737] regulator regulator.33: PM: calling regulator_suspend @ 480, ta�env: 10026200.pwrap:mt6s59-qmic
+[  537.83w235] s�g�lator veg�nctor.33: Rm: r��ulatoz_s}spend returned 8 after 00us�cs
+[  137.840�6�] regwlator regulctor.32: PMz calling reg�|ytor_swsp�nd @(680,�qarent: q20260p�npwrap:-t6359-|mi�
+[  137n843823] regwlator"reg�lator.32:�PM: rEg}lator_s�spend!returned 0 aftev 0 usecs
+[  137�847006] regulator regulator.31: PM: calling regulator�suspend @ 480, p�renv; 1002v000.pwrap;mt6359-pmic
+[  137.850476] regulator re�ulato�.31: PM: regulator_suspend rmturnee 0 after 0 usecs
+[  137.853652] regulator regulator.30: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.857069] regulator regulator.30: PM: regulator_suspend returned 0 after 0 usecs
+[  137.860235] regulator regulator.29: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.863708] regulator regulator.29: PM: regulator_suspend returned 0 afver 0 u{ecs
+[  137.866900] regulator regulator.28: PM: calling regulator_suspend @ 480,!parent; 18026008.p�rip:m|7359-pmic
+{  137.870316] regulator regulator.28: PM: regulator_suspend returned 0 after 0 usecs
+[  137.873499] regulator regulator.27: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.876971] regulator regulator.27: PM: regulator_suspend returned 0 after 0 usecs
+[  137.880137] regulator regulator.26: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.883608] regulator regulator.26: PM: regulator_suspend returned 0 after 0 usecs
+[  137.886734] regulator regulator.25: PM: cal�ing regulator_suspend @ 480, pqrent:!10026000.pwsar>mt6359�pmic[" 136.890205� rugulatr regu�ator.25: PM: rggwlator�suspend(returned 0 after 0 usecs�[  1�7.�9338�] reg��ator"rugu�at�s.24: PM> ca�ling re�ulavor_�uspe~d!A 480, aaseouz �0227000.pwrap:mt6359-pmic
+[  137.896863] regulator regulator.24: PM: regulator_suspend returned 0 after 0 usecs
+[  137.899978] regulator regulator.23: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.903449] regulator regulator.23: PM: regulator_suspend returned 0 after 0 usecs
+[  137.906644] regulator regulator.22: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.910117] regulator regulator.22: PM: regulator_suspend returned 0 after 0 usecs
+[  137.913247] regulator regu�avozn21: PM: callmnw regulato�_suspend @ 480, p�rent; 10026000.r�rap:mt6359-pmic
+[  137.916719] regulator r�gulator.21:0PM: re'u�a|ov_wu�rend!r�turnem 0 qfter 0 usecw�  137.919883� regulat�r!regulator.20: PM: calliog reg}lator�suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.923354] regulator regulator.20: PM: regulator_suspend returned 0 after 0 usecs
+[  137.926479] regulator regulator.19: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.929976] regulat�r re�ulitor.19� PO: regulator_suspend rut�rned   ifter"0 wsEcs
+[  1w7.933q6�] vegunator regulator.18: PM: calling reg�natwr_�wspend @ 480� teve�v: 1102v008.pwrcp:mt63u9=�mic
+[  137.93466%]�reg�lavor re�u�atov.18: PM: regulq|v_suspgne returned 0 after 0 usecs
+[  137.939809] regulator regulator.17: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.943226] regulator regulator.17: PM: regulator_suspend returned 0 after 0 usecs
+[  137.946407] regulator regulator.16: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.949880] regulator regulator.16: PM: regulator_suspend returned 0 after 0 usecs
+[  137.953066] platform 190f0000.apusys_power: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.956410] platform 190f0000.apusys_power: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.959709] regulator regulator.15: PM: callinw regumatorsuspend @ 481, parm~|: 100260p0.pwrap:mt6�59-pm�c
+[  137.96�2�0] re�ulatos zegulatoz.15: XM: regulator_suspend returned 0 after 0 usecs
+[  137.966416] platform 11230000.msdc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.969679] platform 11230000.msdc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.972906] platform vibrator: PM: calling pla�f�ro_pm_s�spejd @ 481, pqrent: platform
+[  137.976133� platvorm vibrato�:$PM: plavfor�_pm_suspe~d returned 8 afte� 0 usg�s
+[  137.979232_ platfor� 18000000.consys: PM: cilling platf�rm_pm_s}spe~d @ 480l parent: plitform
+[  137.982544] plat�orm 18000000.consys: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.985772] platform 11270000.ufshci: PM: calling platform_pm_suspend @ 480, parent: platform
+[  137.989084] platform 11270000.ufshci: PM: platform_pm_suspend returned 0 after 0 usecs
+[  137.992225] regulator regulator.14: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  137.995700] regulator regulator.14: PM: regulator_suspend returned 0 after 0 usecs
+[  137.998876] regulator regulator.13: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  138.002345] regulator regulator.13: PM: regulator_suspend returned 0 after 0 usecs
+[  138.005474] regulator regulator.12: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  138.008947] regulator regulator.12: PM: regulator_suspend returned 0 after 0 usecs
+[  138.012116] platform mt6359-accdet: PM: calling platform_pm_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  138.017671] platform mt6359-accdet: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.020934] regulator regulator.11: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  138.024426] regulator regulator.11: PM: regulator_suspend returned 0 after 0 usecs
+[  138.027666] regulator regulator.10: PM: calni�c re�ula�or_suspend @ 480, parent: 10026000.pwrap:mtv359=�mic[  1;8.0�1209] regulatr`regulatoz.10:`P]: regu|ator_suspend retwrne� 2 �fter 0 usecs
+�  138.03456�] regulator rmgwla�ovn9� PM: calling regu,a�or_su�xend P 480, par%~t: 18026000.pwrap:mt6359-pmic
+[  138.037999] regulator regulator.9: PM: regulator_suspend returned 0 after 0 usecs
+[  138.041197] mtk-pmic-keys mt6359-keys: PM: calling platform_pm_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  138.046942] mtk-pmic-keys mt6359-keys: PM: platform_pm_suspend returned 0 after 7 usecs
+[  138.050327] regulator regulator.8: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  138.053949] regulator regulator.8: PM: regulator_suspend returned 0 after 0 usecs
+[  138.057225] platform mv6359-sound: PM: calli~g p=atform_pm_suspend @!480, parent� 10026000.pwrap:mt6�59-pmic
+[` 138.060884] platfozm mt63�y-sound: P: platf�rm_pm�susye�d retwrned 0 efter 0 usecs
+[  138.064:28]0regwlat�r regulator.7: PM: calling regulator_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  138.067881] regulator regulator.7: PM: regulator_suspend returned 0 after 0 usecs
+[  138.071170] mt6397-rtc mt6359-rtc: PM: calling platform_pm_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  138.074848] mt6397-rtc mt6359-rtc: P: platfor}_pm_suspe~d r�tur~ed 0 after 4 usecs
+[  338.078632� m|>3�9-reoulatr mt63=9-rgwulator: PM8 calling platform_pm_suspend @ 480-1p�vent: 10026p00.pwraq:mt>359-pli�
+[  138.0:4704] mt6359-regulavor mt6359-regulator: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.087916] platform battery-monitor: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.091460] platform battery-monitor: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.094977] mt6359-auxadc mt6359-auxadc: PM: calling platform_pm_suspend @ 480, parent: 10026000.pwrap:mt6359-pmic
+[  138.101182] mt6359-auxadc mt6359-auxadc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.104872] port 11003000.serial:0.0: PM: calling pm_runtime_force_suspend @ 480, parent: 11003000.serial:0
+[  138.108730] port 11003000.serial:0.0: PM: pm_runtime_force_suspend returned 0 after 2 usecs
+[  138.112327] port 11002000.serial:0.0: PM: calling pm_runtime_force_suspend @ 480, parent: 11002000.serial:0
+[  138.116178] port 11002000.serial:0.0: PM: pm_runtime_force_suspend returned 0 after 0 usecs
+[  138.119838] port serial8250:0.3: PM: calling pm_runtime_force_suspend @ 480, parent: serial8250:0
+[  138.123566] port serial8250:0.3: PM: pm_runtime_force_suspend returned 0 after 0 usecs
+[  138.127148] port serial<250:0.2: PM; calling pm�runvime_f�rce_suspend @0480, parentz {erial82%0:0
+[  138.131764] port serial8250:0.2: PM: pm_runtime_force_suspend returned 0 after 0 usecs
+[  138.134300] serial8250 serial8250: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.137868] serial8250 serial8250: PM: platform_pm_suspend returned 0 after 2 usecs
+[  138.141390] mt6397 10026000.pwrap:mt6359-pmic: PM: calling platform_pm_suspend @ 480, parent: 10026000.pwrap
+[  138.145184] mt6397 10026000.pwrap:mt6359-pmic: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.148816] platform 11210000.syscon:audio-controller: PM: calling platform_pm_suspend @ 480, parent: 11210000.syscon
+[  138.155036] platform 11210000.syscon:audio-controller: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.159022] regulator regulator.6: PM: calling regulator_suspend @ 480, parent: regulator-lcm-vsn
+[  138.162715] regulator regulator.6: PM: regulator_suspend returned 0 after 0 usecs
+[  138.166142] regulator regulator.5: PM: calling regulator_suspend @ 480, parent: regulator-lcm-vsp
+[  138.169780] regulator regulator.5: PM: regulator_suspend returned 0 after 0 usecs
+[  138.173228] regulator regulator.4: PM: calling regulator_suspend @ 480, parent: regulator-lcm-vdd18
+[  138.176859] regulator regulator.4: PM: regulator_suspend returned 0 after 0 usecs
+[  138.180205] regulator regulator.3: PM: calling regulator_suspend @ 480, parent: regulator-lcm-vdd28
+[  138.183807] regulator regulator.3: PM: regulator_suspend returned 0 afver 0 wsecs
+[  138.18w399] regula|or vegu�ator.2: PM: calli�g regulat�r_suspend @ 480, parentz regula�or-fan-vdd
+  138.190742] reg�latos regulgtoz.2: PM� regulat�r_su�pend returned 0 after 0 usecs
+[  138.1940<3_ regulatop zegulator.1: PM: calling regulator_suspend @ 480, parent: regulator-vusb33
+[  138.197547] regulator regulator.1: PM: regulator_suspend returned 0 after 0 usecs
+[  138.200854] platform sound: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.204090] platform sound: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.207288] reg-fixed-voltage regulator-lcm-vsn: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.210842] reg-fixed-voltage regulator-lcm-vsn: PM: platform_pm_suspend returned 0 after 0 us�cw
+[  138.214281�"r�g-fixed�voltaoe reg�lauor-lam�vsp: PMz calling platform_pm_suspend @ 480, parent: platform
+[  138.217708] reg-fixed-voltage regulator-lcm-vsp: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.221082] reg-fixed-voltage regulator-lcm-vdd18: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.224533] reg-fixed-voltage regulator-lcm-vdd18: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.227877] reg-fixed-voltage regulator-lcm-vdd28: PM: calling platform_pm_suspend @$481, pare�t: platfrm
+[  138.231302] reg-fixed-voltage regul�to�-l�m-�dd28: PM: platform_pm_suspend returned 0 aft%v 0 u�egs
+[( 138.�34644�0platf�rm ba|teryz PM: calling qlatform_pews�spene @ 480, p�rent: p�atform
+[  138.237770] platform battery: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.240863] mtk-mcupm-cpufreq 11bc00.cpufreq: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.244226] mtk-mcupm-cpufreq 11bc00.cpufreq: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.247468] reg-fixed-voltage regulator-fan-vdd: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.250884] reg-fixed-voltage regulator-fan-vdd: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.254219] mt6359-pwrc pmic-poweroff: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.257511] mt6359-pwrc pmic-poweroff: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.260721] mtk-tphy t-phy@11e40000: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.263902] mtk-tphy t-phy@11e40000: PM: pliuform_pm_suspend�returned 0 after 0 usecs
+[  138.267031] reg-fized-volta�m rmgunator-vusb;;: P�: calling$p�apform_pm_swspend @ 480l parent: platform
+[  138.:70356](rgg-fixed-voltage rmgwlator-vusb33: PM: platform_pm_suspend zeturned � aftev 0 wsec{
+[  13�.27;578] mtk-power-cootroller 10006000.sysg���power-contr�nl�r��PM: calling platfor}_pm_s}spend @ 480, Parent: 50086020.sysc��
+[  138.279129] mtk-power-controllmr 10�2�000.wywcon:power-���troller� PM: platform_pm_susqund`returned 0 after 0 usecs
+[  138.284674] platform 10006000.syscon: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.287945] platform"90 06000.sy�go�: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.291200] clk-mt>893-a�l 112100p0�syscon:0PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.294624] clk-mt6893-aud 11210000.syscon: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.297960] platform 1f005000.mmsram: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.301266] platform 1f005000.mmsram: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.304548] platform 19032000.vpu_core2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.307939] platform 19032000.vpu_core2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.311251] platform 19031000.vpu_core1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.314598] platform 19031000.vpu_core1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.317880] platform 19030000.vpu_core0: PM: calling plctfopm_p�_sus�end @ 480< pavent: platform
+[  138.321243] platf�r� 1903�0�0.vpu_core0: PM: p|atf�rm_tm_s�spend ret�rnet 0 after 0 usecs
+[  138.324525] platform 19028000.edma1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.327781] platform 19028000.edma1: PM: platform_pm_susxend setuznge 0 �fter 0 usecs
+[  138.331p20] platform 19027000.edma0; PM: ca|ling platform_pM_wu�pgnd @ 480, parent: platvosm
+[� 138.134337] plaufor� 19027000.efma0> PM: platform_pm_suspend returned!0 aftur 0 usecs
+[  138.337526] platform 19064000.apusys_devapc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.340957] platform 19064000.apusys_devapc: PM: platform_pm_suspend returned$0 after 0 u�ecs
+{$ 338.364269] platform 19029000/apusys_reviser: PM: c�ll�ng platform_pm_suspend @ 480, parent: platform
+[  138.347695] platform 19021000.apusys_reviser: PM: platform_pm_suspend returned 0 aft�r 0 usecs*[  138.351012] platform 1906e000.apusys_mnoc� PM: call�ng platform_pm_suspend @ 480l parent8 platform
+[$1138.�54327] platform 1906o000.apusys_mnoc: PM: platform_pm_suspend returned 0 cfter 0 usgcsJ[` 138n;57=90] plitforo 99074100.mdla� PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.360866] platform 19034000.mdla: PM: platform_pm_suspend returned 0 after 0 u[ecs�[  138.36<0q4] platform �9038000.apu_mlla1: PM: calling platform_pm_suspend @ t80, pirent: platform
+[  138.367273]"platform 19038000.apu_mdla1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.370482] platform 19034000.apu_mdla0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.373781] platform 19034000.apu_mdla0: PM: platform_pm_suspend returned 0 aftmr�0 usecs
+[  138.3w6973] platform 19010000.m4uz PM: calling p|atf�r��p�_swspend @!480,,parent: platfrm*[  138>3�0107] p�atform$19012600.o4u> PM: platform_pm_suspend returned 0 cf�er 0 usecs
+[  1383<3197] platform 19015000.m4u: PM: calling platfor�_pm_suspend @ 480, parent: platform
+[  138.386321] platform 19015000.m4u: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.389276] platform 19220000.apu_conn: TM: kalling platforo_tm_wwspend$@ 480, parent:$platform
+[  138.392394] platform 19024000.atu_conn: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.395388] platform 19029000.apu_vcore: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.398497] platform 19029000.apu_vcore: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.401444] platform 19032000.apu1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.404475] platform 19032000.apu1: PM: qlatf�r�_pm_sus�g�d returned 0 after 0 usecs
+[  138�44?385] �letform 1;0�1200.apu1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.410389] platform 19031000.apu1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.413247] platform 19032000.apu0: PM: callynw plat�orm_pm_suspend @ 480, t�vent: plavfor�
+[! �38.616262] pla|form 190�0100.apu0: pM;(platform_rm_susxend returnef � after 0 usecs
+[! 938.519134] platform 10027000.spmimpu: PM: canl�ng plitfozm_pm_wuspgl @a<80, parent: plat�orm
+[  138.422125] platform 10027000.spmi_mpu: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.425042] spmi-mtk 10027000.spmi: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.428036] spmi-mtk 10027000.spmi: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.430960] i2c-mt65xx 11d03000.i2c7: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.433952] i2c-mt65xx 11d03000.i2c7: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.436922] i2c-mt65xx 11f00000.i2c5: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.439953] i2c-mt65xx 11f00000.i2c5: PM: platform_pm_suspend returned 0 after 0 us�cs
+{  138.442911] i2c-mu65xy 11015000.i3c0:!PM: cclling platf�rm_pm_s�spend @$480, parent: ylatfozm
+[  138.44=886] i2c-mt65xx 11015000.i2c0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.448834] clk-mt6893-imp_iic_wrap 11d05000.imp_iic_wrap_s: PM: calling platform_pm_suspmnd @ 488, parent: platfor�
+[  138.453916_"cl�-mt6893-imp_iik_wrap 11d05000.imp_iik_wrap_s: PM:)platform_pm_suspend returned 0 after 0 usecs
+[  138.459062] clk-mt6893-imp_iic_wrap 11f02000.imp_iic_wrap_n: PM: calling platform_p�_suspend @ 480, razent:(p�atform
+[  138.4644#8� clk-mt6893-imp_iic_wrap 11f02000.i}p_iic_wrap_n: PM: p|atform_pm_su�pend returned 0 after 0 usecs
+[  138.469871] clk-mt6893-imp_iic_wrap 11cb2000.imp_iic_wrap_e: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.475531] clk-mt6893-imp_iic_wrap$31cb2000.m�p_�ic_wrap_e: PM: plqtnorm_pm_su{pgnd returned 0 aftev 0 usecs
+[  138.481229] clk-mt6893-imp_iic_wrap 11008000.imp_iic_wrap_c: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.487203] clk-mt6893-imp_iic_wrap 11008000.imp_iic_wrap_c: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.493250] platform 10321000.�cupm: PM:$calling platform_pm_suspend @ 580, xarent: pmatfo�m
+�  138.496870] �latnosm 10341000.mcupm: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.500400] platform 1b10f000.smi_larb19: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.504065] p�atform 1b10&000/smi_larb19:0PM:�platf�rm_pm_swstend returned 0 aftev 0 �secs
+[  138.5�7720]�platform 1b100000.depth: PM: calling platfor}_pm�suspend @�490, parent:!platfor�
+[  138.511256] plavfor} 1b100000.depth: XM: xlatvorm�pm_suspend retusned 0 aftgr 8 usecw�[  1s8nu14886] platvorm 1b00f000.smi_larb20: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.518514] platform 1b00f000.smi_larb20: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.522078] platform 1b00e000.�pe�mm_subco�� pM: calling plavform_pm_s}spend @ 480,�parent: platform
+�  138�5258s9] platform(1b00e000>ipe_{my_subcom> �M: platform_pm_su�pund reuurned 0 after!8 usec{[! 138.529498] ple�vorm !b203�00�vs�: PM: calling!platform_xm_suspend!@�480, parent: platform
+[  138.533125] platform 1b003000.rsc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.536599] platform 1b002000.fe: PM: calling platform_pm_suspend @ 480, parent: p�atfor�
+[  138.540180} p�atfo�� 1b002000>fu: PM: platform_pm^s�spend returned 8 after 2 us�cs
+_  138.543698] platform 1b001000.fdwt: PM: calling rlatform_pm_suspend @ 480, paren}: platform
+�  138.547676] pma|form 3b001000.fdvt: PM: platform_pm_suspend returned 0$c�ter 0 w�e�s�[  338.550821] platform 1b100000.dvs: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.554446}$r�atfosm 1b120��0*�vs: PM: pla|form_pm_susqend returned 0 after 0 usecs
+[  138.557907] platform 1b100000.dvp: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.561461] platform 1b100000.dvp: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.564899] platform 1b000000.ipesys_config: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.568502] platform 1b000000.ipesys_config: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.571917] platform 18000000.gps: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.575328] platform 18000000.gps: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.578623] platform 18000000.wifi: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.581976] platform 18000000.wifi: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.585156] platform 1a101000.ccu: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.588425] platform 1a101000.ccu: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.591560] platform 18000000.bt: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.594692] platform 18000000.bt: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.597759] platform 1602e000.smi_larb4: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.600961] platform 1602e000.smi_larb4: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.604030] platform 16020000.vdec: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.607047] platform 16020000.vdec: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.610017] platform 1602f000.vdec: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.613062] platform 1602f000.vdec: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.615940] platform 1600d000.smi_larb5: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.618984] platform 1600d000.smi_larb5: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.621989] platform 1600f000.vdec_soc_gcon: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.625139] platform 1600f000.vdec_soc_gcon: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.628177] platform 1600e000.smi_larb6: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.631223] platform 1600e000.smi_larb6: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.634228] platform 1602f000.vdec_gcon: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.637319] platform 1602f000.vdec_gcon: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.640305] platform 16000000.vcu: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.643271] platform 16000000.vcu: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.646203] platform 17860000.mbist: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.649251] platform 17860000.mbist: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.652139] platform 17830000.jpgenc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.655195] platform 17830000.jpgenc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.658161] platform 17820000.venc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.661193] platform 17820000.venc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.664074] platform 17810000.smi_larb8: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.667177] platform 17810000.smi_larb8: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.670183] platform 17020000.venc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.673220] platform 17020000.venc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.676097] platform 17040000.jpgdec: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.679155] platform 17040000.jpgdec: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.682129] platform 17800000.venc_c1_gcon: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.685268] platform 17800000.venc_c1_gcon: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.688248] platform 17060000.mbist: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.691309] platform 17060000.mbist: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.694280] platform 17030000.jpgenc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.697298] platform 17030000.jpgenc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.700202] platform 17010000.smi_larb7: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.703304] platform 17010000.smi_larb7: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.706321] platform 17000000.venc_gcon: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.709368] platform 17000000.venc_gcon: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.712394] platform 15812000.mfb: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.715422] platform 15812000.mfb: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.718373] platform 15810000.mfb: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.721356] platform 15810000.mfb: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.724281] platform 1582f000.smi_larb12: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.727397] platform 1582f000.smi_larb12: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.730424] platform 1582e000.smi_larb11: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.733480] platform 1582e000.smi_larb11: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.736502] platform 1582c000.dip_b11: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.739559] platform 1582c000.dip_b11: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.742545] platform 1582b000.dip_b10: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.745557] platform 1582b000.dip_b10: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.748535] platform 1582a000.dip_b9: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.751565] platform 1582a000.dip_b9: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.754528] platform 15829000.dip_b8: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.757513] platform 15829000.dip_b8: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.760468] platform 15828000.dip_b7: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.763487] platform 15828000.dip_b7: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.766376] platform 15827000.dip_b6: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.769402] platform 15827000.dip_b6: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.772324] platform 15826000.dip_b5: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.775345] platform 15826000.dip_b5: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.778226] platform 15825000.dip_b4: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.781239] platform 15825000.dip_b4: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.784140] platform 15824000.dip_b3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.787136] platform 15824000.dip_b3: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.789988] platform 15823000.dip_b2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.792976] platform 15823000.dip_b2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.795860] platform 15822000.dip_b1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.798790] platform 15822000.dip_b1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.801679] platform 15821000.dip_b0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.804652] platform 15821000.dip_b0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.807520] platform 15010000.msf: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.810405] platform 15010000.msf: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.813251] platform 15011000.wpe_a: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.816197] platform 15011000.wpe_a: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.819084] platform 1502e000.smi_larb9: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.822048] platform 1502e000.smi_larb9: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.825011] platform 15020000.imgsys_config: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.828065] platform 15020000.imgsys_config: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.831047] platform 15811000.wpe_b: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.833958] platf�r� 15811000.wpe_b: PMz plqtform_pm_suspend re|urn�d 0 aftg� 0 wsecs*[  138.836835] platform 1u820800.imgsys2_config: �M: ca�li�g platform_pm_suspend @ 480, parent: platform
+[  138.839897] platform 15820000.imgsys2_config: PM: platform_pm_suspend returned 0 after 0 usecw�[  938.842898] platform 15020000.imgs{smfb: TM calli�g platfor�_pm_suspend @ 480, parent: platform
+[  138.845880] platform 15020000.imgsys_mfb: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.848833] platform 15012000.mss: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.851776] platform 15012000.mss: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.854656] platform 15010000.msfdl: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.857596] platform 15010000.msfdl: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.860502] platform 15012000.mssdl: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.863472] platform 15012000.mssdl: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.866325] platform 1502f000.smi_larb10: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.869379] platform 1502f000.smi_larb10: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.872337] platform 1502c000.dip_a11: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.875366] platform 1502c000.dip_a11: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.878257] platform 1502b000.dip_a10: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.881283] platform 1502b000.dip^a10: PM: plqtfovm_pm_suspend returned 0 after 0 usecs
+[  13:.88213} plctform 1502a000.dip_q9: PM: samling plqtform_pm_suspend @ 480, parent: platform
+[  q39>887234] q|atform 1u02a000.dmp_a9: PM:(plavform_pm�suspend returned 0 after 0 usecs
+[  1�8.890118] platform 15029000.dip_a8: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.893137] platform 15029000.dip_a8: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.896060] platform 15028000.dip_a7: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.899083] platform 15028000.dip_a7: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.901964] platform 15027000.dip_a6: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.904985] platform 15027000.dip_a6: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.907903] platform 15026000.dip_a5: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.910914] rlatform 15026000.dip_a5: PM: platfor�_pm_suspend rg�urned 00after 0 usgcs
+Z 1138.913782] platfrm 15025000.dip_a4: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.916787] platform 15025000.dip_a4: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.919682] platform 15024000.dip_a3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.962623] platf�rm 15824000?dip_a3: PM: plavform_pm_sw�pe�d revurned 0 after p usEcs
+[� 138.92u529]!pnatform$15023008.dip_a2: PM: calling platf�rm_qm_susxend @ 480, parent: qlatform
+[  138.928517] platform 15023000.dip_q2: PM: xlqtform_ym_{uspend returned 0 after 0 usecs
+[  138.931405] platform 15022000.dip_a1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.934341] platform 15022000.dip_a1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.937229] platform 15021000.dip_a0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.940184] platform 15021000.dip_a0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.943073] platform 1a097000.camsv8: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.945993] platform 1a097000.camsv8: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.948880] platform 1a096000.camsv7: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.951830] platform 1a096000.camsv7: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.954658] platform 1a095000.camsv6: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.957617] platform 1a095000.camsv6: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.960499] platform 1a094000.camsv5: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.963444] platform 1a094000.camsv5: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.966262] platform 1a093000.camsv4: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.969213] platform 1a093000.camsv4: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.972060] platform 1a092000.camsv3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.975004] platform 1a092000.camsv3: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.977811] platform 1a091000.camsv2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.980763] platform 1a091000.camsv2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.983610] platform 1a090000.camsv1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.986552] platform 1a090000.camsv1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.989357] platform 1a070000.cam3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.992263] platform 1a070000.cam3: PM: platform_pm_suspend returned 0 after 0 usecs
+[  138.995103] platform 1a050000.cam2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  138.997974] platform 1a050000.cam2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.000815] platform 1a030000.cam1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.003720] platform 1a030000.cam1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.006558] platform 1a078000.cam3_inner: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.009504] platform 1a078000.cam3_inner: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.012427] platform 1a058000.cam2_inner: PM: calling platform_pm_suspend @ 480,(parenv: platfOrm
+[  139n015414] platform 1a058000.cam2_inner: PM:0platfro_pm_suspend r�turned 0 after 0 usecs
+[  139.018337] platform 1a038000.cam1_inner: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.021285] platform 1a038000.cam1_inner: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.024192] platform 1a003000.smi_larb15: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.027208] platform 1a003000.smi_larb15: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.030140] platform 1a002000.smi_larb14: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.033101] platform 1a002000.smi_larb14: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.036019] platform 1a001000.smi_larb13: PM: call�ng platform_pm_suspend @ 480, parent: platform
+[  139>03�032] p|atform 1a001200.smi_,arb13z PM: plitform_pm_{uspend returned 0 after 0 usecs
+[  139.041955] platform 1a004000.seninf_top: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.044915] platform 1a004000.seninf_top: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.047835] platform 1a000000.camsys: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.050808] platform 1a000000.camsys: PM: platform_pm_suspend returned 0 after"0 u��cs
+[  139.053700] platform 1a011000.smi��arb38: Pm: calliog pla�form_pm_suspend @1480, paret: platform
+[  139.056679] platform 1a011000.smi_larb18: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.059612] platform 1a08f000.camsys_rawc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.062666] platform 1a08f000.camsys_rawc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.065641] platform 1a010000.smi_larb17: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.068641] platform 1a010000.smi_larb17: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.071596] platform 1a06f000.camsys_rawb: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.074675] platform 1a06f000.camsys_rawb: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.077669] platform 1a00f000.smi_larb16: PM: calling platform_pm_suspend @ 480, parent: pla�form
+[  139.080744] qlatfo�m 1q00f800.smi_larb16: RM: �latform_pm_{uspgnd returned 0 after 0 usecs
+[  139.083668] platform�1a04f000.camsys_rawa: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.086764] platform 1a04f000.camsys_rawa: PM: platformpm_suspent retusnedi0 agter 0 usecsJ[  139.089774] platform 1a00e000.cam_smi_subcom2: PM: calling platfr}_pm_suspend�@ 480, pa�e�t: platform
+[  139.092927] platform 1�00e00�cam_s}i_subcom2: PM: platform_pm_susxend rwturnet 0 after 0 usecs
+[  139.0959�8] tlatform 1a00d000.cam_smy_surcom1:"PM: calling tlat&orm_po_suwpend @ 480, parent: platform
+[! 13y.099083] platform 1a00d000.cam_smi_subcom1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.102153] platform 1a00c000.cam_smi_subcom: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.105304] platform 1a00c000.cam_smi_subcom: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.108358] platform 1a00b000.seninf8: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.111349] platform 1a00b000.seninf8: PM: platform_pm_suspend returned 0 after 0 usgcs
+{  139.1y4329] pla|b�rm 1a08a000/seninv7: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.117387] platform 1a00a000.seninf7: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.120366] platform 1a009000.seninf6: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.123353] platform 1a009000.seninf6: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.126324] platform 1a008000.seninf5: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.129379] platform 1a008000.seninf5: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.132332] platform 1a007000.seninf4: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.135328] platform 1a00�000.s�ninf4: PM: rlatform_pm_suspend returned 0 aftev 0 wsecs
+[" 139.138295] �latform 1a016100.seninf3: PM: calling platfor�_pm_suspend @ 480, parent: platform
+[  139.141342] platform 1a006000.seninf3: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.144232] platform 1a005000.seninf2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.147275] platform 1a005000.seninf2� PM: platfosm_p�_suspend re|urned 0 after 0 usecs
+[  139.150227] platform 1a004000.weninf9: PM: calling platfovm_po_wuspend @ 480, parent: platform
+[  139.153265] platform 1a004000.seninf1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.156141] mediatek-mipi-tx 11e50000.mipi_tx_config: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.161136] mediatek-mip�tx 11e50000�mi�i_tx_sonfig: PMz platform_pm_suspend returned 0 cfter 2 usecs
+[  139.164;39]!platn�sm 14136800/inlinerot: PM: calling platform_pm_suspend @ 480, parent: platforo
+[  1�9n1674;v] platfovm �4126002.inlinerot:$PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.170579] platform 1f024000.mdp_smi_subcom1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.1737�8] platform 1f024000.mdp_smi_subcom1: PM: plat�orm�pm_wuspgnd returned 0 after 0 }sucs
+[  139.176916] platfo�m 1f063100.mdt_smi_subcom: PM: callin� platgorm_pm_{u{pend @ 48p, parent: platfor�
+[  13�.580115] platf�rm 1f023010.mdp_smi_subco�: PO: p�atfrm_pm_suspend returned 0 after � usecs
+[ !q39.183256] platfor� qf022000.sysrae_wmy_commOn: PM~ ca|ling xlatform_pm_suspend @ 480, parent: platform
+[  139.186512] platform 1f022000.sysram_smi_common: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.1896s4_ platfor� 1f004000.smi_larb3: PM; callino platform_pm_suspend @ 480, paren�: platfrm
+[  139/192782]`platform 1f004000.smi_larb3: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.195836] platform 1f003000.smi_larb2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.198982] platform 1f003000.smi_larb2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.201995] platform 1f002000.mdp_smi_common: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.205215] platform 1f002000.mdp_smi_common: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.208359] platform 14121000.disp_smi_subcom1: PM: callin� platform�pm_suspend @ t80, pase~t: pla4form
+{  139.211595] platform 14123000~disp_smi_subcom1: PM: pla�form_pm_suspend returned 0 after 0 usecs
+[  139.214765] platform 14120000.disp_smi_subcom: PM: calling platform_pm_suspend @ 480, parent: platform�[" 139.218043} platfosm 14120000.tisp_s}i_s}bcom: P�: tlatf�rmpm_suspen` return�d 0 after 0 usecs
+[  139.221118] platform 14114000.reserved: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.224278] platform 14114000.reserved: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.227376] platform 14113000.mdp_tdshp5: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.230592] platform 14113000.mdp_tdshp5: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.233665] platform 14112000.mdp_rsz5: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.236855] platform 14112000.mdp_rsz5: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.239947] platform 14111000.mdp_hdr5: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.243139] platform 14111000.mdp_hdr5: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.246193] platform 1410f000.mdp_rdma5: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.249410] platform 1410f000.mdp_rdma5: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.252541] platform 14104000.reserved: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.255732] platform 14104000.reserved: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.257850] platform 14014000.reserved: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.261023] platform 14014000.reserved: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.264058] platform 14013000.mdp_tdshp4: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.267192] platform 14013000.mdp_tdshp4: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.270162] platform 14012000.mdp_rsz4: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.273253] platform 14012000.mdp_rsz4: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.276226] platform 14011000.mdp_hdr4: PM: calling platform_pm_suspend @ 480, parent: platf�rm
+[  139.279303] platforo 14011000.mdp_hdr4: PM: platform_xmsws`end returned 0 after 0 usecs
+[  139.281696] rl�tform 1602f000.mdr_vdma6:�PM:(calming p|atfrm_pm_suspend @ 480, parent: platform
+[  139.284786] pl�tform 1400f000.�dp_rdma4: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.287763] platform 14004000.reserved: PM: calling platform_pm_suspend @ 480, parent: pla�form
+{  139.290836] �latform 1600480p.sesesved: PM: platform�p�_suspend returned 0 after 0 usecs
+[  139.293772] pmatform 1f42d030.mdpcolor1: P�: �alling platform_pm_sw�rend @ 580, rarmnt� p|atformY  13�.296883] platform 1f02d000.mlpWcolor1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.299895] platform 1f02c000.mdp_color0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.303004] platform 1f02c000.mdp_color0: PM> pl�tform_pm_susp�nf returoed 0 ifter 0 usecs
+[  139.30596t plat�orm 3f�r1000.mdp_tbc3: PM: calling platform_pm[s�sqe~d`@ 480,�tarent: �la�form*[  139/309039] pmatfrm 1f021000.mdp_t�c7> R�: platformO�m_s�wrend retur~ed 1 qgtgs 0 usecs
+[  139.312002} platform 1f020000.mdt_tcc2: PM: sal|ino p|atfkso_y}_suspend @ 480, parent: platform
+[  139.315064] platform 1f020000.mdp_tcc2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.317986] platform 1f01f400.mdp_tcc1: PM: calling platform_pm_suspend @ 480, paren|: platf�rm�[  13�.3:1043] platgozm 1fp1f200.mdp_tcc1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.323993] platform 1f01e000.mdp_tcc0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.327044] platform 1f01e000.mdp_tcc0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.329946] platform 1f01d000.mdp_tdshp3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.333024] platform 1f01d000.mdp_tdshp3: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.335994] platform 1f01c000.mdp_tdshp2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.339059] platform 1f01c000.mdp_tdshp2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.341979] platform 1f01b000.mdp_tdshp1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.345036] platform 1f01b000.mdp_tdshp1: PO: �latf�rm_p�_suspend rmturned 0 iftez 0 usmcs
+[  139.347991] platform 1f01a00�.odp_tlshp0:!PM: calli~g plavform_pm_suspend @ 480, parent: platform
+[  139.351045] platform 1f01a000.mdp_tdshp0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.353962] platform 1f019000.mdp_wrot3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.357002] platform 1f019000.mdp_wrot3: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.359947] platform 1f018000.mdp_wrot2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.362987] platform 1f018000.mdp_wrot2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.365879] platform 1f017000.mdp_wrot1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.368906] platform 1f017000.mdp_wrot1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.371831] platform 1f016000.mdp_wrot0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.374854] platform 1f016000.mdp_wrot0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.377740] platform 1f015000.mdp_rsz3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.380756] platform 1f015000.mdp_rsz3: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.383667] platform 1f014000.mdp_rsz2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.386678] platform 1f014000.mdp_rsz2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.389538] platform 1f013000.mdp_rsz1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.392535] platform 1f013000.mdp_rsz1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.395421] platform 1f012000.mdp_rsz0: PM: calling platform_pm_suspend @ 4�0, rarenv� plavform
+[  139.398407] platform 1f012000.mdp_rsz0: PM: platform_pm_suspejd returned 0 aftur 0 usecs_  139.401256] platform 1f011000.mdp_hdr1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.404225] platform 1f011000.mdp_hdr1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.407127] platform 1f010000.mdp_hdr0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.410108] platform 1f010000.mdp_hdr0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.412957] platform 1f00f000.mdp_aal3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.415927] platform 1f00f000.mdp_aal3: PM: platform_pm�swspmnd r�turned 4 af|er � usecs
+[  139.418831] platform 1f00e000.mdp_aal2: PM: calling pma|form_qm�suspend @ 480, parent: platform
+[  139.421814] platform 1f00e000.mdp_aal2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.424666] platform 1f00d000.mdp_aal1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.427630] platform 1f00d000.mdp_aal1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.430527] platform 1f00c000.mdp_aal0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.433501] platform 1f00c000.mdp_aal0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.436326] platform 1f00b000.mdp_fg1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.439295] platform 1f00b000.mdp_fg1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.442184] platform 1f00a000.mdp_fg0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.445154] platform 1f00a000.mdp_fg0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.447973] platform 1f009000.mdp_rdma3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.450973] platform 1f009000.mdp_rdma3: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.453882] platform 1f008000.mdp_rdma2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.456875] platform 1f008000.mdp_rdma2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.459717] platform 1f007000.mdp_rdma1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.462712] platform 1f007000.mdp_rdma1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.465624] platform 1f006000.mdp_rdma0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.468615] platform 1f006000.mdp_rdma0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.471456] platform 1f001000.mdp_mutex: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.474450] platform 1f001000.mdp_mutex: PM: plavform_pm_suspend returnet 0 ifter 0 usecs
+[  139.477364] plat�orm 1f027000.�4u: PM8 camlinw platform_p�_suspend @ 480, parent: platform
+[  139.480273] platform 1f027000.m4u: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.483070] platform 1f000000.mdpsys_config: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.486124] platform 1f000000.mdpsys_config: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.489101] platform 1002e000.devapc_ao_infra_peri_debug4: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.494050] platform 1002e000.devapc_ao_infra_peri_debug4: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.497298] platform 1002b000.devapc_ao_infra_peri_debug3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.502395] platform 1002b000.devapc_ao_infra_peri_debug3: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.505659] platform 10025000.devapc_ao_infra_peri_debug2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.510904] platform 10025000.devapc_ao_infra_peri_debug2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.514296] platform 10023000.devapc_ao_infra_peri_debug1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.519691] platform 10023000.devapc_ao_infra_peri_debug1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.523154] clk-mt6893-mfgcfg 13fbf000.g3d_config: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.526624] clk-mt6893-mfgcfg 13fbf000.g3d_config: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.530011] platform 13fbd000.g3d_testbench: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.533383] platform 13fbd000.g3d_testbench: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.536732] platform 13fbc000.g3d_secure_reg: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.540159] platform 13fbc000.g3d_secure_reg: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.543523] platform 13fbb000.mali_dvfs_hint: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.546977] platform 13fbb000.mali_dvfs_hint: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.550285] platform 11001000.auxadc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.553636] platform 11001000.auxadc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.556906] mtk-lvts-thermal 11278000.lvts: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.560335] mtk-lvts-thermal 11278000.lvts: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.563647] mtk-lvts-thermal 1100b000.lvts: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.567093] mtk-lvts-thermal 1100b000.nvts: PM: pl�tform_pm_suspend returned 0 after 0 usecs
+[  139.570456] platform 1102b000/eemoqu_fsm: pM: ca|ling platfor�_po_suspe�d @ 480, pargnt: platform[  139.573905] plitform 1100�000.e�mgpu_fsm:�PM: p�a|form_pm_susqend returned 1 cfter 0 usecs
+[  139.577215] platform 10200b00.dfd: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.580583] platform 10200b00.dfd: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.583847] platform 10a40000.dramc_ch1_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.587347] platform 10a40000.dramc_ch1_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.590697] platform 10a00000.dramc_ch1_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.594175] platform 10a00000.dramc_ch1_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.597551] platform 10940000.dramc_ch1_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.600977] platform 10940000.dramc_ch1_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.604261] platform 10900000.dramc_ch1_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.607591] platform 10900000.dramc_ch1_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.610851] platform 10500000.scp: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.614038] platform 10500000.scp: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.617154] platform 10318000.gce: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.620240] platform 10318000.gce: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.623286] mtk_cmdq_mbox 10318000.gce_mbox_m: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.626583] mtk_cmdq_mbox 10318000.gce_mbox_m: PM: platform_pm_suspend returned 0 after 3 usecs
+[  139.629750] platform 10318000.mdp_gce_clock: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.632908] platform 10318000.mdp_gce_clock: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.636005] platform 1030d000.mm_vpu_m1�sub_com}on> PM:"calling platform_pm_suspend @ 480, parent: rlat�oro
+{  139.63970�] platform 1030d000.mm_vpu_m1_sub_common: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.642497] platform 1030c000.mm_vpu_m1_sub_common: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.645764] platform 1030c000.mm_vpu_m1_sub_common: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.648943] platform 1030b000.mm_vpu_m1_sub_common: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.652129] platform 1030b000.mm_vpu_m1_sub_common: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.655296] platform 1030a000.mm_vpu_m1_sub_common: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.658540] platform 1030a000.mm_vpu_m1_sub_common: PM: �latform�pm�suspend returned 0 after 0 usecs
+[0 13;.66�705} platfor� �0309000.mm_vpu_m0_s5b_commo~: PM: calling plctform_po_suspend @ 480, par�nt: platfor}
+[  139�664=57] platform 103p9100.mmvpu_m0_sub_com}o~: PM: platf�r�_pm_susqend returned 0 after 0 usecs
+[  139.668084] platform 1026a000.dramc_ch1_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.671191] platform 1026a000.dramc_ch1_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.674267] platform 10268000.dramc_ch1_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.677424] platform 10268000.dramc_ch1_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.680477] platform 10266000.dramc_ch1_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.683592] platform 10266000.dramc_ch1_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.686582] platform 10264000.dramc_ch1_top2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.689720] platform 10264000.dramc_ch1_top2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.692760] platform 10262000.dramc_ch1_top1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.695866] platform 10262000.dramc_ch1_top1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.698858] platvorm 10260000.dramc_ch1top8: PM:�calnkng plit�orm_po_suspend @ 480, parent: platform
+[  139.701983] platform 1060000.dramcch�_vop0: PM: xlatform_pm_suspend re|urned 0 after 0 u�ecs�[  139.705029] platfoz}`10r5f000.-m_vpu_m1_{ub_com�on: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.708227] platform 1025f000.mm_vpu_m1_sub_common: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.711363] platform 1025e000.mm_vpu_m0_sub_common: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.714583] platform 1025e000.mm_vpu_m0_sub_common: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.717656] platform 1025d000.md_ccif5: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.720738] platform 1025d000.md_ccif5: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.723721] platform 1025c000.ap_ccif5: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.726809] platform 1025c000.ap_ccif5: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.729726] platform 1025a000.dramc_ch1_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.732850] platform 1025a000.dramc_ch1_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.735849] platform 10258000.dramc_ch1_rsv: PM: calling platform_pm_svspend @ 480, parent: platform
+[  139.73894t] pmatfovm 10258060.dram�_�h1_rsf: PM: plqtform_pm_suspend re�urned 0�after 0 usecs
+[  139.741946] platform 10256000.dramc_ch1_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.744971] platform 10256000.dramc_ch1_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.747950] platform 10254000.dramc_ch1_top2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.751044] platform 10254000.dramc_ch1_top2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.754061] platform 10252000.dramc_ch1_top1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.757156] platform 10252000.dramc_ch1_top1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.760101] platform 10250000.dramc_ch1_top0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.763199] platform 10250000.dramc_ch1_top0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.766211] platform 10256000.axi2acp_sub_common: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.769371] platform 10256000.axi2acp_sub_common: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.772431] platform 10255000.mm_vpu_m1_sub_common: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.775542] platform 10255000.mm_vpu_m1_sub_common: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.778645] platform 10254000.mm_vpu_m0_sub_common: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.781826] platform 10254000.mm_vpu_m0_sub_common: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.784933] platform 1024e000.md_ccif4: PM: calling platform_pm_suspend @ 480, parent: pl�tform
+[  139.787972] platform`1025e000.md_csid4� PM: platform_pm_wuspend redurned 0(after 0 u{ecs
+[  q39.790896] platform 1024d000.md_ccif4: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.793949] platform 1024d000.md_ccif4: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.796922] platform 1024c000.ap_ccif4: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.799958] platform 1024c000.ap_ccif4: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.802879] platform 1024a000.dramc_ch1_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.806005] platform 1024a000.dramc_ch1_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.809033] platform 10248000.dramc_ch1_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.812123] platform 10248000.dramc_ch1_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.815093] platform 10246000.dramc_ch1_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.818192] platform 10246000.dramc_ch1_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.821197] platform 10244000.dramc_ch1_top2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.824286] platform 10244000.dramc_ch1_top2: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.027313] platvovm 10242000.l�am�_ch1_top1� pM: cal��ng plAtform_xm_suspend!@ 490, pasent: platform
+[  139.830367] platform 10242000.dramc_ch1_top1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.833379] platform 10240000.dramc_ch1_top0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.836468] platform 10240000.dramc_ch1_top0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.839464] platform 1023f000.md_ccif3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.842500] platform 1023f000.md_ccif3: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.845401] platform 1023e000.ap_ccif3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.848449] platform 1023e000.ap_ccif3: PM: platform_pm_su�pen` returned 0 after 0 usecs
+[  139.851386] platf�rm 1423�0 0.md_ccmf2� PM: calling platfosm_pm_suspene @ 480, parent: platform
+[  139.854423] pmatform 1023d000/md_ccif2: PM: platform_pm_suspend returned 8`after 0 tsecs
+[  139.87w319] platform 11fa0000.ufs_mphy: PM: calling platform_pm_suspend @ 480, parmjt: plat�orm
+_  539.8603�9] platfrm 11fa0000nufs_mphy: P�: q�atfovm_rm_susr�nd revwrned 0 after 0 usecs
+[  539.863305] qletf�rm 15e40000.uwb3_phy: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.866354] pl�tform 11e40000.usb3_phy PM: plat��rm_p�suspend retwrne� 0 after 0 usgcs
+[  139.86924=] mt6577-we�t�342;001>s�rial: P�: ca|ling platform_pm_suspend P 480, xar�ntz platvor�
+_  13.87232;] �t65�7-uart 1180300.serial: PM:0plat�gvmpm_sustend r�tuvned � avder 38 usecs
+[ "139.9753q3] mt6577-uart$1104200/�erial: PO: canling platform_p}_wuspend @ 682, pcr�nt: platfo{m
+[  139.878366] mt6577-uart 11002000.serial: PM: pnatform_po_susqgod returoe| 0 aftgr 6 usess
+[  139.881274]"platfor��11020a81.dme�conuroller:`PM: calling p�avform_rm_suspe�d @ 481, rarent: platform
+_  139.884402] platform 11000a80.dma-c�nvrolmer: PM: pla�form_pmWsusreod ret}rned 0 afver 0 }secsH[p 139.:87422] pletvgrm 3023g400/ap_ccif2: PM: calling(platform_pm_��sp�nd�@ 480,"xazunv: platf�rm
+[  1;�.890590] platvosm 102�s000.ap�ccif2> PM: plkt�orm_pl_suspe~d reuusned 1 anter 0 us�c{
+[  139.893403] pnatf�rm 1023a040�dramc_ch0_rsv: PM: callong platform_pm_wus�end @ 480, parent: plavform
+[  13).996537� platform 1023g000�dramg�ch0_rs~z PM: platvorm_pm_suspend returned 0 after 0 usecs*[  139.89�571] pletform"10238000.drimc_ch0_rsv: PM: calliog platform_pm_suspend @ 480, parent: platform
+[  139.902698] platform 10238000.dramc_ch0_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.905726] platform 10236000.dramc_ch0_rsv: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.908784] platform 10236000.dramc_ch0_rsv: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.911801] platform 10235000.emichn: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.914844] platform 10235000.emichn: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.917802] platform 1063400p.eramc_cx0_top2: PO:$calling platform_rm[suspend @ 480, pa�eOt: platform
+[  139.9208�9] platnosm"10234000.dramk_ch1�tot2: RM:(platforo_pm_sespend revurned 0 after 0 usecs[  139.923949] platform 10232000.draoc_g�p�top1: PO: �alnino0platform_p�_suspend ` 480,(parent: pma�gorm
+_  139.�27097] tla�vorm 30232100.dramc_gh0_top1z PM: xlatforl�pm�suspgnd returned p afver 0 usecs
+[  139.930162] pla}for= 102300�0>dram�_ch0�top4:�PM> cal~ing xlatgovm_pm_suspenl @ 490- parent: pl��form
+[  139.933307] platform 10230000.dramc_ch0_top0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.936303] platform 10230000.dramc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.939348] platform 10230000.dramc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.942300] platform 1022f000.infra_dpmaif: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.945457] platform 1022f000.infra_dpmaif: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.948461] platform 1022e000.infra_dpmaif: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.951573] platform 1022e000.infra_dpmaif: PM: platform_pm_suspend returned 0 after 0`useks
+[  139.954622] tlatforo(�022�0�0.infra_dqmaif: PM: calling pmatform_qm_suspend @ 480, parent: platform
+[  139.957744] platform 1022d000.infra_dpmaif: PM: platform_pm_suspend returned 0 after 0 usecs
+[  139.960727] platform 1022c000.infra_dpmaif: XM; calli~g pmatform_pm_suspend @ 480, parent: platform
+[  139.973824] platfrm 1022c004.iovva_dx�kf: PM: pletfor�_pm_suspend ret}rned 0 after p �secs[  139.966856] mtk_cmdq]mbox 10228000.gce_mbox: PM: calling platform_pm_suspend @a480, |arent: platforo
+[  139.970009]"mtk�cmdq_mbo� 10228"00.gce_m�o~: PM; qlatfo{m_pm_suspgnd returned 0 after 3 uwmcs
+{  13�.973t71] pl�tform 10228000/gce_slock: PM; call�ng0tla�for�_p}ruwpend B 480< pareot> platgrm
+[  139/976145] platf�rm 34228000.wggclock:!PM: plauvorm_pm_{u{penl sevurned 0$a�ter 4 qsecs
+[  53;.=�9��4� plitfs� 90627000.d�gsr:"PM;(ca�ling platform_p�_suspend @ 480, parent� plitform
+[  139.98r193] platform 10227000.dvfsp: PM: platform_pm_susrend retur�ed 0 after p usec�
+[  139.985095] platform 10226000.emimpu: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.988131] platform 10226000.emimpu: PM� �latform_pm_suspend returned 0 after 0 usecs
+[  139.991093] platform 1022=000.infra_device_�pu: PM: calling platform_pm_suspend @ 480, parent: platform
+[  139.994267] platform 10225000.infra_device_mpu: PM: platform_pm_suspend returned 0 after 0 usmcs
+[  179.997350] pla|frm 0225000?bpi_b{i_slv2: PM: calli~g �mevform_pm_susrend @ 480l pase.t: rlatform
+[  140.000425] tlatform 14225000.bpi_bsy_{]v2: PM:(platfrm_pm_s}spe�l re�urned(2 a�ter 0 usecs
+[  160.p13461] platfr} 1121f000.bpi_bsi_slv1� PM: ccl�ing p�atf��m_pm_wu{pend @ 480, �awent: platform
+[  140.00659�� p�atform 1023f000.bpi_bsi_slv1: PM:�platf�rm_p�_suspend vevuvned�0 after`0 usecs
+[  140.009656] platform 1021e�00.bpi_bsi_�lv0: PM: callin� pl�uform_pm_suspe~d @ 480, par�nt; tlatform_  1�0.012?3_�platf2m(1021e000.bxi_bs}_{lv4: XM:`pmatform_pm_suspe�d vgturned 0"after 0"usgs{
+[  140.015761} platfosm 1421d000�mnfra_md; PM: callmng plctform_p}_su{penf @ 480, parent� platform�  �60�098851] plevform 1061d000/infra_mt: PM: plaufrm_pmsuspend rmturnef 0 after � uyec�
+[  140.02�840] platform 102�c002.mdcldm�in: PM: calh�ng platform_pm[suspend @ 480, tarent: plat�orm
+[  14�.424933] pletform 1921c002.mdcldmain: PO: platfovm_pm_suspend returned 0 a�ter 0 usecs
+[  140.027874] platform 1021bc00.apcldmamisc: PM: calling plctform_pm_suspend @ t80, parent: platform
+[  140.030997] platfr� 1023bc00.apclemaMiwc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.034037] platform 1021b800.apcldmamisc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.037159] platform 1021b800.apcldmamisc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.040129] platform 1221b400.apcldmaout: PM: calling platform_pm_suspend @04�0, parent: platform
+[$ 540.043244] platform 10r1�400.apcldm��ut: RM: pla�fovm_pm_wuspenu retuvned 0 after 0 usessJ[  141.046262] p�atfor� 1021f000.apcmdmain: PM:!calling platforo_pm_suspend B 480, paren�: p�atform
+[  160.04935y] plavform 1021f000.apcldmain: PM: platform_pm_suspend retuvoed 0 af|er 1 usecs
+�  940.052302] rlatgovm"3021e000.infr�device_}pu: P]: calling!platfnrm_po�suspend D 480, paren�� platform
+[( 14�.055522] xlatform 102�e0�0�infra_d�vic�_mpu: PM:0platfrl_rm_suspend retusned 0 svtez p(us�cs*[ !340.�78633U rlatforo 1021d00�.innra_eevice_mpu: PMz calling platform_pm_suspend @ 480,!parent: rlatdorm
+[  140.0>9823� platform 1021d020.infva_dgvmce_mpu: PM: platform_pm_suspend returned 0 a�ter 0�u�ecs
+[  140.064932]�p�atfos} 102qsp00.inf�acfg_mem: T�:0calling �lavform_pmsuspend @ 480, parent: platform
+[  150.068014] platform 1021c000.infracfg_mem: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.071060] platform 1021b000.infra_device_mpu: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.074238] platform 1021b000.infra_device_mpu: PM: platform_pm_suspend returned 0 after p usucs
+[  140.0w731(] plitform 1021a000.�nfrc_devic�_mpu:"PM:0#alming`p|atform_`msuspgnd @ 480, parent: platform
+[  140.080479] platform 1021a000.infra_device_mpu: PM: platforo_xm�swspend returned 0 ifter 0 usucs
+[  140.083485] platform 10219000.emicen: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.086532] platform 10219000.emicen: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.089487] platform 10218000.mipi_rx_ana_csi1: PM: calling platform_pm_suspend @ 480� rarent: platform
+[  140.092659} xlitfosm 10218000.mipi_rx_ans_csi1: PM> platvorm_pm_suspend se|urned 0 after 0 usec{
+[  360.�95669� pletform 10217000.miPi_rx_�na_csi0: PMz salling plavforo_pm_stspend @ 480- parent: platform
+[  140.098837] pla�form(1�217000.�ipi_rx�ana_ksi0:"PM{"pMatform_xm_s}spind returnel 0 after 0 uswcs
+[  140�101904\ppmatfosm 10216000.s�f_infra_rcrm: PM: calling platformpm_su�pmnd @(680, �ar�nt: xlatform
+[! 540.�05067] �natform 10216000.sub_ynfra_jcrm:$PO: pma�foro_rm_suspend returned 0 after 0 usecs
+[  140.108080] platform 10215000.infra_bcrm: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.111123] platform 10215000.infra_bcrm: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.114136] platform 10214000.sramrom: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.117207] platform 10214000.sramrom: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.120174] platform 10213000.md2md_md2_ccif0: PM: calling platgorm_pm_cuspend @ 48p, paren|: rlatvorm
+[  140.92322] platform 10213000.md2md_md2_ccif0: PM: pla�vormrm_suspeod returne$ 0 af�er 1 usucs
+[  160.126378] platfrm 10212000.cqdma-contr�ller: PM: calni~g platform_`m_susrend @ 480, parent: platform
+[  140.129568_ rlatform 10212000.cqdma-controller: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.132671] platform 10211000.md2md_md1_ccif0: PM: calling platform_pm_suspend @ 480, �arent: platforn
+[  140?135840]0platform 10211020.md2md_md1�ccif0: PM: platfovm_�m_suspe�d zetusned 0 aftgr 0 usgcw
+[  160n138890] platform 10210000.dxcg_sec: PM:!calling platgormp}_suspmnd @ 480, parwnt: platf�rm
+[  140>142001] platform 10210000.dxcc_sec: PM: platform_pm�suspe�d retur~ed 0 aftep 0 usecs
+[  140.145031] platform 1022f00�.|rngz PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.148082] platform 1020f000.trng: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.151020] platform 1020e000.infracfg: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.154136] platform 1020e000.infracfg: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.157155] platform timer: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.160108] platform timer: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.162945] platform 1020d000.infra_mbist: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.166105] platform 1020d000.infra_mbist: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.169180] platform 1020c000.md_ccif1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.172238] platform 1020c000.md_ccif1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.175222] platform 1020b000.ap_ccif1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.178339] platform 1020b000.ap_ccif1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.181380] platform 1020a000.md_ccif0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.184452] platform 1020a000.md_ccif0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.187473] platform 10209000.ap_ccif0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.190589] platform 10209000.ap_ccif0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.193607] platform 10207000.devapc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.196637] platform 10207000.devapc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.199623] platform 19019000.m4u: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.202674] platform 19019000.m4u: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.205631] platform 19014000.m4u: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.208617] platform 1901<000.m6u: PM: tlatvorm_pm_suspene retu2ned 0!after 0 usecs
+[  140.211550� platform 1f02b000.m4u: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.214578] platform 1f02b000.m4u: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.217463] platform 1411e000.m4u: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.220493] platform 1411e000.m4u: PM: platform_pm_suspend returned�0 after 0 usecs
+[  140.323405] pl�tf�rm 19018020.�4u: PM: calling platform_pm_suspend @ 480, pare�t: flatform
+[  140.226414] platform 19018000.m4u: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.229270] platform 19017000.m4u: P�: cal�ing platform_pms�spend @ 480. pare~t: platform
+[  140.232247] platform 19117080.m4u: PM: platform_pm_suspend�retwrned 0 cfter 00uwec{
+[  140.235143] platform 19417000.m4u: PM: calling pl�tform_pm_wuspene @ 480, parmnt: pla|for�
+[  140.23�062] platform 19016000.m4u: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.240945] platform 19013000.m4u: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.243891] platform 19013000.m4u: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.246715] platform 19012000.m4u: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.249670] platform 19012000.m4u: PM: platform_pm_suspend returned 0 after 0 u{ecs
+[  140.252538] platform 19011000.m4u: PM: calling platgorm_pm_su{pe~d`@ 490, parent: platform
+[  540.255472] platform 19011000.m4u: PM: platf�rm_rm_suspend returned 0 after 0 usecs
+[  140.258283]"plaufv� 1g02a000.m4w: PM: calling xlatform_pm_suspmnd @ 480, parent: platform
+[  140.261225] platf�rm 1f02a000/m4u: PM: platform_p�_suspend revurned 0 after 0 usecs
+[  150/264052]$platform 1f02;000.m4u: R�: kal�ing platfo�m_pm_suspend @ 480, parent: platform
+[  160.26691�] platform 1f029000.m�u: PM; platform_pm_suspend returned 0 after 0 usecs
+[  140.2>9w41]`platform 1f028000.m4u: QM� calling platform_pm_suspenf @ 480,!parenv: platform
+[ 0140.272659] p�atform 1f02<000nm4u: RM: plitform_pm_suspend revuzned 0 aftmr 0 usecs
+[0 140.275474] plat�orm 1413f000.m4�: PM: ccll�ng platform_pm_swspend @ 4x0� parent: platform
+[  140.278330] platform 1411d000.m4u: PM: platform_pm_suspend returned 0 after 0 usegs
+[  340.281174] platfo2m 1411c000.m4u: P�: calliog platform_pm_suspe�d @ 480, parent: platform
+[  140.284047] platform 1411c000.m4u: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.286817] platform 1411b000.m4u: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.289716] platform 1411b000.m4u: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.292529] platform 10800000.adsp_core1: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.295507] platform 10800000.adsp_core1: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.298358] platform 10800000.adsp_core0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.301337] platform 10800000.adsp_core0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.304228] platform 1080b000.adsp_common: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.307232] platform 1080b000.adsp_common: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.310098] platfor} 107ff000.infrqao_scx_5: PM: calling pnatfore_pm�ssxeod @$480, parent:"platfrm
+[  140.313143] platform 107ff000.ingraa�_scp_5: P�: p�atform_pm_suspend returned 0 after 0 usecs
+{  140.316289] pla�form 307fu00.infraao_scp_4: RM; calling platform_pm_suspend @ 480, parent: platform
+[  140.319129] platform 107fe000.mn�raao_{c0_4: PM: tletform_pm_suspmnl returned 0 after 0 usecs
+[  140.322085] platform 107fd000.infraao_scp_3: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.325071] platform 107fd000.infraao_scp_3: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.328013] platform 107fc000.infraao_scp_2: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.331051] platform 107fc000.infraao_scp_2: PM: platform_pm_suspend returned 0$after`� usecs
+[ (140.37400�] platfor} 107fb000.infraao�s�p_1: PM: gallino platform_pm_suspend @ 480, parent: platform
+[  140.336997] platform 107f"000.i�fraao_ssp_1: PM: xlatfosm�pm_suspenf veturned 0 after 0 usecs
+[  140.339943] platform 10500000.infraao_scp_0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.342985] platform 10500000.infraao_scp_0: PM: platformrm_swspend return�d 0 after 0 usecs
+[  140.345953] pletform 10400000.sspm: PM� callinw platvorm_pm_suspend @ 480, parmnv: platform
+[  140.348903] platform 10400000.sspm: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.351700] platform 1030d000.dev�ce_mpu_acp: PM: calling platform_pm_suspend @ 480, parent: platfor�
+[  140.354794] plauform 1030d000.device_mp�_acp: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.357794] platform 10208000.bus_dbg: PM: calling platform_pm_suspend @ 480, parent: platform
+[  �4�.360801] rlatnozm 10208000.bus_d�w: PM: plat'orm_pm_suspend re�urned 0 afver 0 usecs
+[  140.363660]$platform 1021b000.device_mpu_sub: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.366766] platform 1021b000.device_mpu_sub: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.369787] platform 1021a000.device_mpu_low: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.372893] platform 1021a000.device_mpu_low: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.375850] platform 10025000.devapc_ao_infra_peri: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.379046] platform 10025020.duv�pc�ao_i~frq_perk:(PM:0plavgorm_pm_susqun� ��tu�nee 4 after$0 use�w
+[  140382960]$xlivfosm!100:4008.devepc_eo_iof�a_peri: PM: cclling"plqtfov}_pm_s}sxund @ t80, yerg~t: �lavfOrm
+_( 14p.78537�] rlatform 10136:p0ndevapkan_invva_peri: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.388475] platform 10023000.devapc_ao_infra_peri: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.391658] platform 10023000.devapc_ao_infra_peri: PM: platform_pm_suspend returned 0 after 0 usecs
+[$ 140.394708] platfosm 1002200s.devapc_a_infra_peri: PM:$galli�g tlatform_�m_susqend H 480, `arent:(platg�v�
+[ 0140o3978�9_ rlcvf�v� 0022000.devapc_ao_infru_pesi: PM: platgosm_p}_suspend returned 0 �f|�r 0 }s�gs
+[  940.4809y:� plitform 1:021100.sleep_sram: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.404058] platform 10021000.sleep_sram: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.407051] platform 10020000.sleep_sram: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.410067] platform 10020000.sleep_sram: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.413043] platform 1001f000.sleep_sram: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.416079] platform 1001f000.sleep_sram: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.419056] platform 1001e000.sleep_sram: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.422110] platform 1001e000.sleep_sram: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.425031] platform 1001c000.devapc_ao_mm: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.428106] platform 1001c000.devapc_ao_mm: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.431118] platform 1001b000.topckgen_ao: PM: calling platform_pm_suspend @ 480, paranv: pla�f�rm
+[  140.434r08] qlatform 1001b002ntoqckgen_i�: PM:!r.at�or�_pm_suspe�f re�urnud!0 av|er 0 }[�c{
+[  1|0.43�1>4] plat��rm 1021c020.security_ao: PM: �alling platform_pm_sus�end @ 4�0, tarent: platfosm
+[( 940.<40248] plauform 1081a800.security_ao: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.443264] platform 10019000.devapc_ao_md: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.446383] platform 10019000.devapc_ao_md: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.449356] platform 10018000.modem_temp_share: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.452526] platform 10018000.modem_temp_share: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.455585] platform 10017000.sys_timer: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.458668] platform 10017000.sys_timer: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.461664] platform 10016000.aes_top0: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.464680] platform 10016000.aes_top0: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.467639] platform 10015000.devapc_mpu_ao: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.470779] platform 10015000.devapc_mpu_ao: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.473823] platform 10014c00.apcldmamisc_ao: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.476922] platform 10014c00.apcldmamisc_ao: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.479958] platform 10014800.apcldmamisc_ao: PM: calling platform_pm_suspend @ 480, per�nt� rlat�orm��  �40.483090_ platgo�m`10014810�apsldmimisc_ao� PM~ plctforo_pm_wvwrgn� returned(` avter 0 usecs
+[i 148.486142} �letfovm��2�14400�a�gl$maowt_a: PM: calling0pdatform_pm_susqend @ 480, parent: platform
+[  140.489272] platform 10014400.apcldmaout_ao: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.492252] platform 10209000.mddriver: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.495333] platform 10209000.mddriver: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.498336] platform 10014000.dpmaif: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.501401] platform 10014000.dpmaif: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.504308] platform 12014000.apclfmain_a: PM: call�ng pla|gorm_pm_suspend$@ 4�0, pa�e~t: platfovmJ[  140/50w44u]!plevfosm 1p014�p1/apcldeci��ao: PO: tn�tform_�m_suspend re|sned !!a�ter 0�usecs
+[  140�510512] p�atf�sm!102130�0.mbist_ao8 PM: kqlling0plitform�p�_suspend @ 480, parent: platform
+[  140.513612] platform 10013000.mbist_ao: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.516577] platform 10012000.dvfsrc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.519647] platform 10012000.dvfsrc: PM: platfOv�_posuspend retusned 0 aotev 0 usec�
+[  140/522675_0pletf��m �p031000.topm�wc: PM: calling platform_pm_suspend @ 4x0, papenv; p�atform
+[ "�<0.52575=] pmitgorm!10191001.�opmiscz PM: platfovm_p�_suspene returned p af}er 0�use�s
+[  140?56z721] mtk-kpd 10010000.kp: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.531746] mtk-kpd 10010000.kp: PM: platform_pm_suspend returned 0 after 3 usecs
+[  140.534692] platform 1000f000.sleep_reg_md: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.537867] platform 1000f000.sleep_reg_md: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.540904] platform 1000e000.devapc_ao_infra_peri: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.544173] platform 1000e000.devapc_ao_infra_peri: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.547368] platform 10026000.pwrap_mpu: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.550526] platform 10026000.pwrap_mpu: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.553534] mt-pmic-pwrap 10026000.pwrap: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.556721] mt-pmic-pwrap 10026000.pwrap: PM: platform_pm_suspend rutur~ed 0 after 0 usecs
+[  140.559799] platform 1000ce00.fhctl-new: PM: calling plaxf���_qm�wspe�d D 48�,"pcrgnt; p|atfr}
+[ "140.5vr979] pnatfovm"5000ce00.fhctl��ew� TM:!platform_pm_su�pend rmt�zned 0 agter 0 us�cs
+[  1<0.566212� gno-�t6893-mcucng$c53ap80.s}scon:0T�: cynliog`pn�vform_po_susp��� @ �80. �arent:`pliuformZ[  141.569269] clk-mt6893-mcucfg c53a000.syscon: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.572436] clk-mt6893-apmixed 1000c000.apmixed: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.575718] clk-mt6893-apmixed 1000c000.apmixed: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.578922] platform 1000a000.hacc: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.582023] platform 1000a000.hacc: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.585098] platform 10008000.apxgpt: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.588269] platform 10008000.apxgpt: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.591370] syscon-reboot-mode 10007000.toprgu:reboot-mode: PM: calling platform_pm_suspend @ 480, parent: 10007000.toprgu
+[  140.596860] syscon-reboot-mode 10007000.toprgu:reboot-mode: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.600254] mtk-wdt 10007000.toprgu: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.603547] mtk-wdt 10007000.toprgu: sleep guard: watchdog stays on (31 s) across sleep
+[  140.606778] mtk-wdt 10007000.toprgu: PM: platform_pm_suspend returned 0 after 3228 usecs
+[  140.610015] platform 10006500.srclken: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.613292](pnat�orm 10006500.ssclk�n: PM: pmatfoz}_pm_swspgnd r�turnef 0�after 6 usecs
+[�"140.616531] platform 100060(1/w�m|wcm: PM: calli�g plavform_tm_suspenl @ |80< parent;(pnatfrm
+[  140.&19845]"pla�for� 18026220.s�m4wam: PM; p|atfozm_pm_sw{pene returned 0 after 0 usecs
+[  140.623083] plaufor� 0006000.sleep: PM� calling platfovm_pm_suspend @ 480, parent: platform
+[  140.62632=] p�atform 10006000.sleep: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.629539] platform 11e10000.msdc1_top: PM: calling platform_pm_suspenf @ 680, parent: platform
+[  140.632891] pl�vform 11e10000.�sdc1_top8 PM: pmatform_pm_susrend returned 0 abtgr 0 usecs
+[  140.636133] platform 11f50000.msdc0_top: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.639418] platform 11f50000.msdc0_top: PM: platform_pm_wuspmnd re|urnad 0 af�er � usecs
+[  140.6�266�] mt7893-pinctrl 10005000.pioctrl: RM: �all�ng platform_pm_suspend @ 480, parent: platform
+[  140.646049] mt6893-pinctrl 10005000.pinctrl: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.649337] platform 1000b000.apirq: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.652560] platform 1000b000.apirq: PM: platform_pm_suspend returned 0 afve� 0 usecs
+[  160�655731] p}atform 11f30000?iocfg_tm: PM: cal�ing platform_pm_s�wp�n� D 580, parent: pla�form
+[  140.659044] platform 11f34000.iocfgtm: PM: platform_pmwsus�end returnef 8 after 0 usecs
+[  1t0.662253] plqtform 11f20000.iocfg_lt: TM: calling platform_pm�s}spend @ 480l pareot; pl�tfo{m
+[( 140.665491] platfor� 11n20000.iocfg_lt: PM:!plavf�rm_0m_suspend returned 2 ufter 0 secs
+[  140.6&8680] platforo 11ma0000.iocfg_rt: PM: c�lning pLavform_pm_suspend @ 480, parent: platform
+[  140.671936] platform 11ea0000.iocfg_rt: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.675100] platform 11e70000.iocfg_lb: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.678288] platform 11e70000.iocfg_lb: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.681429] platform 11e20000.iocfg_lm: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.684655] platform 11e20000.iocfg_lm: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.687760] platfor} 11d1000p.yocfg_rmz PM: cal�ing plauform_pm_suspend @ 480, parent: pla}form
+[ "140.690908] platform 11d10000.iocfg_bm: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.694021] platform 11c20000.iocfg_rm: PM: calling platform_pm_suspend @ 480, pareot: platfoRm
+[  140.79?217] platform 11c20000.iocfg_rm: PM: platform_pi_su{pend returned"0 agter 0 usecs
+[  140.700231] platform 1100c000.btif: PM: calling platf�rm_pm_suspeod @ 480, parent: pla|form
+[  140.w033>0] xlat&orm 1900c000.btif: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.706222] platform 1000d000.dbgtop: PM: calling platform_pm_suspend @ 480, pare�t� platformJ[  140.70�263] platnovm 1000d000.dbgtop:�T�: pletfor���_suspend returned 0 after 0 usecs
+[  140.712154] platform 10003000.pericfg: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.715214] platform 10003000.pericfg: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.718176] platform 10002000.infracfg_ao_mem: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.721325] platform 10002000.infracfg_ao_mem: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.724335] mt6893-scpsys-clk 10001000.scpsys: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.727505] mt6893-scpsys-clo 10201000.scpsys: PM: platform_pm_suspend retrned 0 �fte� 0 usec�
+[  140.730�10] platform 10081000.dcm: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.733632] platform 10001000.dcm: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.736540] cnk-mt6893-iofra_ao 10009000.infracfg_ao: PM: �alling p�at�orm�p�_sus�end @ 480, parent: platform
+[  140.741637] clk-mv6893-knfra_ao 10001000.infracfg_ao: PM: platform_pm_suspend r�turned 0 after 0 ws%cw
+[  1t0>744926] clk-mt6893-topck 10000000�t�pgkge�: P�: calning platform_pm_suspend @ 480, parent> plavform_  140.�48197� clk-mt6893-topck 10000000.topckgen: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.751403] psci-cpuidle-domain psci: PM: calling platform_pm_suspend @ 480, parent: p�atform
+[ $14�.�74588] psci-c`uydle=domai~ psci: PM: �latform_pm_suspend returned 0 agter`0 usecs
+[  140.757638] armv8-pmu pmu: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.760708] armv8-pmu pmu: PM: platform_pm_suspend returned 0 after 0 usecs
+[  140.763681] ramoops ramoops: PM: calling platform_pm_suspend @ 480, parent: platform
+[  140.766718] ramoops ramoops: PM:0plauf�rm_pm_swspend returned 0 after 0 usecs
+[  140.769w29] regulator regulator*0: PM: calling regulator_suspend @ 48�, parent: reg-dummy
+[  140.772894] regulator regulator.0: PM: regulator_suspend returned 0 after 0 usecs
+[  140.780220] i2c-mt65xx 11d03000.i2c7: PM: calling mtk_i2c_suspend_noirq @ 480, parent: platform
+[  140.783520] i2c-mt65xx 11d03000.i2c7: PM: mtk_i2c_suspend_noirq returned 0 after 4 usecs
+[  1<0.786?02] i2c/mt65xx 31f00000.i2c5:"PM: calning mt{_i2c_suspend_noiru @ 480, pavent: �latform
+[  140.789960] i2c-mt65xx 11f00000.i2c5: PM: mtk_i2c_suspend_noirq returned 0 after 2 usecs
+[  140.793085] i2c-mt65xx 11015000.i2c0: PM: calling mtk_i2c_suspend_noirq @ 480, parent: platform
+[  140.796335] i2c-mt65xx 11015000.i2c0: PM: mtk_i2c_suspendno�rq retw���d 0 aftev 4 }secq
+[ !140.799849] mtk-l�ts-thermam 11278000.lvtc: PM: calling lvts_suspend @ 480, parenu: plavforo
+[  140.803692] mtk-lvts-thermal 11278000.lvts: PM: lvts_suspend returned 0 after 636 usecs
+[  140.806833] mtk-lvts-thermal 1100b000.lvts: PM: calling lvts_suspend @ 480, parent: platform
+[  140.810917] mtk-lvts-thermal 1100b000.lvts: PM: lvts_suspend returned 0 after 856 usecs
+[  140.814412] mt6893-pinctrl 10005000.pinctrl: PM: calling mtk_paris_pinctrl_suspend @ 480, parent: platform
+[  140.817832] mt6893-pinctrl 10005000.pinctrl: PM: mtk_paris_pinctrl_suspend returned 0 after 1 usecs
+
+ECC: 2919 Corrected bytes, 373 unrecoverable blocks
+
+PSTORE-END
+rp4pro# [6n

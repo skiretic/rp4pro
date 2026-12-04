@@ -10,6 +10,11 @@
 #   23z = rp4pro-boot23z (wt-boot23z) = 23 + the four rp4pro-sleep21 deep-sleep commits (cpuidle-psci
 #         linux,s2idle-state hook, s2idle-state on the six idle states, mtk_wdt.sleep_guard, SYST broadcast
 #         timer) + rp4pro_23z.config (firstboot23z).  Checked with check23x.sh 23z (obj-23z = APFS clone of obj-23).
+#   23u2 = rp4pro-boot23u2 = 23u + the TCPC supply rename (vbus-supply -> otg-vbus-supply; FINDINGS U1/U2: 23u's
+#         vbus-supply below i2c5 was taken for the bus regulator, i2c5 and the MT6360 never probed) +
+#         rp4pro_23u2.config (firstboot23u2).  No tree or obj dir of its own (disk): branch rp4pro-boot23u2 is
+#         checked out in wt-boot23u and obj-23u is rebuilt in place, so obj-23u no longer matches image 23u.
+#         Pack: pack16.sh 23u2 obj-23u initramfs-tiny.cpio; check: check23x.sh 23u2 (run23u2.sh does all three).
 # Option B: the EMBEDDED initramfs is minimal (init.v6, busybox, usbnet, netroot.v6, netroot-switch,
 # rp4-* tools, ufs-ro.sh; no modules, no firmware), the boot image packs the 512-byte tiny ramdisk
 # (pack16.sh <V> obj-<V> initramfs-tiny.cpio), and modules + firmware + the UFS ro stack go into
@@ -26,18 +31,21 @@ case "$V" in
 23)  USB=0; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_23.config rp4pro_ufs_mod.config" ;;
 23u) USB=1; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23u.config rp4pro_ufs_mod.config" ;;
 23z) USB=0; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_23z.config rp4pro_ufs_mod.config" ;;
-*) echo "variant must be 23, 23u or 23z"; exit 1 ;;
+23u2) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23u2.config rp4pro_ufs_mod.config" ;;
+*) echo "variant must be 23, 23u, 23u2 or 23z"; exit 1 ;;
 esac
 R=/Volumes/rp4build/out-rp4pro
-K=/Volumes/rp4build/wt-boot$V
+K=/Volumes/rp4build/wt-boot${KV:-$V}
 P=/Volumes/external2/rp4pro
 I=$P/kernel/rp4pro-boot/initramfs
-O=$R/obj-$V
+O=$R/obj-${OV:-$V}
 CPIO=$R/initramfs-$V.cpio
 L=$R/initramfs-src/list-$V.txt
 BB=$R/initramfs-src/busybox
 cd $K
 test -z "$(git status --porcelain --untracked-files=no)" || { echo "tree dirty"; exit 1; }
+# wt-boot23u carries two branches (23u, 23u2): build only the one that is checked out
+test "$(git branch --show-current)" = "rp4pro-boot$V" || { echo "$K is on $(git branch --show-current), not rp4pro-boot$V"; exit 1; }
 cd $R
 # --- initramfs sources: own copies per image (older images' files left intact)
 sed -e "s/^VARIANT=19\$/VARIANT=$V/" -e "s/^VARIANT=19; /VARIANT=$V; /" $I/init.v6 > initramfs-src/init.v6.$V
