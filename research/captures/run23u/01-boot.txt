@@ -1,0 +1,15 @@
+uname -r; tr " " "\n" < /proc/cmdline | grep rp4pro=; cut -d" " -f1 /pro
+c/uptime; dmesg | grep -E "set role|xHCI|xhci|hub 1-0|mtu3" | tail -8 | cut -c1-
+140
+7.3.4-rp4pro-ge8d071250667
+rp4pro=firstboot23u
+29.11
+[    2.225978] rp4pro-init: [    1.271566] mtu3 11201000.usb: irq 251
+[    2.229564] rp4pro-init: [    1.272630] mtu3 11201000.usb: IP version 0x1001(U3 IP)
+[    2.233202] rp4pro-init: [    1.273662] mtu3 11201000.usb: max_speed: high-speed
+[    2.236966] rp4pro-init: [    1.274837] mtu3 11201000.usb: fifosz/epnum: Tx=0x2000/8, Rx=0x2000/8
+[    2.240647] rp4pro-init: [    1.275836] mtu3 11201000.usb: dma mask: 36 bits
+[    2.244066] rp4pro-init: [    1.279644] mtu3 11201000.usb: xHCI platform device register success...
+[    2.247282] rp4pro-init: [    1.281514] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[    7.432993] mtu3 11201000.usb: gadget (high-speed) pullup D+
+rp4pro# [6n

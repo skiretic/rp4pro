@@ -195,6 +195,12 @@ on MT6891-Mainline.
 | SD3 | OBS | The initramfs stage's /mnt/sd mount survives netroot's switch_root, hidden under the old rootfs (not in /proc/mounts); it shares the exFAT superblock with Debian's /mnt/sd mount, so `umount /mnt/sd` in Debian leaves the block device busy (mkfs.exfat: 'Device or resource busy'). Workaround: `touch /tmp/hold`, `umount /mnt/sd` in busybox before usbnet/netroot | captures/run23s/06-format.txt, LOG |
 | SD4 | OBS | Image 23s (1bd5e2ff): boots, banner 'sdboot: card is staged', 'SD boot in 15 s', `touch /tmp/hold` at ~11 s -> 'hold: SD boot skipped'; a plain sysrq-b reboot comes back by itself (no power hold) | captures/run23s/ |
 
+## USB-C host, image 23u (2026-12-04, details: research/usb-host-dp.md, LOG.md)
+| ID | Tag | Finding | Source |
+|----|-----|---------|--------|
+| U1 | OBS | Image 23u (c35cad54) boots (firstboot23u, 'xHCI platform device register success', 'set role : device (phy_host_mode 1)', gadget console + ECM fine), but 11f00000.i2c5 never probes ('deferred probe pending: (reason unknown)', suppliers infracfg_ao + pinctrl available, waiting_for_supplier 0). No 5-0034 MT6360, so no ldo2/ldo3: msdc (SD card), touch 0-001a and the battery monitor stay deferred; no mmcblk0. On 23 the MT6360 core probes at 1.31 s | captures/run23u/01-boot.txt, klog.txt; run23/klog.txt |
+| U2 | DER | Cause of U1: i2c-mt65xx.c:1420 asks for its optional bus regulator devm_regulator_get_optional(dev, "vbus"); the regulator core falls back to of_get_child_regulator() (of_regulator.c:582-628), which searches ALL descendants of the i2c5 node for a "vbus-supply" property and finds the one our usbc.dtsi puts in pmic@34/tcpc (vbus-supply = <&otg_vbus>). That regulator lives in the MT6360 charger behind this very bus (and its driver is a module), so the bus defers forever. Fix: do not name the TCPC's supply "vbus" (our patch 0002 chooses the name): rename property + regulator id. Not yet verified by a fixed image | wt-boot23u source, patches-run23/23u/0002 + 0003 |
+
 ## Open questions
 - C5 - controller data source.
 - S3 - signing / privileges of the Retroid apps.
