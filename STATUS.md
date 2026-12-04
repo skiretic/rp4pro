@@ -64,8 +64,9 @@ Kernel branches (local only, never push): rp4pro-boot23 (wt-boot23), rp4pro-boot
   Over the size limit, never flash: 21, 21n, 21b, 21c, 21d, 21e, 21g. Details: research/handoff-integrator.md.
 
 ## ROCKNIX
-- lolbook (M1 Pro) Lima VM "rocknix", docker container rocknix-mt6893, log /build/build-MT6893.log. At 375/662 at
-  ~00:30 on 12-04, still running unattended. Swap in the fixed (23) kernel later.
+- lolbook (M1 Pro) Lima VM "rocknix" (11 GB RAM, 10 GB swap, 7 cores), docker container rocknix-mt6893, log
+  /build/build-MT6893.log. Failed at 427/662 (00:42 12-04): mame-lr OOM (cc1plus 3.5 GB on luaengine.o, THREADCOUNT=4
+  CML=6). The builder agent restarted it; told to rerun with THREADCOUNT=2 CML=3 (/build/run-build.sh reads both). Swap in the fixed (23) kernel later.
 
 ## Later
 - Kernel fork (owner go), ROCKNIX userspace + fan profiles, ARMSX2/PS2, OC (parked), panel 50 Hz, USB 3, newer

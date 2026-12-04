@@ -10,7 +10,7 @@ State: handheld powered off on 21v (boot_a). Ready to flash, untested on hardwar
 - 22s (3ff8ba41): SD-card boot (init v7). Test plan research/sd-install.md "first device test".
 - 23u (c35cad54): 23 + USB host. Test plan research/usb-host-dp.md s6.
 Copy each image's modules tarball (+ .sha256) into /Volumes/rp4build/rootfs/v11 before netroot.
-ROCKNIX build runs on lolbook (Lima VM "rocknix", container rocknix-mt6893); check its log first.
+ROCKNIX build on lolbook (Lima VM "rocknix", container rocknix-mt6893) hit a mame-lr OOM at 427/662; check its log first and rerun with THREADCOUNT=2 CML=3 if it died again.
 
 Plan, with me present: 1) flash 23 and run the cpufreq tests + a game; 2) stage the SD card (dry run first) and
 boot 22s; 3) 23u with a USB device; 4) deep sleep. Flash ready images rather than wait on compiles; keep

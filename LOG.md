@@ -434,3 +434,4 @@ Newest last. Record anything that changes device state.
   rp4-sdmap, stage-card.sh, image 22s 3ff8ba41, VM/disk-image tests only). Image 23 agent done (3d939fd): schedutil
   was fine on 21v, the cft 80 C guard killed the load; images 23 cd5ae8ad and 23u c35cad54 (checks pass, 17.05 MiB);
   mic plan research/audio-mic.md. ROCKNIX on lolbook at 375/662, still running. STATUS + RESUME.md written.
+- 2026-12-04 00:42 ROCKNIX build failed at 427/662: mame-lr cc1plus OOM-killed (THREADCOUNT=4, CML=6). Builder agent restarted it; asked to lower parallelism.
