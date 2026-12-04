@@ -22,6 +22,9 @@
   on workspace 9), acmklog.py live kernel log over `usbnet ecmlog`.
 
 ## Open
+- Deep sleep: research done (suspend.md s8). Stock "mem" is s2idle + SPM via the cpuidle s2idle state; mainline never
+  reached SPM (system timer unbound, no s2idle state hook). Branch rp4pro-sleep21 (4 patches, check build only, not
+  packed). First test: busybox, USB unplugged, mtk_wdt.sleep_guard=1, rtcwake 20 s, verify SPM regs 0x10006634/640/638.
 - Boot logo artifact (owner, 2026-12-03): colored lines on part of the panel while the Retroid logo is up, before the
   kernel starts; never seen on Android. Likely LK logo framebuffer memory not reserved in our DT, so Linux writes
   there and DRAM residue shows at the next power-on. Fix: copy stock DT framebuffer/logo reserved-memory node.
