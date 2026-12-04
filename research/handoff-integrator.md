@@ -585,6 +585,53 @@ rp4pro=firstboot18; built dtb has rp4pro-ramoops@200000000 (1 MiB, no-map).
 Pair with rootfs v9 (handoff-rootfs.md). Test list: research/test-18-v9.md (A: pstore marker on the new region,
 B: Wi-Fi/BT/country/5 GHz/networkd/touch). Fallback 17 (+v8), 16d, 14.
 
+### Images 22 / 22u: option B (minimal embedded initramfs, modules+firmware tarball) (2026-12-03; built, NOT flashed, nothing pushed)
+Branches (LOCAL ONLY, worktrees /Volumes/rp4build/wt-boot22, wt-boot22u; patches kernel/rp4pro-boot/patches-run22/{22,22u}):
+- rp4pro-boot22 = rp4pro-boot21 c83f90cee + 464f1785c rp4pro_22.config (21n cmdline with marker firstboot22: CPU DVFS
+  mode=0, UFS blacklist) + 10ac23bdb misc dtsi: all four MT6360 sinks as plain software LEDs (led@0 ISINK1 enabled,
+  no trigger, default off; new led@3 ISNKML white indicator; 6 mA cap, ISNKML rounds to 5 mA) to find the D-pad LED.
+  Config: rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_22.config rp4pro_ufs_mod.config.
+  DT = 21n's (ufshci/ufs_mphy okay, ldo_vemc_1, VUFS always-on: never booted before; the 21n loops were size only).
+- rp4pro-boot22u = rp4pro-boot22 + rp4pro-usb21 picks (86bd24cfa 9f8ccb7d0 32df85c22 d24bd3498 dcf846116; dts include
+  conflict with misc20 resolved by keeping both) + rp4pro_22u.config (marker firstboot22u). Config adds rp4pro_usb.config
+  before rp4pro_22u.config. tcpci_mt6360 + mt6360_charger =m WITHOUT modalias (load by hand, charger first).
+Option B (FINDINGS M18): embedded cpio = list.txt + rp4-pstore-check, rp4-fetch-mods, rp4-ufs-ro, ufs-ro.sh, dir /lib
+(16 files, 2.6 MB raw, 1.31 MB gz; no modules, no firmware); packed ramdisk = initramfs-tiny.cpio (512 B).
+Modules + firmware + UFS stack: out-rp4pro/mods/rp4pro-mods-<rel>.tar.gz (+ .sha256), entries lib/modules/<rel>
+(closure + depmod files), lib/firmware (aw87390 + Wi-Fi/BT VENDOR blobs: never in git/public), lib/ufs-ro (order + 4 .ko).
+initramfs scripts (repo kernel/rp4pro-boot/initramfs): init.v6 (= v5 + rp4-modules fetches the tarball when
+/lib/modules/<rel>/modules.dep is absent; auto stage at 15 s logs and exits if it cannot; SD auto-netroot order now
+usbnet -> netroot --prepare -> rp4-modules auto -> switch), netroot.v6 (fetches the tarball from the rootfs URL's
+directory, or the SD, before copying /lib/modules + /lib/firmware; failure = warning, switch continues),
+rp4-fetch-mods (sources: arg, /mnt/sd/rp4pro/<name>, /mnt/sd/rp4pro/mods-url, http://10.55.0.2:8000/; sha256 check when
+the .sha256 is served; refuses entries outside lib/modules/<rel>, lib/firmware, lib/ufs-ro; lock against parallel runs;
+chroot-tested: no-network fail, http ok, already-installed, bad sha, SD without sha, foreign entry, 404),
+rp4-ufs-ro.v6 (fetches first when /lib/ufs-ro is absent). Rescue unchanged (ACM, pstore summary, touch /tmp/hold).
+Serve: copy rp4pro-mods-<rel>.tar.gz and .sha256 into the rootfs http.server directory (e.g. /Volumes/rp4build/rootfs/v11/;
+rootfs.squashfs untouched) or into /rp4pro/ on the microSD.
+Build: `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run22.sh 22'` (= build22.sh via snapshot, pack16.sh <V> obj-<V>
+initramfs-tiny.cpio, check22.sh <V>; logs run<V>.log, check<V>.log). Single kernel pass. build22.sh copies modules.builtin from
+the obj dir when modules_install skips it (seen on 22).
+- 22: /Volumes/rp4build/out-rp4pro/boot-rp4pro-22.img sha256 8e7f44b2d14f58fe77fca839d25cff296aeaa425a5bf045eefc9875b48a005d8
+  (18089984 B, rel 7.3.4-rp4pro-g10ac23bdb85b); sum 0x110bcbb + 0x5a = 0x110bd15 = 17874197 B (8340203 B under 25 MiB).
+  Tarball mods/rp4pro-mods-7.3.4-rp4pro-g10ac23bdb85b.tar.gz (4059236 B) sha256 57783a03daff503fd02efbae0bd950d1e822dcccf326438f2a2d910adee489cd.
+- 22u: /Volumes/rp4build/out-rp4pro/boot-rp4pro-22u.img sha256 c089454752a949f0185416a1a5e49f5b9b0e3cab8ab8ab37c1fece784c3424c6
+  (18087936 B, rel 7.3.4-rp4pro-g1f1e92272255); sum 0x110b6a1 + 0x5a = 0x110b6fb = 17872635 B (8341765 B under 25 MiB).
+  Tarball mods/rp4pro-mods-7.3.4-rp4pro-g1f1e92272255.tar.gz (4065814 B) sha256 8a2f3de20c0291ad5f34faa1cd2db4cf7dd18b467957ca2fb2a45aab450e67de
+  (38 modules = 22's 36 + tcpci_mt6360, mt6360_charger).
+Checks (check22.sh, both PASS): compare_hdr vs fw167 boot_a only kernel_size/ramdisk_size/id differ, dtb section IDENTICAL,
+FLG 0; packed ramdisk = tiny cpio; packed kernel = obj Image; sum <= 25 MiB; embedded cpio = initramfs-<V>.cpio, no
+modules/firmware, scripts byte-identical to the repo; Image cmdline firstboot<V> mode=0 + UFS blacklist; 'not settled';
+tarball sha256, root-owned, only the 3 trees, all vermagic = rel, depmod -e clean (and with UFS), shipped modules.dep =
+regenerated, no ufs alias; Wi-Fi/BT fw = wifi-fw SHA256SUMS; 7 Wi-Fi/BT modules no aliases; RP4-REG; misc20/touch/sound
+modules; panfrost params (0012-0016, clk_switch, clk_trace, vgpu_boost_*); built-in mfg_park_parent, mfgpll_vendor_postdiv,
+gamepad invert_x/rx/y (+ mtu3 phy_host_mode on 22u); embedded DT: 800 mV ceilings, ramoops, misc20, led@0-3 enabled, UFS
+okay + ldo_vemc_1 (+ MT6360 TCPC/charger/usb-otg-vbus on 22u; usb-c modules without aliases).
+Test (22, then 22u): flash boot_a; ACM console; usbnet ecmlog; Mac serves the rootfs dir (with the tarball) on 10.55.0.2:8000;
+`rp4-modules` (expect "sha256 ok", "installed ...", panfrost + rp4pro card); `netroot`; Debian checks as 21a + LEDs
+(`echo 255 > /sys/class/leds/<red|green|blue|white>:indicator/brightness` one at a time). 22u adds research/usb-host-dp.md s6
+(modprobe mt6360_charger; modprobe tcpci_mt6360; OTG adapter). Fallback 21a / 21dt.
+
 ### Images 21d-21h + 21dt: the 21n "boot loop" is an LK panic on payload size (2026-12-03; built, NOT flashed, nothing pushed)
 ROOT CAUSE (evidence: research/captures/run21-lk-panic.txt, from /Volumes/rp4build/expdb-backup-20261203.bin):
 the kernel never runs. Every loop-era boot (0:49-0:55 UTC, also 20g in the stuck state) ends in LK with

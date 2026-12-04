@@ -82,6 +82,9 @@
   then owner holds power 10-15 s. BROM: both vol keys while plugging in. `mtk da peek` crashes (xflash status).
 
 ## Images (/Volumes/rp4build/out-rp4pro)
+- **22 (8e7f44b2) / 22u (c0894547): option B, built, NOT flashed.** 21n feature set (+ LEDs led@0-3 software) / + USB host
+  (19h). Minimal embedded cpio + tiny ramdisk (sum ~17.05 MiB). Modules+firmware: copy out-rp4pro/mods/rp4pro-mods-<rel>.tar.gz
+  (+ .sha256) into the served rootfs dir; `usbnet ecmlog`, then `rp4-modules`, then `netroot`. handoff-integrator.md "Images 22 / 22u".
 - 20g (6ff84a2f) known good, on boot_a. 19 (658a48ac) good. 18 (9b9f18c6) good. 17 (ed57c67f) good before today.
 - 21 (6556066f) / 21n (4997306c): BOOT LOOP + persistent state. Do not flash.
 - 19h (d5d2b176) USB host test, 18u (916a56db) UFS ro, 18m (8e12c0ef) misc20, 18c (dc8e3dd6) CPU DVFS: untested;

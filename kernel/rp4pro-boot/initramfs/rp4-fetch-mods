@@ -1,0 +1,102 @@
+#!/bin/sh
+# rp4-fetch-mods [--force] [base-url]   (image 22+, option B, FINDINGS M18)
+# The embedded initramfs carries no modules and no firmware (LK refuses a boot
+# image whose kernel_size + ramdisk_size > 26 MiB).  They come as ONE tarball
+# per kernel release, built next to the boot image by build22.sh:
+#   rp4pro-mods-<uname -r>.tar.gz  (+ .sha256)
+#   = lib/modules/<rel>/ (module closure + depmod files)
+#     lib/firmware/      (aw87390_acf.bin + Wi-Fi/BT vendor blobs; never in git)
+#     lib/ufs-ro/        (UFS ro stack for rp4-ufs-ro, outside /lib/modules)
+# This script installs it into the initramfs root (/); netroot then copies
+# /lib/modules/<rel> and /lib/firmware into Debian as before.
+# Sources, first hit wins:
+#   1. base-url argument (http://host:port/dir/)
+#   2. microSD file /mnt/sd/rp4pro/rp4pro-mods-<rel>.tar.gz (mounted ro)
+#   3. microSD flag /mnt/sd/rp4pro/mods-url (first line = base url)
+#   4. http://10.55.0.2:8000/ (the rootfs http.server; needs usbnet up)
+# Exit 0 = /lib/modules/<rel>/modules.dep present afterwards.
+REL=$(uname -r)
+NAME=rp4pro-mods-$REL.tar.gz
+DEP=/lib/modules/$REL/modules.dep
+TMP=/tmp/rp4-mods
+LOG=/tmp/firstboot.txt
+log() {
+	m="rp4-fetch-mods: [$(cut -d' ' -f1 /proc/uptime)] $*"
+	echo "$m"
+	echo "$m" > /dev/kmsg 2>/dev/null
+	echo "$m" > /dev/pmsg0 2>/dev/null
+	echo "$m" >> $LOG
+}
+FORCE=""
+[ "$1" = --force ] && { FORCE=1; shift; }
+ARG=$1
+if [ -f $DEP ] && [ -z "$FORCE" ]; then
+	log "modules for $REL already installed"
+	exit 0
+fi
+# one fetch at a time (the module stage and netroot can both ask)
+i=0
+while ! mkdir /tmp/rp4-fetch-mods.lock 2>/dev/null; do
+	[ $i -ge 120 ] && { log "another fetch holds /tmp/rp4-fetch-mods.lock for 120 s; giving up"; exit 1; }
+	sleep 1
+	i=$((i + 1))
+done
+trap 'rm -rf /tmp/rp4-fetch-mods.lock $TMP' EXIT
+if [ -f $DEP ] && [ -z "$FORCE" ]; then
+	log "modules for $REL installed by a parallel fetch"
+	exit 0
+fi
+rm -rf $TMP; mkdir -p $TMP
+
+# get <base-or-path>: tarball (+ sha file when present) into $TMP
+get_http() {
+	b=$1
+	case "$b" in */) ;; *) b=$b/ ;; esac
+	ip addr show 2>/dev/null | grep -q 'inet 10.55.0.1/' || \
+		case "$b" in http://10.55.0.*) log "USB network down (run usbnet first): skip $b"; return 1 ;; esac
+	log "wget $b$NAME"
+	wget -q -T 15 -O $TMP/m.tgz "$b$NAME" || { log "download failed: $b$NAME"; rm -f $TMP/m.tgz; return 1; }
+	wget -q -T 15 -O $TMP/m.sha "$b$NAME.sha256" 2>/dev/null || rm -f $TMP/m.sha
+	return 0
+}
+get_file() {
+	[ -f "$1" ] || return 1
+	log "from $1"
+	cp "$1" $TMP/m.tgz || return 1
+	[ -f "$1.sha256" ] && cp "$1.sha256" $TMP/m.sha
+	return 0
+}
+SRC=""
+if [ -n "$ARG" ]; then
+	case "$ARG" in
+	http://*) get_http "$ARG" && SRC=$ARG ;;
+	*) get_file "$ARG" && SRC=$ARG ;;
+	esac
+else
+	if get_file /mnt/sd/rp4pro/$NAME; then
+		SRC=sd
+	elif [ -s /mnt/sd/rp4pro/mods-url ] && get_http "$(head -n 1 /mnt/sd/rp4pro/mods-url)"; then
+		SRC=sd-url
+	elif get_http http://10.55.0.2:8000/; then
+		SRC=http
+	fi
+fi
+[ -n "$SRC" ] || { log "FAILED: no $NAME (serve it next to rootfs.squashfs, or put it in /mnt/sd/rp4pro/)"; exit 1; }
+
+got=$(sha256sum $TMP/m.tgz | cut -d' ' -f1)
+if [ -s $TMP/m.sha ]; then
+	want=$(head -n 1 $TMP/m.sha | cut -d' ' -f1)
+	[ "$got" = "$want" ] || { log "FAILED: sha256 $got != $want ($NAME.sha256)"; exit 1; }
+	log "sha256 ok $got"
+else
+	log "WARNING: no $NAME.sha256 next to it; unchecked sha256 $got"
+fi
+# only the three trees, only this release
+tar tzf $TMP/m.tgz > $TMP/list 2>/dev/null || { log "FAILED: not a gzip tar"; exit 1; }
+bad=$(grep -v -E "^(lib/?|lib/modules/?|lib/modules/$REL(/.*)?|lib/firmware(/.*)?|lib/ufs-ro(/.*)?)\$" $TMP/list | head -n 3)
+[ -z "$bad" ] || { log "FAILED: unexpected entries: $bad"; exit 1; }
+grep -q "^lib/modules/$REL/modules.dep\$" $TMP/list || { log "FAILED: tarball has no lib/modules/$REL/modules.dep (other kernel release?)"; exit 1; }
+tar xzf $TMP/m.tgz -C / || { log "FAILED: extract"; exit 1; }
+[ -f $DEP ] || { log "FAILED: $DEP missing after extract"; exit 1; }
+log "installed $NAME from $SRC: $(find /lib/modules/$REL -name '*.ko' | wc -l) modules, $(find /lib/firmware -type f | wc -l) firmware files, ufs-ro $(cat /lib/ufs-ro/order 2>/dev/null | wc -l)"
+exit 0

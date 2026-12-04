@@ -1,0 +1,66 @@
+From 10ac23bdb85bc27c38ee3ec6bc2f5bd9133a5b91 Mon Sep 17 00:00:00 2001
+From: skiretic <skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 22:35:53 -0500
+Subject: [PATCH 2/2] arm64: dts: mt6893: rp4pro: all four MT6360 sinks as
+ plain software LEDs
+
+On the handheld ISINK2/ISINK3 light nothing visible; the only visible LED sits near the D-pad (likely ISINK1).  Enable led@0 (ISINK1) without the charging trigger, default-state off, and add led@3 (ISNKML, white, indicator; 5 mA steps so the 6 mA cap rounds to 5 mA), so each sink can be lit by hand to find the D-pad LED.
+---
+ .../mediatek/mt6893-retroid-rp4pro-misc.dtsi  | 27 +++++++++++++------
+ 1 file changed, 19 insertions(+), 8 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-misc.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-misc.dtsi
+index 0744d6717..e60f478ce 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-misc.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-misc.dtsi
+@@ -88,11 +88,15 @@ vibrator {
+  *
+  * ISINK1 is the MT6360 hardware charge indicator (RGBEN bit 3 CHRINDSEL = 0:
+  * lit by the charger while charging).  Registering it switches it to software
+- * control (leds-mt6360 sets CHRINDSEL), which would silently drop a working
+- * hardware charge light, so it stays disabled until the device shows what is
+- * wired there; when enabled, the "battery-charging-or-full" trigger from
+- * rp4pro-adc-battery reproduces the hardware behaviour.  ISINK2/ISINK3 are
+- * exposed as plain software LEDs, off at probe, 6 mA cap (24 mA max sink).
++ * control (leds-mt6360 sets CHRINDSEL), so the hardware charge light (if one
++ * is wired there) is off while the module is loaded.
++ * Image 22: on the handheld ISINK2/ISINK3 light nothing visible; the only
++ * visible LED sits near the D-pad (likely ISINK1).  To find its sink, all four
++ * sinks are plain software LEDs, off at probe, no trigger: led@0 ISINK1,
++ * led@1 ISINK2, led@2 ISINK3 (6 mA cap, 2 mA steps, 24 mA max sink) and
++ * led@3 the moonlight sink ISNKML (stock led4, trigger "none"; 5 mA steps,
++ * so the 6 mA cap rounds down to 5 mA).  Light one at a time via
++ * /sys/class/leds/<color>:indicator/brightness.
+  */
+ &mt6360 {
+ 	led-controller {
+@@ -103,10 +107,9 @@ led-controller {
+ 		led@0 {
+ 			reg = <0>;
+ 			color = <LED_COLOR_ID_RED>;
+-			function = LED_FUNCTION_CHARGING;
++			function = LED_FUNCTION_INDICATOR;
+ 			led-max-microamp = <6000>;
+-			linux,default-trigger = "battery-charging-or-full";
+-			status = "disabled";
++			default-state = "off";
+ 		};
+ 
+ 		led@1 {
+@@ -124,5 +127,13 @@ led@2 {
+ 			led-max-microamp = <6000>;
+ 			default-state = "off";
+ 		};
++
++		led@3 {
++			reg = <3>;
++			color = <LED_COLOR_ID_WHITE>;
++			function = LED_FUNCTION_INDICATOR;
++			led-max-microamp = <6000>;
++			default-state = "off";
++		};
+ 	};
+ };
+-- 
+2.56.1
+

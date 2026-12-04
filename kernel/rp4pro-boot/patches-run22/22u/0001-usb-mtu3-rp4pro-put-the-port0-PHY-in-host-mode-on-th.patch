@@ -1,0 +1,125 @@
+From e950534243ff042c4f886440a8fd4bfbd3af38cf Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:29:17 -0500
+Subject: [PATCH 1/6] usb: mtu3: rp4pro: put the port0 PHY in host mode on the
+ host role
+
+Mainline switches the dual-role port only in the IPPC (FORCE_IDDIG and
+HOST_SEL); the U2 PHY's own IDDIG stays at its pad value, which on a
+Type-C port without an ID pin means device.  The vendor stack calls
+phy_set_mode_ext() on every role change (stock dmesg
+"u2_phy_instance_set_mode_ext"), and host enumeration on MT6893 fails
+in mainline with "device not accepting address -22" / "descriptor
+read/8 -110" (M6891 chopin OTG.md lists the missing phy_set_mode as
+the first candidate).
+
+Force the PHY to PHY_MODE_USB_HOST when the host role is entered and
+back to PHY_MODE_USB_DEVICE when it is left.  The host->device switch
+at probe (is_host starts true for dual-role) does not touch the PHY,
+so the boot-time gadget path is unchanged.  mtu3.phy_host_mode=0
+(writable at run time) restores the old behavior for A/B tests.  The
+"set role" message is promoted to info for the bring-up.
+
+(cherry picked from commit 86bd24cfaa6f0dffd7bb28febd4bdf63651f8139)
+---
+ drivers/usb/mtu3/mtu3.h    |  1 +
+ drivers/usb/mtu3/mtu3_dr.c | 43 +++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 43 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/usb/mtu3/mtu3.h b/drivers/usb/mtu3/mtu3.h
+index aaaf5011d..a7cd0fdae 100644
+--- a/drivers/usb/mtu3/mtu3.h
++++ b/drivers/usb/mtu3/mtu3.h
+@@ -225,6 +225,7 @@ struct otg_switch_mtk {
+ 	bool role_sw_used;
+ 	bool is_u3_drd;
+ 	bool manual_drd_enabled;
++	bool phy_host_set;
+ };
+ 
+ /**
+diff --git a/drivers/usb/mtu3/mtu3_dr.c b/drivers/usb/mtu3/mtu3_dr.c
+index ffa5b9401..f71ee57f0 100644
+--- a/drivers/usb/mtu3/mtu3_dr.c
++++ b/drivers/usb/mtu3/mtu3_dr.c
+@@ -7,6 +7,8 @@
+  * Author: Chunfeng Yun <chunfeng.yun@mediatek.com>
+  */
+ 
++#include <linux/moduleparam.h>
++#include <linux/phy/phy.h>
+ #include <linux/string_choices.h>
+ #include "mtu3.h"
+ #include "mtu3_dr.h"
+@@ -20,6 +22,36 @@ static inline struct ssusb_mtk *otg_sx_to_ssusb(struct otg_switch_mtk *otg_sx)
+ 	return container_of(otg_sx, struct ssusb_mtk, otg_switch);
+ }
+ 
++/*
++ * rp4pro: tell the port0 PHYs about the host role.
++ *
++ * Mainline switches the role only in the IPPC (FORCE_IDDIG/HOST_SEL); the
++ * U2 PHY's own IDDIG stays at the pad value (device: the Type-C port has no
++ * ID pin).  The vendor stack additionally calls phy_set_mode_ext() on every
++ * role change (stock dmesg "u2_phy_instance_set_mode_ext", strings
++ * "phy_set_mode_ext fail"), and host enumeration on this SoC fails in
++ * mainline with "device not accepting address" (M6891 chopin OTG.md).
++ *
++ * Only the host direction is new: the PHY is forced to host when the host
++ * role is entered and forced back to device when leaving it.  The first
++ * host->device switch at probe (is_host starts true for dual-role) is left
++ * alone, so the gadget path at boot is exactly as before.  0 = old behavior.
++ */
++static bool phy_host_mode = true;
++module_param(phy_host_mode, bool, 0644);
++MODULE_PARM_DESC(phy_host_mode, "rp4pro: set the port0 PHY mode on host role changes");
++
++static void ssusb_phys_set_mode(struct ssusb_mtk *ssusb, enum phy_mode mode)
++{
++	int i, ret;
++
++	for (i = 0; i < ssusb->num_phys; i++) {
++		ret = phy_set_mode(ssusb->phys[i], mode);
++		if (ret)
++			dev_warn(ssusb->dev, "phy%d set_mode %d: %d\n", i, mode, ret);
++	}
++}
++
+ static void toggle_opstate(struct ssusb_mtk *ssusb)
+ {
+ 	mtu3_setbits(ssusb->mac_base, U3D_DEVICE_CONTROL, DC_SESSION);
+@@ -146,7 +178,8 @@ static void ssusb_mode_sw_work(struct work_struct *work)
+ 	if (current_role == desired_role)
+ 		return;
+ 
+-	dev_dbg(ssusb->dev, "set role : %s\n", usb_role_string(desired_role));
++	dev_info(ssusb->dev, "set role : %s (phy_host_mode %d)\n",
++		 usb_role_string(desired_role), phy_host_mode);
+ 	mtu3_dbg_trace(ssusb->dev, "set role : %s", usb_role_string(desired_role));
+ 	pm_runtime_get_sync(ssusb->dev);
+ 
+@@ -154,6 +187,10 @@ static void ssusb_mode_sw_work(struct work_struct *work)
+ 	case USB_ROLE_HOST:
+ 		ssusb_set_force_mode(ssusb, MTU3_DR_FORCE_HOST);
+ 		mtu3_stop(mtu);
++		if (phy_host_mode) {
++			ssusb_phys_set_mode(ssusb, PHY_MODE_USB_HOST);
++			otg_sx->phy_host_set = true;
++		}
+ 		switch_port_to_host(ssusb);
+ 		ssusb_set_vbus(otg_sx, 1);
+ 		ssusb->is_host = true;
+@@ -162,6 +199,10 @@ static void ssusb_mode_sw_work(struct work_struct *work)
+ 		ssusb_set_force_mode(ssusb, MTU3_DR_FORCE_DEVICE);
+ 		ssusb->is_host = false;
+ 		ssusb_set_vbus(otg_sx, 0);
++		if (otg_sx->phy_host_set) {
++			ssusb_phys_set_mode(ssusb, PHY_MODE_USB_DEVICE);
++			otg_sx->phy_host_set = false;
++		}
+ 		switch_port_to_device(ssusb);
+ 		mtu3_start(mtu);
+ 		break;
+-- 
+2.56.1
+

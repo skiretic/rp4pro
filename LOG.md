@@ -388,3 +388,10 @@ Newest last. Record anything that changes device state.
 - LED hunt: none of the four MT6360 sinks (red/white/green/blue indicator, each lit 6 s at max) lights anything
   visible. The D-pad LED is likely not on the MT6360 (stock lists only lcd-backlight + vibrator LEDs). Parked; owner
   will look in Android.
+- 2026-12-03 23:00 image22 agent (no device commands, nothing flashed or pushed): option B images. Branches rp4pro-boot22
+  (wt-boot22: rp4pro-boot21 + rp4pro_22.config firstboot22 + 10ac23bdb all four MT6360 sinks as software LEDs) and
+  rp4pro-boot22u (wt-boot22u: + rp4pro-usb21 picks + firstboot22u). New init.v6, netroot.v6, rp4-fetch-mods,
+  rp4-ufs-ro.v6, build22.sh, check22.sh, run22.sh, patches-run22. boot-rp4pro-22.img 8e7f44b2d14f58fe77fca839d25cff296aeaa425a5bf045eefc9875b48a005d8
+  (sum 17874197 B), boot-rp4pro-22u.img c089454752a949f0185416a1a5e49f5b9b0e3cab8ab8ab37c1fece784c3424c6 (sum 17872635 B);
+  tarballs out-rp4pro/mods/rp4pro-mods-<rel>.tar.gz (vendor firmware inside, not in git). check22.sh PASS for both.
+  Note: two broad `pkill make` calls in the VM (about 22:35 and 22:41) may have hit other agents' builds then.
