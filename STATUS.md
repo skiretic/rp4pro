@@ -87,6 +87,8 @@
 - Rootfs v10 built (pairs with 19); v9 current on device; v8 previous.
 
 ## Later
+- Kernel fork: owner open to a proper skiretic fork of MT6891-Mainline/linux for the rp4pro branches when ready
+  (public; owner go required; check branches carry GPL code only, no firmware/blobs).
 - ROCKNIX userspace + fan control, permanent rootfs (after UFS), panel 50 Hz, ARMSX2 steering/speed, USB 3.
 - Owner priority: all functions at stock first, then push. OC parked. PS2 later.
 
