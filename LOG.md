@@ -444,3 +444,4 @@ Newest last. Record anything that changes device state.
   +5 commits (series rocknix/mt6893/0006-0010; 0001-0005 renumbered only). Outputs (main Mac internal disk, since
   /Volumes/rp4build is full): /Users/anthony/rp4build-staging/rocknix-mt6893-out (img.gz, boot_a.img, KERNEL,
   SYSTEM, logs); sha256 in research/rocknix.md 4.6. PROVISIONAL kernel: images 21/21n boot-loop, do not flash.
+- 2026-12-04 ROCKNIX first full build OK on lolbook (bd8e723, provisional kernel, not for flashing). Main Mac rp4build/external2 container at ~200 MiB free.
