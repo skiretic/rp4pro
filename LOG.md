@@ -380,3 +380,11 @@ Newest last. Record anything that changes device state.
   (regulator-haptic FF_RUMBLE felt), headphone jack detect OK (rp4-jack switches profile, sound in headphones, vol
   keys work). MT6360 green/blue indicator sinks (led@1/@2) light nothing visible; the visible LED (near the D-pad) is
   probably ISINK1 (stock rgbled led1 "cc_mode"); led@0/@3 enable requested for image 22.
+- **22 (option B: minimal embedded cpio + tiny ramdisk, modules+firmware tarball fetched over netroot; 8e7f44b2,
+  17.9 MB, sum 17.05 MiB) BOOTS** on hardware incl. the never-before-booted 21n UFS DT (ufshci okay, VEMC/VUFS
+  always-on). rp4-modules fetched the tarball, GPU + audio + Wi-Fi up, v11 RetroArch OK. Tarball copied next to
+  v11's squashfs (rootfs sha unchanged). mtkclient `reset` after a write timed out (DA mode); the RGU fastboot flag
+  is still ignored: flashing still needs one power-button hold.
+- LED hunt: none of the four MT6360 sinks (red/white/green/blue indicator, each lit 6 s at max) lights anything
+  visible. The D-pad LED is likely not on the MT6360 (stock lists only lcd-backlight + vibrator LEDs). Parked; owner
+  will look in Android.
