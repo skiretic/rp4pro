@@ -632,6 +632,20 @@ Checks: build exit 0, check21x.sh (header vs stock: only kernel_size/ramdisk_siz
 gzip FLG 0, packed ramdisk = cpio, packed kernel = obj Image); config 21d == 21e == 21c, 21g == 21a, 21h == 21d
 (apart from cmdline/INITRAMFS_SOURCE); dtb 21g == 21a, 21h == 21d, 21e == 21a source; cpio lists 21d/21e == 21c,
 21g = 21a + /lib/rp4pad.bin, 21h = 21d minus /lib/ufs-ro + 2 scripts; dtb UFS status checked per variant.
+HEADROOM PLAN (for USB host 19h, sleep21, CPU DVFS, LK logo reserved-memory, DP/HDMI): busybox needs NO module
+to reach USB ACM/ECM + netroot (USB_MTU3, PHY_MTK_TPHY, USB_CONFIGFS_ACM/ECM, SQUASHFS, BLK_DEV_LOOP, OVERLAY_FS
+all =y). Measured on 21h: embedded cpio gz 5236221 B = modules 9.5 MB raw (panfrost, sound, Wi-Fi/BT, touch,
+misc20) + firmware 2.8 MB (vendor Wi-Fi/BT + aw87390, not in git) + scripts/busybox; the minimal cpio (/init,
+busybox, usbnet, netroot, netroot-switch, rp4-* tools; list initramfs-src/list-min-21h.txt) is 2.6 MB raw,
+1305396 B gz. Kernel gz without any cpio ~16.54 MB (21772960 - 5236221).
+  A) full embedded + tiny packed ramdisk: sum ~21.77 MB -> 5.49 MB under 26 MiB (4.44 MB under the 25 MiB rule).
+  B) minimal embedded + tiny packed: sum ~17.84 MB (file ~18.1 MB) -> 9.42 MB under 26 MiB (8.37 MB under the rule),
+     and modules/firmware no longer count against the limit at all.
+  For B, netroot must fetch /lib/modules/<rel> + /lib/firmware instead of copying them from the initramfs (it does
+  `cp -a /lib/modules/$(uname -r)` + `/lib/firmware` today): e.g. `wget $URL/modules-<rel>.tar` from the same
+  http.server (bind 10.55.0.2) or read it from the SD (/mnt/sd/rp4pro, already mounted ro); per kernel release,
+  built by build21x.sh. Cost: the busybox-only module stage (panfrost + audio at 15 s, rp4-modules, rp4-ufs-ro)
+  needs that fetch first; the pstore/console/ACM rescue path is unchanged. Vendor firmware stays out of git.
 Build: build21x.sh now knows 21d-21h (repo copy kernel/rp4pro-boot/build21x.sh); run via a snapshot copy
 (run-build21x.snapshot*.sh) so an edit never hits a running bash; run21defg.sh runs variants in sequence.
 Test order: 21dt (or 21h), from a clean state. Confirm a loop with an expdb read (mtkclient, read-only): look for
