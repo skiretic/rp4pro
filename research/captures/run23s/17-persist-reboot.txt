@@ -1,0 +1,14 @@
+cut -d" " -f1 /proc/uptime; cat /etc/rp4pro-sdboot/env | head -2; grep -E "^(ozone_menu_color_theme|menu_driver) " /root/.config/retroarch/retroarch.cfg; ls -la --time-style=+%T /root/.config/retroarch/retroarch.cfg; cat /root/persist-test; ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub; pgrep -a -f "sway -c|retroarch" | cut -c1-50; rp4-sdboot status 2>&1 | grep -A2 bootstate | tail -1; grep -E "sdboot|hold|SD boot" /etc/rp4pro-sdboot/firstboot.txt | tail -6 | cut -c1-120; journalctl -b -1 -u rp4-kiosk --no-pager -n 3 2>/dev/null | cut -c1-120
+[?2004l125.65
+NAME=rootfs-v11.squashfs
+ROOTFS=rootfs-v11.squashfs
+menu_driver = "ozone"
+ozone_menu_color_theme = "1"
+-rw-r--r-- 1 root root 111980 19:38:33 /root/.config/retroarch/retroarch.cfg
+marker-1776109319
+256 SHA256:AkN4ld4zaMjdKUun/QkgKRVyet3T+8NGXjZXrtkshnk root@rp4pro (ED25519)
+940 sway -c /run/rp4-kiosk/sway.config
+1011 retroarch --verbose --log-file=/run/rp4-retro
+-rwxr-xr-x 1 root root  481271808 Apr 13  2026 rootfs-v11.squashfs
+grep: /etc/rp4pro-sdboot/firstboot.txt: binary file matches
+[?2004hroot@rp4pro:~# 

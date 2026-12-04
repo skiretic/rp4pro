@@ -1,0 +1,32 @@
+rp4-sdmap 2>&1 | head -2; L=$(rp4-sdmap loop /mnt/sd/rp4pro/persist.img 
+ro); echo "loop=$L"; mkdir -p /tmp/p; mount -t ext4 -o ro,noload $L /tmp/p 2>&1 
+|| mount -t ext4 -o ro $L /tmp/p; ls -la /tmp/p/rp4debian/overlay/root/upper/.co
+nfig/retroarch/ | head -12; ls -la /tmp/p/rp4debian/overlay/root/upper/ | head -
+12
+usage: rp4-sdmap map FILE | loop FILE [ro] | pread EXT [LEN] | pwrite EXT | key CODE...
+  EXT = FILE or @DEV:OFFSET:SIZE
+rp4-sdmap: /dev/loop0 = /dev/mmcblk0p1 offset 491520000 size 4294967296
+loop=/dev/loop0
+total 220
+drwxr-xr-x   21 0        0             4096 Apr 13  2026 .
+drwxr-xr-x    3 0        0             4096 Dec  3  2026 ..
+drwxr-x---    2 0        0             4096 Apr 13  2026 assets
+drwxr-x---    2 0        0             4096 Apr 13  2026 autoconfig
+drwxr-x---    2 0        0             4096 Apr 13  2026 cheats
+drwxr-xr-x    3 0        0             4096 Apr 13  2026 config
+-rw-r--r--    1 0        0              226 Apr 13  2026 content_history.lpl
+-rw-r--r--    1 0        0              226 Apr 13  2026 content_image_history.lpl
+-rw-r--r--    1 0        0              226 Apr 13  2026 content_music_history.lpl
+-rw-r--r--    1 0        0              226 Apr 13  2026 content_video_history.lpl
+drwxr-x---    2 0        0             4096 Apr 13  2026 cores
+total 156
+drwx------    6 0        0             4096 Apr 13  2026 .
+drwxr-xr-x    4 0        0             4096 Dec 31 18:36 ..
+-rw-------    1 0        0             6531 Apr 13  2026 .bash_history
+drwx------    4 0        0             4096 Apr 13  2026 .cache
+drwxr-xr-x    3 0        0             4096 Dec  3  2026 .config
+drwxr-xr-x    3 0        0             4096 Dec  3  2026 .local
+-rw-r--r--    1 0        0               18 Apr 13  2026 persist-test
+drwxr-xr-x    4 0        0             4096 Apr 13  2026 pstore
+-rw-r--r--    1 0        0           111980 Apr 13  2026 retroarch.cfg.boot2-bad
+rp4pro# [6n

@@ -1,0 +1,20 @@
+rp4-sdboot
+rp4-sdboot: [80.90] booting rootfs-v11.squashfs (attempt 1; ROOTFS=rootfs-v11.squashfs TRY=none)
+rp4-fetch-mods: [80.90] from /mnt/sd/rp4pro/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz
+rp4-fetch-mods: [81.18] sha256 ok b0933d1a5661e2178a22430cc0b1aa3426e6d096f02308d4e405f83f443ad9a0
+rp4-fetch-mods: [81.77] installed rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz from /mnt/sd/rp4pro/rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz: 36 modules, 12 firmware files, ufs-ro 4
+rp4pro-init: [81.78] modules: auto stage skipped (hold); run rp4-modules by hand
+rp4-sdboot: [82.38] e2fsck -p persist.img rc=0
+rp4-sdboot: [82.54] persist /root
+rp4-sdboot: [82.55] persist /etc/ssh
+rp4-sdboot: [82.56] persist /etc/wpa_supplicant
+rp4-sdboot: [82.57] persist /etc/rp4pro
+rp4-sdboot: [82.59] persist /var/lib/bluetooth
+rp4-sdboot: [82.60] persist /var/lib/alsa
+rp4-sdboot: [82.61] persist /var/lib/rp4pro
+rp4-sdboot: [82.62] persist /var/lib/systemd
+rp4-sdboot: [82.69] rootfs rootfs-v11.squashfs ready on /newroot (persist: /dev/loop1 persist.img)
+rp4pro# [6n[!p]104[?7h[6n[32766;32766H[6n[1;1H[!p]104[?7h[6n[32766;32766H[6n[1;1H
+Debian GNU/Linux 13 rp4pro ttyGS0
+
+rp4pro login: 
