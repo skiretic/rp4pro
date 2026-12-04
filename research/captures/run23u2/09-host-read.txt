@@ -1,0 +1,15 @@
+314572800 bytes (315 MB, 300 MiB) copied, 18.1046 s, 17.4 MB/s
+b873011538dc6d55
+b873011538dc6d55
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci-mtk/1p, 480M
+    |__ Port 001: Dev 006, If 0, Class=Mass Storage, Driver=usb-storage, 480M
+CHG_CTRL13=0x52
+ usb-otg-vbus                     1    1      0 unknown  5050mV     0mA  4425mV  5825mV 
+    mt6360-tcpc.5.auto-otg-vbus   1                                 0mA     0mV     0mV
+49510
+519.10
+12
+[  370.609932] usb 1-1: device not accepting address 2, error -22
+[  376.957996] usb 1-1: new high-speed USB device number 5 using xhci-mtk
+[  377.665919] usb 1-1: device not accepting address 5, error -22
+[  474.073970] usb 1-1: new high-speed USB device number 6 using xhci-mtk

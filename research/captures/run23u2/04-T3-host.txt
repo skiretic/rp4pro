@@ -1,0 +1,38 @@
+role: host data: [host] device power: [source] sink
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 006: ID 14cd:1212 Super Top microSD card reader (SY-T18)
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci-mtk/1p, 480M
+    |__ Port 001: Dev 006, If 0, Class=Mass Storage, Driver=usb-storage, 480M
+NAME          SIZE TYPE FSTYPE   LABEL                   TRAN
+sda         119.1G disk                                  usb
+├─sda1      119.1G part ntfs     CCCOMA_X64FRE_EN-US_DV9 
+└─sda2          1M part vfat     RUFUS_BOOT              
+mmcblk0     119.1G disk                                  mmc
+└─mmcblk0p1 119.1G part exfat    RP4SD                   mmc
+ usb-otg-vbus                     1    1      0 unknown  5050mV     0mA  4425mV  5825mV 
+    mt6360-tcpc.5.auto-otg-vbus   1                                 0mA     0mV     0mV
+[  376.168123] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  376.168749] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  376.470824] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  376.471138] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  376.951635] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  376.952210] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  376.957996] usb 1-1: new high-speed USB device number 5 using xhci-mtk
+[  377.254321] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  377.254483] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  377.254660] xhci-mtk 11200000.usb: ERROR: unexpected setup address command completion code 0x11.
+[  377.458049] xhci-mtk 11200000.usb: ERROR: unexpected setup address command completion code 0x11.
+[  377.665919] usb 1-1: device not accepting address 5, error -22
+[  377.734936] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  377.735547] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  473.675034] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  473.675255] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  474.073970] usb 1-1: new high-speed USB device number 6 using xhci-mtk
+[  474.217295] scsi host0: usb-storage 1-1:1.0
+[  475.238662] scsi 0:0:0:0: Direct-Access     Mass     Storage Device   1.00 PQ: 0 ANSI: 0 CCS
+[  475.588090] sd 0:0:0:0: [sda] 249737216 512-byte logical blocks: (128 GB/119 GiB)
+[  475.588411] sd 0:0:0:0: [sda] Write Protect is off
+[  475.588498] sd 0:0:0:0: [sda] Mode Sense: 03 00 00 00
+[  475.588785] sd 0:0:0:0: [sda] No Caching mode page found
+[  475.588864] sd 0:0:0:0: [sda] Assuming drive cache: write through
+[  475.656313] sd 0:0:0:0: [sda] Attached SCSI removable disk

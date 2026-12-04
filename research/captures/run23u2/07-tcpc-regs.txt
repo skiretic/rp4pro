@@ -1,0 +1,11 @@
+ssh_dispatch_run_fatal: Connection to 192.168.8.239 port 22: incorrect signature
+11201000.usb devices ohci tcpm-mt6360-tcpc.5.auto xhci 
+log=/sys/kernel/debug/usb/tcpm-mt6360-tcpc.5.auto/log
+0
+0
+/usr/sbin/i2cget /usr/sbin/i2cdump 0x10=0x02 0x12=0x7d 0x14=0x04 0x19=0x00 0x1a=0x45 0x1b=0x06 0x1c=0x70 0x1d=0x02 0x1e=0x08 0x1f=0x80 
+alert16=0x2202 mask16=0x007d
+ usb-otg-vbus                     0    1      0 unknown  5050mV     0mA  4425mV  5825mV 
+    mt6360-tcpc.5.auto-otg-vbus   0                                 0mA     0mV     0mV
+/sys/class/power_supply/mt6360-chg.2.auto/online:0
+/sys/class/power_supply/mt6360-chg.2.auto/status:Discharging

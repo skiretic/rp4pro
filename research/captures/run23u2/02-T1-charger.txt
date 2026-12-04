@@ -1,0 +1,14 @@
+7.3.4-rp4pro-g1555fa8b6e3a
+mt6360_charger         12288  0
+[  280.790225] panfrost 13000000.mali: dvfs 349 -> 836 MHz (up)
+[  280.845941] panfrost 13000000.mali: dvfs 835 -> 451 MHz (down)
+[  280.846272] panfrost 13000000.mali: dvfs volt for 451 MHz: vgpu 750000 -> 618750 uV, vsram 750000 -> 750000 uV
+[  280.905932] panfrost 13000000.mali: dvfs 450 -> 350 MHz (down)
+[  280.906256] panfrost 13000000.mali: dvfs volt for 350 MHz: vgpu 618750 -> 600000 uV, vsram 750000 -> 750000 uV
+ usb-otg-vbus                     0    0      0 unknown  5050mV     0mA  4425mV  5825mV 
+/sys/class/power_supply/mt6360-chg.2.auto/online:1
+/sys/class/power_supply/mt6360-chg.2.auto/status:Full
+/sys/class/power_supply/mt6360-chg.2.auto/input_current_limit:1500000
+/sys/class/power_supply/mt6360-chg.2.auto/constant_charge_current:1500000
+/dev/mmcblk0p1
+0-001a 1-001a 1-0034 1-004e 1-0064 2-0058 2-005a i2c-0 i2c-1 i2c-2 

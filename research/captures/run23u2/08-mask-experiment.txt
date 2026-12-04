@@ -1,0 +1,38 @@
+mask now=0x7f alert=0x00 pwr=0x08
+role: host data: [host] device power: [source] sink
+port0 port0-partner 
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 006: ID 14cd:1212 Super Top microSD card reader (SY-T18)
+NAME          SIZE TYPE FSTYPE   LABEL                   TRAN
+sda         119.1G disk                                  usb
+├─sda1      119.1G part ntfs     CCCOMA_X64FRE_EN-US_DV9 
+└─sda2          1M part vfat     RUFUS_BOOT              
+mmcblk0     119.1G disk                                  mmc
+└─mmcblk0p1 119.1G part exfat    RP4SD                   mmc
+[  377.734936] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  377.735547] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  473.675034] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  473.675255] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  474.073970] usb 1-1: new high-speed USB device number 6 using xhci-mtk
+[  474.216617] usb-storage 1-1:1.0: USB Mass Storage device detected
+[  474.217295] scsi host0: usb-storage 1-1:1.0
+[  475.238662] scsi 0:0:0:0: Direct-Access     Mass     Storage Device   1.00 PQ: 0 ANSI: 0 CCS
+[  475.588090] sd 0:0:0:0: [sda] 249737216 512-byte logical blocks: (128 GB/119 GiB)
+[  475.588411] sd 0:0:0:0: [sda] Write Protect is off
+[  475.588498] sd 0:0:0:0: [sda] Mode Sense: 03 00 00 00
+[  475.588785] sd 0:0:0:0: [sda] No Caching mode page found
+[  475.588864] sd 0:0:0:0: [sda] Assuming drive cache: write through
+[  475.656313] sd 0:0:0:0: [sda] Attached SCSI removable disk
+mask=0x7f alert=0x00 pwr=0x0c
+[  478.488835] PD TX, header: 0x11a1
+[  478.493978] PD TX complete, status: 2
+[  478.493982] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  478.643996] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  478.644001] PD TX, header: 0x11a1
+[  478.649193] PD TX complete, status: 2
+[  478.649209] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  478.799230] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  478.799239] state change SRC_SEND_CAPABILITIES -> SRC_READY [rev3 POWER_NEGOTIATION]
+[  478.799391] AMS POWER_NEGOTIATION finished
+[  478.799394] cc:=3
+[  478.799530] vdm discovery state changed: VDM_DISCOVERY_UNKNOWN -> VDM_DISCOVERY_COMPLETE

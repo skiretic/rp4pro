@@ -1,0 +1,27 @@
+tcpci_mt6360           12288  0
+port0
+port0-partner
+host [device]
+source [sink]
+device
+[    1.101277] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[    1.248064] mt6360-adc: Failed to locate of_node [id: -2]
+[    1.250800] platform mt6360-chg.2.auto: DMA mask not set
+[    1.256089] mt6360-led: Failed to locate of_node [id: -2]
+[    1.259619] platform mt6360-tcpc.5.auto: DMA mask not set
+[  123.281839] rp4pro-adc-battery battery-monitor: 4237 mV avg, estimate 96%, external power, charger MT6360 (read only)
+[  126.930056] rp4-charge: MT6360 on i2c-1 (DEV_INFO 0x53)
+[  298.128159] vdm discovery state changed: VDM_DISCOVERY_PARTNER_MODES -> VDM_DISCOVERY_COMPLETE
+[  298.182115] AMS GET_SINK_CAPABILITIES start
+[  298.182125] state change SNK_READY -> AMS_START [rev3 GET_SINK_CAPABILITIES]
+[  298.182131] state change AMS_START -> GET_SINK_CAP [rev3 GET_SINK_CAPABILITIES]
+[  298.182135] PD TX, header: 0x288
+[  298.183509] PD TX complete, status: 0
+[  298.183513] pending state change GET_SINK_CAP -> GET_SINK_CAP_TIMEOUT @ 60 ms [rev3 GET_SINK_CAPABILITIES]
+[  298.189108] PD RX, header: 0x1ba4 [1]
+[  298.189109] Port partner FRS capable partner_frs_current:0 port_frs_current:0 enable:n
+[  298.189144] state change GET_SINK_CAP -> SNK_READY [rev3 GET_SINK_CAPABILITIES]
+[  298.189146] AMS GET_SINK_CAPABILITIES finished
+[  298.189151] tcpm_vdm_discovery_work state [VDM_DISCOVERY_COMPLETE]
+1500000
+2: usb0    inet 10.55.0.1/24 scope global usb0\   

@@ -1,0 +1,19 @@
+uname -r; tr " " "\n" < /proc/cmdline | grep rp4pro=; ls /dev/mmcblk0* 2
+>&1 | tr "\n" " "; echo; ls /sys/bus/i2c/devices/ | tr "\n" " "; echo; cat /sys/
+kernel/debug/devices_deferred 2>/dev/null | cut -c1-120; dmesg | grep -E "set ro
+le|xHCI|mt6360|deferred probe|mmcblk0:" | grep -v rp4pro-init | tail -8 | cut -c
+1-150; cut -d" " -f1 /proc/uptime
+7.3.4-rp4pro-g1555fa8b6e3a
+rp4pro=firstboot23u2
+/dev/mmcblk0 /dev/mmcblk0p1 
+0-001a 1-001a 1-0034 1-004e 1-0064 2-0058 2-005a i2c-0 i2c-1 i2c-2 
+[    1.101277] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[    1.114859] xhci-mtk 11200000.usb: xHCI Host Controller
+[    1.248064] mt6360-adc: Failed to locate of_node [id: -2]
+[    1.250800] platform mt6360-chg.2.auto: DMA mask not set
+[    1.256089] mt6360-led: Failed to locate of_node [id: -2]
+[    1.259619] platform mt6360-tcpc.5.auto: DMA mask not set
+[    1.856794] mmcblk0: mmc0:aaaa SD128 119 GiB
+[    1.862831]  mmcblk0: p1
+24.89
+rp4pro# [6n
