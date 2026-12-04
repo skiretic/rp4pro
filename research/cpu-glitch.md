@@ -73,3 +73,189 @@ load under the performance governor, and under schedutil with L/B pinned.
 Write results below this line and in FINDINGS.md (new IDs), log actions in LOG.md.
 
 ## 5. Results
+
+Offline investigation 2026-12-04 (glitch subagent; no device commands, nothing pushed). Tags as FINDINGS.md.
+EXT sources read: werunplugged/UP01-Kernel kernel-4.19 (cpufreq_v1 mtk_cpufreq_hybrid.c / main.c / mach/mt6893,
+eem_v2/mt6893, thermal/mt6893), openssl 3.5 (crypto/sha/sha512.c, sha256.c, crypto/evp/digest.c, digestcommon.h),
+cpython 3.13 Modules/_hashopenssl.c, openssh-portable V_10_0_P2 (hash.c, ed25519.c). The OrbStack VM runs the
+same Debian 13 packages as the handheld (OpenSSL 3.5.9, glibc 2.41, python 3.13.5, OpenSSH 10.0p2), used for the
+userspace checks below.
+
+**Verdict: cause NOT determined.** Nothing in the driver, the device tree or the captures singles out DVFS; nothing
+clears it either. What changed is the shape of the question (5.1, 5.2) and there are now tools that can answer it in
+short device slots (5.5, 5.6).
+
+### 5.1 What the failures are (userspace side)
+- DER: both symptoms reduce to one operation, an EVP SHA-512 call that returns 0 without an error.
+  - hashlib: `ValueError: no reason supplied` = EVP_DigestInit_ex / Update / MD_CTX_copy / DigestFinal returned 0 with
+    an empty error queue (_hashopenssl.c). The traceback of run 12 marks `hashlib.sha512(buf).digest()`.
+  - ssh login: the key is ed25519 (push-files.py). OpenSSH verifies with its own ed25519.c, whose hash is
+    `crypto_hash_sha512()` = `EVP_Digest(..., EVP_sha512(), ...)` (hash.c); ed25519.c ignores the return value
+    (lines 1920-2012), so a failed digest leaves `hram` unset and the signature is "incorrect". Same in the signer.
+- DER: for a provided SHA-2 digest the only silent zero returns in OpenSSL 3.5 are: `ctx->digest == NULL` in
+  DigestUpdate / DigestFinal_ex, a negative digest size, and SHA512_Final's `switch (c->md_len) default: return 0`
+  (SHA-256: md_len > 32). All are "context memory holds the wrong value" or "control flow went wrong". None is an
+  arithmetic error: a wrong ALU / NEON result gives a wrong digest, and no wrong digest was ever seen (about 2 M
+  bursts). So the events look like a lost or stale store in freshly written heap memory, not like bad math [INF].
+- OBS (VM, same OpenSSL build; `glitchprobe -T`): zeroing md_len in the SHA512_CTX copy makes EVP_DigestFinal_ex
+  return 0 with an EMPTY error queue; the source context still finalizes correctly. sizeof(SHA512_CTX) = 216, md_len
+  at 212, malloc_usable_size(malloc(216)) = 216: num and md_len are the last 8 bytes of the heap chunk.
+- DER: this is not a per-call random rate. python: 2 events in about 6e7 EVP calls. ssh: 13 "Permission denied" in
+  about 480 logins, each with 1 SHA-512 in the verify and 3 in the host key signature of the same monitor process,
+  and 0 "incorrect signature" errors on the client. So the verify step of a login is hit orders of magnitude more
+  often than a hash in a long-running loop: process start / wake-up / the data handed between processes matter.
+  UNK which. A second sshd with LogLevel DEBUG3 names the failing step (5.6 T0).
+- INF: "message authentication code incorrect" on bulk streams (1 per about 2 GB: 4 resets in 8.9 GB, 1 in the 1.5 GB
+  tar stream) with TCP InCsumErrors 0 means the bytes were right when the stack checked them and wrong when sshd
+  computed the MAC (or the MAC computation failed): a compute/memory event in sshd, or data changed in the socket
+  buffers after the checksum. InCsumErrors 0 does not tell these apart.
+
+### 5.2 Section 4 questions
+0. Load correlation. OBS: there is no A/B for DVFS at all: ssh was first used on image 23 (LOG), no ssh or hashlib
+   test ever ran on a mode=0 image. OBS: policy4 changed OPP 242 times/s in leg 1 (1 event) and 218/s in leg 3
+   (0 events); policy7 24/s vs 11/s. DER: 0 failures in 500 schedutil logins after the copy against 13 in 480 during
+   it (15 expected) is significant; 0 python events in 1.35 M bursts after the copy against 2 in 0.72 M during it is
+   weak (p about 0.02). So the copy matters for logins, and "schedutil transitions per second" does not separate the
+   legs. What the copy adds, none of it tested alone yet: network RX + softirq + USB DMA, sshd NEON decrypt on a
+   moving CPU, page cache full with steady reclaim (MemFree 73 MB), dirty writeback + mmc IRQs, and many short-lived
+   processes started while all that runs.
+1. DVFS, driver vs stock.
+   - DER: the request path cannot race. One 32-bit word per cluster (+0x37c + 4*cl), written with one writel; the
+     firmware polls on its 1 ms tick; no word is shared between clusters; stock writes the same word the same way
+     (cpuhvfs_set_dvfs, no lock, no IPI).
+   - EXT/DER: everything the stock kernel writes to CSRAM at start and at run time is covered or deliberately absent:
+     settle times (+0x33c..0x348) are written only with DT change_flag != 0 (stock live.dts: 0, so the firmware
+     defaults apply on stock too); IMAX_ENABLE is commented out for mt6893; turbo is off (turbo_flag 0); sched_dis 1
+     is the stock default. Not replicated: EEM (AP side, rewrites the table voltages and sets +0x300), PPM limits,
+     cm_mgr CCI mode (+0xf94..0xf9c), SSPM thermal (CPU temperatures at +0x13e0.., zero under mainline).
+   - EXT: EEM on mt6893 computes `min(clamp(eem + offsets, 550 mV, 1118.75 mV), table + volt_clamp)`; above 18 C the
+     offsets are <= 0 except +3 steps from 85/95 C, and volt_clamp is 0 (live.dts eem-clamp-* = 0), so the stock voltage is
+     at or below the table. At <= 18 C stock allows up to 8 steps (50 mV) ABOVE the table on every domain; mainline
+     does not (a cold-start risk, not today's 28-63 C).
+   - OBS (run 21v, run 23 state): the firmware does not always run the table voltage. LL at OPP 0 (table 1000 mV)
+     ran with vproc2 962.5 mV (21v, 142 ms after the request, firmware word) and 987.5 mV (run 23, firmware word and
+     MT6315 read-back), 1000 mV with all clusters at OPP 0. All steady L/B samples of run 21v equal the table. UNK why;
+     cpu0-3 never failed. It shows the table is not the whole story for a rail: tools/stress/railwatch.py measures it.
+   - OBS (21v fwlog decoded): the firmware follows each request within 1-2 ms (opp == wfi in all 125 entries) and
+     uses the "perf" half of the CCI map (rows 16-31: LL 0 with L/B 15 -> CCI OPP 2, 1400 MHz) although
+     OFFS_CCI_TBL_MODE reads 0; stock switches it through cm_mgr. Higher CCI clock, no risk seen [INF].
+   - OBS (firmware rule, 21v): vsram = min(vproc + 100 mV, 1050 mV on rail 1 / 1000 mV on rail 2); at the top L/B
+     OPPs vsram1 = vproc1 = 1050 mV. UNK whether stock is the same there (no stock capture at a top OPP).
+   - OBS (P1, P2): stock rarely does what schedutil does all the time. Default Performance mode pins every cluster
+     (no transition at all), Normal keeps L >= 1335 MHz and B >= 1370 MHz with the screen on; the two lowest OPPs
+     (post divider 4, 650 mV) are screen-off only. Mainline swings L between 437 and 2600 MHz 200+ times/s.
+   - DER: the "L asked 1740000 hw 2354000" sample is sampling skew (two separate `cat` calls on a policy that
+     changes 24 times/s), as are the LL mismatches in the same captures. No evidence of the firmware not following.
+2. Why cpu4. Nothing found. fast_switch for policy4 runs on whichever of cpu4-6 updates schedutil; the DT nodes of
+   cpu4-6 are identical; no CPU has capacity-dmips-mhz (all 1024, a scheduling quality issue only); all idle states
+   are default-off (WFI only); device IRQs sit on CPU0. Two events in the cpu4 process is p = 1/8 by chance for a
+   CPU-agnostic cause, 1/4 for "any A78". glitchprobe counts per CPU.
+3. Non-DVFS candidates.
+   - cpuidle: WFI only unless something enabled a state at run time (check: glitchctl.sh status).
+   - FPSIMD: unlikely. The SHA-256 CE code keeps its state in NEON registers far longer than memcpy/memset do, and
+     no SHA-256 digest was ever wrong.
+   - A55/A78 mismatch: HWCAPs are the common subset; MIDR-dependent choices in glibc/OpenSSL are performance only.
+   - Kernel mm: OBS config has TRANSPARENT_HUGEPAGE_ALWAYS, COMPACTION, PREEMPT; stock has THP off. With the page
+     cache full every THP fault and khugepaged pass means compaction and page migration of live user pages. OBS:
+     the kernel detects "Broken broadcast TLBI completion" on cpu4 (A78 erratum 4193791 class, 4118414) and applies
+     the 7.x repeat-TLBI-sync workaround; ARM64_ERRATUM_2441007 (A55) is not set but is covered by the same
+     capability. A lost store after a break-before-make is exactly what these errata describe. Untested.
+   - I/O path: mtu3 runs with a 36-bit DMA mask and 8 GB RAM; bulk data is intact (3.78 M segments, 8.9 GB), so only
+     a rare stale or late write remains possible. Untested.
+   - Platform: A78 r1p0 errata fixed only in TF-A (1951500 atomics on write-protected memory, 2395406, ...) depend on
+     the stock ATF build; UNK. G60 (PPSSPP exits silently on 16d, before any DVFS) may be the same class or not.
+   - OpenSSL itself: ruled out as the origin (5.1), it only shapes the symptom.
+4. Tools and plan: 5.5, 5.6.
+
+### 5.3 The RetroArch config event (main session, second SD boot of 23s)
+Low weight. One event, and a mundane path exists: RetroArch saves in place (truncate, then write) and the reboot
+followed a menu change, so a save cut short at shutdown gives an empty file on the next boot, with no trace left
+after RetroArch rewrote it. If it was a glitch-class read or parse failure instead, it happened without the copy
+load and with free memory, which would count against the reclaim and network explanations and for DVFS or platform
+margin [INF]. To make the next one decidable: keep /run/rp4-retro*.log of the bad boot (--verbose names the config
+it loaded and what it did with it) and have the kiosk unit log size + sha256 of retroarch.cfg before RetroArch starts.
+
+### 5.4 Ranked candidates (INF; the numbers are a judgment, not a measurement)
+| # | Candidate | For | Against | Confirms | Kills |
+|---|---|---|---|---|---|
+| 1 (about 40 %) | Electrical event on the A78 rail tied to firmware DVFS: a transition (own cluster or the other one on vproc1/vsram1) or margin at the low OPPs, in a usage pattern stock avoids | first seen on the first schedutil image; cpu4 twice; memory-type failure (cache/SRAM path) rather than ALU; firmware seen below the table on vproc2; stock pins or floors the OPPs | no A/B exists; same transition rate without failures after the copy; protocol equals stock; table >= EEM voltage above 18 C | same load: failures stop with `fix` (mid) or `performance` and return with schedutil; or the hopper reproduces with no I/O | same rate at fixed OPPs, or failures on 22s (mode=0) |
+| 2 (about 20 %) | Kernel mm under reclaim/compaction with THP always (migration, collapse, TLBI workaround path): lost stores in user pages | every failure with the page cache full; stock has THP off; stale/zero memory signature; erratum path active | cpu4 twice; read-back leg clean (weak) | vmstat shows migration/collapse during failing runs and `thp never` stops them; probe reports stale data at 4 KiB / 2 MiB granularity | unchanged rate with `thp never` and no migration counters moving |
+| 3 (about 15 %) | I/O-path memory corruption (USB RX / mmc DMA, socket buffers) after the TCP checksum | every failure during network RX + SD write; MAC errors fit "changed after checksum" | python heap is not in the I/O path; cpu4 twice; all file data intact | plain `nc` stream to a sink reproduces at fixed OPPs; probe shows foreign data (not stale, not zero) | failures with no network RX at all (selflogin + pagecache) |
+| 4 (about 15 %) | Platform margin independent of our DVFS writes (ATF errata set, missing vendor core tuning, rails/DRAM as LK left them) | G60 before DVFS; RetroArch event if it was one | stock Android is stable on the same ATF (with a different kernel) | reproduces on 22s | 22s clean over >= 15 expected events |
+| 5 (about 5 %) | FPSIMD / kernel-mode NEON state corruption | sshd decrypt is NEON-heavy during the copy | zero wrong SHA-256 digests | probe `evp-wrong sha256` under `neon` on the same CPU | no digest errors ever |
+| 6 (about 5 %) | Something else (cpuidle enabled at run time, DRAM, unknown) | - | - | - | - |
+
+### 5.5 Tools written (tools/stress/, all tested in the VM only, none on the handheld)
+- glitchprobe.c -> static binary /Volumes/rp4build/out-rp4pro/glitch/glitchprobe (7209464 B, sha256
+  d73740457a13bec6c851f5ea8a247ba619459b6e10cdbcd4ff2cf39f3e8a6320;
+  build line in the file header). Pinned bursty workers. Modes: evp (hashlib's exact EVP sequence + the OpenSSH
+  one-shot; on a 0 return it dumps the EVP_MD_CTX and the SHA512_CTX), sig (Ed25519 verify), ctx (same heap life
+  cycle without OpenSSL, every byte checked), mem (pattern region: stale / zero / foreign, cache-line and page
+  offset, PFN), fresh / thp (new pages must be zero and hold a pattern), -x (fresh process per check, the login
+  shape). Each EVENT line carries CPU, per-policy MHz and temperature; the log gets hex dumps and the firmware DVFS
+  log ring read at detection. -T fakes three faults to show the output. About 5000 evp life cycles/s per CPU at
+  2 ms sleep in the VM.
+- sigloop.sh: fresh-process `ssh-keygen -Y verify` loop (the real sshkey_verify), pinned workers, no network.
+- glitchctl.sh (handheld): status; gov / fix / floors / thp / restore; sshd2 (port 2222, DEBUG3, penalties off,
+  own key file); selflogin (logins handheld -> 127.0.0.1); loads rxsink, pagecache, neon, duty, hop.
+- loginloop.sh (Mac): N logins, failures classified.
+- railwatch.py (handheld): firmware rail voltage vs table per OPP from debugfs csram, no PMIC access.
+- mcupm-vmargin-diag.patch: diagnostic module parameter, see T6. Not applied, not built into an image.
+
+### 5.6 Device test plan (main session; H = handheld root shell, M = Mac; each leg about 3 min)
+Stop rule as before (hottest zone > 80 C: `sh /tmp/glitchctl.sh gov userspace`). Keep the ACM console open: ssh may
+fail during the tests. Expected login failure rate under the bad condition: about 3 %, so 600 logins = 18 expected,
+0 seen means the condition is clean (p < 1e-7).
+Prep (M): `scp -i ~/.ssh/rp4pro_ed25519 /Volumes/rp4build/out-rp4pro/glitch/glitchprobe tools/stress/glitchctl.sh
+tools/stress/sigloop.sh tools/stress/railwatch.py root@10.55.0.1:/tmp/`
+Prep (H): `chmod +x /tmp/glitchprobe; sh /tmp/glitchctl.sh status | tee /tmp/glitch-status.txt;
+/tmp/glitchprobe -t 5 -T` (3 EVENT lines, exit 1); `sh /tmp/glitchctl.sh sshd2 start`
+- T0, reproduce and name the step (needs the known bad condition: a push-files.py copy of 2+ GB to the card, as run
+  23s step 10). During the copy, one after the other:
+  a. M: `sh tools/stress/loginloop.sh 600 2222`, then H: `sh /tmp/glitchctl.sh sshd2 log`.
+     "unverified: incorrect signature" = the verify computation or its data (expected). "key not found" or a file
+     error = the authorized_keys lookup: then it is a file / syscall problem, not compute, and the list in 5.4 is wrong.
+  b. H: `/tmp/glitchprobe -t 240 -m all -l /tmp/gp-T0.log | tee /tmp/gp-T0.txt`. Read: which type (evp-fail with the
+     md_len dump, ctx-bad, mem-bad stale / zero / foreign, fresh-nonzero), which CPUs, transient or persistent.
+  c. H: `sh /tmp/sigloop.sh 3000 4-7` and `/tmp/glitchprobe -t 180 -x -c 4-7`; then `sh /tmp/glitchctl.sh selflogin 300`.
+  The fastest tool that fires is R below (default: loginloop 600 on 2222 plus `/tmp/glitchprobe -t 200 -c 4-7 &`).
+  If nothing but real logins fires, keep loginloop as R.
+- T1, which part of the copy is needed (schedutil, R running; one load per leg):
+  a. RX + sshd decrypt, no disk: M `dd if=/dev/zero bs=1m count=6000 | ssh -i ~/.ssh/rp4pro_ed25519 root@10.55.0.1 'cat > /dev/null'`
+  b. RX only, no crypto: H `sh /tmp/glitchctl.sh rxsink 5001 &`, M `dd if=/dev/zero bs=1m count=6000 | nc 10.55.0.1 5001`
+  c. page cache full, no network, no write: H `sh /tmp/glitchctl.sh pagecache 200 /mnt/sd/Roms &` (card read-only)
+  d. a + c together (the copy without SD writes)
+  e. NEON load only: H `sh /tmp/glitchctl.sh neon 5 200 &`
+  f. (writes the card, owner go) SD write only: H `dd if=/dev/zero of=/mnt/sd/glitch.tmp bs=1M count=3000 conv=fsync; rm /mnt/sd/glitch.tmp`
+  Reading: fails in b = receive path (candidate 3 up); in c with no network = memory pressure (candidate 2 up, 3
+  down); only in a = sshd compute while receiving (1 or 5); only in f = mmc write path; in none but the real copy =
+  repeat d and f together.
+- T2, DVFS dependence, with the smallest load L that reproduced in T1 (R running each time):
+  `sh /tmp/glitchctl.sh gov schedutil` (baseline) | `gov performance` | `fix 1350000 1740000 1632000` (middle, no
+  transition) | `fix 500000 437000 659000` (lowest OPPs, 650/750 mV, no transition) | `gov schedutil; floors` (stock
+  Normal minimum, no OPP below 1.33 GHz) | `nofloors; for p in /sys/devices/system/cpu/cpufreq/policy*; do echo 20000 >
+  $p/schedutil/rate_limit_us; done` (at most 50 changes/s; read the old value first and write it back after). During the baseline leg also
+  H: `python3 /tmp/railwatch.py 60 20 | tee /tmp/railwatch.txt`.
+  Reading: clean at every fixed setting and failing under schedutil = transitions (candidate 1 confirmed, go to T3).
+  Failing at `fix 500000 437000 659000` only = margin at the lowest OPP. Clean with floors = the two lowest OPPs or
+  the large swings (cheap mitigation: ship the floors). Same rate everywhere = not DVFS, candidate 1 dead.
+  railwatch "below the table" lines for L or B outside transitions = firmware undervolts vproc1: stop and report.
+- T3, DVFS alone, no I/O (only if T2 points at transitions; 3 min each, `sh /tmp/glitchctl.sh restore` after):
+  a. B swings the shared rail under L: `sh /tmp/glitchctl.sh fix 1350000 1740000 659000; sh /tmp/glitchctl.sh hop 7
+     659000 2600000 5 180 & /tmp/glitchprobe -t 180 -c 4-6 -s 0 -m evp,ctx,mem`
+  b. L swings it under B: `fix 1350000 437000 1632000; hop 4 437000 2600000 5 180 & glitchprobe -t 180 -c 7 -s 0 -m evp,ctx,mem`
+  c. own cluster: `hop 4 437000 2600000 5 180 & glitchprobe -t 180 -c 4-6 -s 0 -m evp,ctx,mem`
+  d. control, other rail: `fix 1350000 1740000 1632000; hop 0 500000 2000000 5 180 & glitchprobe -t 180 -c 4-7 -s 0 -m evp,ctx,mem`
+  Events in a or b but not d = cross-cluster on vproc1/vsram1 (the handoff hypothesis). Only c = the cluster's own
+  transition. None while T2 said "transitions" = it needs the load as well; repeat a with L from T1.
+- T4, mm dependence (with L and R): `sh /tmp/glitchctl.sh thp never` vs `thp always`; and in one leg two probes side
+  by side, `/tmp/glitchprobe -t 200 -c 4-7 -m mem,fresh,thp -H always -M 64 -l /tmp/gp-hp.log` and the same with
+  `-H never` on cpus 0-3. Note the "vmstat delta" line of each run (pgmigrate_success, thp_collapse_alloc,
+  compact_stall). Clean with `never` and failing with `always` = candidate 2.
+- T5, the missing control (flash, owner go): boot-rp4pro-22s.img (3ff8ba41, mode=0, CPUs at LK clocks, tarball
+  g10ac23bdb85b), repeat T0 a. Failures there = not our DVFS at all (candidate 4, or 2/3). Clean = firmware DVFS
+  is necessary.
+- T6, only if T2 fails at a fixed low or middle L/B OPP: build 23s + tools/stress/mcupm-vmargin-diag.patch with
+  `mediatek_cpufreq_mcupm.vmargin=4` (L and B OPPs +25 mV, never above the stock 1050 mV) and repeat that leg.
+  Clean = voltage margin; then the real fix is EEM-like calibration or a voltage floor, to be designed.
+Save /tmp/gp-*.log, /tmp/glitch/sshd.log, /tmp/railwatch.txt, /tmp/glitch-status.txt to research/captures/.

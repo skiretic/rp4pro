@@ -1,0 +1,109 @@
+cpufreq: mediatek-mcupm: optional vproc margin for the L and B OPPs (DIAGNOSTIC, not applied)
+
+Status: proposal for the cpu-glitch hunt (research/cpu-glitch.md section 5, step T6). NOT in any
+tree or image. Against rp4pro-boot23 585117b26 (drivers/cpufreq/mediatek-cpufreq-mcupm.c).
+Compile-checked only (external module build against obj-23s, W=1, no warnings). Untested on device.
+
+mediatek_cpufreq_mcupm.vmargin=N (0..8, default 0 = stock table byte for byte) adds N PMIC steps
+(6.25 mV) to the vproc of every L and B OPP handed to the firmware, capped at the highest voltage
+the stock table already uses on that rail (1050 mV), so the top OPP and the vendor limits are
+untouched. LL and CCI are not changed. The firmware derives vsram from vproc itself.
+Use only if the on-device tests show failures at fixed low or middle L/B OPPs (a voltage margin
+question). It deviates from the "stock table only" rule of the driver, so it needs the owner's go.
+Apply: git -C <tree> apply tools/stress/mcupm-vmargin-diag.patch ; cmdline: add
+mediatek_cpufreq_mcupm.vmargin=4 (25 mV). debugfs state shows "vmargin N"; dmesg warns once.
+
+--- a/drivers/cpufreq/mediatek-cpufreq-mcupm.c
++++ b/drivers/cpufreq/mediatek-cpufreq-mcupm.c
+@@ -70,6 +70,20 @@
+ };
+ module_param_cb(trace, &mcupm_trace_ops, &trace, 0644);
+ MODULE_PARM_DESC(trace, "request/read-back lines the monitor may still log to dmesg (0: monitor off); writable");
++
++/*
++ * Diagnostic only (research/cpu-glitch.md): N extra PMIC steps (6.25 mV) on
++ * the vproc of every L and B OPP (cpu4-7, rail vproc1), never above the
++ * highest voltage the stock table already uses on that rail (1050 mV), so the
++ * top OPP stays as it is.  0 = the stock table, byte for byte.  It answers one
++ * question: do the compute glitches go away with more voltage headroom at the
++ * low and middle OPPs?  Not a fix; the stock kernel's EEM only ever lowers
++ * these voltages above 18 C.
++ */
++#define VMARGIN_MAX		8	/* 50 mV */
++static unsigned int vmargin;
++module_param(vmargin, uint, 0444);
++MODULE_PARM_DESC(vmargin, "diagnostic: extra vproc steps (6.25 mV each, max 8) for the L and B OPPs below the rail maximum; 0: stock table");
+ 
+ /* ------------------------------------------------------------ CSRAM layout */
+ #define CSRAM_SIZE		0x1400
+@@ -314,6 +328,16 @@
+ 	return &fy_26g26g[dvfs * NR_FREQ + idx];
+ }
+ 
++/* vproc of an OPP in PMIC steps as handed to the firmware (vmargin applied) */
++static u32 opp_vproc(int dvfs, int idx)
++{
++	u32 v = (*dvfs_row(dvfs, idx))[1], top = (*dvfs_row(dvfs, 0))[1];
++
++	if (dvfs != 1 && dvfs != 2)	/* L and B only */
++		return v;
++	return min(v + min_t(u32, vmargin, VMARGIN_MAX), top);
++}
++
+ static int cpu_to_cluster(unsigned int cpu)
+ {
+ 	if (cpu < 4)
+@@ -445,10 +469,11 @@
+ 	for (d = 0; d < NR_DVFS; d++) {
+ 		for (i = 0; i < NR_FREQ; i++) {
+ 			const u16 *row = *dvfs_row(d, i);
+-			u32 v = row[1] * 625;
++			u32 v = opp_vproc(d, i) * 625;
+ 
+ 			if (v < MIN_VPROC_VOLT || v > MAX_VPROC_VOLT || !row[0] ||
+-			    (i && row[0] > (*dvfs_row(d, i - 1))[0])) {
++			    (i && row[0] > (*dvfs_row(d, i - 1))[0]) ||
++			    (i && opp_vproc(d, i) > opp_vproc(d, i - 1))) {
+ 				dev_err(m->dev, "OPP table dvfs %d row %d bad (%u MHz %u uV)\n",
+ 					d, i, row[0], v * 10);
+ 				return false;
+@@ -590,7 +615,7 @@
+ 		for (i = 0; i < NR_FREQ; i++) {
+ 			const u16 *row = *dvfs_row(d, i);
+ 
+-			writel(((row[1] & 0xfff) << 16) | row[0], t + 4 * i);
++			writel(((opp_vproc(d, i) & 0xfff) << 16) | row[0], t + 4 * i);
+ 			writel(((row[3] & 0xff) << 16) | (row[2] & 0xff),
+ 			       t + 4 * (NR_FREQ + i));
+ 		}
+@@ -617,7 +642,7 @@
+ 		for (i = 0; i < NR_FREQ; i++) {
+ 			const u16 *row = *dvfs_row(d, i);
+ 
+-			if (readl(t + 4 * i) != (((row[1] & 0xfff) << 16) | row[0]))
++			if (readl(t + 4 * i) != (((opp_vproc(d, i) & 0xfff) << 16) | row[0]))
+ 				return false;
+ 		}
+ 	}
+@@ -642,6 +667,10 @@
+ 	static const int rail[NR_DVFS] = { 1, 0, 0, 1 };
+ 	int i, ret;
+ 
++	if (vmargin)
++		dev_warn(m->dev, "DIAGNOSTIC vmargin %u: L and B OPP voltages raised by %u uV, capped at %u uV\n",
++			 vmargin, min_t(u32, vmargin, VMARGIN_MAX) * 6250,
++			 (*dvfs_row(1, 0))[1] * 6250);
+ 	if (!rails_sane(m) || !table_sane(m)) {
+ 		dev_err(m->dev, "outside vendor limits, not starting MCUPM DVFS\n");
+ 		return -EAGAIN;
+@@ -1034,8 +1063,8 @@
+ 	u32 vproc[2], vsram[2];
+ 	int d, i, ret;
+ 
+-	seq_printf(s, "mode %d cpufreq %s trace %d sched_dis %u turbo_dis %u stress %u\n",
+-		   mode, mcf == m ? "registered" : "not registered", trace,
++	seq_printf(s, "mode %d cpufreq %s trace %d vmargin %u sched_dis %u turbo_dis %u stress %u\n",
++		   mode, mcf == m ? "registered" : "not registered", trace, vmargin,
+ 		   readl(c + OFFS_SCHED_DIS), readl(c + OFFS_TURBO_DIS),
+ 		   readl(c + OFFS_STRESS_EN));
+ 	seq_printf(s, "notify count %lu last %08x %08x %08x %08x; mbox send sta 0x%08x recv sta 0x%08x\n",
