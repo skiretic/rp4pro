@@ -1,72 +1,73 @@
-# STATUS (current state only) - 2026-12-03 23:20, before session 2 third compaction
+# STATUS (current state only) - 2026-12-04 ~01:00, end of session 2 (overnight agents done)
 
 ## Device now
-- boot_a = **boot-rp4pro-21v.img** (8fb27c23; image 21 kernel + MCUPM fast_switch fix + diagnostics, mode=1,
-  cpufreq.default_governor=userspace, trace=240, tiny ramdisk). Busybox stage (v11 not loaded), CPUs at minimum
-  (userspace), cft guard off. USB cable plugged in. Nothing runs overnight.
+- boot_a = **boot-rp4pro-21v.img** (8fb27c23; DVFS fix, mode=1, userspace governor). POWERED OFF for the night:
+  it auto-booted on the charger after sysrq o, so a setsid'd 80/90 s sysrq-o timer was set and the owner unplugged
+  USB. If it is on in the morning, it is sitting in busybox.
 - boot_b = STOCK Android boot. Active slot a. expdb header zeroed (backup /Volumes/rp4build/expdb-backup-20261203.bin).
-- Known-good fallbacks: 22 (8e7f44b2, option B), 21dt (f63960d6), 21a (bdabd86b), 20g (6ff84a2f).
-- Rootfs v11 (405cd1c4). An http.server on 8000 serves /Volumes/rp4build/rootfs/v11 bound to 10.55.0.2 (background
-  task; may be gone: check `lsof -iTCP:8000 -sTCP:LISTEN`). The v11 dir also holds the 22 and 22u modules tarballs
-  (+ .sha256); the squashfs is unchanged.
+- Known-good fallbacks: 22 (8e7f44b2, option B), 21v (8fb27c23), 21dt (f63960d6), 21a (bdabd86b), 20g (6ff84a2f).
+- Rootfs v11 (405cd1c4) in /Volumes/rp4build/rootfs/v11 (+ the 22 / 22u modules tarballs; copy 23's in before
+  testing 23). The http.server on 8000 (bound to 10.55.0.2) may be gone: check `lsof -iTCP:8000 -sTCP:LISTEN`.
 
-## Solved today
-- **Image 21 boot loop = LK size limit (FINDINGS M18).** LK asserts hdr_loaded when kernel_size + ramdisk_size >
-  26 MiB (0x1A00000). Rule: keep <= 25 MiB. Fix: tiny 512-byte packed ramdisk (`pack16.sh <tag> obj-<V>
-  initramfs-tiny.cpio`, run in the OrbStack VM where mkbootimg lives). After an LK panic, LK keeps an abnormal-boot
-  flag and fails every image until a stock Android kernel boots once (survives a full unplugged power cycle).
-  Recovery: `mtk w boot_a dumps/fw167-adb/boot_a.img` during the loop, owner holds power, Android up,
-  `adb reboot bootloader`, `fastboot flash boot_a <img>; fastboot reboot`.
-- **Option B packing (image 22, verified on hardware):** minimal embedded cpio, tiny ramdisk, modules + firmware
-  tarball `rp4pro-mods-<uname -r>.tar.gz` fetched by rp4-modules / netroot (SD /rp4pro/ first, then http).
-  17.05 MiB sum. The 21n UFS DT (ufshci okay, VEMC/VUFS always-on) boots fine in 22.
-- **CPU DVFS works (21v, userspace governor):** bug was find_index_dl on an ascending table (fix a20b8aad7,
-  kernel/cpufreq/0010). LL 500->2000 MHz 4.05x, L 437->2600 5.9x, B 659->2600 3.8x; firmware follows every
-  request; max 60 C; rails <= 1050 mV. Before this, mode=0 images ran the CPUs at whatever LK left (~0.9 GHz L/B).
-- Hardware verified (21a/21t/22 + v11): both sticks correct (left X fix; right RX +1297 pushed right), battery %
-  (RetroArch meter), vibration (FF_RUMBLE), headphone jack (detect + rp4-jack profile + volume keys), GPU, audio.
-- **The RP4 Pro has no LED** (the dot near the D-pad is the mic). Revert 22's MT6360 led@0/@3 enable.
+## Ready to flash (all checks PASS, all <= 25 MiB kernel+ramdisk, none run on hardware yet)
+| Image | sha256 | What | Modules tarball (/Volumes/rp4build/out-rp4pro/mods/) |
+|---|---|---|---|
+| **23** | cd5ae8ad | 22 + DVFS fix, mode=1, schedutil default, MT6360 LED node removed | rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz |
+| 23u | c35cad54 | 23 + USB host (22u's five USB-C commits) | rp4pro-mods-7.3.4-rp4pro-ge8d071250667.tar.gz |
+| 22s | 3ff8ba41 | 22 + init v7 SD boot (no DVFS fix) | 22's tarball (release g10ac23bdb85b) |
+Kernel branches (local only, never push): rp4pro-boot23 (wt-boot23), rp4pro-boot23u (wt-boot23u).
+
+## Solved
+- **Image 21 boot loop = LK size limit (FINDINGS M18):** kernel_size + ramdisk_size > 26 MiB -> LK assert. Keep <= 25
+  MiB; tiny ramdisk via pack16.sh in the OrbStack VM. After an LK panic, only a stock Android boot clears LK's
+  abnormal-boot flag. Recovery: `mtk w boot_a dumps/fw167-adb/boot_a.img` during the loop, owner holds power,
+  Android up, `adb reboot bootloader`, `fastboot flash boot_a <img>; fastboot reboot`.
+- **Option B packing (22):** minimal embedded cpio + modules/firmware tarball (SD /rp4pro/ first, then http).
+- **CPU DVFS works (21v):** fix a20b8aad7 (find_index_l). LL 2000, L/B 2600 MHz, firmware follows, rails <= 1050 mV.
+- **schedutil works too (agent, from 21v dmesg):** it drove all clusters to top; the "minimum for 30 s" was the
+  cft helper's own 80 C guard (8 threads pass 82 C in ~1 s; kernel trips 82/90/96 C, critical 110 C). Helper fixed
+  (logs guard trips, pinning, per-second samples). FINDINGS P9 confirmed, P11-P13; cpufreq-fan.md s8.
+- Hardware verified: sticks, battery %, vibration, headphone jack, GPU, audio, 5 GHz Wi-Fi. No LED exists.
 
 ## Open
-- schedutil on 21v: fast_switch path active, but `cft load 8 30` showed minimum clocks; helper bug or driver issue.
-- Flashing needs one power-button hold: the RGU fastboot flag is still ignored since the first stock boot; `mtk reset`
-  after a DA write timed out. An mtkclient write can fail once with "unpack requires a buffer of 12 bytes": retry.
-- A warm boot after a stock-Android recovery once gave a display underflow storm (blank lit panel); a cold boot
-  (poweroff, unplug, power on) cleared it. Not reproduced since.
-- Untested: USB host (22u), deep sleep (rp4pro-sleep21), microphone capture, boot logo artifact fix, PipeWire,
-  video out (USB-C DP, micro-HDMI), rp4-stress (in the overlay, pending v12).
-
-## In flight (background agents; none touch the device)
-- Image 23 agent: schedutil verdict, then 23 = 22 + DVFS fix (+ schedutil fix), LEDs reverted, mode=1; 23u = 23 +
-  USB host; mic plan research/audio-mic.md.
-- SD card install design agent: files on the existing exFAT (/rp4pro/: rootfs squashfs, mods tarball, ext4
-  persist.img), research/sd-install.md, init.v7 / rp4-sdboot / rp4-sdmap.c / build22s.sh (its untracked files).
-  Card: mmcblk0p1 exFAT 119 GB, 15 GB free, Roms + Android tree; keep its data untouched.
-- lolbook ROCKNIX MT6893 build (native arm64 Lima VM, ~128/662 earlier). Swap in the fixed kernel later.
+- Flashing needs one power-button hold (RGU fastboot flag ignored). mtkclient "unpack requires a buffer of 12 bytes":
+  retry once.
+- The handheld powers on by itself when USB power is attached after a poweroff.
+- Display underflow storm once after a stock-Android recovery warm boot; a cold boot cleared it.
+- Untested: USB host (23u), SD boot (22s), deep sleep, mic capture (plan in research/audio-mic.md: DT mic-type,
+  UL1 capture FE, ADDA_BE capture, MTKAIF calibration), boot logo fix, PipeWire, video out, rp4-stress (v12).
+- SD install unknown: whether the card has 4 GiB of contiguous free space for persist.img (else smaller
+  `--persist-size`).
 
 ## Morning plan (owner present)
-1. Flash 23, test schedutil in a game. 2. 23u with a USB device via OTG/hub (Wi-Fi + SSH, the port is shared).
-3. First SD boot per research/sd-install.md. 4. Deep sleep image.
+1. **23:** flash, then the test steps in research/cpufreq-fan.md s8 (status, idle, per-cluster load, bench 0,
+   guard trip, save to research/captures/run23/), then netroot + a game, `ls /sys/class/leds` shows no indicators.
+2. **22s first SD boot:** research/sd-install.md "first device test" (stage-card.sh dry run, then --apply; `touch
+   /tmp/hold` on the first boot; persistence and rescue checks). Later rebuild SD boot on top of 23.
+3. **23u** with a USB device (research/usb-host-dp.md s6); Wi-Fi + SSH since the port is shared.
+4. Deep sleep image. External display when the owner has cables out.
 
 ## Boot / netroot recipe
-- ACM helpers refuse unless the USB product is "RP4 Pro mainline console".
-- Busybox: `usbnet ecmlog`; Mac: wait for en9 10.55.0.2, serve the rootfs dir with `python3 -m http.server 8000
-  --bind 10.55.0.2` (never 0.0.0.0), `python3 tools/acm/acmklog.py research/captures/runNN/klog.txt`; then
-  `rp4-modules` (option B images fetch the tarball) and `netroot`; `tools/acm/acmlogin.py '<cmd>'` (root/rp4pro).
-- Flash: start `mtk w boot_a <img> --preloader ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img` (venv
-  /Volumes/rp4build/mtkvenv) in the background, then from the console `sync; echo b > /proc/sysrq-trigger`;
-  after "Wrote ..." the owner holds power 10-15 s.
-- Wi-Fi: re-add networks each boot via wpa_cli (passphrase typed only into device RAM). SSH key ~/.ssh/rp4pro_ed25519.
-- CPU test helper: `python3 tools/acm/acmpush.py tools/acm/rp4-cpufreq-test /tmp/cft`, then `sh /tmp/cft
-  status|guard|bench N|set P KHZ|down|sched|load N S|save` (research/cpufreq-fan.md s7).
+- ACM helpers refuse unless the USB product is "RP4 Pro mainline console". `tools/acm/acm2.py '<cmd>' <secs>`.
+- Busybox: `usbnet ecmlog`; Mac: wait for en9 10.55.0.2, `python3 -m http.server 8000 --bind 10.55.0.2` in the
+  rootfs dir (never 0.0.0.0), `python3 tools/acm/acmklog.py research/captures/runNN/klog.txt`; then `rp4-modules`
+  and `netroot`; `tools/acm/acmlogin.py '<cmd>'` (root/rp4pro).
+- Flash: `mtk w boot_a <img> --preloader ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img` (venv
+  /Volumes/rp4build/mtkvenv) in the background, then `sync; echo b > /proc/sysrq-trigger`; owner holds power 10-15 s.
+- Power off for real: set a setsid'd sysrq-o timer, then unplug USB.
+- Wi-Fi: wpa_cli each boot (passphrase typed only into device RAM). SSH key ~/.ssh/rp4pro_ed25519.
+- CPU helper: `python3 tools/acm/acmpush.py tools/acm/rp4-cpufreq-test /tmp/cft`; `sh /tmp/cft
+  status|guard|unguard|bench N|set P KHZ|down|load N S [CPUS]|save`.
 
-## Images (/Volumes/rp4build/out-rp4pro)
-- 21v 8fb27c23 (DVFS works), 22 8e7f44b2 (good), 22u c0894547 (USB host, untested), 21dt f63960d6, 21t ac7a7ca4,
-  21a bdabd86b, 21h 552d3d9d, 20g 6ff84a2f. Over the size limit, never flash: 21, 21n, 21b, 21c, 21d, 21e, 21g.
-- Per-image details: research/handoff-integrator.md.
+## Other images (/Volumes/rp4build/out-rp4pro)
+- 21v 8fb27c23, 22 8e7f44b2, 22u c0894547, 21dt f63960d6, 21t ac7a7ca4, 21a bdabd86b, 21h 552d3d9d, 20g 6ff84a2f.
+  Over the size limit, never flash: 21, 21n, 21b, 21c, 21d, 21e, 21g. Details: research/handoff-integrator.md.
+
+## ROCKNIX
+- lolbook (M1 Pro) Lima VM "rocknix", docker container rocknix-mt6893, log /build/build-MT6893.log. At 375/662 at
+  ~00:30 on 12-04, still running unattended. Swap in the fixed (23) kernel later.
 
 ## Later
 - Kernel fork (owner go), ROCKNIX userspace + fan profiles, ARMSX2/PS2, OC (parked), panel 50 Hz, USB 3, newer
   RetroArch (Debian ships 1.20.0), PipeWire.
-- Owner priority: all functions at stock first, then push. Wall time is the scarcest resource: flash ready images
-  rather than wait on compiles.
+- Owner priority: all functions at stock first, then push. Flash ready images rather than wait on compiles.

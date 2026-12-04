@@ -429,3 +429,8 @@ Newest last. Record anything that changes device state.
   -ge8d071250667.tar.gz (23u) (vendor firmware, not in git). research/audio-mic.md: mic capture plan (AMIC on MT6359
   AIN0, DCC; missing mic-type DT, capture FE + MTKAIF calibration in the card). Note: a helper mock test ran
   `killall sha256sum` once inside the VM (~23:20).
+- 2026-12-04 ~00:30 21v auto-booted on the charger after sysrq o; set a setsid'd sysrq-o timer, owner unplugged USB.
+- 2026-12-04 overnight wrap-up: SD install agent done (0ecca12: research/sd-install.md, init v7, rp4-sdboot,
+  rp4-sdmap, stage-card.sh, image 22s 3ff8ba41, VM/disk-image tests only). Image 23 agent done (3d939fd): schedutil
+  was fine on 21v, the cft 80 C guard killed the load; images 23 cd5ae8ad and 23u c35cad54 (checks pass, 17.05 MiB);
+  mic plan research/audio-mic.md. ROCKNIX on lolbook at 375/662, still running. STATUS + RESUME.md written.

@@ -16,7 +16,7 @@ Working:
 - Display (mediatek-drm, DSI panel), GPU (panfrost on Mali-G77, full DVFS up to 836 MHz after the
   mfgpll clock fix), sway + RetroArch kiosk (PSP, N64, Doom and more)
 - CPU DVFS through the MCUPM firmware: all three clusters scale (2.0 / 2.6 / 2.6 GHz), 4-6x faster
-  than the boot loader clocks
+  than the boot loader clocks; the schedutil governor drives them under load (image 23 makes it the default)
 - Audio (MT6359 codec, stereo speakers, headphone jack with detection and its own volume profile)
 - Gamepad (both sticks correct), buttons, analog triggers, power and volume keys, vibration
 - Touchscreen (Hynitron cst3xx)
@@ -26,8 +26,8 @@ Working:
 - Power-off, and s2idle with RTC or power-key wake
 
 Partly working / open:
-- Automatic CPU scaling (schedutil) needs confirmation under load
-- USB host (built, untested), permanent install on the microSD card (in design), deep sleep,
+- Automatic CPU scaling (schedutil): log analysis says it works; image 23 confirms on hardware
+- USB host (built, untested), permanent install on the microSD card (built as image 22s, untested), deep sleep,
   microphone, DisplayPort alt mode and micro-HDMI, internal UFS (read-only stack only)
 
 Boot images must keep kernel_size + ramdisk_size under 26 MiB, or the stock LK panics before the
