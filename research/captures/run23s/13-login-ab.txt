@@ -1,0 +1,36 @@
+=== 20:07:37 governor schedutil (schedutil schedutil schedutil ) trans 300644 119507 14492  maxT 56630
+cpu4: 86009 bursts, 0 wrong, 0 exceptions 
+cpu6: 87552 bursts, 0 wrong, 0 exceptions 
+cpu5: 87473 bursts, 0 wrong, 0 exceptions 
+cpu7: 85480 bursts, 0 wrong, 0 exceptions 
+cpu3: 60764 bursts, 0 wrong, 0 exceptions 
+cpu1: 60556 bursts, 0 wrong, 0 exceptions 
+cpu0: 59671 bursts, 0 wrong, 0 exceptions 
+cpu2: 60783 bursts, 0 wrong, 0 exceptions 
+    end 20:11:37 trans 373262 171946 17147  maxT 59574
+=== DONE 20:11:37
+performance performance performance   performance: 50 logins, 0 failures so far
+  performance: 100 logins, 0 failures so far
+  performance: 150 logins, 0 failures so far
+  performance: 200 logins, 0 failures so far
+  performance: 250 logins, 0 failures so far
+RESULT performance: 0 failures of 250 logins
+schedutil schedutil schedutil   schedutil: 50 logins, 0 failures so far
+  schedutil: 100 logins, 0 failures so far
+  schedutil: 150 logins, 0 failures so far
+  schedutil: 200 logins, 0 failures so far
+  schedutil: 250 logins, 0 failures so far
+RESULT schedutil: 0 failures of 250 logins
+performance performance performance   performance: 50 logins, 0 failures so far
+  performance: 100 logins, 0 failures so far
+  performance: 150 logins, 0 failures so far
+  performance: 200 logins, 0 failures so far
+  performance: 250 logins, 0 failures so far
+RESULT performance: 0 failures of 250 logins
+schedutil schedutil schedutil   schedutil: 50 logins, 0 failures so far
+  schedutil: 100 logins, 0 failures so far
+  schedutil: 150 logins, 0 failures so far
+  schedutil: 200 logins, 0 failures so far
+  schedutil: 250 logins, 0 failures so far
+RESULT schedutil: 0 failures of 250 logins
+ALLDONE
