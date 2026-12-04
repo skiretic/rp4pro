@@ -331,3 +331,12 @@ Newest last. Record anything that changes device state.
   amd64 emulated `make S922X` ran 17:35-20:32, reached arm pass step 69/244, stopped at the owner's request
   (no outputs, 16 GB used under /Volumes/rp4build/rocknix). Smoke-test boot design (HTTP flash.img into RAM,
   ROCKNIX init unchanged, SD read-only) and SD layout written to research/rocknix.md s4.
+- 2026-12-03 evening tests (owner present): image 19 + v10: touch pass, 2.4 + 5 GHz Wi-Fi pass (5 GHz needed its own
+  SSID entry), BT up, GPU cap service ok, PSP 15 min at 350 MHz 60 fps 0 faults, MK64 runs below 60 fps at the cap,
+  volume mute rung verified silent, top step capped at HS 11 (owner). Left stick X reversed at the driver (timeline
+  capture). Image 20g: PSP 20 min uncapped, 1414 devfreq transitions up to 836 MHz, 0 faults (GPU clock fix works).
+  ROM sample (9.3 GB, 208 files) backed up to /Volumes/rp4build/rom-sample. Doom: owner IWAD staged outside git.
+- 2026-12-03 21n retest on clean state (after stock Android reset): loops too; then 20g looped again -> 21n leaves
+  the persistent state, not CPU DVFS. Recovery via stock boot_a + brief Android boot + adb reboot bootloader + 20g:
+  ok. Bisect agent started (21a no UFS, 21b no misc20). Local S922X ROCKNIX build stopped (owner); lolbook (M1 Pro)
+  native arm64 MT6893 ROCKNIX build running. Repo made public by the owner; project CLAUDE.md updated.

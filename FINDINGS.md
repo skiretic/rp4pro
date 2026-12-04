@@ -184,3 +184,8 @@ on MT6891-Mainline.
 - mtkclient: session scratchpad venv; needed a local patch (libfuse import). Unused so far.
 - REA (github.com/morluto/rea): evaluated, not installed.
 
+| M12 | OBS | GPU fault root cause: mfg_sel "park" on clk26m via the clk-mux notifier left the real mux on mfgpll while the clk core gated mfgpll; the PLL was powered down and relocked under the running GPU on every devfreq step. Fix (clk_switch=1, retune mfgpll in place): PSP 20 min uncapped, 1414 transitions to 836 MHz, 0 faults | research/gpu-bringup.md s12, captures/run20g |
+| M13 | OBS | 5 GHz: owner AP uses a separate SSID on ch 52 (DFS); a dedicated network entry associates at 600 Mbit/s with the gen4m driver unchanged | research/wifi-bt.md s14, LOG 2026-12-03 |
+| M14 | OBS | Image 21/21n boot loop leaves persistent HW state: every later image loops through warm resets and long press until the stock Android kernel boots briefly. Not CPU DVFS (21n), not the expdb restore | LOG 2026-12-03, STATUS |
+| M17 | OBS | After the stock Android boot, the RGU flag 0x10007024=0x40002003 + reset no longer enters fastboot (LK boots normally); adb reboot bootloader and mtkclient work | LOG 2026-12-03 |
+| M16 | OBS | Left stick X is reversed at the MCU (left +1323, right -1184, up -1276); the vendor driver negates Y only | LOG 2026-12-03 |

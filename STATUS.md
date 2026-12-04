@@ -1,96 +1,98 @@
-# STATUS (current state only) - 2026-12-03 evening, session 2 compaction
+# STATUS (current state only) - 2026-12-03 late evening, session 2 second compaction
 
 ## Device now
-- boot_a = **boot-rp4pro-18.img** (sha256 9b9f18c6..., rp4pro-boot18 g8730b00ab852, init v4, ramoops moved to
-  0x200000000 = pstore FIXED). Sitting in the busybox stage (owner powered it on by key after the power-off test).
-- Rootfs v9 (/Volumes/rp4build/rootfs/v9, sha256 9c112874...): Wi-Fi/BT auto (rp4-wireless), networkd wlan0,
-  wpa_supplicant@wlan0, sway with libinput. Tmpfs overlay: Wi-Fi network must be re-added after each netroot
-  (wpa_passphrase >> /etc/wpa_supplicant/wpa_supplicant-wlan0.conf, or SD /mnt/sd/rp4pro/wifi.conf).
-- No http server running. USB cable currently unplugged (owner charging their phone); device on battery. Kernel branches LOCAL ONLY (origin is PUBLIC).
+- boot_a = **boot-rp4pro-20g.img** (6ff84a2f, rel g936c8018fadd = 18 + GPU fix 0012-0021, marker still firstboot18,
+  init v4). Running, busybox stage (Debian not loaded). USB cable plugged in.
+- **boot_b = STOCK Android boot** (restored from dumps/fw167-adb/boot_b.img). Active slot a.
+- expdb header was zeroed (backup /Volumes/rp4build/expdb-backup-20261203.bin, full 128 MB).
+- Rootfs to pair: v10 for 19/20g (377c35b7, GPU cap 350) or v11 (405cd1c4: no GPU cap, Doom, sshd key-only,
+  rp4-charge 1500 mA, rp4-jack, volkeys mute + top HS 11, rp4-keys.py). Mac http.server on 8000 may be stopped: check
+  `lsof -iTCP:8000 -sTCP:LISTEN`, serve with `--bind 10.55.0.2` only.
 
-## Verified working (image 18 + v9 unless noted)
-- Display, GPU panfrost (AArch64 page tables), sway + RetroArch kiosk, audio (incl. rp4-modules fix), gamepad, keys,
-  fan/thermal, charging, SD ro, USB ACM + ECM.
-- Watchdog + panic reboot; pstore: marker survives sysrq-b and sysrq-c (plain-text panic record).
-- Touch: accurate in RetroArch with RA_INPUT=wayland + menu_pointer_enable + NO calibration matrix (sway
-  map_to_output already follows transform 90). Overlay updated, goes into v10.
-- Wi-Fi 2.4 GHz: connect, DHCP, internet. Country US effective (ch12/13 disabled). BT: hci0 up, scan.
-- Power-off: USB unplugged -> stays off (PASS). USB attached -> charger boot back to Linux (stock behavior).
-- Sleep: s2idle (WFI depth) RTC wake and power-key wake PASS; the ~10 trace lines per resume are the chopin
-  CHOPIN-WAKEUP dump_stack diagnostic, not a WARN: harmless (suspend.md s7; confirm with grep CHOPIN next run).
-- Remote control: rp4-keys.py, acmshot.py, pspsoak.sh (fixed: PPSSPP renames RetroArch to "Main"; kiosk parked
-  on workspace 9), acmklog.py live kernel log over `usbnet ecmlog`.
+## IMAGE 21 BOOT LOOP (open, top priority)
+- 21 and 21n (CPU DVFS off) boot-loop ~2-5 s after LK hands off, before the USB console. Afterwards EVERY image loops
+  (20g, 17, 20g on boot_b), through warm resets and long press. Booting the stock Android kernel even briefly (until
+  adb appears) clears it; 20g then boots. So 21n leaves persistent HW state (likely a PMIC/MT6360 regulator or register
+  that LK/preloader do not reinit). Not CPU DVFS. pstore empty. Not the expdb restore (clearing it changed nothing).
+- Suspects (new vs 19): UFS ro DT (UFS host on, VEMC/VUFS always-on), misc20 DT (MT6359 VIBR regulator-haptic,
+  MT6360 LED sinks 2/3, ACCDET mode, battery BATADC), gamepad invert, CHOPIN quieting.
+- Bisect agent running: analysis of boot-time regulator/PMIC writes + images 21a (21n minus UFS) and 21b (21n minus
+  misc20), maybe 21c (one specific change). Do NOT flash anything built on rp4pro-boot21 except bisect images.
+- Recovery recipe (works, ~1 owner button hold): while it loops, `mtk w boot_a dumps/fw167-adb/boot_a.img` (mtkclient
+  catches the preloader window); owner holds power 10-15 s; Android kernel starts; as soon as `adb devices` shows it,
+  `adb reboot bootloader`; `fastboot flash boot_a <good img>; fastboot reboot`.
+- NEW: the RGU fastboot flag (devmem 0x10007024 = 0x40002003 + sysrq b, or WDT_SWRST 0x10007014=0x1209) no longer
+  enters fastboot since the stock Android boot (LK boots normally). Use mtkclient or `adb reboot bootloader` from
+  Android. Not yet understood.
 
-## Open
-- Video out: owner says the RP4 Pro has a micro-HDMI port (no cable yet); USB-C DP output works on stock Android (owner saw it on video). Stock runs a Retroid driver
-  drivers/misc/retrostation/hdmi.c (dmesg.txt ~5140-5290, hdmi_hpd gpios in live.dts ~5623) plus a Playback_HDMI
-  audio link; earlier usb-host-dp.md guessed the hdmi_hpd nodes were a sibling design. Re-check when DP work starts.
-- Deep sleep: research done (suspend.md s8). Stock "mem" is s2idle + SPM via the cpuidle s2idle state; mainline never
-  reached SPM (system timer unbound, no s2idle state hook). Branch rp4pro-sleep21 (4 patches, check build only, not
-  packed). First test: busybox, USB unplugged, mtk_wdt.sleep_guard=1, rtcwake 20 s, verify SPM regs 0x10006634/640/638.
-- Boot logo artifact (owner, 2026-12-03): colored lines on part of the panel while the Retroid logo is up, before the
-  kernel starts; never seen on Android. Likely LK logo framebuffer memory not reserved in our DT, so Linux writes
-  there and DRAM residue shows at the next power-on. Fix: copy stock DT framebuffer/logo reserved-memory node.
-  Owner will report exact timing on next reboot.
-- Gamepad: left stick X is reversed at the driver (timeline capture: left = +1323, right = -1184, up = -1276 OK).
-  Live workaround on the device only (RetroArch autoconfig l_x +0/-0 swapped; owner confirmed MK64 steering good).
-  Proper fix: driver invert_x (default on) in the next image; do NOT also swap the autoconfig. Right stick unchecked.
-- Audio top step: stock max (rung 26) makes the speakers vibrate; owner settled on rung 20 (Headset Volume 11).
-  Cap the ladder at rung 20 in rp4-volkeys. N64 (MK64) does not hold 60 fps at the 350 MHz GPU cap.
-- Audio (owner ask 2026-12-03): volume curve so the lowest step is muted and the top step is loud but below speaker
-  distortion (set a dB cap on the amp/codec path); add a mixer (PipeWire, as ROCKNIX) so a second RetroArch can play
-  sound (test PSP instance got "Failed to initialize audio driver" while the kiosk RetroArch was running).
-- GPU: PSP faults at devfreq ramp 350->836 MHz (~2 min in game) -> wedge. V1 power/control=on: no help.
-  V3 max_freq=350: 0 faults 11+ min. Workaround cap goes into v10. Root cause: agent (gpu20, clock/voltage vs stock).
-- 5 GHz: owner AP on ch52 (DFS) seen -49 dBm, wpa_supplicant sees it but never associates. Agent (wifi20).
-- CPU DVFS: 13b refused: vsram1 750 mV outside 850..1120 check. Agent (cpufreq20).
-- PONSTS/POFFSTS read 0x0 on every boot type (readout useless; power-off itself fine).
-- Heartbeat "rp4pro-init: hb N" scrolls on the panel in busybox stage (fixed in init v5 / image 19).
-- UFS (18u built, untested), fuel gauge, headphone jack switching, vibration, LED, USB host,
-  DP alt mode, deep sleep, permanent rootfs, ROCKNIX.
+## Verified working (today, images 19/20g + v10 unless noted)
+- Display, sway + RetroArch kiosk, audio, gamepad, keys, fan auto (PWM 77 step at ~50 C), charging, SD ro, USB ACM+ECM.
+- Watchdog + panic reboot; pstore survives sysrq-b/c (18+).
+- Touch accurate in RetroArch (19/v10). Wi-Fi 2.4 GHz and **5 GHz** (separate SSID entry "roflmayo 5ghz", ch 52 DFS,
+  600 Mbit/s, ping ok; cause was the SSID mismatch, not the driver). BT up. GPU cap service works.
+- **GPU clock fix (20g): PSP GTA VCS 20 min uncapped, 1414 devfreq transitions up to 836 MHz, 0 faults** (root cause:
+  mfg_sel park via the clk-mux notifier powered mfgpll off under the running GPU; fix retunes mfgpll in place).
+- PSP 15 min at 350 cap, 60 fps (19). MK64 runs but not 60 fps at the 350 cap.
+- Volume: mute rung (ADDA_DL_GAIN 0, owner-verified silent) + top capped at Headset Volume 11 (owner choice; stock max
+  rattles the speakers). In the overlay (v11).
+- Power-off unplugged stays off; s2idle RTC + power-key wake (CHOPIN-WAKEUP stack dumps are diagnostics, harmless).
 
-## In flight (background agents, all offline, nothing pushed)
-- usb21: host mode image 19h built (untested); DP alt mode = larger job, plan in research/usb-host-dp.md 4.4.
-- gpu20: GPU DVFS path vs stock gpufreq (voltages, vsram_gpu, PLL switch, FHCTL), caps 553/675/755 plan.
-- cpufreq20: vsram1 limit vs stock, safe start for MCUPM DVFS.
-- wifi20: 5 GHz DFS association failure, live command list.
-- ufs20: image 18u BUILT (916a56db..., = 18 + UFS ro modules, guard LOCKED), not flashed. Test: ufs-bringup.md s7.3 (owner go to flash).
-- misc20: fuel gauge, headphone jack, vibration, LED (image 18m).
-- ROCKNIX: research/rocknix.md, port prep plan.
+## Open (besides image 21)
+- Gamepad left stick X reversed at the driver (left = +1323, right = -1184; Y OK). Fix is in 21 (invert_x/invert_rx);
+  right stick unverified. Until a working image has it, the RetroArch autoconfig swap is the live workaround
+  (lost at reboot). Same bug reverses PSP/N64 steering.
+- Audio: PipeWire mixer so two RetroArch instances can play; headphone volume shares the speaker cap.
+- Boot logo artifact: colored lines while the Retroid logo is up, never on Android. Likely LK logo framebuffer not
+  reserved in our DT. Owner will report exact timing.
+- Video out: micro-HDMI port (stock Retroid driver drivers/misc/retrostation/hdmi.c) and USB-C DP (works on stock,
+  owner saw it on video). Test target: owner's PM1562 portable USB-C monitor (two ports, ran bus-powered from a
+  Pixel 8a; power it from its second port first). Plan: research/usb-host-dp.md 4.4.
+- Deep sleep: suspend.md s8, branch rp4pro-sleep21 (4 patches, check build only). First test: busybox, USB unplugged,
+  mtk_wdt.sleep_guard=1, rtcwake 20 s, check SPM regs 0x10006634/640/638.
+- CPU DVFS: relaxed check built (18c, 21); not yet shown to work.
+- UFS ro (18u), misc20 (18m), USB host (19h): untested. PONSTS readout useless. Doom (v11) not yet run.
+
+## In flight (background agents; nothing touches the device)
+- Bisect image 21 (see above).
+- lolbook ROCKNIX: native arm64 Lima VM on the M1 Pro (`ssh lolbook`, LIMA_HOME=~/rp4build/lima, VM "rocknix",
+  log /build/build-MT6893.log, ~/rp4build/poll.sh), `make MT6893` at step ~67/230. Kernel part provisional (21-based);
+  swap in the fixed kernel later (only the linux package rebuilds).
+- S922X local build STOPPED (owner; it ran under amd64 emulation after a native "C compiler cannot create
+  executables" failure in the orb VM); its agent is writing up network-boot / SD-layout findings in rocknix.md.
 
 ## Boot / netroot recipe
 - ACM helpers refuse unless the USB product is "RP4 Pro mainline console" (never write into the preloader port).
 - Busybox: `usbnet ecmlog` (shell + live kmsg port); Mac: wait for en9 10.55.0.2, then
-  `cd /Volumes/rp4build/rootfs/v9 && python3 -m http.server 8000 --bind 10.55.0.2` (NEVER 0.0.0.0; check
-  `lsof -iTCP:8000 -sTCP:LISTEN` first) and `python3 tools/acm/acmklog.py research/captures/runNN/klog.txt`; then
-  `netroot`. In Debian restart the kmsg pump: `setsid sh -c 'while :; do cat /dev/kmsg > /dev/ttyGS1; sleep 2; done' &`.
-- Debian login root/rp4pro (acmlogin.py). Image 18 needs no hold (l2_slow_pwr default 0); `touch /tmp/hold`
-  within 15 s skips the module stage, `rp4-modules` runs it.
-- Never use `iw reg set` / wpa `country=` (driver rtnl deadlock until wifi19 fix).
-- Don't leave grim/acmshot hanging on the console; use `timeout 40` around acmshot when the GPU may be wedged.
+  `cd /Volumes/rp4build/rootfs/vNN && python3 -m http.server 8000 --bind 10.55.0.2` and
+  `python3 tools/acm/acmklog.py research/captures/runNN/klog.txt`; then `netroot`; `python3 tools/acm/acmlogin.py
+  '<cmd>'` logs in (root/rp4pro). In Debian restart the kmsg pump:
+  `setsid sh -c 'while :; do cat /dev/kmsg > /dev/ttyGS1; sleep 2; done' &`.
+- `touch /tmp/hold` within 15 s skips the module stage; `rp4-modules` runs it.
+- Wi-Fi: rootfs is tmpfs, re-add networks after each boot via wpa_cli (2.4 GHz "roflmayo" prio 1, 5 GHz
+  "roflmayo 5ghz" prio 5; passphrase typed only into device RAM, never in files or git).
+- Never use `iw reg set` / wpa `country=` on images without the wifi19 fix.
+- Use `timeout 40` around acmshot. pspsoak.sh needs rp4-keys.py on the device (in the v11 overlay).
+- SSH over Wi-Fi (v11): key ~/.ssh/rp4pro_ed25519 on the Mac, key-only root login.
 
 ## How to drive it (no hands)
-- Fastboot from busybox: `sync; echo 1 > /proc/sys/kernel/sysrq; busybox devmem 0x10007024 32 0x40002003; echo b >
-  /proc/sysrq-trigger`; then `fastboot flash boot_a <img>; fastboot reboot`.
-- No console: mtkclient preloader mode during the ~2 s window (recipe in handoff-integrator.md; mtkvenv in the old
-  scratchpad may be gone - reinstall). Afterwards owner power-cycles. Recovery: BROM (both vol keys + plug).
+- Fastboot: from Android `adb reboot bootloader`; the busybox devmem flag route currently fails (see above).
+- mtkclient: /Volumes/rp4build/mtkvenv (persistent; mfusepy stubbed, poke filename fix):
+  `mtk w <part> <img> --preloader ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img` catches the preloader window;
+  then owner holds power 10-15 s. BROM: both vol keys while plugging in. `mtk da peek` crashes (xflash status).
 
-## Images (/Volumes/rp4build/out-rp4pro/; build caches kept only for 14, 17, 17g, 18, 19)
-- 19h (d5d2b176, rp4pro-usb21 g8898673f76e4) BUILT, not flashed = 19 + USB-C host mode (TCPM/MT6360 TCPC + OTG boost,
-  modules loaded by hand, mtu3 PHY host mode). Tests: research/usb-host-dp.md s6 (needs Wi-Fi SSH for T3). DP alt mode: plan only.
-- 19 (658a48ac, rp4pro-boot19 ge676afe66d59) BUILT, not flashed = 18 + panfrost 0012-0016 (17g defaults) + wifi19
-  driver fixes (country read-back, cfg80211 hint guard, DBGLOG) + init v5 (hb -> pmsg only, off the panel). Pair with
-  rootfs v10 (377c35b7, /Volumes/rp4build/rootfs/v10) = v9 + touch fixes + rp4-wireless country() + GPU devfreq cap
-  (/etc/rp4pro/gpu.conf GPU_MAX_FREQ=350000000; 553/675 next; 0 = no cap). Tests: research/test-19-v10.md.
-- 18 (9b9f18c6) current, best. 17 (ed57c67f), 17g (a56bb682, GPU audit/params, on 17), 14 (1601184b) old fallback.
-- 13b CPU DVFS mode=1 (refused safely), 13u UFS ro (on 13, superseded by 18u), 15g/16 loop (don't use).
-- Rootfs v10 built (pairs with 19); v9 current on device; v8 previous.
+## Images (/Volumes/rp4build/out-rp4pro)
+- 20g (6ff84a2f) known good, on boot_a. 19 (658a48ac) good. 18 (9b9f18c6) good. 17 (ed57c67f) good before today.
+- 21 (6556066f) / 21n (4997306c): BOOT LOOP + persistent state. Do not flash.
+- 19h (d5d2b176) USB host test, 18u (916a56db) UFS ro, 18m (8e12c0ef) misc20, 18c (dc8e3dd6) CPU DVFS: untested;
+  18u/18m carry the 21 suspects: do not flash before the bisect result.
+- Rootfs v11 (405cd1c4) final, v10 (377c35b7), v9.
 
 ## Later
-- Kernel fork: owner open to a proper skiretic fork of MT6891-Mainline/linux for the rp4pro branches when ready
-  (public; owner go required; check branches carry GPL code only, no firmware/blobs).
-- ROCKNIX userspace + fan control, permanent rootfs (after UFS), panel 50 Hz, ARMSX2 steering/speed, USB 3.
+- Kernel fork: owner open to a skiretic fork of MT6891-Mainline/linux for the rp4pro branches (public; owner go
+  required; GPL code only, no blobs).
+- ROCKNIX userspace + fan profiles (port in rocknix/mt6893, kernel/rocknix*), permanent rootfs (after UFS), panel
+  50 Hz, ARMSX2, USB 3, charging re-check on replug, stress/drain test tool (owner idea).
 - Owner priority: all functions at stock first, then push. OC parked. PS2 later.
 
 ## Handoffs
-- research/handoff-integrator.md (image queue notes 17, 17g, 18, 19), handoff-rootfs.md (v10), per-area research/*.md.
+- research/handoff-integrator.md (images 17-21), handoff-rootfs.md (v9-v11), per-area research/*.md, LOG.md.
