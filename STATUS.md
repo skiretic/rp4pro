@@ -1,4 +1,4 @@
-# STATUS (current state only) - 2026-12-04 ~01:00, end of session 2 (overnight agents done)
+# STATUS (current state only) - 2026-12-04, end of session 2
 
 ## Device now
 - boot_a = **boot-rp4pro-21v.img** (8fb27c23; DVFS fix, mode=1, userspace governor). POWERED OFF for the night:
@@ -14,8 +14,13 @@
 |---|---|---|---|
 | **23** | cd5ae8ad | 22 + DVFS fix, mode=1, schedutil default, MT6360 LED node removed | rp4pro-mods-7.3.4-rp4pro-g585117b2665c.tar.gz |
 | 23u | c35cad54 | 23 + USB host (22u's five USB-C commits) | rp4pro-mods-7.3.4-rp4pro-ge8d071250667.tar.gz |
-| 22s | 3ff8ba41 | 22 + init v7 SD boot (no DVFS fix) | 22's tarball (release g10ac23bdb85b) |
-Kernel branches (local only, never push): rp4pro-boot23 (wt-boot23), rp4pro-boot23u (wt-boot23u).
+| **23s** | 1bd5e2ff | 23 + init v7 SD boot (use this, not 22s, for the SD test) | 23's tarball (same release g585117b2665c) |
+| 23z | d53189b6 | 23 + 4 sleep21 commits (s2idle cpuidle, wdt sleep_guard, broadcast timer) | rp4pro-mods-7.3.4-rp4pro-gb3e160facab8.tar.gz |
+| 22s | 3ff8ba41 | 22 + init v7 SD boot (no DVFS fix; superseded by 23s) | 22's tarball (release g10ac23bdb85b) |
+Kernel branches (local only, never push): rp4pro-boot23 (wt-boot23), rp4pro-boot23u (wt-boot23u), rp4pro-boot23z
+(wt-boot23z). 23s has no branch (marker set in .config, like 22s). Test steps: research/handoff-integrator.md
+"Images 23s / 23z". 23z note: busybox has no rtcwake; use `echo +20 > /sys/class/rtc/rtc0/wakealarm; echo freeze >
+/sys/power/state`. If timers misbehave on 23z, drop 0faa334b0 (broadcast timer).
 
 ## Solved
 - **Image 21 boot loop = LK size limit (FINDINGS M18):** kernel_size + ramdisk_size > 26 MiB -> LK assert. Keep <= 25
@@ -39,13 +44,13 @@ Kernel branches (local only, never push): rp4pro-boot23 (wt-boot23), rp4pro-boot
 - SD install unknown: whether the card has 4 GiB of contiguous free space for persist.img (else smaller
   `--persist-size`).
 
-## Morning plan (owner present)
+## Next session plan (owner present)
 1. **23:** flash, then the test steps in research/cpufreq-fan.md s8 (status, idle, per-cluster load, bench 0,
    guard trip, save to research/captures/run23/), then netroot + a game, `ls /sys/class/leds` shows no indicators.
-2. **22s first SD boot:** research/sd-install.md "first device test" (stage-card.sh dry run, then --apply; `touch
-   /tmp/hold` on the first boot; persistence and rescue checks). Later rebuild SD boot on top of 23.
+2. **23s first SD boot:** research/sd-install.md s12 "first device test" (with 23's tarball) (stage-card.sh dry run, then --apply; `touch
+   /tmp/hold` on the first boot; persistence and rescue checks).
 3. **23u** with a USB device (research/usb-host-dp.md s6); Wi-Fi + SSH since the port is shared.
-4. Deep sleep image. External display when the owner has cables out.
+4. **23z** deep sleep (research/suspend.md s8.3). External display when the owner has cables out.
 
 ## Boot / netroot recipe
 - ACM helpers refuse unless the USB product is "RP4 Pro mainline console". `tools/acm/acm2.py '<cmd>' <secs>`.
@@ -71,6 +76,10 @@ Kernel branches (local only, never push): rp4pro-boot23 (wt-boot23), rp4pro-boot
 - Rebuilt on the 23 kernel (12-04, research/rocknix.md s4.6a): rp4pro-rocknix23 da010b95d = boot23 + fan single-zone.
   Outputs /Volumes/rp4build/rocknix-mt6893-out-23/ (img.gz 3a953b51, boot_a ada5beaf, KERNEL 9733ed2f, SYSTEM
   1fb8f3ea). boot_a kernel+ramdisk 19.01 MiB (< 25 MiB). Not booted; flashing needs the owner's go. VM stopped.
+  NEVER write the ROCKNIX img.gz to the owner's SD card (it holds 105 GB of ROMs + Android tree); a ROCKNIX install
+  must use the files-on-exFAT scheme (research/sd-install.md, ROCKNIX alignment) or a separate card.
+  Rebuild notes: run with AUTOREMOVE=no (box86), `scripts/clean linux` after a kernel tarball change, `sudo swapon
+  /swapfile` after each VM start.
 - Follow-ups: voltage battery daemon still on, SM8250-copied emulator configs untested, no git hash in uname.
 
 ## Disk

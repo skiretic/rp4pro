@@ -467,3 +467,4 @@ Newest last. Record anything that changes device state.
   /Volumes/rp4build/rocknix-mt6893-out-23/: img.gz 3a953b51..., boot_a ada5beaf... (kernel 19930098 + ramdisk 48 B
   = 19.01 MiB), KERNEL 9733ed2f..., SYSTEM 1fb8f3ea...; uname 7.3.4-rp4pro. VM stopped (disk 6.4 GB free inside,
   lolbook 19 GiB free). research/rocknix.md s4.6a.
+- 2026-12-04 session 2 end: 23s (1bd5e2ff), 23z (d53189b6) and ROCKNIX-on-23 built and checked (agents a3a95f1, 1bf43ba). STATUS plan now 23 -> 23s -> 23u -> 23z. RESUME.md final.
