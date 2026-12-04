@@ -22,7 +22,7 @@
   on workspace 9), acmklog.py live kernel log over `usbnet ecmlog`.
 
 ## Open
-- Video out: owner says the RP4 Pro has a micro-HDMI port (no cable yet) and USB-C DP. Stock runs a Retroid driver
+- Video out: owner says the RP4 Pro has a micro-HDMI port (no cable yet); USB-C DP output works on stock Android (owner saw it on video). Stock runs a Retroid driver
   drivers/misc/retrostation/hdmi.c (dmesg.txt ~5140-5290, hdmi_hpd gpios in live.dts ~5623) plus a Playback_HDMI
   audio link; earlier usb-host-dp.md guessed the hdmi_hpd nodes were a sibling design. Re-check when DP work starts.
 - Deep sleep: research done (suspend.md s8). Stock "mem" is s2idle + SPM via the cpuidle s2idle state; mainline never
