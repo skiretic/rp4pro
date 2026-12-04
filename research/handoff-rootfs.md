@@ -97,6 +97,22 @@ Full reference: research/rootfs.md. This file is the short version for the next 
     netroot), no SSID/psk (only README placeholders), regulatory.db alternative still upstream, rp4-wireless and
     bluetooth enabled.
   Test list: research/test-19-v10.md.
+- v11 (built in the VM 2026-12-03, not run on the device): /Volumes/rp4build/rootfs/v11/rootfs.squashfs
+  481271808 B, sha256 405cd1c4265b60132df98ca09aa758a0f5c3a38220348eb94a76759cdb14389e. Log /Volumes/rp4build/rootfs/build-v11.log.
+  = v10 + `PKGS_ADD=openssh-server ENABLE="rp4-jack.service rp4-charge.service ssh.service" CORES_ADD=prboom
+  EXTRA_OVERLAY=/Volumes/rp4build/rootfs/extra-v11 tools/rootfs-reoverlay.sh` (CHROOT_CMD: drop ssh host keys, chmod
+  /root/.ssh, disable dropbear, checks). Pairs with image 21/21n (needs 21 for the stick X fix, no-cap GPU, rp4pro-usb).
+  - gpu.conf GPU_MAX_FREQ=0 (no cap; 350000000 = fallback for kernels without the 20g/21 fix); rp4-gpu-cap 0 = max highest
+    OPP, min lowest OPP.
+  - rp4-volkeys (mute rung, top HS 11), rp4-keys.py in /usr/local/bin, autoconfig l_x unchanged (+0/-0; X fixed in the driver).
+  - rp4-audio-defaults: 'Speakers Switch' off when 'Headphones Jack' is on (re-asserted after alsactl restore);
+    rp4-jack + service from tools/misc20/overlay (UCM profile NOT merged).
+  - rp4-charge (+service, enabled; 65-rp4-charge.rules re-runs it when rp4pro-usb goes online): MT6360 AICR 0x13=0x72,
+    ICHG 0x17=0x38 via i2c-dev -f on the bus of the N-0034 mediatek,mt6360 client, DEV_INFO vendor check, read-back logged.
+  - openssh-server key-only (sshd_config.d/rp4pro.conf), root authorized_keys = rp4pro test PUBLIC key, host keys made at
+    boot (ssh.service.d ExecStartPre ssh-keygen -A; new keys every netroot boot), dropbear disabled.
+  - PrBoom core + prboom.wad (system_directory). PRIVATE, outside git: extra-v11 = owner's Doom IWAD
+    /root/roms/doom/doom.wad (sha1 9b07b02a...) + playlists/Doom.lpl. This rootfs must never be published.
 - Committed in the local git repo only. No push.
 
 ## Build commands (Mac; the scripts re-exec themselves as root in OrbStack VM "debian")

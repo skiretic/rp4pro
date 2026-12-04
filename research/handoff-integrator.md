@@ -585,6 +585,38 @@ rp4pro=firstboot18; built dtb has rp4pro-ramoops@200000000 (1 MiB, no-map).
 Pair with rootfs v9 (handoff-rootfs.md). Test list: research/test-18-v9.md (A: pstore marker on the new region,
 B: Wi-Fi/BT/country/5 GHz/networkd/touch). Fallback 17 (+v8), 16d, 14.
 
+### Images 21 / 21n (queue note 2026-12-03; built, NOT flashed, nothing pushed)
+Branch rp4pro-boot21 (worktree /Volumes/rp4build/wt-boot21, LOCAL ONLY) = rp4pro-boot19 e676afe66 + clean picks, each its
+own commit: gpu20 0017-0021 (fd99f7235 43a68d5b5 d60781e38 fde8a39bb 936c8018f; clk_switch=1 default), 3148fe0d5 gamepad
+invert_x (left X, measured reversed) + invert_rx (right X, UNVERIFIED, same default; both 0444, cmdline
+retroid_pocket_gamepad.invert_rx=0 to flip), cpufreq20 e9593511e (rail check = stock start state), misc20 173804f44
+fa9577cb9 629e67dce 10bdde26a (battery, ACCDET mode, vibrator, MT6360 LEDs; rp4pro_misc.config, all =m), ufs20 26676b403
+8cda09ba4 04868df33 f728fd1c6 2baa8f4cd + 016114db4 (ufs fragment without its own cmdline), 330787a54 (CHOPIN-WAKEUP/ABORT
+keep the pr_info line, dump_stack only with /sys/power/pm_debug_messages), c83f90cee marker: cmdline
+`rp4pro=firstboot21 mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core`
+(cmdline part of cpufreq20 aa8423a80 + 18u blacklist); rp4pro_21n.config = same with firstboot21n and mode=0.
+Series: kernel/rp4pro-boot/patches-run21 (0001-0019, on top of rp4pro-boot19). Config: rp4pro_defconfig
+rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config [rp4pro_21n.config] rp4pro_ufs_mod.config.
+Build: `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/build21.sh 21'` (and `21n`; repo copy kernel/rp4pro-boot/build21.sh;
+cmdline is forced into the Image, so own obj dirs obj-21 / obj-21n), pack `./pack16.sh 21 obj-21 initramfs-21.cpio` /
+`./pack16.sh 21n obj-21n initramfs-21n.cpio` in the VM.
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-21.img  sha256 6556066f4fb8c2f35d8906944cbcc460bfeebb00a70112cc97180c85dc411d23
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-21n.img sha256 4997306c3cadaf8a77efb03b30f1fbb2da432a95385007bf649615eacbe7a83a
+  (both 27480064 B, rel 7.3.4-rp4pro-gc83f90cee510)
+initramfs: /init = init.v5 with only VARIANT=21 / 21n (2 lines, checked by the script), usbnet.v17, rp4-pstore-check,
+ufs-ro.sh, rp4-ufs-ro = repo; 36 modules in /lib/modules (19's 28 + misc20 closure), no UFS module there and no ufs
+modalias; /lib/ufs-ro/{order,4 .ko} as 18u; same firmware (vendor blobs, not in git).
+Checks (both): compare_hdr vs dumps/fw167/boot_a.bin only kernel_size/ramdisk_size/id differ, dtb section IDENTICAL,
+gzip FLG 0; embedded cpio = initramfs-2x.cpio = packed ramdisk; depmod -e clean (stage and stage+UFS); all 40 .ko vermagic
+gc83f90cee510; 7 Wi-Fi/BT modules no aliases; wifi-fw SHA256SUMS ok; panfrost parms 0012-0016 + clk_switch/clk_trace/
+vgpu_boost_uv/vgpu_boost_min_mhz; built-in modinfo mfg_park_parent, mfgpll_vendor_postdiv, gamepad invert_x/invert_rx/invert_y;
+DTB 7_vbuck1 and vsram_others max 800 mV, rp4pro-ramoops@200000000, battery/haptic/mt6360-led/eint mode/ufs nodes; CHARGER_MT6360
+off, RO_LOCK=y, UFS BSG/crypto/RPMB/sg off; Image cmdline as above; 'not settled' cpufreq string present. Config vs obj-19:
+only misc20 + UFS lines (UFS was =y unbound in 19, =m now). DTB 21 == 21n; 21 vs 21n config: cmdline only.
+Pair with rootfs v11 (handoff-rootfs.md). 21n = fallback with CPU DVFS off; then 19 (+v10), 18 (+v9).
+Test focus: cpufreq-fan.md s6 test plan (mode=1), stick X/right stick, gpu.conf no cap (v11), misc-hw.md s6, ufs-bringup.md
+s7.3 (rp4-ufs-ro, busybox only), sleep: `dmesg | grep CHOPIN` names only, no stacks.
+
 ### Image 19 (queue note 2026-12-03; built, NOT flashed, nothing pushed)
 Branch rp4pro-boot19 (worktree /Volumes/rp4build/wt-boot19) = rp4pro-boot18 8730b00ab + clean cherry-picks of
 rp4pro-gpu18 0012-0016 (a27340073 fault audit, f6df55161 hard-stop before AS disable, 0ae50ad7a l2_pwr_max_mhz,

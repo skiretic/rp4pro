@@ -1,0 +1,63 @@
+From a1f4de0929feaa876a2086a386f33e430a2208b4 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 17:10:52 -0500
+Subject: [PATCH 10/19] arm64: dts: mt6893: rp4pro: vibration motor on the
+ MT6359 VIBR LDO
+
+The stock tree drives the motor with MediaTek's "regulator-vibrator"
+(vib-supply = MT6359 VIBR, Android LED-class vibrator); the stock
+settings app steps its voltage over 1200-3300 mV.  Mainline has the
+same idea as an input force-feedback device: regulator-haptic.
+
+min 1.2 V / max 3.3 V cover the stock range, and 3.3 V is a VIBR step,
+so a full-strength effect resolves to a valid selector.  The driver
+takes the LDO exclusively and leaves it off until an effect plays.
+
+CONFIG_INPUT_REGULATOR_HAPTIC=m in rp4pro_misc.config.
+---
+ .../mediatek/mt6893-retroid-rp4pro-misc.dtsi  | 20 +++++++++++++++++++
+ arch/arm64/configs/rp4pro_misc.config         |  3 +++
+ 2 files changed, 23 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-misc.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-misc.dtsi
+index 5d6ce5dde..950c1de4f 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-misc.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-misc.dtsi
+@@ -55,3 +55,23 @@ battery-monitor {
+ 		retroid,discharge-offset-microvolt = <50000>;
+ 	};
+ };
++
++/*
++ * Vibration motor on the MT6359 VIBR LDO (stock live.dts regulator_vibrator:
++ * vib-supply = VIBR, driver "regulator-vibrator", Android LED-class
++ * /sys/class/leds/vibrator).  Stock strength steps (RP3Settings
++ * VibrateStrengthTrigger, file .../leds/vibrator/volt): 1200 / 1800 / 2800 /
++ * 3300 mV, i.e. the whole VIBR range.  Mainline regulator-haptic maps the
++ * force-feedback rumble magnitude linearly onto min..max and asks for
++ * [v, max]; the LDO picks the next step of 1.2/1.3/1.5/1.8/2.0/2.7/2.8/3.0/
++ * 3.3 V.  max must itself be a VIBR step, or full strength fails.
++ * The LDO is off until an effect plays (regulator taken exclusively).
++ */
++/ {
++	vibrator {
++		compatible = "regulator-haptic";
++		haptic-supply = <&mt_pmic_vibr_ldo_reg>;
++		min-microvolt = <1200000>;
++		max-microvolt = <3300000>;
++	};
++};
+diff --git a/arch/arm64/configs/rp4pro_misc.config b/arch/arm64/configs/rp4pro_misc.config
+index cb3208580..422bf0be5 100644
+--- a/arch/arm64/configs/rp4pro_misc.config
++++ b/arch/arm64/configs/rp4pro_misc.config
+@@ -8,3 +8,6 @@
+ # Battery: capacity from the MT6359 BATADC + stock OCV profile, status from
+ # the MT6360 charger registers (read only).
+ CONFIG_BATTERY_RP4PRO_ADC=m
++# Vibrator: regulator-haptic on the MT6359 VIBR LDO (force feedback input
++# device "regulator-haptic", FF_RUMBLE).
++CONFIG_INPUT_REGULATOR_HAPTIC=m
+-- 
+2.56.1
+

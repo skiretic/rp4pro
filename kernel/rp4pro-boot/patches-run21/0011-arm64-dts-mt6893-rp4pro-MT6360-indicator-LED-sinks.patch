@@ -1,0 +1,113 @@
+From c247446441c8c886ff234a8653fb21f9be3df151 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 17:11:25 -0500
+Subject: [PATCH 11/19] arm64: dts: mt6893: rp4pro: MT6360 indicator LED sinks
+
+The stock tree has an MT6360 "rgbled" node (four current sinks, ISINK1-3
+defaulting to "cc_mode", i.e. charger controlled), but the stock kernel
+does not build its driver (CONFIG_MT6360_PMU_RGBLED is not set) and stock
+/sys/class/leds only has lcd-backlight and vibrator.  The odm led@0..5
+nodes are generic MTK placeholders.  Which sink, if any, has an LED on
+this board is not known yet.
+
+Describe the MT6360 led-controller for the mainline leds-mt6360 driver:
+ISINK2 and ISINK3 as software LEDs (green:indicator, blue:indicator, off
+at probe, 6 mA cap).  ISINK1 is listed but disabled: registering it makes
+the driver set CHRINDSEL, taking the sink away from the charger's
+hardware charge indication.  Once the device shows an LED there it can be
+enabled with the "battery-charging-or-full" trigger of the rp4pro
+battery supply, which reproduces the hardware behaviour.
+
+rp4pro_misc.config: LEDS_MT6360=m (+ flash and multicolor LED classes),
+pattern and transient triggers for notification blinking.
+---
+ .../mediatek/mt6893-retroid-rp4pro-misc.dtsi  | 51 +++++++++++++++++++
+ arch/arm64/configs/rp4pro_misc.config         |  9 ++++
+ 2 files changed, 60 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-misc.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-misc.dtsi
+index 950c1de4f..0744d6717 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-misc.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-misc.dtsi
+@@ -7,6 +7,7 @@
+  */
+ 
+ #include <dt-bindings/iio/adc/mediatek,mt6359-auxadc.h>
++#include <dt-bindings/leds/common.h>
+ 
+ /*
+  * Battery: the stock kernel uses the MT6359 fuel gauge (gauge 3.0 + the closed
+@@ -75,3 +76,53 @@ vibrator {
+ 		max-microvolt = <3300000>;
+ 	};
+ };
++
++/*
++ * Indicator LEDs on the MT6360 current sinks (registers 0x380-0x384).
++ * Stock: an MT6360 "rgbled" node with four sinks, defaults "cc_mode" for
++ * ISINK1-3 (charger controlled), but CONFIG_MT6360_PMU_RGBLED is not set, so
++ * stock Android never touches them and /sys/class/leds has only lcd-backlight
++ * and vibrator.  The odm led@0..5 nodes are generic MTK placeholders
++ * (led_mode 0).  Whether any sink is wired to an LED on this board is
++ * UNKNOWN (misc-hw.md L-tests).
++ *
++ * ISINK1 is the MT6360 hardware charge indicator (RGBEN bit 3 CHRINDSEL = 0:
++ * lit by the charger while charging).  Registering it switches it to software
++ * control (leds-mt6360 sets CHRINDSEL), which would silently drop a working
++ * hardware charge light, so it stays disabled until the device shows what is
++ * wired there; when enabled, the "battery-charging-or-full" trigger from
++ * rp4pro-adc-battery reproduces the hardware behaviour.  ISINK2/ISINK3 are
++ * exposed as plain software LEDs, off at probe, 6 mA cap (24 mA max sink).
++ */
++&mt6360 {
++	led-controller {
++		compatible = "mediatek,mt6360-led";
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		led@0 {
++			reg = <0>;
++			color = <LED_COLOR_ID_RED>;
++			function = LED_FUNCTION_CHARGING;
++			led-max-microamp = <6000>;
++			linux,default-trigger = "battery-charging-or-full";
++			status = "disabled";
++		};
++
++		led@1 {
++			reg = <1>;
++			color = <LED_COLOR_ID_GREEN>;
++			function = LED_FUNCTION_INDICATOR;
++			led-max-microamp = <6000>;
++			default-state = "off";
++		};
++
++		led@2 {
++			reg = <2>;
++			color = <LED_COLOR_ID_BLUE>;
++			function = LED_FUNCTION_INDICATOR;
++			led-max-microamp = <6000>;
++			default-state = "off";
++		};
++	};
++};
+diff --git a/arch/arm64/configs/rp4pro_misc.config b/arch/arm64/configs/rp4pro_misc.config
+index 422bf0be5..11b853054 100644
+--- a/arch/arm64/configs/rp4pro_misc.config
++++ b/arch/arm64/configs/rp4pro_misc.config
+@@ -11,3 +11,12 @@ CONFIG_BATTERY_RP4PRO_ADC=m
+ # Vibrator: regulator-haptic on the MT6359 VIBR LDO (force feedback input
+ # device "regulator-haptic", FF_RUMBLE).
+ CONFIG_INPUT_REGULATOR_HAPTIC=m
++# LEDs: MT6360 current sinks ISINK2/ISINK3 as software LEDs (ISINK1 stays the
++# hardware charge indicator, see the dtsi).  The driver also needs the flash
++# and multicolor LED classes; plus the timer/pattern/transient triggers for
++# notification blinking.
++CONFIG_LEDS_CLASS_FLASH=m
++CONFIG_LEDS_CLASS_MULTICOLOR=m
++CONFIG_LEDS_MT6360=m
++CONFIG_LEDS_TRIGGER_PATTERN=m
++CONFIG_LEDS_TRIGGER_TRANSIENT=m
+-- 
+2.56.1
+

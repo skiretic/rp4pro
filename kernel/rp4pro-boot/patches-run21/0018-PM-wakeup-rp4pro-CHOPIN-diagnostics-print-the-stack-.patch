@@ -1,0 +1,44 @@
+From 330787a5427ac2312e2c3cba31180c2275329697 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:20:56 -0500
+Subject: [PATCH 18/19] PM: wakeup: rp4pro: CHOPIN diagnostics print the stack
+ only with pm_debug_messages
+
+The chopin CHOPIN-WAKEUP / CHOPIN-ABORT diagnostics dump a stack for
+every wakeup source that turns active during a system suspend: about ten
+call-trace lines per s2idle cycle on the console and in pstore, which
+look like a WARNING but are not (rp4pro research/suspend.md s7).  Keep
+the one-line names and dump the stack only when
+/sys/power/pm_debug_messages is on.
+---
+ drivers/base/power/wakeup.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/base/power/wakeup.c b/drivers/base/power/wakeup.c
+index a1a996f06..a64252e69 100644
+--- a/drivers/base/power/wakeup.c
++++ b/drivers/base/power/wakeup.c
+@@ -572,7 +572,9 @@ static void wakeup_source_activate(struct wakeup_source *ws)
+ 	if (pm_suspend_target_state != PM_SUSPEND_ON) {
+ 		pr_info("CHOPIN-WAKEUP: '%s' activated during suspend\n",
+ 			ws->name ? ws->name : "?");
+-		dump_stack();
++		/* stack only on request: /sys/power/pm_debug_messages */
++		if (pm_debug_messages_on)
++			dump_stack();
+ 	}
+ 
+ 	/* Increment the counter of events in progress. */
+@@ -930,7 +932,8 @@ void pm_system_wakeup(void)
+ 	 */
+ 	if (pm_suspend_target_state != PM_SUSPEND_ON) {
+ 		pr_info("CHOPIN-ABORT: hard wakeup event while suspending\n");
+-		dump_stack();
++		if (pm_debug_messages_on)
++			dump_stack();
+ 	}
+ 
+ 	s2idle_wake();
+-- 
+2.56.1
+

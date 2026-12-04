@@ -1,0 +1,58 @@
+From c83f90cee510f379e56d2af0617c3239c12455c5 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:21:07 -0500
+Subject: [PATCH 19/19] arm64: configs: rp4pro: marker firstboot21, CPU DVFS
+ mode=1, UFS blacklist; 21n fragment
+
+Image 21 = image 19 + (each a separate commit):
+- GPU DVFS fixes 0017-0021 from rp4pro-gpu20 (retune through the mfg_sel
+  notifier, clk_switch=1 default; switchable park parent; vendor
+  post-divider option; vgpu_boost_uv; 800 mV rail ceilings);
+- gamepad invert_x / invert_rx;
+- MCUPM rail check relaxed to the stock start state (rp4pro-cpufreq20
+  e9593511e);
+- misc20: rp4pro battery, ACCDET EINT mode, vibrator, MT6360 LED sinks
+  (rp4pro_misc.config, all modules);
+- UFS read-only as modules, ro lock (rp4pro-ufs20; rp4pro_ufs_mod.config);
+- CHOPIN wakeup diagnostics without stacks unless pm_debug_messages.
+
+Cmdline: the cmdline part of rp4pro-cpufreq20 aa8423a80
+(mediatek_cpufreq_mcupm.mode=1) and the 18u modprobe.blacklist of the four
+UFS modules (backstop; they live outside /lib/modules in the initramfs).
+
+rp4pro_21n.config: same cmdline with marker firstboot21n and
+mediatek_cpufreq_mcupm.mode=0 (CPU DVFS off), the fallback image.
+---
+ arch/arm64/configs/rp4pro_21n.config | 6 ++++++
+ arch/arm64/configs/rp4pro_defconfig  | 2 +-
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+ create mode 100644 arch/arm64/configs/rp4pro_21n.config
+
+diff --git a/arch/arm64/configs/rp4pro_21n.config b/arch/arm64/configs/rp4pro_21n.config
+new file mode 100644
+index 000000000..5479ea817
+--- /dev/null
++++ b/arch/arm64/configs/rp4pro_21n.config
+@@ -0,0 +1,6 @@
++# Image 21n: image 21 with CPU DVFS off (mediatek_cpufreq_mcupm.mode=0, the
++# read-only probe) and marker firstboot21n: the fallback if mode=1 misbehaves.
++# make rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config \
++#      rp4pro_misc.config rp4pro_21n.config rp4pro_ufs_mod.config
++# The cmdline is forced into the Image, so 21n needs its own build (obj dir).
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot21n mediatek_cpufreq_mcupm.mode=0 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0"
+diff --git a/arch/arm64/configs/rp4pro_defconfig b/arch/arm64/configs/rp4pro_defconfig
+index 7641f9b87..41dd08992 100644
+--- a/arch/arm64/configs/rp4pro_defconfig
++++ b/arch/arm64/configs/rp4pro_defconfig
+@@ -87,7 +87,7 @@ CONFIG_ARCH_ZYNQMP=y
+ CONFIG_NUMA=y
+ CONFIG_XEN=y
+ CONFIG_COMPAT=y
+-CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot19 rp4pro.netroot=0"
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot21 mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0"
+ CONFIG_CMDLINE_FORCE=y
+ # CONFIG_HIBERNATION is not set
+ CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y
+-- 
+2.56.1
+
