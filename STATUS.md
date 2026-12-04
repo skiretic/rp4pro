@@ -66,14 +66,15 @@ Kernel branches (local only, never push): rp4pro-boot23 (wt-boot23), rp4pro-boot
 ## ROCKNIX
 - First full `make MT6893` on lolbook DONE (12-04 morning, bd8e723; research/rocknix.md s4.6). PROVISIONAL kernel
   (rp4pro-rocknix21 = boot21 + fan single-zone; tarball build, no CPU fix of 23): do not flash. Outputs in
-  /Users/anthony/rp4build-staging/rocknix-mt6893-out/ (img.gz cfd64ba0, boot_a d829290f, KERNEL, SYSTEM) and lolbook
+  /Volumes/rp4build/rocknix-mt6893-out/ (img.gz cfd64ba0, boot_a d829290f, KERNEL, SYSTEM) and lolbook
   ~/rp4build/out. Lima VM "rocknix" stopped, build state kept. Rebuild on the 23 kernel next.
 - Follow-ups: voltage battery daemon still on, SM8250-copied emulator configs untested, no git hash in uname.
 
-## DISK FULL (main Mac)
-- /Volumes/rp4build and /Volumes/external2 share one APFS container: ~200 MiB free. Builds and big writes fail until
-  space is freed (old obj-* trees and over-limit images 21/21n/21b/21c/21d/21e/21g are candidates; owner decides).
-  Then move the ROCKNIX outputs to /Volumes/rp4build/rocknix-mt6893-out/.
+## Disk
+- /Volumes/rp4build + /Volumes/external2 share one 954 GB drive (external2 holds ~670 GB of other projects).
+  12-04: deleted the old S922X rocknix test dir, 18 old obj-* trees (14..19h, misc20, ufs20, 21, 21b-21h, 21n) and
+  the compile output of out-dma/touch/gpu/sleep21/audio (logs, out-gpu/artifacts, board.dts kept): 91 GB free.
+  Kept obj-: 20g 21a 21v 22 22s 22u 23 23u. All boot images kept (1.1 GB total). Delete superseded obj-* as we go.
 
 ## Later
 - Kernel fork (owner go), ROCKNIX userspace + fan profiles, ARMSX2/PS2, OC (parked), panel 50 Hz, USB 3, newer
