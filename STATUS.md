@@ -22,6 +22,9 @@
   on workspace 9), acmklog.py live kernel log over `usbnet ecmlog`.
 
 ## Open
+- Video out: owner says the RP4 Pro has a micro-HDMI port (no cable yet) and USB-C DP. Stock runs a Retroid driver
+  drivers/misc/retrostation/hdmi.c (dmesg.txt ~5140-5290, hdmi_hpd gpios in live.dts ~5623) plus a Playback_HDMI
+  audio link; earlier usb-host-dp.md guessed the hdmi_hpd nodes were a sibling design. Re-check when DP work starts.
 - Deep sleep: research done (suspend.md s8). Stock "mem" is s2idle + SPM via the cpuidle s2idle state; mainline never
   reached SPM (system timer unbound, no s2idle state hook). Branch rp4pro-sleep21 (4 patches, check build only, not
   packed). First test: busybox, USB unplugged, mtk_wdt.sleep_guard=1, rtcwake 20 s, verify SPM regs 0x10006634/640/638.
