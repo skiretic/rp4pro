@@ -1,0 +1,12 @@
+cut -d" " -f1 /proc/uptime; for o in 0x634 0x640 0x638 0x17c 0x110 0x160
+ 0x114 0x84c; do printf "%s=" $o; busybox devmem $((0x10006000+o)) 32; done | tr
+ "\n" " "; echo; cat /sys/class/rtc/rtc0/since_epoch; cat /proc/cmdline | tr " "
+ "\n" | grep -i -E "boot_reason|bootreason|androidboot.boot" | head -3; dmesg | 
+grep -i -E "wdt|toprgu|reset reason|boot reason|rgu" | grep -v rp4pro-init | hea
+d -6 | cut -c1-150
+57.85
+0x634=0x00000000 0x640=0x00000000 0x638=0x00000000 0x17c=0x00000000 0x110=0x84000C00 0x160=0x024767F7 0x114=0x15400000 0x84c=0xF0000000 
+3155744512
+[    1.669589] mtk-wdt 10007000.toprgu: Watchdog enabled (timeout=31 sec, nowayout=0)
+[    1.967364]   with arguments:
+rp4pro# [6n

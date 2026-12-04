@@ -1,0 +1,6 @@
+touch /tmp/hold; uname -r; tr " " "\n" < /proc/cmdline | grep rp4pro=; c
+ut -d" " -f1 /proc/uptime
+7.3.4-rp4pro-gb3e160facab8
+rp4pro=firstboot23z
+12.40
+rp4pro# [6n

@@ -1,0 +1,1 @@
+rp4pro Linux console not on USB (preloader/fastboot/off): not touching the port

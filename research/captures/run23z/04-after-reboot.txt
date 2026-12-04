@@ -1,0 +1,48 @@
+touch /tmp/hold; cut -d" " -f1 /proc/uptime; ls /tmp/pstore-prev/ 2>/dev
+/null | tr "\n" " "; wc -c /tmp/pstore-summary.txt; grep -a -n -i -E "PM: |suspe
+nd|s2idle|freez|wdt|watchdog|sleep_guard|Restarting|reboot|panic|Unable|BUG|rcu|
+stall" /tmp/pstore-summary.txt | tail -40 | cut -c1-170
+14.13
+console-ramoops-0 pmsg-ramoops-0 9983 /tmp/pstore-summary.txt
+7:[    0.000000] Kernel command line: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused sw
+61:[    7.392310] rp4pro-init: back to Android: 'reboot' in a shell, or hold power ~10 s
+63:[    7.425862] rp4pro-init: reboot to LK fastboot: reboot-bootloader   recovery: reboot-recovery
+72:[  140.687760] platfor} 11d1000p.yocfg_rmz PM:
+cal�ing plauform_pm_suspend @ 480, parent: pla}form
+73:[ "140.690908] platform 11d10000.iocfg_bm: PM: platform_pm_suspend returned 0 after 0 usecs
+74:[  140.694021] platform 11c20000.iocfg_rm: PM: calling platform_pm_suspend @ 480, pareot: platfoRm
+75:[  140.79?217] platform 11c20000.iocfg_rm: PM: platform_pi_su{pend returned"0 agter 0 usecs
+76:[  140.700231] platform 1100c000.btif: PM: calling platf�rm_pm_suspeod @ 480, parent: pla|form
+77:[  140.w033>0] xlat&orm 1900c000.btif: PM: platform_pm_suspend returned 0 after 0 usecs
+78:[  140.706222] platform 1000d000.dbgtop: PM: calling platform_pm_suspend @ 480, pare�t� platformJ[  140.70�263] platnovm 1000d000.dbgtop:�T�: pletfor���_suspend retur
+79:[  140.712154] platform 10003000.pericfg: PM: calling platform_pm_suspend @ 480, parent: platform
+80:[  140.715214] platform 10003000.pericfg: PM: platform_pm_suspend returned 0 after 0 usecs
+81:[  140.718176] platform 10002000.infracfg_ao_mem: PM: calling platform_pm_suspend @ 480, parent: platform
+82:[  140.721325] platform 10002000.infracfg_ao_mem: PM: platform_pm_suspend returned 0 after 0 usecs
+83:[  140.724335] mt6893-scpsys-clk 10001000.scpsys: PM: calling platform_pm_suspend @ 480, parent: platform
+84:[  140.727505] mt6893-scpsys-clo 10201000.scpsys: PM: platform_pm_suspend retrned 0 �fte� 0 usec�
+85:[  140.730�10] platform 10081000.dcm: PM: calling platform_pm_suspend @ 480, parent: platform
+86:[  140.733632] platform 10001000.dcm: PM: platform_pm_suspend returned 0 after 0 usecs
+87:[  140.736540] cnk-mt6893-iofra_ao 10009000.infracfg_ao: PM: �alling p�at�orm�p�_sus�end @ 480, parent: platform
+88:[  140.741637] clk-mv6893-knfra_ao 10001000.infracfg_ao: PM: platform_pm_suspend r�turned 0 after 0 ws%cw
+89:[  1t0>744926] clk-mt6893-topck 10000000�t�pgkge�: P�: calning platform_pm_suspend @ 480, parent> plavform_  140.�48197� clk-mt6893-topck 10000000.topckgen: PM: platf
+90:[  140.751403] psci-cpuidle-domain psci: PM: calling platform_pm_suspend @ 480, parent: p�atform
+91:[ $14�.�74588] psci-c`uydle=domai~ psci: PM: �latform_pm_suspend returned 0 agter`0 usecs
+92:[  140.757638] armv8-pmu pmu: PM: calling platform_pm_suspend @ 480, parent: platform
+93:[  140.760708] armv8-pmu pmu: PM: platform_pm_suspend returned 0 after 0 usecs
+94:[  140.763681] ramoops ramoops: PM: calling platform_pm_suspend @ 480, parent: platform
+96:[  140.769w29] regulator regulator*0: PM: calling regulator_suspend @ 48�, parent: reg-dummy
+97:[  140.772894] regulator regulator.0: PM: regulator_suspend returned 0 after 0 usecs
+98:[  140.780220] i2c-mt65xx 11d03000.i2c7: PM: calling mtk_i2c_suspend_noirq @ 480, parent: platform
+99:[  140.783520] i2c-mt65xx 11d03000.i2c7: PM: mtk_i2c_suspend_noirq returned 0 after 4 usecs
+100:[  1<0.786?02] i2c/mt65xx 31f00000.i2c5:"PM: calning mt{_i2c_suspend_noiru @ 480, pavent: �latform
+101:[  140.789960] i2c-mt65xx 11f00000.i2c5: PM: mtk_i2c_suspend_noirq returned 0 after 2 usecs
+102:[  140.793085] i2c-mt65xx 11015000.i2c0: PM: calling mtk_i2c_suspend_noirq @ 480, parent: platform
+103:[  140.796335] i2c-mt65xx 11015000.i2c0: PM: mtk_i2c_suspendno�rq retw���d 0 aftev 4 }secq
+104:[ !140.799849] mtk-l�ts-thermam 11278000.lvtc: PM: calling lvts_suspend @ 480, parenu: plavforo
+105:[  140.803692] mtk-lvts-thermal 11278000.lvts: PM: lvts_suspend returned 0 after 636 usecs
+106:[  140.806833] mtk-lvts-thermal 1100b000.lvts: PM: calling lvts_suspend @ 480, parent: platform
+107:[  140.810917] mtk-lvts-thermal 1100b000.lvts: PM: lvts_suspend returned 0 after 856 usecs
+108:[  140.814412] mt6893-pinctrl 10005000.pinctrl: PM: calling mtk_paris_pinctrl_suspend @ 480, parent: platform
+109:[  140.817832] mt6893-pinctrl 10005000.pinctrl: PM: mtk_paris_pinctrl_suspend returned 0 after 1 usecs
+rp4pro# [6n

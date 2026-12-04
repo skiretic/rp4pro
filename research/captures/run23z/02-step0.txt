@@ -1,0 +1,24 @@
+uname -r; tr " " "\n" < /proc/cmdline | grep rp4pro=; cat /sys/power/mem
+_sleep /sys/power/state; ls /sys/devices/system/cpu/cpu0/cpuidle/ | tr "\n" " ";
+ for s in /sys/devices/system/cpu/cpu0/cpuidle/state*; do echo "$(basename $s) $
+(cat $s/name) disable=$(cat $s/disable) usage=$(cat $s/usage)"; done; cat /sys/d
+evices/system/clockevents/broadcast/current_device; cat /sys/module/mtk_wdt/para
+meters/sleep_guard; for a in 0x1031fec0 0x1031fed0 0x1031fed8 0x1031fedc 0x1031f
+ee0; do busybox devmem $a 32; done | tr "\n" " "; echo; for o in 0x634 0x640 0x6
+38 0x17c 0x110 0x160 0x114 0x84c; do printf "%s=" $o; busybox devmem $((0x100060
+00+o)) 32; done | tr "\n" " "; echo; cut -d" " -f1 /proc/uptime
+7.3.4-rp4pro-gb3e160facab8
+rp4pro=firstboot23z
+[s2idle] deep
+freeze mem
+driver state0 state1 state2 state3 state4 state0 WFI disable=0 usage=20092
+state1 cpuoff_l disable=1 usage=0
+state2 clusteroff_l disable=1 usage=0
+state3 mcusysoff disable=1 usage=0
+state4 s2idle disable=1 usage=0
+mtk-clkevt
+N
+0x00000000 0x00000000 0x00000000 0x00000000 0x00000001 
+0x634=0x00000000 0x640=0x00000000 0x638=0x00000000 0x17c=0x00000000 0x110=0x84000C00 0x160=0x024767F7 0x114=0x15400000 0x84c=0xF0000000 
+28.51
+rp4pro# [6n
