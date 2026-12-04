@@ -1,0 +1,17 @@
+cd /mnt/sd/Roms && du -sm * 2>/dev/null | sort -rn | head -25; echo DONE
+2
+51392	PS2
+22571	Gamecube
+12947	PSP
+7855	Genesis
+3844	PSX
+2422	Neogeo
+2052	3DS
+1908	Dreamcast
+1103	SNES
+467	NES
+21	N64
+1	Wii
+1	Gameboy
+DONE2
+rp4pro# [6n

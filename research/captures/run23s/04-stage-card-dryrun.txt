@@ -1,0 +1,5 @@
+stage-card: DRY RUN (nothing is written; add --apply)
+stage-card: target: /Volumes/Untitled (/dev/disk4s1, 127.8 GB exFAT)
+stage-card: free on the card: 51433 MiB
+stage-card: needs 4559 MiB
+stage-card: ERROR: /Volumes/Untitled/rp4pro/boot.conf exists: card already initialised (use try / mods / status)

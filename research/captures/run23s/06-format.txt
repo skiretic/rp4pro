@@ -1,0 +1,22 @@
+SD128
+249737216
+/dev/mmcblk0p1 ro,noatime,fmas
+exfatprogs version : 1.2.9
+Creating exFAT filesystem(/dev/mmcblk0p1, cluster size=131072)
+
+Writing volume boot record: done
+Writing backup volume boot record: done
+Fat table creation: done
+Allocation bitmap creation: done
+Upcase table creation: done
+Writing root directory entry: done
+Synchronizing...
+
+exFAT format complete!
+exfatprogs version : 1.2.9
+/dev/mmcblk0p1: clean. directories 1, files 0
+/dev/mmcblk0p1 exfat ro,noatime,fmask=0022,dmask=0
+/dev/mmcblk0p1    121921     1    121921   1% /mnt/sd
+total 128
+drwxr-xr-x 2 root root 131072 Apr 13 19:39 .
+drwxr-xr-x 3 root root     25 Dec  3  2026 ..

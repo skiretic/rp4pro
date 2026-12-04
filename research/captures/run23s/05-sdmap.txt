@@ -1,0 +1,14 @@
+ls /dev/mmcblk0*; mount -t exfat -o ro /dev/mmcblk0p1 /mnt/sd; grep mmcb
+lk /proc/mounts; rp4-sdmap map /mnt/sd/rp4pro/persist.img; echo rc=$?; rp4-sdboo
+t status 2>&1 | grep -E "persist|bootstate"; df -m /mnt/sd | tail -1
+/dev/mmcblk0    /dev/mmcblk0p1
+/dev/mmcblk0p1 /mnt/sd exfat ro,relatime,fmask=0022,dmask=0022,iocharset=utf8,errors=remount-ro 0 0
+rp4-sdmap: /mnt/sd/rp4pro/persist.img is not contiguous (block 998144 -> 192752128, expected 189833984)
+rc=1
+PERSIST=persist.img
+--- bootstate.bin at /dev/mmcblk0p1 91924594688 4096
+--- persist: rp4-sdmap: /mnt/sd/rp4pro/persist.img is not contiguous (block 998144 -> 192752128, expected 189833984)
+-rwxr-xr-x    1 0        0             4096 Apr 13  2026 bootstate.bin
+-rwxr-xr-x    1 0        0        4294967296 Dec  4  2026 persist.img
+/dev/mmcblk0p1          121910     74586     47325  61% /mnt/sd
+rp4pro# [6n

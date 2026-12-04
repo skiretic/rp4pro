@@ -1,0 +1,27 @@
+cd /mnt/sd && du -sm * .[!.]* 2>/dev/null | sort -rn | head -30; echo DO
+NE1
+106578	Roms
+4560	rp4pro
+131	.Trashes
+38	Android
+2	Movies
+1	Ringtones
+1	Recordings
+1	Podcasts
+1	Pictures
+1	Notifications
+1	Music
+1	Download
+1	Documents
+1	DCIM
+1	Audiobooks
+1	Alarms
+1	.fseventsd
+1	._wreckfest-v1.0.65-mod.apks
+1	._grid-autosport-194rc1-androeed.store-0-1702819392.apk
+1	._art-of-rally-v1.0.6-full.apk
+1	._NEOemu_1.5.34_build_9010534.apk
+1	._NEO.emu_v1.5.78_-_Armeabi-v7a.apk
+1	._M64Plus_FZ_Pro_v3.0.332.apk
+DONE1
+rp4pro# [6n

@@ -1,0 +1,9 @@
+stage-card: APPLY: changes will be made
+stage-card: target: root@10.55.0.1:/mnt/sd (exfat, /dev/mmcblk0p1; kernel 7.3.4-rp4pro-g585117b2665c)
+stage-card: free on the card: 121921 MiB
+stage-card: needs 4559 MiB
+stage-card: /mnt/sd remounted read-write
+stage-card: do: mkdir /mnt/sd/rp4pro
+stage-card: wrote /mnt/sd/rp4pro/.nomedia
+stage-card: sha256 /Volumes/rp4build/rootfs/v11/rootfs.squashfs ...
+stage-card: do: copy /Volumes/rp4build/rootfs/v11/rootfs.squashfs -> root@10.55.0.1:/mnt/sd/rp4pro/rootfs-v11.squashfs
