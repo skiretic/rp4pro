@@ -34,7 +34,7 @@ on MT6891-Mainline.
 | D11 | OBS | BROM: "Device is unprotected" (no SLA/DAA); UFS SK hynix HN8T05DEHKX073, LU0 0x1dcb000000 | mtkclient log |
 | D12 | OBS | mtkclient sessions reset after a short time (~20-180 MB read), buttons held or not | 4 sessions, logs in dumps/fw167 |
 | D14 | OBS | Dumped `boot_a` = running firmware: kernel 4.19.191 built Mon Sep 1 14:31:59 HKT 2025 (matches `uname`), header v2 | dumps/fw167/boot_a.bin |
-| D15 | INF | USB-C DisplayPort alt mode supported: dt has dp_tx@14800000 (not disabled), typec_mux_switch, fusb304, ptn36241g all okay. Confirm: plug into USB-C monitor on stock | stock-image/dt0.dts:5254,7822 (2024 image) |
+| D15 | EXT | USB-C DisplayPort alt mode works on stock Android (owner 2026-12-05: Retroid docs say so, owner saw a video showing it; not yet tried on this unit). DT: dp_tx@14800000, typec_mux_switch, fusb304, ptn36241g all okay | owner; stock-image/dt0 |
 | D13 | INF | Reset is a timer from power-on (watchdog/PMIC), not USB. Confirm: time it | D12 |
 
 ## Input / controls
