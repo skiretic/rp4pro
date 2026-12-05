@@ -1,0 +1,143 @@
+== uptime 794.47 kernel 7.3.4-rp4pro-g999c52ec49ea
+== iomem 0x1400xxxx
+140000000-1ffffffff : System RAM
+== last underflow line
+[  794.706563] [DISP][E][IRQ] DDP_COMPONENT_OVL0: frame underflow! cnt=47779
+== driver analysis block (last one in the log)
+[  794.906158] [DISP][mtk_drm_crtc_analysis line:416]crtc0
+== dri state
+plane[37]: plane-0
+	crtc=crtc-0
+	fb=98
+		allocated by = sway
+		refcount=2
+		format=XR24 little-endian (0x34325258)
+		modifier=0x0
+		size=750x1334
+		layers:
+			size[0]=750x1334
+			pitch[0]=3008
+			offset[0]=0
+			obj[0]:
+				name=0
+				refcount=3
+				start=00000000
+				size=4059136
+				imported=no
+	crtc-pos=750x1334+0+0
+	src-pos=750.000000x1334.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+	color_mgmt_changed=0
+	color-pipeline=0
+plane[49]: plane-1
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+	color_mgmt_changed=0
+	color-pipeline=0
+plane[51]: plane-2
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+	color_mgmt_changed=0
+	color-pipeline=0
+plane[53]: plane-3
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+	color_mgmt_changed=0
+	color-pipeline=0
+plane[55]: plane-4
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+	color_mgmt_changed=0
+	color-pipeline=0
+plane[57]: plane-5
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+	color_mgmt_changed=0
+== disp clocks
+ mtcmos_stub20                       2       2        0        0           0          0     50000      Y   dis
+    mm_32_khz                        0       0        0        32000       0          0     50000      Y      
+    mm_26_mhz                        0       0        0        26000000    0          0     50000      Y      
+    mipi_tx0_pll                     1       1        1        0           0          0     50000      Y      
+    disp_pwm_sel                     2       2        0        26000000    0          0     50000      Y      
+       infra_ao_disp_pwm             1       1        0        26000000    0          0     50000      Y      
+                                                                                                              
+             mm_dp_intf_intf_clk     2       2        0        148500046   0          0     50000      Y      
+    mmpll                            0       0        0        2749999878  0          0     50000      Y      
+       mmpll_d9                      0       0        0        305555542   0          0     50000      Y      
+       mmpll_d7                      0       0        0        392857125   0          0     50000      Y      
+       mmpll_d6_d2                   0       0        0        229166656   0          0     50000      Y      
+       mmpll_d6                      0       0        0        458333313   0          0     50000      Y      
+       mmpll_d5_d4                   0       0        0        137499993   0          0     50000      Y      
+       mmpll_d5_d2                   0       0        0        274999987   0          0     50000      Y      
+       mmpll_d5                      0       0        0        549999975   0          0     50000      Y      
+       mmpll_d4_d4                   0       0        0        171874992   0          0     50000      Y      
+       mmpll_d4_d2                   0       0        0        343749984   0          0     50000      Y      
+       mmpll_d4                      0       0        0        687499969   0          0     50000      Y      
+       mmpll_d3                      0       0        0        916666626   0          0     50000      Y      
+          disp_sel                   13      13       0        546000000   0          0     50000      Y      
+             mm_dsi1_intf_clk        0       0        0        546000000   0          0     50000      Y      
+             mm_dsi0_intf_clk        1       1        0        546000000   0          0     50000      Y      
+             mm_smi_iommu            0       0        0        546000000   0          0     50000      Y      
+             mm_smi_infra            0       0        0        546000000   0          0     50000      Y      
+             mm_smi_gals             0       0        0        546000000   0          0     50000      Y      
+             mm_smi_common           0       0        0        546000000   0          0     50000      Y      
+             mm_disp_merge1          0       0        0        546000000   0          0     50000      Y      
+             mm_disp_merge0          0       0        0        546000000   0          0     50000      Y      
+             mm_dp_intf_mm_clk       0       0        0        546000000   0          0     50000      Y      
+             mm_disp_dsc_wrap        0       0        0        546000000   0          0     50000      Y      
+             mm_disp_rdma5           0       0        0        546000000   0          0     50000      N      
+             mm_disp_rdma4           0       0        0        546000000   0          0     50000      N      
+             mm_disp_rdma1           0       0        0        546000000   0          0     50000      Y      
+             mm_disp_rdma0           2       2        0        546000000   0          0     50000      Y      
+             mm_disp_ufbc_wdma1      0       0        0        546000000   0          0     50000      Y      
+             mm_disp_ufbc_wdma0      0       0        0        546000000   0          0     50000      Y      
+             mm_disp_wdma1           2       2        0        546000000   0          0     50000      Y      
+             mm_disp_wdma0           0       0        0        546000000   0          0     50000      Y      
+             mm_disp_aal1            0       0        0        546000000   0          0     50000      Y      
+             mm_disp_aal0            2       2        0        546000000   0          0     50000      Y      
+             mm_disp_gamma1          0       0        0        546000000   0          0     50000      Y      
+             mm_disp_gamma0          2       2        0        546000000   0          0     50000      Y      
+             mm_dsi1_mm_clk          0       0        0        546000000   0          0     50000      Y      
+             mm_dsi0_mm_clk          1       1        0        546000000   0          0     50000      Y      
+                                                                                                              
+             mm_disp_dither1         0       0        0        546000000   0          0     50000      Y      
+             mm_disp_dither0         2       2        0        546000000   0          0     50000      Y      
+             mm_disp_postmask1       0       0        0        546000000   0          0     50000      Y      
+             mm_disp_postmask0       2       2        0        546000000   0          0     50000      Y      
+== backlight
+/sys/class/backlight/backlight/brightness:255
+/sys/class/backlight/backlight/actual_brightness:255
+== registers (busybox devmem)

@@ -20,16 +20,17 @@ kernel, which is a likely heat source and belongs to the sleep work.
 
 Image 26 (d0d3da8d) = image 25 + microphone capture is on boot_a since 23:16. The microphone works: the mic is on
 the expected input, my counting came through 24 dB above the background at full preamp gain (FINDINGS A21); the raw
-level is low and needs software gain on top. But 26 came up with a white or black screen on all three of its boots
-(the old blank-screen problem, P34/P40), and neither a power-off with the cable out nor a screen off/on cured it;
-the system runs normally behind it. We do not know yet whether 26 made it worse.
+level is low and needs software gain on top. The old blank-screen problem (P34/P40/P41) hit hard: 26 came up with a
+white or black screen on its first three boots, and a power-off with the cable out did not cure it; a clean reboot
+then came up normal, so it is not image 26 itself. Display register dumps of a bad boot and a good boot are saved
+(research/captures/run26/10-13): on a bad boot no picture data flows through the display path.
 
-First job (PLAN.md 1): the blank screen. A/B image 25 against 26 under the same boot conditions (my go per flash),
-then find what the boot loader leaves the display in on a bad boot and make the kernel reset the display path
-instead of adopting it blindly. After that, in order: what is still owed on 26 (PLAN.md 0b); sleep, with the steps
-that let idle cores power down first; a write proof for the internal drive that loses no data; fan steps as kernel
-defaults; then rebuild ROCKNIX on the final kernel and boot it from my spare card. Video out over USB-C is my
-decision to make later. Every flash, every expdb or MCUPM write and every storage write needs my go at that moment.
+First job (PLAN.md 1): fix the blank screen in the kernel, starting from those two dumps: find what the kernel
+wrongly trusts when it takes the panel over from the boot loader, and make it reset the display path instead.
+After that, in order: what is still owed on 26 (PLAN.md 0b); sleep, with the steps that let idle cores power down
+first; a write proof for the internal drive that loses no data; fan steps as kernel defaults; then rebuild ROCKNIX
+on the final kernel and boot it from my spare card. Video out over USB-C is my decision to make later. Every flash,
+every expdb or MCUPM write and every storage write needs my go at that moment.
 
 Cards: my ROM card (RP4SD) is in the slot (SD system from an older image, ROM sample, GT4 ISO); my spare microSD in
 the USB-C reader holds a ROCKNIX image built on the old kernel (rebuild before booting it) and is the USB host test

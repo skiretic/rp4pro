@@ -6,11 +6,12 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
 - boot_a = **boot-rp4pro-26.img** (d0d3da8d; image 25 + microphone capture; release 7.3.4-rp4pro-g999c52ec49ea,
   init v6 = netroot, no SD boot), flashed 12-04 23:16. Microphone WORKS (A21). boot_b = STOCK Android. Active slot a.
   Fallbacks: 25 832198a4 (USB host fix, proven), 24 46bcc167, 23f 32470d91.
-- PROBLEM on 26: the blank-panel storm on 3 of 3 boots (white / black / white), not cured by a power-key start with
-  the cable out, a screen off/on, or a kiosk restart (P40). The system runs normally behind it. Unknown whether 26
-  makes it worse or it is the old P34 problem: needs the A/B in PLAN.md 1 (25 vs 26 under the same boot conditions).
-- Left running: netroot Debian from rootfs v12 (rp4-perf applied normal + fan steps at boot by itself: PASS), Wi-Fi up
-  (address: `ip -4 addr show wlan0` on the console), kiosk running behind the white screen.
+- Blank-panel storm (P34, P40, P41): 26 stormed on its first 3 boots (white / black / white; a power-key start with
+  the cable out, a kiosk restart and a backlight off/on did not cure it), then a clean `systemctl reboot` out of the
+  storming Debian came up normal. Not specific to 26. Register dumps of a storm boot and a good boot are in
+  captures/run26/10-13: in the storm no frame data flows through the display path. First job of the next session.
+- Left running: 26, fourth boot, panel fine, netroot Debian from rootfs v12 (rp4-perf applied normal + fan steps by
+  itself), Wi-Fi up (address: `ip -4 addr show wlan0` on the console), kiosk running. fpcheck 60 s: 0 events.
 - Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
   + persist.img (4 GiB) + boot.conf + bootstate.bin (the SD-boot system of image 23s, not used by 24/25); /Roms = the
   200-file sample plus Roms/PS2/ Gran Turismo 4 Spec II ISO (copied 12-04 night, sha256 verified). Wi-Fi config
@@ -107,9 +108,10 @@ All images <= 25 MiB kernel+ramdisk.
 
 ## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 high, no Fable agents)
 PLAN.md is the ordered plan; short form:
-1. Blank screen (P34, P40) is now the first job: A/B image 25 vs 26 under the same boot conditions, then find what
-   state the boot loader leaves the display in on a bad boot (PLAN 1). Owner go for each flash.
-2. Still owed on 26: `fpcheck -t 60`, headset mic, headphone playback, one USB host attach/detach/attach.
+1. Blank screen (P34, P40, P41) is the first job: start from the two register dumps (storm vs good, run26/10-13),
+   find what differs before the kernel adopts the panel, make the driver reset the path instead of adopting it
+   blindly (PLAN 1). No flash needed to reproduce: reboot out of the Debian desktop until it storms.
+2. Still owed on 26: headset mic, headphone playback, one USB host attach/detach/attach.
 3. Sleep: rebuild the sleep image on rp4pro-boot25+, run the ladder; the runtime CPU-off / cluster-off steps come
    first because they are also the heat fix (PLAN 2). Owner go for the flash, the expdb cleanup, the MCUPM write.
 4. Internal storage write proof without data loss (PLAN 3; owner go at that moment).

@@ -36,15 +36,22 @@ after the kernel adopts the panel the boot loader left on, and never recovers (k
 not help). Good boots show the same adopt line and exactly 2 underflow lines. On 12-04 night image 26 stormed on 3
 of 3 boots, including two power-key starts after a power-off with the cable out, so "clean reboot" and "cold start"
 are not reliable cures (they looked like cures on 23f/24/25 with one sample each).
-1. A/B first (owner go per flash): flash 25, boot it the same way (clean reboot into the flash, power hold); if it
-   is clean, flash 26 again; repeat until each image has 3 boots. Record for every boot: cable in or out, how it was
-   started, underflow count at 30 s, the pmic-poweroff line (TOPSTATUS was 0x6 on good boots, 0x2 on a bad one).
-2. If both storm: it is state the boot loader leaves behind. Compare the display registers (OVL, RDMA, DSI, mutex)
-   early in a good and a bad boot (devmem from the busybox stage), and what LK drew (logo or not). Then fix in the
-   kernel: do not adopt blindly; reset and re-initialize the display path when it is found underflowing (a full
-   disable / enable of the CRTC from the driver, or a hardware reset of OVL/RDMA before the first commit).
-3. If only 26 storms: bisect its 4 mic commits (the two device tree ones first).
-A way out that works today is not known; the system is usable over the console and ssh behind the white screen.
+Update 23:55: a clean `systemctl reboot` out of the storming Debian then came up normal on 26 (P41), so 26 is not
+the cause (1 good boot, 3 storms) and no A/B flash is needed.
+1. Evidence in hand: tools/stress/dispregs.py dumps of the primary path on a storm boot and on a good boot, both in
+   Debian (captures/run26/11 and 12; 49 registers differ). In the storm the stage counters of AAL / CCORR / GAMMA /
+   DITHER sit at 0x00010001 and the DSI counters at 0: nothing flows, although OVL and RDMA are enabled.
+2. Next: take the same dump at the busybox stage (before any userspace touches DRM) on a storm boot and a good boot;
+   to get a storm, reboot out of the Debian desktop until one appears, and note for every boot: cable in or out,
+   how it was started, underflow count at 30 s, TOPSTATUS (0x6 on the four good boots seen, 0x2 on the one storm
+   boot with a log: correlation only), and whether LK showed its logo.
+3. Read the adopt path in the panel and CRTC code ("panel left on by the bootloader, adopted"): what it assumes
+   about DSI mode, mutex and the stage sizes, and which of the differing registers it never writes.
+4. Fix in the kernel: when the path is found not streaming at adoption (or underflow persists after N frames), do
+   a full disable / enable of the CRTC with a hardware reset of the path, instead of trusting the boot loader's state.
+   Test: 10 reboots out of the desktop with 0 storms.
+The system stays usable over the console and ssh behind a white screen; a clean reboot is the only cure seen so far,
+and it does not work every time.
 
 ## 2. Sleep (the big one; research/suspend.md s9.4-9.6)
 
