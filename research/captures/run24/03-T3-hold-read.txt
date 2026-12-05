@@ -1,0 +1,5 @@
+314572800 bytes (315 MB, 300 MiB) copied, 17.818 s, 17.7 MB/s
+VBUS source on count: 1
+enumerations: 1
+chg 0x1d=0x52
+365.66

@@ -1,0 +1,315 @@
+[  279.409131] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  279.409355] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  279.409438] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  279.813805] usb 1-1: new high-speed USB device number 2 using xhci-mtk
+[  279.951310] usb-storage 1-1:1.0: USB Mass Storage device detected
+[  279.951689] scsi host0: usb-storage 1-1:1.0
+[  280.958308] scsi 0:0:0:0: Direct-Access     Mass     Storage Device   1.00 PQ: 0 ANSI: 0 CCS
+[  281.300938] sd 0:0:0:0: [sda] 249737216 512-byte logical blocks: (128 GB/119 GiB)
+[  281.301205] sd 0:0:0:0: [sda] Write Protect is off
+[  281.301291] sd 0:0:0:0: [sda] Mode Sense: 03 00 00 00
+[  281.301484] sd 0:0:0:0: [sda] No Caching mode page found
+[  281.301564] sd 0:0:0:0: [sda] Assuming drive cache: write through
+[  281.342757] GPT:Primary header thinks Alt. header is not at the end of the disk.
+[  281.342827] GPT:4294655 != 249737215
+[  281.342861] GPT:Alternate GPT header not at the end of the disk.
+[  281.342919] GPT:4294655 != 249737215
+[  281.342951] GPT: Use GNU Parted to correct GPT errors.
+[  281.342989]  sda: sda1 sda2
+[  281.343205] sd 0:0:0:0: [sda] Attached SCSI removable disk
+[  443.247740] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  443.248348] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  443.248411] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  448.557943] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 600000 -> 750000 uV, vsram 750000 -> 750000 uV
+[  448.558117] panfrost 13000000.mali: dvfs 349 -> 836 MHz (up)
+[  448.558265] panfrost 13000000.mali: clk trace (mfgpll relocked, before mux return, clk_switch=1): mfg_sel hw parent 0 gate 0 (clk core: mfgpll); mfgpll en 1 pwr_on 1 iso 0 postdiv /2 pcw 0x1013b1
+[  448.685767] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 0 =====
+[  448.685856] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x62 thd timer:0x0 mask:0x80000000 en:0x0
+[  448.686073] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xb585026d
+[  448.686223] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  448.686361] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  448.686493] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  448.686631] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  448.686767] [CMDQ]<0>(0)[cmdq] cur pkt:0x000000002f39b732 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  448.686897] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  448.686969] [cmdq] gic dump not support irq id:241
+
+[  448.687096] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  448.687172] [CMDQ]<0>(0)[cmdq] pkt:0x000000002f39b732(0xc2d88800) size:528/3840 avail size:3312 priority:0
+[  448.687304] [CMDQ]<0>(0)[cmdq] submit:448479198838 trigger:448479202223 wait:448479204453 irq:0
+[  448.687432] [cmdq] cmdq_dump_vcp_reg not support
+[  448.893765] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 1 =====
+[  448.893907] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x64 thd timer:0x0 mask:0x80000000 en:0x0
+[  448.894052] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xb5d78588
+[  448.894199] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  448.894334] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  448.894471] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  448.894557] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  448.894693] [CMDQ]<0>(0)[cmdq] cur pkt:0x000000002f39b732 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  448.894826] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  448.894959] [cmdq] gic dump not support irq id:241
+
+[  448.895037] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  448.895169] [CMDQ]<0>(0)[cmdq] pkt:0x000000002f39b732(0xc2d88800) size:528/3840 avail size:3312 priority:0
+[  448.895306] [CMDQ]<0>(0)[cmdq] submit:448479198838 trigger:448479202223 wait:448479204453 irq:0
+[  448.895381] [cmdq] cmdq_dump_vcp_reg not support
+[  449.025789] panfrost 13000000.mali: gpu sched timeout, js=1, config=0x7301, status=0x0, head=0xf7e0300, tail=0xf7e0300, js_state=0x0, int_rawstat=0x2, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0xf7e0300, sched_job=00000000a46d7260
+[  449.026003] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=1 as_status=0x0 as_faultstatus=0x661003c2 clk=835999817 rpm_usage=2 owner=retroarch[902]
+[  449.032747] panfrost 13000000.mali: Panfrost Dump: BO 7 (heap, 134217728 bytes) has no sgt, not dumped
+[  449.097795] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 2 =====
+[  449.097909] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x64 thd timer:0x0 mask:0x80000000 en:0x0
+[  449.098064] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xb6287541
+[  449.098223] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  449.098370] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  449.098514] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  449.098663] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  449.098809] [CMDQ]<0>(0)[cmdq] cur pkt:0x000000002f39b732 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  449.098952] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  449.099032] [cmdq] gic dump not support irq id:241
+
+[  449.099170] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  449.099252] [CMDQ]<0>(0)[cmdq] pkt:0x000000002f39b732(0xc2d88800) size:528/3840 avail size:3312 priority:0
+[  449.099390] [CMDQ]<0>(0)[cmdq] submit:448479198838 trigger:448479202223 wait:448479204453 irq:0
+[  449.099524] [cmdq] cmdq_dump_vcp_reg not support
+[  449.305774] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 3 =====
+[  449.305913] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x62 thd timer:0x0 mask:0x80000000 en:0x0
+[  449.306060] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xb67afa17
+[  449.306208] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  449.306350] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  449.306491] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  449.306579] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  449.306717] [CMDQ]<0>(0)[cmdq] cur pkt:0x000000002f39b732 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  449.306854] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  449.306987] [cmdq] gic dump not support irq id:241
+
+[  449.307065] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  449.307199] [CMDQ]<0>(0)[cmdq] pkt:0x000000002f39b732(0xc2d88800) size:528/3840 avail size:3312 priority:0
+[  449.307335] [CMDQ]<0>(0)[cmdq] submit:448479198838 trigger:448479202223 wait:448479204453 irq:0
+[  449.307412] [cmdq] cmdq_dump_vcp_reg not support
+[  449.505785] [cmdq][err] thread:0 empty after irq handle in timeout @cmdq_thread_handle_timeout_work,1457
+[  449.537785] panfrost 13000000.mali: gpu sched timeout, js=0, config=0x7300, status=0x0, head=0xf7e0a80, tail=0xf7e0a80, js_state=0x0, int_rawstat=0x1, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0xf7e0a80, sched_job=00000000f090fd93
+[  449.537990] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=2 owner=retroarch[902]
+[  450.045779] panfrost 13000000.mali: gpu sched timeout, js=1, config=0x7b00, status=0x0, head=0x127db080, tail=0x127db080, js_state=0x0, int_rawstat=0x2, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x123ef380, sched_job=00000000212b71fe
+[  450.045928] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=2 owner=retroarch[902]
+[  450.561768] panfrost 13000000.mali: gpu sched timeout, js=0, config=0x7b00, status=0x0, head=0x127db380, tail=0x127db380, js_state=0x0, int_rawstat=0x1, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x127db380, sched_job=00000000c96700d6
+[  450.561855] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=2 owner=retroarch[902]
+[  451.073780] panfrost 13000000.mali: gpu sched timeout, js=1, config=0x7b01, status=0x0, head=0xa004380, tail=0xa004380, js_state=0x0, int_rawstat=0x2, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0xa196300, sched_job=0000000021143fcd
+[  451.073990] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=3 owner=retroarch[902]
+[  451.585756] panfrost 13000000.mali: gpu sched timeout, js=0, config=0x7b01, status=0x0, head=0xa004b00, tail=0xa004b00, js_state=0x0, int_rawstat=0x1, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0xa196a80, sched_job=000000004f0030fd
+[  451.585842] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=3 owner=retroarch[902]
+[  451.793760] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 0 =====
+[  451.793873] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x63 thd timer:0x0 mask:0x80000000 en:0x0
+[  451.793943] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xba55fddf
+[  451.794058] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  451.794211] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  451.794276] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  451.794385] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  451.794493] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000212b71fe size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  451.794599] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  451.794658] [cmdq] gic dump not support irq id:241
+
+[  451.794764] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  451.794872] [CMDQ]<0>(0)[cmdq] pkt:0x00000000212b71fe(0xf89a7c00) size:528/3840 avail size:3312 priority:0
+[  451.794979] [CMDQ]<0>(0)[cmdq] submit:451585984153 trigger:451585988999 wait:451585995230 irq:0
+[  451.795039] [cmdq] cmdq_dump_vcp_reg not support
+[  452.001755] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 1 =====
+[  452.001818] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x5f thd timer:0x0 mask:0x80000000 en:0x0
+[  452.001929] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xbaa88164
+[  452.002042] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  452.002152] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  452.002260] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  452.002374] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  452.002482] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000212b71fe size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  452.002588] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  452.002647] [cmdq] gic dump not support irq id:241
+
+[  452.002750] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  452.002812] [CMDQ]<0>(0)[cmdq] pkt:0x00000000212b71fe(0xf89a7c00) size:528/3840 avail size:3312 priority:0
+[  452.002918] [CMDQ]<0>(0)[cmdq] submit:451585984153 trigger:451585988999 wait:451585995230 irq:0
+[  452.003022] [cmdq] cmdq_dump_vcp_reg not support
+[  452.093791] panfrost 13000000.mali: gpu sched timeout, js=1, config=0x7300, status=0x0, head=0x12bd3080, tail=0x12bd3080, js_state=0x0, int_rawstat=0x2, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x12fda380, sched_job=000000004e609025
+[  452.094004] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=2 owner=retroarch[902]
+[  452.209757] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 2 =====
+[  452.209865] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x5e thd timer:0x0 mask:0x80000000 en:0x0
+[  452.209978] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xbafb0b68
+[  452.210047] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  452.210197] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  452.210261] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  452.210370] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  452.210475] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000212b71fe size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  452.210577] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  452.210676] [cmdq] gic dump not support irq id:241
+
+[  452.210734] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  452.210836] [CMDQ]<0>(0)[cmdq] pkt:0x00000000212b71fe(0xf89a7c00) size:528/3840 avail size:3312 priority:0
+[  452.210941] [CMDQ]<0>(0)[cmdq] submit:451585984153 trigger:451585988999 wait:451585995230 irq:0
+[  452.211000] [cmdq] cmdq_dump_vcp_reg not support
+[  452.417755] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 3 =====
+[  452.417818] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x62 thd timer:0x0 mask:0x80000000 en:0x0
+[  452.417926] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xbb4d8b28
+[  452.418038] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  452.418145] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  452.418254] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  452.418366] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  452.418471] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000212b71fe size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  452.418574] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  452.418631] [cmdq] gic dump not support irq id:241
+
+[  452.418733] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  452.418793] [CMDQ]<0>(0)[cmdq] pkt:0x00000000212b71fe(0xf89a7c00) size:528/3840 avail size:3312 priority:0
+[  452.418896] [CMDQ]<0>(0)[cmdq] submit:451585984153 trigger:451585988999 wait:451585995230 irq:0
+[  452.418999] [cmdq] cmdq_dump_vcp_reg not support
+[  452.609790] [cmdq][err] thread:0 empty after irq handle in timeout @cmdq_thread_handle_timeout_work,1457
+[  452.609804] panfrost 13000000.mali: gpu sched timeout, js=0, config=0x7300, status=0x0, head=0x12bd3380, tail=0x12bd3380, js_state=0x0, int_rawstat=0x1, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x12bd3380, sched_job=00000000d5e3fc78
+[  452.610135] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=2 owner=retroarch[902]
+[  453.153765] panfrost 13000000.mali: gpu sched timeout, js=1, config=0x7301, status=0x0, head=0xa5ef380, tail=0xa5ef380, js_state=0x0, int_rawstat=0x2, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0xf7e0300, sched_job=00000000c3f47e8c
+[  453.153853] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=3 owner=retroarch[902]
+[  453.665767] panfrost 13000000.mali: gpu sched timeout, js=0, config=0x7301, status=0x0, head=0xa5efb00, tail=0xa5efb00, js_state=0x0, int_rawstat=0x1, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0xf7e0a80, sched_job=00000000318b02f4
+[  453.665931] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=3 owner=retroarch[902]
+[  453.873769] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 0 =====
+[  453.873859] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x63 thd timer:0x0 mask:0x80000000 en:0x0
+[  453.874005] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xbd8f35dd
+[  453.874155] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  453.874297] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  453.874438] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  453.874579] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  453.874715] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000212b71fe size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  453.874851] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  453.874928] [cmdq] gic dump not support irq id:241
+
+[  453.875062] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  453.875142] [CMDQ]<0>(0)[cmdq] pkt:0x00000000212b71fe(0xf89a7c00) size:528/3840 avail size:3312 priority:0
+[  453.875276] [CMDQ]<0>(0)[cmdq] submit:453666202312 trigger:453666209312 wait:453666221927 irq:0
+[  453.875406] [cmdq] cmdq_dump_vcp_reg not support
+[  454.081763] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 1 =====
+[  454.081899] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x63 thd timer:0x0 mask:0x80000000 en:0x0
+[  454.082042] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xbde1bec5
+[  454.082189] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  454.082330] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  454.082468] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  454.082554] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  454.082691] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000212b71fe size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  454.082826] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  454.082958] [cmdq] gic dump not support irq id:241
+
+[  454.083036] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  454.083169] [CMDQ]<0>(0)[cmdq] pkt:0x00000000212b71fe(0xf89a7c00) size:528/3840 avail size:3312 priority:0
+[  454.083306] [CMDQ]<0>(0)[cmdq] submit:453666202312 trigger:453666209312 wait:453666221927 irq:0
+[  454.083443] [cmdq] cmdq_dump_vcp_reg not support
+[  454.177776] panfrost 13000000.mali: gpu sched timeout, js=1, config=0x7b00, status=0x0, head=0x127db080, tail=0x127db080, js_state=0x0, int_rawstat=0x2, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x123ef380, sched_job=0000000023e571ee
+[  454.177989] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=2 owner=retroarch[902]
+[  454.289766] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 2 =====
+[  454.289850] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x62 thd timer:0x0 mask:0x80000000 en:0x0
+[  454.289993] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xbe343ec8
+[  454.290136] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  454.290272] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  454.290409] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  454.290554] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  454.290693] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000212b71fe size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  454.290829] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  454.290906] [cmdq] gic dump not support irq id:241
+
+[  454.291038] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  454.291116] [CMDQ]<0>(0)[cmdq] pkt:0x00000000212b71fe(0xf89a7c00) size:528/3840 avail size:3312 priority:0
+[  454.291250] [CMDQ]<0>(0)[cmdq] submit:453666202312 trigger:453666209312 wait:453666221927 irq:0
+[  454.291382] [cmdq] cmdq_dump_vcp_reg not support
+[  454.497762] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 3 =====
+[  454.497899] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x61 thd timer:0x0 mask:0x80000000 en:0x0
+[  454.498041] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xbe86c8b9
+[  454.498182] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  454.498317] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  454.498453] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  454.498540] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  454.498674] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000212b71fe size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  454.498805] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  454.498934] [cmdq] gic dump not support irq id:241
+
+[  454.499010] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  454.499143] [CMDQ]<0>(0)[cmdq] pkt:0x00000000212b71fe(0xf89a7c00) size:528/3840 avail size:3312 priority:0
+[  454.499280] [CMDQ]<0>(0)[cmdq] submit:453666202312 trigger:453666209312 wait:453666221927 irq:0
+[  454.499415] [cmdq] cmdq_dump_vcp_reg not support
+[  454.689812] [cmdq][err] thread:0 empty after irq handle in timeout @cmdq_thread_handle_timeout_work,1457
+[  454.689818] panfrost 13000000.mali: gpu sched timeout, js=0, config=0x7b00, status=0x0, head=0x127db380, tail=0x127db380, js_state=0x0, int_rawstat=0x1, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x127db380, sched_job=00000000efdfe735
+[  454.690242] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=2 owner=retroarch[902]
+[  455.233780] panfrost 13000000.mali: gpu sched timeout, js=1, config=0x7b01, status=0x0, head=0xa5ef380, tail=0xa5ef380, js_state=0x0, int_rawstat=0x2, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0xa196300, sched_job=000000007e99386b
+[  455.233979] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=3 owner=retroarch[902]
+[  455.745804] panfrost 13000000.mali: gpu sched timeout, js=0, config=0x7b01, status=0x0, head=0xa5efb00, tail=0xa5efb00, js_state=0x0, int_rawstat=0x1, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0xa196a80, sched_job=000000007e21feef
+[  455.746110] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=3 owner=retroarch[902]
+[  455.953773] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 0 =====
+[  455.953857] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x62 thd timer:0x0 mask:0x80000000 en:0x0
+[  455.953993] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xc0c866b2
+[  455.954135] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  455.954268] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  455.954401] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  455.954484] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  455.954616] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000102aa485 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  455.954746] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  455.954872] [cmdq] gic dump not support irq id:241
+
+[  455.954947] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  455.955075] [CMDQ]<0>(0)[cmdq] pkt:0x00000000102aa485(0x3d173a00) size:528/3840 avail size:3312 priority:0
+[  455.955204] [CMDQ]<0>(0)[cmdq] submit:455746501086 trigger:455746505624 wait:455746513086 irq:0
+[  455.955331] [cmdq] cmdq_dump_vcp_reg not support
+[  456.161765] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 1 =====
+[  456.161902] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x62 thd timer:0x0 mask:0x80000000 en:0x0
+[  456.162046] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xc11af117
+[  456.162136] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  456.162329] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  456.162411] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  456.162550] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  456.162687] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000102aa485 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  456.162821] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  456.162953] [cmdq] gic dump not support irq id:241
+
+[  456.163033] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  456.163167] [CMDQ]<0>(0)[cmdq] pkt:0x00000000102aa485(0x3d173a00) size:528/3840 avail size:3312 priority:0
+[  456.163304] [CMDQ]<0>(0)[cmdq] submit:455746501086 trigger:455746505624 wait:455746513086 irq:0
+[  456.163380] [cmdq] cmdq_dump_vcp_reg not support
+[  456.257829] panfrost 13000000.mali: gpu sched timeout, js=1, config=0x7300, status=0x0, head=0x12bd3080, tail=0x12bd3080, js_state=0x0, int_rawstat=0x2, fault=0x0 addr=0x0, cmd=0x0 cmd_next=0x0 jc=0x12fda380, sched_job=00000000c16cbb61
+[  456.258141] panfrost 13000000.mali: timeout state: gpu_status=0x20 gpu_rawstat=0x600 shader_ready=0x660067 tiler_ready=0x1 l2_ready=0x1 shader_pwrtrans=0x0 mmu_rawstat=0x0 as=0 as_status=0x0 as_faultstatus=0x0 clk=835999817 rpm_usage=2 owner=retroarch[902]
+[  456.369767] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 2 =====
+[  456.369852] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x61 thd timer:0x0 mask:0x80000000 en:0x0
+[  456.369994] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xc16d70ea
+[  456.370140] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  456.370278] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  456.370417] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  456.370559] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  456.370698] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000102aa485 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  456.370832] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  456.370905] [cmdq] gic dump not support irq id:241
+
+[  456.371033] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  456.371109] [CMDQ]<0>(0)[cmdq] pkt:0x00000000102aa485(0x3d173a00) size:528/3840 avail size:3312 priority:0
+[  456.371238] [CMDQ]<0>(0)[cmdq] submit:455746501086 trigger:455746505624 wait:455746513086 irq:0
+[  456.371369] [cmdq] cmdq_dump_vcp_reg not support
+[  456.577767] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 3 =====
+[  456.577906] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x63 thd timer:0x0 mask:0x80000000 en:0x0
+[  456.578053] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xc1bffbd6
+[  456.578202] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  456.578345] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  456.578485] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  456.578572] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  456.578709] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000102aa485 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  456.578843] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  456.578973] [cmdq] gic dump not support irq id:241
+
+[  456.579049] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  456.579182] [CMDQ]<0>(0)[cmdq] pkt:0x00000000102aa485(0x3d173a00) size:528/3840 avail size:3312 priority:0
+[  456.579319] [CMDQ]<0>(0)[cmdq] submit:455746501086 trigger:455746505624 wait:455746513086 irq:0
+[  456.579397] [cmdq] cmdq_dump_vcp_reg not support
+[  456.612515] xhci-mtk 11200000.usb: Abort failed to stop command ring: -110
+[  456.612654] xhci-mtk 11200000.usb: xHCI host controller not responding, assume dead
+[  456.612885] xhci-mtk 11200000.usb: HC died; cleaning up
+[  456.613283] xhci-mtk 11200000.usb: Timeout while waiting for configure endpoint command
+[  456.677798] panfrost 13000000.mali: dvfs 835 -> 350 MHz (down)
+[  456.678548] panfrost 13000000.mali: clk trace (mfgpll relocked, before mux return, clk_switch=1): mfg_sel hw parent 0 gate 0 (clk core: mfgpll); mfgpll en 1 pwr_on 1 iso 0 postdiv /8 pcw 0x1aec4e
+[  456.679059] panfrost 13000000.mali: dvfs volt for 350 MHz: vgpu 750000 -> 600000 uV, vsram 750000 -> 750000 uV
+[  464.440533] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  464.440874] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  464.441009] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  515.138061] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  515.138463] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  515.138527] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  519.731442] rp4-charge: MT6360 on i2c-1 (DEV_INFO 0x53)
+[  519.738215] rp4-charge: AICR 1500 mA reg 0x13: 0x72 -> 0x72
+[  519.744697] rp4-charge: ICHG 1500 mA reg 0x17: 0x38 -> 0x38

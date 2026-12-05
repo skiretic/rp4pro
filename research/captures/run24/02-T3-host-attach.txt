@@ -1,0 +1,51 @@
+[  283.453953] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  283.603973] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  283.603978] PD TX, header: 0x11a1
+[  283.609201] PD TX complete, status: 2
+[  283.609222] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  283.759243] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  283.759248] PD TX, header: 0x11a1
+[  283.764494] PD TX complete, status: 2
+[  283.764519] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  283.914544] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  283.914551] PD TX, header: 0x11a1
+[  283.919802] PD TX complete, status: 2
+[  283.919824] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  284.069845] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  284.069852] PD TX, header: 0x11a1
+[  284.075005] PD TX complete, status: 2
+[  284.075032] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  284.225054] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  284.225060] PD TX, header: 0x11a1
+[  284.230315] PD TX complete, status: 2
+[  284.230336] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  284.380357] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  284.380365] PD TX, header: 0x11a1
+[  284.385607] PD TX complete, status: 2
+[  284.385630] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  284.535651] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  284.535658] state change SRC_SEND_CAPABILITIES -> SRC_READY [rev3 POWER_NEGOTIATION]
+[  284.535808] AMS POWER_NEGOTIATION finished
+[  284.535811] cc:=3
+[  284.535938] vdm discovery state changed: VDM_DISCOVERY_UNKNOWN -> VDM_DISCOVERY_COMPLETE
+0x10=0x0200 0x12=0x007f 0x14=0x04 0x1a=0x05 0x1c=0x70 0x1d=0x08 0x1e=0x0c 
+port0 port0-partner [source] sink [host] device host not attached 
+ usb-otg-vbus                     1    1      0 unknown  5050mV     0mA  4425mV  5825mV 
+    mt6360-tcpc.5.auto-otg-vbus   1                                 0mA     0mV     0mV
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci-mtk/1p, 480M
+    |__ Port 001: Dev 002, If 0, Class=Mass Storage, Driver=usb-storage, 480M
+NAME          SIZE TRAN RO TYPE
+sda         119.1G usb   0 disk
+├─sda1          2G       0 part
+└─sda2         32M       0 part
+mmcblk0     119.1G mmc   0 disk
+└─mmcblk0p1 119.1G mmc   0 part
+VBUS source on count: 1
+[   23.414723] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[   23.425388] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  279.409131] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  279.409355] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  279.409438] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  279.813805] usb 1-1: new high-speed USB device number 2 using xhci-mtk
+[  279.951310] usb-storage 1-1:1.0: USB Mass Storage device detected
+[  279.951689] scsi host0: usb-storage 1-1:1.0

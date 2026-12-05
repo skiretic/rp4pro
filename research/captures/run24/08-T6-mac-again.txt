@@ -1,0 +1,13 @@
+[  519.220264] Port partner FRS capable partner_frs_current:0 port_frs_current:0 enable:n
+[  519.220382] state change GET_SINK_CAP -> SNK_READY [rev3 GET_SINK_CAPABILITIES]
+[  519.220389] AMS GET_SINK_CAPABILITIES finished
+[  519.220401] tcpm_vdm_discovery_work state [VDM_DISCOVERY_COMPLETE]
+0x10=0x0200 0x12=0x007f 0x14=0x04 0x1a=0x0e 0x1c=0x70 0x1d=0x13 0x1e=0x0d 
+port0 port0-partner source [sink] host [device] device configured 
+ usb-otg-vbus                     0    1      0 unknown  5050mV     0mA  4425mV  5825mV 
+    mt6360-tcpc.5.auto-otg-vbus   0                                 0mA     0mV     0mV
+[  464.440874] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  464.441009] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  515.138061] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  515.138463] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  515.138527] mtu3 11201000.usb: gadget (high-speed) pullup D+

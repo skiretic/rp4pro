@@ -1,0 +1,69 @@
+== CPU frequency residency over 20 s (MHz: percent), per cluster
+policy0   600 MHz   1.6%
+policy0   675 MHz  14.7%
+policy0   750 MHz   2.5%
+policy0   850 MHz   3.2%
+policy0   925 MHz   2.5%
+policy0  1000 MHz   1.9%
+policy0  1075 MHz   1.8%
+policy0  1250 MHz  11.4%
+policy0  1350 MHz  30.7%
+policy0  1450 MHz   9.2%
+policy0  1525 MHz   0.9%
+policy0  1625 MHz   0.6%
+policy0  1725 MHz   0.3%
+policy0  1800 MHz   0.3%
+policy0  2000 MHz  18.6%
+policy4   437 MHz  41.3%
+policy4   700 MHz  28.1%
+policy4   902 MHz   1.8%
+policy4  1046 MHz   0.3%
+policy4  1162 MHz   0.1%
+policy4  1335 MHz   0.2%
+policy4  1451 MHz   0.2%
+policy4  1537 MHz   0.3%
+policy4  1624 MHz   1.1%
+policy4  1740 MHz   3.4%
+policy4  1855 MHz   1.9%
+policy4  1985 MHz   0.6%
+policy4  2200 MHz   0.7%
+policy4  2354 MHz   0.1%
+policy4  2600 MHz  20.1%
+policy7   659 MHz  99.5%
+policy7   921 MHz   0.1%
+policy7  1108 MHz   0.2%
+policy7  1482 MHz   0.2%
+policy7  1745 MHz   0.1%
+== GPU frequency samples (MHz: count)
+ 350 MHz 38
+ 390 MHz 1
+ 451 MHz 1
+ 553 MHz 6
+ 614 MHz 4
+ 715 MHz 2
+ 755 MHz 3
+ 836 MHz 8
+== busiest emulator threads: CPU ticks used, and which cores they ran on (samples while running)
+550 EmuThread
+497 Main
+6 SAS
+0 retroarch
+0 retroar:disk$0
+0 UPnPService
+-- core placement of threads in state R (name: cpu=count)
+8 Main cpu5
+6 EmuThread cpu7
+4 Main cpu1
+4 EmuThread cpu6
+3 EmuThread cpu1
+3 EmuThread cpu0
+1 SAS cpu0
+1 Main cpu7
+1 Main cpu6
+1 EmuThread cpu5
+1 EmuThread cpu3
+== temps max 53548
+simple_ondemand
+[libretro INFO] [FRAMEBUF] Creating FBO for 04044000 (z: 04128000) : 64 x 64 x 565
+[libretro INFO] [G3D] Creating 128 x 128 FBO using DEPTH24_STENCIL8 texture
+[libretro INFO] [G3D] Creating 128 x 128 FBO using DEPTH24_STENCIL8 texture

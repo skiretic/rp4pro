@@ -1,0 +1,60 @@
+[  443.246159] usb 1-1: USB disconnect, device number 2
+[  443.247740] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  443.248348] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  443.248411] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  448.685767] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 0 =====
+[  448.685856] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x62 thd timer:0x0 mask:0x80000000 en:0x0
+[  448.686073] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xb585026d
+[  448.686223] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  448.686361] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  448.686493] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  448.686631] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  448.686767] [CMDQ]<0>(0)[cmdq] cur pkt:0x000000002f39b732 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  448.686897] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  448.686969] [cmdq] gic dump not support irq id:241
+[  448.687096] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  448.687172] [CMDQ]<0>(0)[cmdq] pkt:0x000000002f39b732(0xc2d88800) size:528/3840 avail size:3312 priority:0
+[  448.687304] [CMDQ]<0>(0)[cmdq] submit:448479198838 trigger:448479202223 wait:448479204453 irq:0
+[  448.687432] [cmdq] cmdq_dump_vcp_reg not support
+[  448.893765] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 1 =====
+[  448.893907] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x64 thd timer:0x0 mask:0x80000000 en:0x0
+[  448.894052] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xb5d78588
+[  448.894199] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  448.894334] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  448.894471] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  448.894557] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  448.894693] [CMDQ]<0>(0)[cmdq] cur pkt:0x000000002f39b732 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  448.894826] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  448.894959] [cmdq] gic dump not support irq id:241
+[  448.895037] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  448.895169] [CMDQ]<0>(0)[cmdq] pkt:0x000000002f39b732(0xc2d88800) size:528/3840 avail size:3312 priority:0
+[  448.895306] [CMDQ]<0>(0)[cmdq] submit:448479198838 trigger:448479202223 wait:448479204453 irq:0
+[  448.895381] [cmdq] cmdq_dump_vcp_reg not support
+[  449.097795] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 2 =====
+[  449.097909] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x64 thd timer:0x0 mask:0x80000000 en:0x0
+[  449.098064] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xb6287541
+[  449.098223] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  449.098370] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  449.098514] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  449.098663] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  449.098809] [CMDQ]<0>(0)[cmdq] cur pkt:0x000000002f39b732 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  449.098952] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  449.099032] [cmdq] gic dump not support irq id:241
+[  449.099170] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  449.099252] [CMDQ]<0>(0)[cmdq] pkt:0x000000002f39b732(0xc2d88800) size:528/3840 avail size:3312 priority:0
+[  449.099390] [CMDQ]<0>(0)[cmdq] submit:448479198838 trigger:448479202223 wait:448479204453 irq:0
+[  449.099524] [cmdq] cmdq_dump_vcp_reg not support
+[  449.305774] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 3 =====
+[  449.305913] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x62 thd timer:0x0 mask:0x80000000 en:0x0
+[  449.306060] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xb67afa17
+[  449.306208] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  449.306350] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  449.306491] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  449.306579] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  449.306717] [CMDQ]<0>(0)[cmdq] cur pkt:0x000000002f39b732 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  449.306854] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  449.306987] [cmdq] gic dump not support irq id:241
+[  449.307065] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  449.307199] [CMDQ]<0>(0)[cmdq] pkt:0x000000002f39b732(0xc2d88800) size:528/3840 avail size:3312 priority:0
+[  449.307335] [CMDQ]<0>(0)[cmdq] submit:448479198838 trigger:448479202223 wait:448479204453 irq:0
+[  449.307412] [cmdq] cmdq_dump_vcp_reg not support

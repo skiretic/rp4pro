@@ -1,0 +1,33 @@
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci-mtk/1p, 480M
+[  456.371033] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  456.371109] [CMDQ]<0>(0)[cmdq] pkt:0x00000000102aa485(0x3d173a00) size:528/3840 avail size:3312 priority:0
+[  456.371238] [CMDQ]<0>(0)[cmdq] submit:455746501086 trigger:455746505624 wait:455746513086 irq:0
+[  456.371369] [cmdq] cmdq_dump_vcp_reg not support
+[  456.577767] [CMDQ]<0>(0)[cmdq] ===== SW timeout Pre-dump 3 =====
+[  456.577906] [CMDQ]<0>(0)[cmdq] irq:0xfffff6 loaded:0x0 cycle:0x63 thd timer:0x0 mask:0x80000000 en:0x0
+[  456.578053] [CMDQ]<0>(0)[cmdq] id:0 dbg0:0x0 0x9 0x0 dbg2:0x8600400 0x0 0x80008001 0x20000039 0x103 0x0 dbg3:0xc1bffbd6
+[  456.578202] [CMDQ]<0>(0)[cmdq] thd:0 pc:0x0000000043080210(00000000916f4415) inst:0x0000000000000000 end:0x0000000043080210 cnt:0x1 token:0x00010039
+[  456.578345] [CMDQ]<0>(0)[cmdq] rst:0x0 en:0x1 suspend:0x0 status:0x2 irq:1 en:0x13 cfg:0x4 gctl:0x0
+[  456.578485] [CMDQ]<0>(0)[cmdq] thrd:0 spr:0x1411 0x0 0x0 0x6 dbg:0x0 0x0
+[  456.578572] [CMDQ]<0>(0)[cmdq] cmdq:0x0000000010228000 gpr:0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0
+[  456.578709] [CMDQ]<0>(0)[cmdq] cur pkt:0x00000000102aa485 size:528 va:0x00000000cb8c62e4 pa:0x0000000043080000 priority:0
+[  456.578843] [CMDQ]<0>(0)[cmdq] last inst 0x1000000000000001
+[  456.578973] [cmdq] gic dump not support irq id:241
+
+[  456.579049] [CMDQ]<0>(0)[cmdq] curr inst:0x43080210 0x0000000000000000 unknown
+[  456.579182] [CMDQ]<0>(0)[cmdq] pkt:0x00000000102aa485(0x3d173a00) size:528/3840 avail size:3312 priority:0
+[  456.579319] [CMDQ]<0>(0)[cmdq] submit:455746501086 trigger:455746505624 wait:455746513086 irq:0
+[  456.579397] [cmdq] cmdq_dump_vcp_reg not support
+[  456.612515] xhci-mtk 11200000.usb: Abort failed to stop command ring: -110
+[  456.612654] xhci-mtk 11200000.usb: xHCI host controller not responding, assume dead
+[  456.612885] xhci-mtk 11200000.usb: HC died; cleaning up
+[  456.613283] xhci-mtk 11200000.usb: Timeout while waiting for configure endpoint command
+[  456.677798] panfrost 13000000.mali: dvfs 835 -> 350 MHz (down)
+[  456.678548] panfrost 13000000.mali: clk trace (mfgpll relocked, before mux return, clk_switch=1): mfg_sel hw parent 0 gate 0 (clk core: mfgpll); mfgpll en 1 pwr_on 1 iso 0 postdiv /8 pcw 0x1aec4e
+[  456.679059] panfrost 13000000.mali: dvfs volt for 350 MHz: vgpu 750000 -> 600000 uV, vsram 750000 -> 750000 uV
+[  464.440533] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  464.440874] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  464.441009] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  476.062184] CHOPIN-RX: data packet #600 len=0
+Y
+0x000202e1 Speed=0 Link=Polling CCS PP CSC 

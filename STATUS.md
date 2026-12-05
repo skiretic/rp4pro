@@ -1,9 +1,11 @@
 # STATUS (current state only) - 2026-12-04, session 3 (evening)
 
 ## Device now
-- boot_a = **boot-rp4pro-23f.img** (32470d91; 23u2 + the display driver fix e2c3a5ba4 = the compute glitch fix;
-  release 7.3.4-rp4pro-g2603f9029710, init v6 = netroot, no SD boot), flashed 12-04 21:00, verified on two boots.
-  boot_b = STOCK Android. Active slot a. Fallback 23u2 (cafe73bb, has the glitch).
+- boot_a = **boot-rp4pro-24.img** (46bcc167; 23u3 + display driver fix (the glitch fix) + CPU capacities from the stock
+  DT; release 7.3.4-rp4pro-g2903472bacbf, init v6 = netroot, no SD boot), flashed 12-04 21:38. Running netroot
+  Debian, Wi-Fi up (DHCP address: read it with `ip -4 addr show wlan0` on the console; config copied on the device from the card's persist.img), CPU floors set by hand
+  (1350000/1335000/1370000, gone after a reboot). boot_b = STOCK Android. Active slot a. Fallbacks: 23f 32470d91
+  (23u2 + glitch fix, verified), 23u2 cafe73bb (has the glitch).
 - Slot card = the owner's ROM card (label RP4SD, exFAT, WIPED and restaged 12-04 with the owner's go): /rp4pro/ =
   rootfs-v11.squashfs + 23's modules tarball + persist.img (4 GiB, contiguous) + boot.conf + bootstate.bin; /Roms = the
   200-file sample (8.9 GB). Wi-Fi config saved in
@@ -32,6 +34,15 @@
   (sig-fail, evp-fail, ctx-bad; all transient), 20 on cpu2 and 2 on cpu5, none on the other six CPUs (all hardware
   IRQs and NET_RX are on cpu0, which had none). T1/T2/T4 running (which load part, fixed OPPs, THP off).
 
+## Tested on hardware 12-04 night (session 4)
+- Glitch: root cause + fix verified (FINDINGS P30-P33, research/cpu-glitch.md s7). Control image 22 fails too; fpcheck
+  shows v31 zeroed at 60 Hz; 23f: 0 events on two boots, 3600 logins 0 failures.
+- Image 24: capacities live (174/876/1024); fpcheck 0 events; USB-C host: attach without manual mask, read 300 MiB,
+  detach, gadget back to the Mac all PASS (U15, U16). FAIL: second host session in one boot, xHCI HC dies 13 s after
+  the first unplug (U17) -> Fable agent building image 25.
+- Emulation drops: schedutil lets the big clusters idle at their lowest OPPs; stock-like floors fix most of it (P35, P36).
+- Blank-panel storm (P34): follows a sysrq-b out of the running Debian desktop; reboots from the busybox stage are fine.
+
 ## Built, checked, NOT yet run on hardware
 | Image | sha256 | What | Modules tarball (out-rp4pro/mods/) | Test |
 |---|---|---|---|---|
@@ -40,7 +51,8 @@
 | **23v** | 2be8a7e3 | 23u2 + run-time voltage-margin diagnostic (debugfs mtk-mcupm-cpufreq/vmargin; off = stock table) | rp4pro-mods-7.3.4-rp4pro-gef8c92ad3486.tar.gz | research/cpu-glitch.md s6, tools/stress/t6v.sh |
 | ROCKNIX boot_a | ada5beaf | ROCKNIX-MT6893 on the plain 23 kernel (no USB host fixes), 19.01 MiB | in SYSTEM | research/rocknix.md s4.5 |
 All four rows above still carry the glitch bug (need e2c3a5ba4). Kernel branches (local only, never push):
-rp4pro-boot23, 23u, 23u2, 23u3, 23v, 23f (wt-boot23u on 23f; obj-23u now holds 23f),
+rp4pro-boot23, 23u, 23u2, 23u3, 23v, 23f, 24 (wt-boot23u on 24, or on 25 once the USB agent has built; obj-23u holds
+the last one built there),
 23z, 23z2 (wt-boot23z; obj-23z now holds 23z2). All images <= 25 MiB kernel+ramdisk.
 
 ## Solved
@@ -76,17 +88,21 @@ rp4pro-boot23, 23u, 23u2, 23u3, 23v, 23f (wt-boot23u on 23f; obj-23u now holds 2
   up to 87c54a7); not run by the main session and not found in any subagent transcript. Ask the owner.
 
 ## Next steps (owner: kernel first, then ROCKNIX; subagents = Fable 5.2 high)
-1. Glitch SOLVED (P30-P33): mtk_drm_crtc.c was built without -mgeneral-regs-only and zeroed v31 of user tasks at
-   60 Hz. Fix e2c3a5ba4 on rp4pro-boot23f. EVERY other image has the bug (22, 23, 23s, 23u2, 23u3, 23z, 23z2, 23v,
-   ROCKNIX boot_a ada5beaf): cherry-pick e2c3a5ba4 into whatever is built next (23s for daily use, 23u3, 23z2,
-   ROCKNIX). Quick check on any image: /Volumes/rp4build/out-rp4pro/glitch/fpcheck -t 60 = 0 events.
-1b. Blank-panel underflow storm (P34): count storms over several boots, USB in vs out, on 23f.
-1a. Next kernel item: capacity-dmips-mhz in the board tree + the pinned-governor stutter test (see Open).
-2. Flash **23u3** (owner go): usb-host-dp.md s8.5 (host attach without the manual mask, detach, Mac back as gadget).
+1. Glitch SOLVED (P30-P33): fix e2c3a5ba4 (23f) = 0d9a1a139 on rp4pro-boot24. Images WITHOUT it: 22, 23, 23s, 23u2, 23u3,
+   23z, 23z2, 23v, ROCKNIX boot_a ada5beaf. Build everything new on rp4pro-boot24 or later. Quick check on any image:
+   /Volumes/rp4build/out-rp4pro/glitch/fpcheck -t 60 = 0 events.
+1a. USB host second session (U17): take the agent's image 25 when it reports (research/usb-host-dp.md s9), flash (owner
+   go), run its test with the USB-C reader over Wi-Fi ssh.
+1b. CPU floors as the default with the screen on (P36): decide kernel default vs userspace policy (ROCKNIX has its own
+   performance modes), then test a GPU floor the same way (owner 12-04: 'probably worth setting a floor on the gpu too', after
+   compaction; devfreq min_freq, steps 350..836 MHz; tools/stress/gamesample.sh).
+1c. Blank-panel storm (P34): test a clean `reboot` out of Debian vs sysrq-b; if clean is fine, add a display shutdown
+   hook or stop using sysrq-b from the desktop.
+1d. Rebuild the daily SD-boot image (23s successor) and the sleep image (23z2) on top of rp4pro-boot24.
 3. Sleep ladder on 23z/23z2 (owner go for each flash, for the expdb header cleanup and for the MCUPM handshake write).
 4. UFS stage 2 design (writes) after a second read-only pass on another boot.
-5. ROCKNIX first boot: owner swaps the slot card for the spare, flash ROCKNIX boot_a (owner go); later rebuild
-   ROCKNIX on a kernel with the 23u3 fixes (kernel package + image only, about 45 min).
+5. ROCKNIX: rebuild its kernel package + image on rp4pro-boot24 or later FIRST (the prepared boot_a ada5beaf has the glitch
+   bug; about 45 min), then first boot: owner swaps the slot card for the spare, flash the new ROCKNIX boot_a (owner go).
 The Debian test userland is only a kernel test vehicle: do not polish it (owner, 12-04).
 
 ## Boot / netroot recipe

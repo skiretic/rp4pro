@@ -1,0 +1,44 @@
+From 80eb6d48e95997d705118a2902ae3d59e7436915 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 21:30:15 -0500
+Subject: [PATCH 2/3] arm64: dts: rp4pro: CPU capacities from the stock device
+ tree
+
+No CPU node had capacity-dmips-mhz, so every core got capacity 1024 and
+the scheduler saw a symmetric system: no misfit migration, no
+asym-capacity wakeup path, heavy threads left on the A55s.
+
+Use the values of the stock fw 167 device tree (live.dts): 227 for the
+four Cortex-A55, 876 for cpu4-6 and 1024 for cpu7 (Cortex-A78).  With
+the FY_26G26G maximum frequencies (2000 / 2600 / 2600 MHz) that gives
+capacities of about 174 / 876 / 1024.
+---
+ .../mediatek/mt6893-retroid-rp4pro-cpufreq.dtsi   | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-cpufreq.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-cpufreq.dtsi
+index 0969f0be2..48d56e0f1 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-cpufreq.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-cpufreq.dtsi
+@@ -162,3 +162,18 @@ map-ll-passive {
+ 		cooling-device = <&cpu0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+ 	};
+ };
++
++/*
++ * CPU capacities: the stock fw 167 device tree values
++ * (device-snapshot/live.dts:7506-7597: A55 0xe3, A78 cpu4-6 0x36c, cpu7
++ * 0x400).  Without them the scheduler treats all eight cores as equal and
++ * parks heavy threads on the A55s.
++ */
++&cpu0 { capacity-dmips-mhz = <227>; };
++&cpu1 { capacity-dmips-mhz = <227>; };
++&cpu2 { capacity-dmips-mhz = <227>; };
++&cpu3 { capacity-dmips-mhz = <227>; };
++&cpu4 { capacity-dmips-mhz = <876>; };
++&cpu5 { capacity-dmips-mhz = <876>; };
++&cpu6 { capacity-dmips-mhz = <876>; };
++&cpu7 { capacity-dmips-mhz = <1024>; };
+-- 
+2.56.1
+

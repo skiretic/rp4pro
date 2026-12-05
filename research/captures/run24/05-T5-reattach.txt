@@ -1,0 +1,9 @@
+[  469.565174] AMS POWER_NEGOTIATION finished
+[  469.565177] cc:=3
+[  469.565294] vdm discovery state changed: VDM_DISCOVERY_UNKNOWN -> VDM_DISCOVERY_COMPLETE
+0x10=0x0200 0x12=0x007f 0x14=0x04 0x1a=0x05 0x1c=0x70 0x1d=0x08 0x1e=0x0c 
+port0 port0-partner [source] sink [host] device host not attached 
+ usb-otg-vbus                     1    1      0 unknown  5050mV     0mA  4425mV  5825mV 
+    mt6360-tcpc.5.auto-otg-vbus   1                                 0mA     0mV     0mV
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci-mtk/1p, 480M
+VBUS source on count: 2 enumerations: 1

@@ -1,0 +1,44 @@
+== CPU frequency residency over 15 s (MHz: percent), per cluster
+policy0  1350 MHz  65.6%
+policy0  1450 MHz   9.4%
+policy0  1525 MHz   1.1%
+policy0  1625 MHz   0.6%
+policy0  1725 MHz   0.2%
+policy0  1800 MHz   0.2%
+policy0  2000 MHz  22.9%
+policy4  1335 MHz  70.9%
+policy4  1451 MHz   0.1%
+policy4  1537 MHz   0.2%
+policy4  1624 MHz   1.4%
+policy4  1740 MHz   3.8%
+policy4  1855 MHz   1.3%
+policy4  1985 MHz   0.6%
+policy4  2200 MHz   0.4%
+policy4  2600 MHz  21.4%
+policy7  1370 MHz  99.9%
+policy7  1482 MHz   0.1%
+== GPU frequency samples (MHz: count)
+ 350 MHz 34
+ 451 MHz 3
+ 492 MHz 3
+ 553 MHz 1
+ 614 MHz 1
+ 675 MHz 4
+ 836 MHz 6
+== busiest emulator threads: CPU ticks used, and which cores they ran on (samples while running)
+281 EmuThread
+216 Main
+3 SAS
+1 IO
+0 retroarch
+0 retroar:disk$0
+-- core placement of threads in state R (name: cpu=count)
+4 EmuThread cpu2
+3 Main cpu5
+2 Main cpu7
+2 EmuThread cpu0
+1 Main cpu6
+1 Main cpu2
+1 EmuThread cpu6
+1 EmuThread cpu3
+== temps max 55290
