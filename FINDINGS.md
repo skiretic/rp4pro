@@ -260,6 +260,19 @@ on MT6891-Mainline.
 | Z10 | OBS | The pstore bit errors are not lost DRAM refresh in sleep: every reboot today ends in LK 'kedump:full pmic reset!' because the stale expdb kedump header is still restored on each boot | suspend.md s9.1 |
 | Z12 | OBS | dt_idle_states.c already sets ->enter_s2idle for every DT state, so commit 494766cab (23z) was a no-op and suspend.md 8.5's guard claim does not hold for the SPM path | suspend.md s9.1 |
 
+## Sleep ladder, image 27z (2026-12-05, busybox stage, details: LOG.md, captures/run27z/)
+| ID | Tag | Finding | Source |
+|----|-----|---------|--------|
+| Z13 | OBS | expdb kedump header cleaned (owner go): the next boot's pstore of the previous boot is readable, ECC 213 corrected bytes, 0 unrecoverable blocks (373 after 23z) | run27z/03-05 |
+| Z14 | OBS | Step 0: MCUPM mbox3 AP_READY 0, PWR_CTRL_EN 0, TASK_STA 1, as on 23z | run27z/10 |
+| Z15 | OBS | Runtime CPU-off (state 1) and cluster-off (state 2) work WITHOUT the MCUPM handshake: all 8 CPUs, 30-60 s, thousands of entries, residency ~100 % (cpu0 ~75-80 %), rejected < 1 %, timing exact, broadcast via sys_timer | run27z/11-15 |
+| Z16 | OBS | s2idle without SPM wakes: state 1 and state 2 (all 8 CPUs), RTC alarm at 20 s through PMIC irq 237 (mt6359-rtc), cable in | run27z/20, 21 |
+| Z17 | OBS | Step M (vendor handshake by devmem, owner go): TASK_STA 1 -> 3 within 1 s. After it states 1-2 still pass (rejected up to 5.6 % on cpu5) and runtime mcusysoff (state 3, TF-A SPM idle path) works on all 8 CPUs for 30 s; SPM 0x634 = SYS_TIMER after it | run27z/30-33 |
+| Z18 | OBS | After M, s2idle state 3 and state 4 (SPM suspend, the 23z failure) both WAKE, cable out: by the SoC system timer (15 s, 0x634 bit 16), by the RTC (20 s, 0x634 bit 6 EINT) and by the power key (states 2 and 4, no timer armed, PMIC irq 237); display back each time (owner), 0 underflow lines after 7 cycles | run27z/40-44 |
+| Z19 | DER | The 23z hang differed from the S4 pass only in the missing MCUPM handshake (and 23z ran with the cable in): INF the handshake is what makes state 4 wake | Z8, Z18 |
+| Z20 | OBS | Not real deep sleep yet: SPM 0x638 (26M-off time per suspend.md) stays 0 in every state-4 cycle. 0x640 is not the sleep time (+491192 on a 15 s SYST cycle, +143843 on a 20 s RTC cycle): meaning UNK | run27z/41, 42, 44 |
+| Z21 | OBS | The CPU-off states are disabled at boot (rp4-init: cpuoff_l=dis1 clusteroff_l=dis1 mcusysoff=dis1 s2idle=dis1) and MCUPM is unconfigured: idle cores only use WFI until both are changed (the heat fix needs them as kernel defaults) | run27z/11 boot log |
+
 ## Open questions
 - C5 - controller data source.
 - S3 - signing / privileges of the Retroid apps.
