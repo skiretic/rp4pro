@@ -71,7 +71,7 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
 ## Built, checked, NOT yet run on hardware
 | Image | sha256 | What | Test |
 |---|---|---|---|
-| 28 | (building) | 27z + MCUPM handshake in the kernel + deep idle states on by default (heat fix, s2idle without manual steps) | handoff-integrator.md "Image 28" when done |
+| **28** | 43ebbbd4 | 27z + MCUPM handshake in the kernel (mtk-mcupm-lp) + cpuoff/clusteroff/mcusysoff on after 60 s; release g747cc0b27f57, tarball 94b1aba2 | handoff-integrator.md "Image 28" |
 | 26z | 221f9152 | same aids on 26 (no display fix): superseded by 27z, do not flash | - |
 | 23z2 | c918de66 | sleep test aids on the OLD base (has the glitch bug): superseded by 27z | - |
 | 23v | 2be8a7e3 | voltage-margin diagnostic, moot (the glitch was not voltage), has the glitch bug | - |
