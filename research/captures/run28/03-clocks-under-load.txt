@@ -1,0 +1,11 @@
+/tmp/fpcheck -t 15 >/dev/null 2>&1 & sleep 7; for p in /sys/devices/syst
+em/cpu/cpufreq/policy*; do echo "$p $(cat $p/scaling_governor) cur=$(cat $p/scal
+ing_cur_freq) max=$(cat $p/scaling_max_freq) min=$(cat $p/scaling_min_freq) hwma
+x=$(cat $p/cpuinfo_max_freq)"; done; for z in cpu-big0 cpu-little0; do :; done; 
+cat /sys/class/thermal/thermal_zone*/temp | sort -n | tail -1; wait
+/sys/devices/system/cpu/cpufreq/policy0 schedutil cur=2000000 max=2000000 min=500000 hwmax=2000000
+/sys/devices/system/cpu/cpufreq/policy4 schedutil cur=1855000 max=1855000 min=437000 hwmax=2600000
+/sys/devices/system/cpu/cpufreq/policy7 schedutil cur=2032000 max=2032000 min=659000 hwmax=2600000
+76126
+[1]+  Done                       /tmp/fpcheck -t 15 1>/dev/null 2>&1
+rp4pro# [6n

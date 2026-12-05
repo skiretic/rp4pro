@@ -1,0 +1,19 @@
+uname -r; tr " " "\n" < /proc/cmdline | grep rp4pro=; cut -d" " -f1 /pro
+c/uptime; dmesg | grep -c underflow; dmesg | grep -E "rp4pro-mcupm|mcupm_lp|mcup
+m-lp"; for c in 0 4 7; do printf "cpu$c:"; for s in /sys/devices/system/cpu/cpu$
+c/cpuidle/state*; do printf " %s=%s/%s" $(cat $s/name) $(cat $s/disable) $(cat $
+s/usage); done; echo; done
+7.3.4-rp4pro-g747cc0b27f57
+rp4pro=firstboot28
+68.23
+0
+[    1.055603] rp4pro-mcupm: before: AP_READY 0x0 PWR_CTRL_EN 0x0 BUCK_MODE 0x0 ARMPLL_MODE 0x0 TASK_STA 0x1
+[    1.056354] rp4pro-mcupm: wrote ARMPLL_MODE 2, BUCK_MODE 2, PWR_CTRL_EN 0x7, AP_READY 1 (TASK_STA was 1)
+[    1.056954] rp4pro-mcupm: after: AP_READY 0x1 PWR_CTRL_EN 0x7 BUCK_MODE 0x2 ARMPLL_MODE 0x2 TASK_STA 0x3
+[    2.078576] rp4pro-mcupm: MCUPM ready: TASK_STA 0x3, 1 s after the handshake
+[   61.470554] rp4pro-mcupm: gate: AP_READY 0x1 PWR_CTRL_EN 0x7 BUCK_MODE 0x2 ARMPLL_MODE 0x2 TASK_STA 0x3
+[   61.478585] rp4pro-mcupm: cpuidle: enabled cpuoff/clusteroff/mcusysoff: 24 states on 8 CPUs (s2idle state left as it was)
+cpu0: WFI=0/45582 cpuoff_l=0/29 clusteroff_l=0/16 mcusysoff=0/583 s2idle=1/0
+cpu4: WFI=0/805 cpuoff_b=0/8 clusteroff_b=0/20 mcusysoff=0/61 s2idle=1/0
+cpu7: WFI=0/1026 cpuoff_b=0/1 clusteroff_b=0/11 mcusysoff=0/63 s2idle=1/0
+rp4pro# [6n
