@@ -1707,3 +1707,120 @@ $h $(cat $h/name); done`, name "pwmfan"; NTC hwmon name "ncp03wf104"):
    (threshold back to 70 C): after the next falling sample (a few s) pwm1 reads 77 (the stored value), cur_state 0. Option B:
    fpcheck with the fan off and see whether any zone reaches 90 C (then same observations, release below 70 C).
 6. Soak: 30+ min game / desktop: no fan on/off cycling by itself; pwm1 changes only when userspace writes it; fallback 28 (43ebbbd4).
+
+### Image 28w (2026-12-05, UFS write-proof build agent; built + checked, NOT flashed, nothing pushed)
+
+Purpose: PLAN.md 3 step 2, the internal-storage WRITE proof without data loss (owner ruling 12-04: no wipe, Android's
+data stays). 28w = image 28 + exactly ONE write window compiled into the UFS RO lock, chosen so that nothing is at risk:
+GPT partition init_boot_a (all zeros, unused: FINDINGS D10), not boot_b (stock Android = our recovery path).
+
+Target (two independent sources, both checked by check23w.sh):
+- LUN 2 (user-data LU; read-only runs UFS1/run25: sdc = hctl 0:0:0:2, "LU 2: enable 2 boot_lun_id 0" so the guard's
+  LU check admits it), 4096-byte LBAs 206080..208127 (2048 blocks, 8 MiB), partition 32.
+- Source 1: GPT dump dumps/fw167/gpt.bin (header + entry-array CRC valid; gpt_backup.bin identical) entry 32
+  "init_boot_a" first 206080 last 208127. Source 2: mtkclient dump log dumps/fw167/mtkclient-r-boot-attempt2.log
+  "Dumped sector 206080 with sector count 2048 as init_boot_a.bin". Cross-checks: adb list sdc32 = init_boot_a, size
+  8388608; mainline capture ufs1/02 places boot_a at 1386496/8 = 173312 and boot_b at 314624, = the same GPT dump.
+  Neighbours: vendor_boot_a ends at 206079, dtbo_a starts at 208128.
+- Content: both dumps (mtkclient init_boot_a.bin, adb init_boot_a.img) and sha256-device.txt = 8 MiB of zeros
+  (2daeb1f3...3e74). The device content today is NOT known until the script's read step (it re-checks before writing).
+
+Kernel: branch rp4pro-boot28w in wt-boot23u (local only; origin is PUBLIC MT6891-Mainline: never push) =
+rp4pro-boot28 747cc0b27 + 2 commits, patches kernel/rp4pro-boot/patches-run23/28w/:
+- 11b6dd6ef scsi: ufs: core: rp4pro: one compiled-in write window for the write proof (init_boot_a): new bool
+  SCSI_UFS_RP4PRO_WRITE_WINDOW (depends on SCSI_UFS_RP4PRO_RO_LOCK, default n). With it the lock in ufshcd_core_init()
+  still forces wp_guard=1 / conservative_pm=1 and ignores every cmdline / modprobe value, but sets wp_lun=2,
+  wp_first_lba=206080, wp_last_lba=208127 (constants in the source, not parameters) and logs "rp4pro ro lock: write guard
+  locked on, ONE write window: LUN 2 LBA 206080..208127 (init_boot_a), all else refused". Without the option the code is
+  18u's lock. Nothing else in the guard changed: WRITE(10)/(16) only wholly inside the window on LUN 2; SYNCHRONIZE CACHE
+  only on LUN 2; every other opcode / LBA / LU, every query and descriptor write (except the 3 volatile ones), raw UPIU and
+  system suspend stay refused. Consequence (by design, DER from the guard code): MODE SENSE no longer sets WP for LUN 2, so
+  sdc is rw at disk level and sd may enable the write cache there; boot LUs stay WP.
+- 8785a3130 marker firstboot28w: rp4pro_28w.config = 28's CONFIG_CMDLINE with the marker + the option; applied AFTER
+  rp4pro_ufs_mod.config (the option depends on the RO lock that fragment sets).
+- rp4-ufs-ro (unchanged, in the initramfs) REFUSES this kernel by design: its lock check wants wp_lun=-1, so it unloads
+  and stops before the host starts. The write proof uses its own loader (tools/ufs/ufs-wproof.sh).
+
+Build (scripts copied to kernel/rp4pro-boot/; build23z2.sh / check23z2.sh untouched, another agent extends them):
+1. run28r.sh: obj-23u (held image 27) rebuilt to 28 = build23w.sh 28r (branch rp4pro-boot28 in wt-boot23u, same marker,
+   embeds initramfs-28.cpio itself after a content compare; outputs never overwrite 28's: tarball in mods-28r/) +
+   save-ctl-28r.sh (ctl-28r-*: config, dtb, builtin modinfo, Image, vmlinux, System.map, ufshcd.o, 4639 built-in objects,
+   1647 unstripped modules; sums ctl-28r*.sha256). 28r Image = Image-28 except 52 bytes, all in the UTS_VERSION strings
+   and build-id notes. obj-23u no longer holds 27 (27's controls are ctl-27-*).
+2. run28w.sh = build23w.sh 28w (obj-23u rebuilt in place from 28r: only ufshcd.o and the release / marker objects
+   recompiled) + pack16.sh 28w obj-23u initramfs-tiny.cpio + check23w.sh 28w. Logs out-rp4pro run28r.log, run28w.log,
+   build28w.log, check28w.log.
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-28w.img sha256 bb5e0c38771559a69d94fd9e5f2131e2398d80f6e8babd3bef76b12340a3ea8c
+  (18096128 B, rel 7.3.4-rp4pro-g8785a3130ba6); kernel 0x110d43a + ramdisk 0x5a = 17880212 B = 17.052 MiB (8334188 B
+  under 25 MiB).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-g8785a3130ba6.tar.gz (4066202 B) sha256
+  bc653e183cbda7c963e38a5f6bd731ffd3d8e933fab042c7be48d2333ab2b96d, copied with its .sha256 to /Volumes/rp4build/rootfs/v11/
+  (vendor firmware inside: never in git).
+Check PASS (check28w.log "== 28w checks PASS"; the 3 "FAIL" strings in it are control outputs): all common checks of
+check23z2.sh (as committed with 28) plus the 28w block, every new test with a control that must fail it: 28r = image 28
+(control Image-27z fails, on size); branch = 28 + the 2 named commits (control base 27z fails); Kconfig = one new bool
+depending on the lock; ufshcd.c = one hunk inside ufshcd_core_init, constants once, no other guard assignment (controls:
+diff with 206079, diff with an extra wp_lun assignment); window = GPT entry 32 (control: mutated GPT copy) and the mtkclient
+line, dumps all zeros; fragment (control 27z's), build order, patches by patch-id; .config = 28's except marker / cpio path
++ the option (control 27z's); cmdline = 28's + marker, no ufshcd_core param (control: cmdline + param); cpio = 28's except
+VARIANT (control 27z's); dtb and builtin modinfo = 28's (controls 27's); vmlinux.a = 28r's except image 28's explained 9,
+those with code identical function by function and executable sections byte-identical, config / cpio payloads checked
+(control: flipped byte in a sys.o copy); window decoded from the disassembly (tools/ufs/wpstores.py): the only stores to
+the guard parameters in ufshcd.o and the shipped ufshcd-core.ko are wp_lun=2, first=0x32500, last=0x32cff (+ guard/pm = 1);
+28r's ufshcd.o and 28's / 28r's shipped ko show -1 / 0 / 0 and fail; window string present, "no write window" absent
+(reverse in 28 / 28r); every ufshcd-core function except the module init = 28r's and image 28's (tools/ufs/funccmp.py;
+control: flipped byte in ufshcd_queuecommand found); 41 other modules = 28r's and image 28's except .modinfo release and
+build-id (control: flipped panfrost byte); FP/SIMD 0 in ufshcd.o / ufshcd-core.ko / changed objects (positive controls
+aes-neonbs-core.o 996, image 23's mtk_drm_crtc.o 131; simdscan.py agrees); the script's constants = the kernel's;
+ufs-sgw rebuilds identical, static aarch64, verdict selftest 0 mismatches.
+
+Device test tools (push with tools/acm/acmpush.py; nothing goes in the image):
+- tools/ufs/ufs-wproof.sh (busybox sh). `check` = steps 0-2, writes NOTHING; `run` = all steps, first FAIL stops it:
+  0 marker firstboot28w + helper + modules; 1 load like rp4-ufs-ro (same order, same ufs-ro.sh sweep, but with
+  UFS_RW_PARTLABEL=init_boot_a, and the parameter check wants the 28w window), lock + probe lines show the window, no SCSI
+  refusal; 2 read-only identify: LUN 2 disk size 249921536, 4 KiB blocks, boot LUs ro, init_boot_a = partition 32, start
+  206080, 2048 blocks, neighbours adjacent, every other partition ro=1, init_boot_a sha256 = 8 MiB zeros (else STOP),
+  before-hashes of vendor_boot_a, dtbo_a (vs the dumps), both boot LUs, the neighbour blocks, LBA 1023 of both boot LUs
+  (must be zero, as in the dumps); 3 guard: O_DIRECT writes of each block's OWN bytes to LBA 206079, 208128 and
+  208127+208128 (straddle) through /dev/sdc: each EIO + exactly one "write guard: refused opcode 0x2a to LUN 2", content
+  unchanged; SG_IO WRITE(10) of LBA 1023's own (zero) bytes to LUN 0 and LUN 1 (ufs-sgw): DATA PROTECT/27 + one refused
+  line each; total 5; 4 step a: first NA (4) MiB and last 1 MiB (ends at LBA 208127) read, written back (O_DIRECT, fsync),
+  sync, drop caches, read back equal; 5 step b: NB (4) MiB per-block pattern at +1 MiB (block 0 stays zero), read back
+  equal, whole partition = zeros + pattern, then zeros back: whole partition = zero image; on a failure after the pattern
+  went out it writes zeros back before exiting; 6 final: neighbours, boot LUs, init_boot_a unchanged / zero, 5 refused
+  lines, no new UFS / sd error line after step 3. The expected probe-time query refusals (idn 0x03, RTC idn 0x0f) are not
+  counted.
+- tools/ufs/ufs-sgw.c -> /Volumes/rp4build/out-rp4pro/ufsw/ufs-sgw (static aarch64, sha256 be88b6310d66758c...): reads a
+  block, sends one SG_IO WRITE(10) of those same bytes; exit 0 only for DATA PROTECT / ASC 0x27, 1 if the write completed.
+- Dry runs (OrbStack VM, tools/ufs/mock/run-mock.sh: fake sysfs / dev from the fw167 dumps, mock dd that acts as the
+  guard): pass case ALL PASS; broken guard -> FAIL 3, corrupting write path -> FAIL 5 + zeros restored, non-zero
+  init_boot_a -> FAIL 2, no window (image 28) -> FAIL 1, partition one block off -> FAIL 2, abort line during writes ->
+  FAIL 4 (out-rp4pro/ufsw/mock-*.txt). Run by dash with the busybox applets (busybox sh would bypass the mocks).
+
+What the owner must approve (device writes; each needs the owner's go at that moment):
+(a) flashing 28w to boot_a (as every image); (b) `run` of the script = writes to the internal drive: same-bytes and
+pattern writes inside init_boot_a, and the 5 refused write attempts outside it (same bytes, aimed at the last block of
+vendor_boot_a, the first block of dtbo_a, and LBA 1023 of each boot LU = the preloader LUs; refused by the guard, would
+change nothing even if not). `check` writes nothing and can run first without a go beyond the flash.
+Exact device steps:
+1. Flash 28w (owner go): `mtk w boot_a boot-rp4pro-28w.img` as in TESTING s3; boot; `uname -r` =
+   7.3.4-rp4pro-g8785a3130ba6, `grep -o 'rp4pro=firstboot28w' /proc/cmdline`. Do NOT run rp4-ufs-ro (it refuses 28w).
+2. usbnet ecmlog + acmklog.py (klog.txt into research/captures/runNN/), rp4-fetch-mods (g8785a3130ba6 tarball).
+3. Push: `python3 tools/acm/acmpush.py tools/ufs/ufs-wproof.sh /tmp/ufs-wproof.sh` and
+   `python3 tools/acm/acmpush.py /Volumes/rp4build/out-rp4pro/ufsw/ufs-sgw /tmp/ufs-sgw` (compare the printed sha256s).
+4. `sh /tmp/ufs-wproof.sh check 2>&1 | tee /tmp/ufsw-check.txt`: expect PASS 0, 1, 2 and "check mode: nothing was
+   written". Copy it to the capture. Stop here on any FAIL.
+5. Owner go for the writes, then `sh /tmp/ufs-wproof.sh run 2>&1 | tee /tmp/ufsw-run.txt`: expect PASS 3-before, 3-after,
+   3-straddle, 3-lun0, 3-lun1, 3, 4-head, 4-tail, 4, 5-pattern, 5, 6 and "ALL PASS". Save /tmp/ufsw-run.txt and dmesg.
+6. fpcheck -t 60 = 0; reboot, flash back 28 (or keep 28w only for this test), and on the next boot of 28 (rp4-ufs-ro, read
+   only) init_boot_a must still hash 2daeb1f3...3e74 and the UFS2 reference partitions must still match.
+Recovery if anything is off: init_boot_a is restorable from the Mac with mtkclient (`mtk w init_boot_a
+dumps/fw167/init_boot_a.bin`, 8 MiB zeros); boot_b (stock) is untouched; boot_a back to 28 (43ebbbd4) as usual.
+Verified (OBS build): the check list above, the mock dry runs, busybox dd O_DIRECT + seek_bytes on a 4 KiB loop device.
+Assumed, not verified on hardware: (a) the device's init_boot_a is still all zeros (dump of 12-02; the script re-checks
+before writing); (b) a DATA PROTECT completion from the guard reaches userspace as EIO through sd + O_DIRECT (DER:
+scsi_result_to_blk_status -> BLK_STS_IOERR) and SG_IO returns it as status 0x02 with fixed sense 7/27 (DER from
+scsi_build_sense); (c) LK does not read init_boot_a when it is zero and is not affected by a transient pattern at +1 MiB
+(block 0 is never written non-zero; a crash mid-step-b leaves a pattern there until zeros are written back); (d) with
+LUN 2 not WP, sd enables the device write cache and SYNCHRONIZE CACHE (allowed on LUN 2) flushes it on fsync; (e)
+nothing else in busybox / the kernel writes to sdc while it is rw at disk level (the host guard refuses it anyway).

@@ -2,3 +2,7 @@
 2026-12-05 10:47:01 target: init_boot_a LUN 2 LBA 206080..208127 (gpt.bin #32 crc ok; mtkclient log sector 206080 count 2048)
 2026-12-05 10:52:34 branch rp4pro-boot28w: 2 commits (11b6dd6ef window, 8785a3130 marker); build23w.sh 28r started in obj-23u
 2026-12-05 10:54:58 28r OK: obj-23u = 28 (Image differs from Image-28 only in build #/timestamp + 2 build-ids); ctl-28r saved; helper ufs-sgw built + selftest ok
+2026-12-05 11:07:15 28w built (eb78c7e9); test script + ufs-sgw + mock harness written; running mock dry runs
+2026-12-05 11:11:08 ufs-wproof.sh mock runs: pass ALL PASS; broken/flip/nonzero/nowin/wrongstart/errline fail as designed (fixed: query refusals and probe lines were counted). Writing check23w.sh
+2026-12-05 11:14:35 check23w.sh assembled; run28w.sh started
+2026-12-05 11:19:27 28w check PASS; image bb5e0c38, tarball bc653e18 served to rootfs/v11; handoff section written

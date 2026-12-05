@@ -1,0 +1,98 @@
+From 11b6dd6efcf2ba31918ca41b817aadcf6a48b098 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 10:51:02 -0500
+Subject: [PATCH 1/2] scsi: ufs: core: rp4pro: one compiled-in write window for
+ the write proof (init_boot_a)
+
+New bool SCSI_UFS_RP4PRO_WRITE_WINDOW (depends on SCSI_UFS_RP4PRO_RO_LOCK,
+default n).  With it, the RO lock in ufshcd_core_init() still forces
+wp_guard=1 and conservative_pm=1 and still ignores every command line or
+modprobe value, but sets the write window to fixed constants instead of
+none:
+
+  LUN 2 (user-data LU), 4096-byte LBAs 206080..208127
+  = GPT partition init_boot_a, 2048 blocks, 8 MiB, all zeros, unused.
+
+Sources: dumps/fw167/gpt.bin entry 32 (header and entry-array CRC
+valid) and the mtkclient dump log ("Dumped sector 206080 with sector
+count 2048 as init_boot_a.bin").  The lock logs the window it allows.
+
+Nothing else changes: WRITE(10)/WRITE(16) pass only wholly inside the
+window on that LUN, and only if its unit descriptor showed it enabled
+and not a boot LU; SYNCHRONIZE CACHE passes on that LU only; every other
+opcode, LBA and LU, every query/descriptor write except the three
+volatile ones the core needs, raw UPIU and system suspend stay refused.
+MODE SENSE no longer reports Write Protect for LUN 2 (its disk is rw at
+disk level; ufs-ro.sh with UFS_RW_PARTLABEL=init_boot_a keeps every
+other partition ro), the boot LUs still report it.
+
+Without the option the code is the RO lock of image 18u (no window).
+Write proof only; not for upstream, not for a daily image.
+---
+ drivers/ufs/core/Kconfig  | 14 ++++++++++++++
+ drivers/ufs/core/ufshcd.c | 24 ++++++++++++++++++++----
+ 2 files changed, 34 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/ufs/core/Kconfig b/drivers/ufs/core/Kconfig
+index 6e1600570..78cb01a8d 100644
+--- a/drivers/ufs/core/Kconfig
++++ b/drivers/ufs/core/Kconfig
+@@ -37,6 +37,20 @@ config SCSI_UFS_RP4PRO_RO_LOCK
+ 	  marks each disk read-only (set_disk_ro).
+ 	  If unsure, say N.
+ 
++config SCSI_UFS_RP4PRO_WRITE_WINDOW
++	bool "Retroid Pocket 4 Pro: one compiled-in write window (write proof)"
++	depends on SCSI_UFS_RP4PRO_RO_LOCK
++	help
++	  Write proof image only (not for upstream, not for a daily image).
++	  The RO lock then sets the write window to fixed constants in
++	  ufshcd.c instead of none: LUN 2 (the user-data LU), 4096-byte
++	  LBAs 206080..208127 = GPT partition init_boot_a (8 MiB, all
++	  zeros, unused).  Command line and modprobe options still cannot
++	  change it.  WRITE(10)/WRITE(16) inside that range and SYNCHRONIZE
++	  CACHE on that LU pass; every other LBA, LU, opcode and query or
++	  descriptor write stays refused.
++	  If unsure, say N.
++
+ config SCSI_UFS_CRYPTO
+ 	bool "UFS Crypto Engine Support"
+ 	depends on BLK_INLINE_ENCRYPTION
+diff --git a/drivers/ufs/core/ufshcd.c b/drivers/ufs/core/ufshcd.c
+index ee8d8b6e3..463a428f4 100644
+--- a/drivers/ufs/core/ufshcd.c
++++ b/drivers/ufs/core/ufshcd.c
+@@ -11867,10 +11867,26 @@ static int __init ufshcd_core_init(void)
+ 				wp_first_lba, wp_last_lba);
+ 		wp_guard = true;
+ 		conservative_pm = true;
+-		wp_lun = -1;
+-		wp_first_lba = 0;
+-		wp_last_lba = 0;
+-		pr_info("ufshcd_core: rp4pro ro lock: write guard locked on, no write window\n");
++		if (IS_ENABLED(CONFIG_SCSI_UFS_RP4PRO_WRITE_WINDOW)) {
++			/*
++			 * Write proof (image 28w): exactly one window, fixed
++			 * at build time = GPT partition init_boot_a on the
++			 * user-data LU: LUN 2, 4096-byte LBAs 206080..208127
++			 * (2048 blocks, 8 MiB, all zeros, unused).  Sources:
++			 * GPT dump fw167/gpt.bin entry 32 and the mtkclient
++			 * dump log (sector 206080, count 2048).
++			 */
++			wp_lun = 2;
++			wp_first_lba = 206080;
++			wp_last_lba = 208127;
++			pr_info("ufshcd_core: rp4pro ro lock: write guard locked on, ONE write window: LUN %d LBA %llu..%llu (init_boot_a), all else refused\n",
++				wp_lun, wp_first_lba, wp_last_lba);
++		} else {
++			wp_lun = -1;
++			wp_first_lba = 0;
++			wp_last_lba = 0;
++			pr_info("ufshcd_core: rp4pro ro lock: write guard locked on, no write window\n");
++		}
+ 	}
+ 
+ 	ufs_debugfs_init();
+-- 
+2.56.1
+
