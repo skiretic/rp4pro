@@ -84,6 +84,17 @@ State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal 
 ## 5. Carry-overs (small)
 
 - U11: the TCPC alert mask is lost after a TCPC self-reset (latent).
+- Fan curve (owner 12-04 night: full blast while the case is cool, off the moment a game is paused): the active
+  trips sit on the die sensors at 50/60/70 C and the die jumps past 70 C within a second of load. Live test values
+  65/73/80 C; make the kernel default sane (higher trips, hysteresis, or follow a slower sensor such as the board /
+  battery thermistor) and leave the choice of quiet / sport to ROCKNIX fan profiles as stock does.
+- Heat under PS2 load is real, not a fan-curve artifact: die 73-81 C at Performance clocks, 82-85 C and clock
+  throttling when the fan is held back (captures/run25/31, 32). Two things to do: (a) idle cores never power down
+  on this kernel (cpuidle: only WFI used), so runtime CPU-off / cluster-off from the sleep ladder (2, steps R1, R2, M)
+  is also a heat fix: do those steps early; (b) find stock's real throttle and fan limits (vendor thermal config in
+  the dumps) before moving our 82 C passive trip.
+- PS2 needs the stock Performance CPU minimums (1725/2507/2600 MHz): with the Normal floors the emulator threads
+  wait on each other and schedutil keeps the clocks down (captures/run25/30-gt4-sample-1.txt).
 - CPU/GPU floors are userspace, not kernel: ROCKNIX performance profiles mirroring stock (P1): Normal = CPU floors
   1350/1335/1370 MHz + GPU 492 MHz, Performance = CPU fixed 1725/2507/top + GPU 675, High = CPU fixed top + GPU max
   (836 on this unit); floors released with the screen off. Owner 12-04: floors made PSP and N64 "much better".

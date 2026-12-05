@@ -859,3 +859,303 @@
 [  771.172649] CHOPIN-RX: data packet #1600 len=0
 [  771.184605] CHOPIN-RX: data packet #1800 len=0
 [  792.952844] CHOPIN-RX: data packet #2000 len=0
+[  856.439776] CHOPIN-RX: data packet #2200 len=0
+[  946.533482] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 600000 -> 625000 uV, vsram 750000 -> 750000 uV
+[  946.533621] panfrost 13000000.mali: dvfs 349 -> 492 MHz (up)
+[  946.533779] panfrost 13000000.mali: clk trace (mfgpll relocked, before mux return, clk_switch=1): mfg_sel hw parent 0 gate 0 (clk core: mfgpll); mfgpll en 1 pwr_on 1 iso 0 postdiv /4 pcw 0x12ec4e
+[  964.856286] retroid-pocket-gamepad serial0-0: right stick center (3,1) -> (0,1)
+[  974.470381] mt6893-pinctrl 10005000.pinctrl: Invalid pull argument
+[  974.470466] mt6893-pinctrl 10005000.pinctrl: pin_config_group_set op failed for group 216
+[  982.593609] CHOPIN-RX: data packet #2400 len=0
+[  998.070674] retroid-pocket-gamepad serial0-0: right stick center (0,1) -> (5,2)
+[ 1038.554942] retroid-pocket-gamepad serial0-0: left stick center (30,-25) -> (37,-13)
+[ 1041.557930] retroid-pocket-gamepad serial0-0: left stick center (37,-13) -> (38,-18)
+[ 1058.431608] retroid-pocket-gamepad serial0-0: right stick center (5,2) -> (2,2)
+[ 1059.578606] retroid-pocket-gamepad serial0-0: left stick center (38,-18) -> (41,-18)
+[ 1061.434581] retroid-pocket-gamepad serial0-0: right stick center (2,2) -> (6,2)
+[ 1062.581534] retroid-pocket-gamepad serial0-0: left stick center (41,-18) -> (37,-18)
+[ 1068.587431] retroid-pocket-gamepad serial0-0: left stick center (37,-18) -> (42,-16)
+[ 1081.578208] retroid-pocket-gamepad serial0-0: right stick center (6,2) -> (9,1)
+[ 1088.789758] mt6893-pinctrl 10005000.pinctrl: Invalid pull argument
+[ 1088.789814] mt6893-pinctrl 10005000.pinctrl: pin_config_group_set op failed for group 216
+[ 1088.984296] rp4-kiosk: sway exited rc=0 after 798s, retroarch rc=139
+[ 1091.224059] rp4-kiosk: starting sway (gles2 on /dev/dri/card1, transform 90, backends drm,libinput, retroarch input wayland)
+[ 1110.970573] mt6893-pinctrl 10005000.pinctrl: Invalid pull argument
+[ 1110.970624] mt6893-pinctrl 10005000.pinctrl: pin_config_group_set op failed for group 216
+[ 1140.659192] retroid-pocket-gamepad serial0-0: left stick center (42,-16) -> (37,-16)
+[ 1162.608722] CHOPIN-RX: data packet #2600 len=0
+[ 1179.695538] retroid-pocket-gamepad serial0-0: left stick center (37,-16) -> (41,-16)
+[ 1197.497266] retroid-pocket-gamepad serial0-0: right stick center (9,1) -> (10,5)
+[ 1228.452438] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1228.452556] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1228.452711] panfrost 13000000.mali: clk trace (mfgpll relocked, before mux return, clk_switch=1): mfg_sel hw parent 0 gate 0 (clk core: mfgpll); mfgpll en 1 pwr_on 1 iso 0 postdiv /2 pcw 0x1013b1
+[ 1228.624256] panfrost 13000000.mali: dvfs 835 -> 755 MHz (down)
+[ 1228.624436] panfrost 13000000.mali: clk trace (mfgpll relocked, before mux return, clk_switch=1): mfg_sel hw parent 0 gate 0 (clk core: mfgpll); mfgpll en 1 pwr_on 1 iso 0 postdiv /2 pcw 0x0e84ec
+[ 1228.624710] panfrost 13000000.mali: dvfs volt for 755 MHz: vgpu 750000 -> 700000 uV, vsram 750000 -> 750000 uV
+[ 1228.740252] panfrost 13000000.mali: dvfs 754 -> 614 MHz (down)
+[ 1228.740410] panfrost 13000000.mali: clk trace (mfgpll relocked, before mux return, clk_switch=1): mfg_sel hw parent 0 gate 0 (clk core: mfgpll); mfgpll en 1 pwr_on 1 iso 0 postdiv /4 pcw 0x179d89
+[ 1228.740645] panfrost 13000000.mali: dvfs volt for 614 MHz: vgpu 700000 -> 643750 uV, vsram 750000 -> 750000 uV
+[ 1228.796257] panfrost 13000000.mali: dvfs 613 -> 492 MHz (down)
+[ 1228.796439] panfrost 13000000.mali: clk trace (mfgpll relocked, before mux return, clk_switch=1): mfg_sel hw parent 0 gate 0 (clk core: mfgpll); mfgpll en 1 pwr_on 1 iso 0 postdiv /4 pcw 0x12ec4e
+[ 1228.796700] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 643750 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1229.624399] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1229.624505] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1229.624639] panfrost 13000000.mali: clk trace (mfgpll relocked, before mux return, clk_switch=1): mfg_sel hw parent 0 gate 0 (clk core: mfgpll); mfgpll en 1 pwr_on 1 iso 0 postdiv /2 pcw 0x1013b1
+[ 1229.684255] panfrost 13000000.mali: dvfs 835 -> 755 MHz (down)
+[ 1229.684592] panfrost 13000000.mali: dvfs volt for 755 MHz: vgpu 750000 -> 700000 uV, vsram 750000 -> 750000 uV
+[ 1229.740265] panfrost 13000000.mali: dvfs 754 -> 675 MHz (down)
+[ 1229.740546] panfrost 13000000.mali: dvfs volt for 675 MHz: vgpu 700000 -> 650000 uV, vsram 750000 -> 750000 uV
+[ 1229.968221] panfrost 13000000.mali: dvfs 674 -> 492 MHz (down)
+[ 1229.968459] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 650000 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1230.724426] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1230.724563] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1230.836255] panfrost 13000000.mali: dvfs 835 -> 492 MHz (down)
+[ 1230.836568] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 750000 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1231.600389] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1231.600495] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1231.780247] panfrost 13000000.mali: dvfs 835 -> 755 MHz (down)
+[ 1231.780512] panfrost 13000000.mali: dvfs volt for 755 MHz: vgpu 750000 -> 700000 uV, vsram 750000 -> 750000 uV
+[ 1231.836430] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 700000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1231.836558] panfrost 13000000.mali: dvfs 754 -> 836 MHz (up)
+[ 1231.892230] panfrost 13000000.mali: dvfs 835 -> 715 MHz (down)
+[ 1231.892451] panfrost 13000000.mali: dvfs volt for 715 MHz: vgpu 750000 -> 675000 uV, vsram 750000 -> 750000 uV
+[ 1231.952301] panfrost 13000000.mali: dvfs 715 -> 675 MHz (down)
+[ 1231.952591] panfrost 13000000.mali: dvfs volt for 675 MHz: vgpu 675000 -> 650000 uV, vsram 750000 -> 750000 uV
+[ 1232.184235] panfrost 13000000.mali: dvfs 674 -> 553 MHz (down)
+[ 1232.184467] panfrost 13000000.mali: dvfs volt for 553 MHz: vgpu 650000 -> 631250 uV, vsram 750000 -> 750000 uV
+[ 1232.364353] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 631250 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1232.364438] panfrost 13000000.mali: dvfs 552 -> 836 MHz (up)
+[ 1232.424273] panfrost 13000000.mali: dvfs 835 -> 492 MHz (down)
+[ 1232.424605] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 750000 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1234.100413] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1234.100544] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1234.156257] panfrost 13000000.mali: dvfs 835 -> 614 MHz (down)
+[ 1234.156563] panfrost 13000000.mali: dvfs volt for 614 MHz: vgpu 750000 -> 643750 uV, vsram 750000 -> 750000 uV
+[ 1234.216255] panfrost 13000000.mali: dvfs 613 -> 553 MHz (down)
+[ 1234.216581] panfrost 13000000.mali: dvfs volt for 553 MHz: vgpu 643750 -> 631250 uV, vsram 750000 -> 750000 uV
+[ 1234.328264] panfrost 13000000.mali: dvfs 552 -> 492 MHz (down)
+[ 1234.328522] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 631250 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1234.560413] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1234.560523] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1234.616233] panfrost 13000000.mali: dvfs 835 -> 614 MHz (down)
+[ 1234.616490] panfrost 13000000.mali: dvfs volt for 614 MHz: vgpu 750000 -> 643750 uV, vsram 750000 -> 750000 uV
+[ 1234.676224] panfrost 13000000.mali: dvfs 613 -> 492 MHz (down)
+[ 1234.676432] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 643750 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1235.964479] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1235.964612] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1236.084259] panfrost 13000000.mali: dvfs 835 -> 755 MHz (down)
+[ 1236.084555] panfrost 13000000.mali: dvfs volt for 755 MHz: vgpu 750000 -> 700000 uV, vsram 750000 -> 750000 uV
+[ 1236.196258] panfrost 13000000.mali: dvfs 754 -> 715 MHz (down)
+[ 1236.196514] panfrost 13000000.mali: dvfs volt for 715 MHz: vgpu 700000 -> 675000 uV, vsram 750000 -> 750000 uV
+[ 1236.256405] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 675000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1236.256535] panfrost 13000000.mali: dvfs 715 -> 836 MHz (up)
+[ 1236.316285] panfrost 13000000.mali: dvfs 835 -> 755 MHz (down)
+[ 1236.316480] panfrost 13000000.mali: dvfs volt for 755 MHz: vgpu 750000 -> 700000 uV, vsram 750000 -> 750000 uV
+[ 1236.376425] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 700000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1236.376534] panfrost 13000000.mali: dvfs 754 -> 836 MHz (up)
+[ 1236.432229] panfrost 13000000.mali: dvfs 835 -> 492 MHz (down)
+[ 1236.432447] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 750000 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1237.252419] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1237.252527] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1237.308248] panfrost 13000000.mali: dvfs 835 -> 715 MHz (down)
+[ 1237.308518] panfrost 13000000.mali: dvfs volt for 715 MHz: vgpu 750000 -> 675000 uV, vsram 750000 -> 750000 uV
+[ 1237.364272] panfrost 13000000.mali: dvfs 715 -> 553 MHz (down)
+[ 1237.364556] panfrost 13000000.mali: dvfs volt for 553 MHz: vgpu 675000 -> 631250 uV, vsram 750000 -> 750000 uV
+[ 1237.424407] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 631250 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1237.424535] panfrost 13000000.mali: dvfs 552 -> 836 MHz (up)
+[ 1237.484263] panfrost 13000000.mali: dvfs 835 -> 755 MHz (down)
+[ 1237.484560] panfrost 13000000.mali: dvfs volt for 755 MHz: vgpu 750000 -> 700000 uV, vsram 750000 -> 750000 uV
+[ 1237.600258] panfrost 13000000.mali: dvfs 754 -> 675 MHz (down)
+[ 1237.600595] panfrost 13000000.mali: dvfs volt for 675 MHz: vgpu 700000 -> 650000 uV, vsram 750000 -> 750000 uV
+[ 1237.716279] panfrost 13000000.mali: dvfs 674 -> 614 MHz (down)
+[ 1237.716562] panfrost 13000000.mali: dvfs volt for 614 MHz: vgpu 650000 -> 643750 uV, vsram 750000 -> 750000 uV
+[ 1237.772249] panfrost 13000000.mali: dvfs 613 -> 553 MHz (down)
+[ 1237.772502] panfrost 13000000.mali: dvfs volt for 553 MHz: vgpu 643750 -> 631250 uV, vsram 750000 -> 750000 uV
+[ 1237.884309] panfrost 13000000.mali: dvfs 552 -> 492 MHz (down)
+[ 1237.884640] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 631250 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1238.236345] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1238.236431] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1238.296258] panfrost 13000000.mali: dvfs 835 -> 553 MHz (down)
+[ 1238.296620] panfrost 13000000.mali: dvfs volt for 553 MHz: vgpu 750000 -> 631250 uV, vsram 750000 -> 750000 uV
+[ 1238.356262] panfrost 13000000.mali: dvfs 552 -> 492 MHz (down)
+[ 1238.356582] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 631250 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1238.472414] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1238.472547] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1238.528234] panfrost 13000000.mali: dvfs 835 -> 553 MHz (down)
+[ 1238.528497] panfrost 13000000.mali: dvfs volt for 553 MHz: vgpu 750000 -> 631250 uV, vsram 750000 -> 750000 uV
+[ 1238.588258] panfrost 13000000.mali: dvfs 552 -> 492 MHz (down)
+[ 1238.588529] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 631250 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1239.404415] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1239.404548] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1239.520259] panfrost 13000000.mali: dvfs 835 -> 675 MHz (down)
+[ 1239.520610] panfrost 13000000.mali: dvfs volt for 675 MHz: vgpu 750000 -> 650000 uV, vsram 750000 -> 750000 uV
+[ 1239.692419] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 650000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1239.692549] panfrost 13000000.mali: dvfs 674 -> 836 MHz (up)
+[ 1239.748297] panfrost 13000000.mali: dvfs 835 -> 614 MHz (down)
+[ 1239.748673] panfrost 13000000.mali: dvfs volt for 614 MHz: vgpu 750000 -> 643750 uV, vsram 750000 -> 750000 uV
+[ 1239.808390] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 643750 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1239.808502] panfrost 13000000.mali: dvfs 613 -> 836 MHz (up)
+[ 1239.920231] panfrost 13000000.mali: dvfs 835 -> 492 MHz (down)
+[ 1239.920486] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 750000 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1240.632414] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1240.632522] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1240.692250] panfrost 13000000.mali: dvfs 835 -> 614 MHz (down)
+[ 1240.692532] panfrost 13000000.mali: dvfs volt for 614 MHz: vgpu 750000 -> 643750 uV, vsram 750000 -> 750000 uV
+[ 1240.748452] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 643750 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1240.748591] panfrost 13000000.mali: dvfs 613 -> 836 MHz (up)
+[ 1240.916299] panfrost 13000000.mali: dvfs 835 -> 755 MHz (down)
+[ 1240.916578] panfrost 13000000.mali: dvfs volt for 755 MHz: vgpu 750000 -> 700000 uV, vsram 750000 -> 750000 uV
+[ 1240.976407] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 700000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1240.976537] panfrost 13000000.mali: dvfs 754 -> 836 MHz (up)
+[ 1241.092233] panfrost 13000000.mali: dvfs 835 -> 492 MHz (down)
+[ 1241.092494] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 750000 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1241.808414] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1241.808529] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1241.868267] panfrost 13000000.mali: dvfs 835 -> 755 MHz (down)
+[ 1241.868621] panfrost 13000000.mali: dvfs volt for 755 MHz: vgpu 750000 -> 700000 uV, vsram 750000 -> 750000 uV
+[ 1241.928382] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 700000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1241.928487] panfrost 13000000.mali: dvfs 754 -> 836 MHz (up)
+[ 1241.984271] panfrost 13000000.mali: dvfs 835 -> 795 MHz (down)
+[ 1241.984639] panfrost 13000000.mali: dvfs volt for 795 MHz: vgpu 750000 -> 725000 uV, vsram 750000 -> 750000 uV
+[ 1242.040236] panfrost 13000000.mali: dvfs 794 -> 492 MHz (down)
+[ 1242.040495] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 725000 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1244.252462] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1244.252595] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1244.312252] panfrost 13000000.mali: dvfs 835 -> 795 MHz (down)
+[ 1244.312541] panfrost 13000000.mali: dvfs volt for 795 MHz: vgpu 750000 -> 725000 uV, vsram 750000 -> 750000 uV
+[ 1244.368314] panfrost 13000000.mali: dvfs 794 -> 755 MHz (down)
+[ 1244.368689] panfrost 13000000.mali: dvfs volt for 755 MHz: vgpu 725000 -> 700000 uV, vsram 750000 -> 750000 uV
+[ 1244.540284] panfrost 13000000.mali: dvfs 754 -> 492 MHz (down)
+[ 1244.540587] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 700000 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1245.300410] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1245.300543] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1245.360249] panfrost 13000000.mali: dvfs 835 -> 795 MHz (down)
+[ 1245.360513] panfrost 13000000.mali: dvfs volt for 795 MHz: vgpu 750000 -> 725000 uV, vsram 750000 -> 750000 uV
+[ 1245.416398] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 725000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1245.416530] panfrost 13000000.mali: dvfs 794 -> 836 MHz (up)
+[ 1245.708229] panfrost 13000000.mali: dvfs 835 -> 492 MHz (down)
+[ 1245.708457] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 750000 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1246.120348] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1246.120437] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1246.180249] panfrost 13000000.mali: dvfs 835 -> 675 MHz (down)
+[ 1246.180560] panfrost 13000000.mali: dvfs volt for 675 MHz: vgpu 750000 -> 650000 uV, vsram 750000 -> 750000 uV
+[ 1246.240268] panfrost 13000000.mali: dvfs 674 -> 553 MHz (down)
+[ 1246.240530] panfrost 13000000.mali: dvfs volt for 553 MHz: vgpu 650000 -> 631250 uV, vsram 750000 -> 750000 uV
+[ 1246.296273] panfrost 13000000.mali: dvfs 552 -> 492 MHz (down)
+[ 1246.296588] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 631250 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1249.772399] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1249.772512] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1249.948254] panfrost 13000000.mali: dvfs 835 -> 492 MHz (down)
+[ 1249.948610] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 750000 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1252.656386] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 625000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1252.656500] panfrost 13000000.mali: dvfs 491 -> 836 MHz (up)
+[ 1252.828255] panfrost 13000000.mali: dvfs 835 -> 755 MHz (down)
+[ 1252.828562] panfrost 13000000.mali: dvfs volt for 755 MHz: vgpu 750000 -> 700000 uV, vsram 750000 -> 750000 uV
+[ 1252.888407] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 700000 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1252.888536] panfrost 13000000.mali: dvfs 754 -> 836 MHz (up)
+[ 1252.944257] panfrost 13000000.mali: dvfs 835 -> 755 MHz (down)
+[ 1252.944549] panfrost 13000000.mali: dvfs volt for 755 MHz: vgpu 750000 -> 700000 uV, vsram 750000 -> 750000 uV
+[ 1253.116253] panfrost 13000000.mali: dvfs 754 -> 675 MHz (down)
+[ 1253.116566] panfrost 13000000.mali: dvfs volt for 675 MHz: vgpu 700000 -> 650000 uV, vsram 750000 -> 750000 uV
+[ 1253.172269] panfrost 13000000.mali: dvfs 674 -> 614 MHz (down)
+[ 1253.172594] panfrost 13000000.mali: dvfs volt for 614 MHz: vgpu 650000 -> 643750 uV, vsram 750000 -> 750000 uV
+[ 1253.232335] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 643750 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1253.232417] panfrost 13000000.mali: dvfs 613 -> 836 MHz (up)
+[ 1253.292221] panfrost 13000000.mali: dvfs 835 -> 553 MHz (down)
+[ 1253.292478] panfrost 13000000.mali: dvfs volt for 553 MHz: vgpu 750000 -> 631250 uV, vsram 750000 -> 750000 uV
+[ 1253.404339] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 631250 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1253.404420] panfrost 13000000.mali: dvfs 552 -> 836 MHz (up)
+[ 1253.464263] panfrost 13000000.mali: dvfs 835 -> 675 MHz (down)
+[ 1253.464639] panfrost 13000000.mali: dvfs volt for 675 MHz: vgpu 750000 -> 650000 uV, vsram 750000 -> 750000 uV
+[ 1253.524319] panfrost 13000000.mali: dvfs 674 -> 553 MHz (down)
+[ 1253.524666] panfrost 13000000.mali: dvfs volt for 553 MHz: vgpu 650000 -> 631250 uV, vsram 750000 -> 750000 uV
+[ 1253.640406] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 631250 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1253.640536] panfrost 13000000.mali: dvfs 552 -> 836 MHz (up)
+[ 1253.700239] panfrost 13000000.mali: dvfs 835 -> 755 MHz (down)
+[ 1253.700489] panfrost 13000000.mali: dvfs volt for 755 MHz: vgpu 750000 -> 700000 uV, vsram 750000 -> 750000 uV
+[ 1253.760264] panfrost 13000000.mali: dvfs 754 -> 553 MHz (down)
+[ 1253.760580] panfrost 13000000.mali: dvfs volt for 553 MHz: vgpu 700000 -> 631250 uV, vsram 750000 -> 750000 uV
+[ 1253.872341] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 631250 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1253.872425] panfrost 13000000.mali: dvfs 552 -> 836 MHz (up)
+[ 1253.928258] panfrost 13000000.mali: dvfs 835 -> 675 MHz (down)
+[ 1253.928569] panfrost 13000000.mali: dvfs volt for 675 MHz: vgpu 750000 -> 650000 uV, vsram 750000 -> 750000 uV
+[ 1253.988260] panfrost 13000000.mali: dvfs 674 -> 553 MHz (down)
+[ 1253.988555] panfrost 13000000.mali: dvfs volt for 553 MHz: vgpu 650000 -> 631250 uV, vsram 750000 -> 750000 uV
+[ 1254.104345] panfrost 13000000.mali: dvfs volt for 836 MHz: vgpu 631250 -> 750000 uV, vsram 750000 -> 750000 uV
+[ 1254.104429] panfrost 13000000.mali: dvfs 552 -> 836 MHz (up)
+[ 1254.160259] panfrost 13000000.mali: dvfs 835 -> 614 MHz (down)
+[ 1254.160569] panfrost 13000000.mali: dvfs volt for 614 MHz: vgpu 750000 -> 643750 uV, vsram 750000 -> 750000 uV
+[ 1254.220257] panfrost 13000000.mali: dvfs 613 -> 553 MHz (down)
+[ 1254.220545] panfrost 13000000.mali: dvfs volt for 553 MHz: vgpu 643750 -> 631250 uV, vsram 750000 -> 750000 uV
+[ 1254.332248] panfrost 13000000.mali: dvfs 552 -> 492 MHz (down)
+[ 1254.332493] panfrost 13000000.mali: dvfs volt for 492 MHz: vgpu 631250 -> 625000 uV, vsram 750000 -> 750000 uV
+[ 1257.634213] CHOPIN-RX: data packet #2800 len=0
+[ 1257.765224] retroid-pocket-gamepad serial0-0: left stick center (41,-16) -> (37,-16)
+[ 1263.771125] retroid-pocket-gamepad serial0-0: left stick center (37,-16) -> (43,-16)
+[ 1289.424655] retroid-pocket-gamepad serial0-0: left stick center (43,-16) -> (61,-15)
+[ 1292.803577] retroid-pocket-gamepad serial0-0: right stick center (10,5) -> (11,0)
+[ 1298.809524] retroid-pocket-gamepad serial0-0: right stick center (11,0) -> (9,4)
+[ 1304.439385] retroid-pocket-gamepad serial0-0: left stick center (61,-15) -> (60,-21)
+[ 1310.440310] retroid-pocket-gamepad serial0-0: left stick center (60,-21) -> (60,-17)
+[ 1316.854164] retroid-pocket-gamepad serial0-0: right stick center (9,4) -> (2,-1)
+[ 1319.857304] retroid-pocket-gamepad serial0-0: right stick center (2,-1) -> (7,0)
+[ 1322.860200] retroid-pocket-gamepad serial0-0: right stick center (7,0) -> (10,0)
+[ 1324.359189] retroid-pocket-gamepad serial0-0: left stick center (60,-17) -> (63,-70)
+[ 1325.863149] retroid-pocket-gamepad serial0-0: right stick center (10,0) -> (13,0)
+[ 1340.960878] retroid-pocket-gamepad serial0-0: right stick center (13,0) -> (6,5)
+[ 1347.471866] retroid-pocket-gamepad serial0-0: right stick center (6,5) -> (8,0)
+[ 1358.671513] retroid-pocket-gamepad serial0-0: right stick center (8,0) -> (5,-3)
+[ 1371.372267] retroid-pocket-gamepad serial0-0: right stick center (5,-3) -> (6,2)
+[ 1391.831389] CHOPIN-RX: data packet #3000 len=0
+[ 1397.132825] retroid-pocket-gamepad serial0-0: left stick center (63,-70) -> (30,-14)
+[ 1405.397699] retroid-pocket-gamepad serial0-0: right stick center (6,2) -> (2,0)
+[ 1465.019711] retroid-pocket-gamepad serial0-0: left stick center (30,-14) -> (76,-23)
+[ 1477.026480] retroid-pocket-gamepad serial0-0: left stick center (76,-23) -> (76,-27)
+[ 1491.868227] retroid-pocket-gamepad serial0-0: left stick center (76,-27) -> (84,-35)
+[ 1495.871123] retroid-pocket-gamepad serial0-0: left stick center (84,-35) -> (81,-26)
+[ 1498.268462] CHOPIN-RX: data packet #3200 len=0
+[ 1538.198429] retroid-pocket-gamepad serial0-0: left stick center (81,-26) -> (102,-88)
+[ 1612.268160] retroid-pocket-gamepad serial0-0: left stick center (102,-88) -> (82,-31)
+[ 1616.028210] mt6893-pinctrl 10005000.pinctrl: Invalid pull argument
+[ 1616.028276] mt6893-pinctrl 10005000.pinctrl: pin_config_group_set op failed for group 216
+[ 1616.236490] rp4-kiosk: sway exited rc=0 after 525s, retroarch rc=139
+[ 1618.274063] retroid-pocket-gamepad serial0-0: left stick center (82,-31) -> (82,-25)
+[ 1618.482406] rp4-kiosk: starting sway (gles2 on /dev/dri/card1, transform 90, backends drm,libinput, retroarch input wayland)
+[ 1624.279954] retroid-pocket-gamepad serial0-0: left stick center (82,-25) -> (82,-31)
+[ 1639.281729] retroid-pocket-gamepad serial0-0: left stick center (82,-31) -> (58,-38)
+[ 1641.251464] CHOPIN-RX: data packet #3400 len=0
+[ 1657.131389] retroid-pocket-gamepad serial0-0: left stick center (58,-38) -> (61,-19)
+[ 1660.129368] retroid-pocket-gamepad serial0-0: left stick center (61,-19) -> (62,-24)
+[ 1663.132287] retroid-pocket-gamepad serial0-0: left stick center (62,-24) -> (66,-24)
+[ 1669.138211] retroid-pocket-gamepad serial0-0: left stick center (66,-24) -> (68,-18)
+[ 1675.144086] retroid-pocket-gamepad serial0-0: left stick center (68,-18) -> (68,-23)
+[ 1681.149980] retroid-pocket-gamepad serial0-0: left stick center (68,-23) -> (68,-19)
+[ 1684.155964] retroid-pocket-gamepad serial0-0: left stick center (68,-19) -> (68,-23)
+[ 1695.272774] mt6893-pinctrl 10005000.pinctrl: Invalid pull argument
+[ 1695.272838] mt6893-pinctrl 10005000.pinctrl: pin_config_group_set op failed for group 216
+[ 1705.152704] retroid-pocket-gamepad serial0-0: right stick center (2,0) -> (-4,-15)
+[ 1719.514468] retroid-pocket-gamepad serial0-0: left stick center (68,-23) -> (55,-33)
+[ 1728.947290] retroid-pocket-gamepad serial0-0: left stick center (55,-33) -> (89,-22)
+[ 1737.116153] retroid-pocket-gamepad serial0-0: left stick center (89,-22) -> (84,-22)
+[ 1739.313262] CHOPIN-RX: data packet #3600 len=0
+[ 1750.381959] retroid-pocket-gamepad serial0-0: left stick center (84,-22) -> (44,-35)
+[ 1753.384889] retroid-pocket-gamepad serial0-0: left stick center (44,-35) -> (33,-28)
+[ 1765.400819] retroid-pocket-gamepad serial0-0: left stick center (33,-28) -> (27,-25)
+[ 1768.404755] retroid-pocket-gamepad serial0-0: left stick center (27,-25) -> (19,-22)
+[ 1774.412635] retroid-pocket-gamepad serial0-0: left stick center (19,-22) -> (19,-26)
+[ 1786.424458] retroid-pocket-gamepad serial0-0: left stick center (19,-26) -> (19,-22)
+[ 1799.683220] retroid-pocket-gamepad serial0-0: right stick center (-4,-15) -> (-6,-24)
+[ 1805.691134] retroid-pocket-gamepad serial0-0: right stick center (-6,-24) -> (-2,-23)
+[ 1806.131113] retroid-pocket-gamepad serial0-0: left stick center (19,-22) -> (14,-33)
+[ 1810.001925] retroid-pocket-gamepad serial0-0: right stick center (-2,-23) -> (-1,-15)
+[ 1836.795829] CHOPIN-RX: data packet #3800 len=0
+[ 1856.582254] retroid-pocket-gamepad serial0-0: right stick center (-1,-15) -> (-3,-11)
+[ 1877.603759] retroid-pocket-gamepad serial0-0: right stick center (-3,-11) -> (3,-11)
+[ 1880.619886] retroid-pocket-gamepad serial0-0: left stick center (14,-33) -> (9,-21)
+[ 1919.454564] mt6893-pinctrl 10005000.pinctrl: Invalid pull argument
+[ 1919.454628] mt6893-pinctrl 10005000.pinctrl: pin_config_group_set op failed for group 216
+[ 1919.633959] rp4-kiosk: sway exited rc=0 after 302s, retroarch rc=139
+[ 1920.605078] retroid-pocket-gamepad serial0-0: left stick center (9,-21) -> (19,-4)
+[ 1921.722947] rp4-kiosk: starting sway (gles2 on /dev/dri/card1, transform 90, backends drm,libinput, retroarch input wayland)
+[ 1923.607987] retroid-pocket-gamepad serial0-0: left stick center (19,-4) -> (22,-10)
+[ 1925.656001] retroid-pocket-gamepad serial0-0: right stick center (3,-11) -> (3,-16)
