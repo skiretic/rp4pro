@@ -9,7 +9,8 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
 - **Blank-panel storm FIXED by 27 (P43):** 12 of 12 boots clean (warm + cold, cable out), 0 underflow lines on each.
   Cause (P42, research/display-adopt.md): the kernel reprogrammed the path LK left streaming and wedged OVL0_2L in
   reset; 27 stops DSI0, resets OVL0_2L/OVL0/RDMA0 through MMSYS and starts clean. Debian desktop + fpcheck 60 s (0 events) PASS on 27.
-- Left: 27 at the busybox stage after cold start 5, panel fine, USB console only.
+- Left: POWERED OFF at 01:05 (sysrq-o from Debian on 27, owner unplugged). Next power-on boots 27 (needs usbnet, rp4-modules,
+  netroot by hand, as before).
 - Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
   + persist.img (4 GiB) + boot.conf + bootstate.bin (the SD-boot system of image 23s, not used by 24/25); /Roms = the
   200-file sample plus Roms/PS2/ Gran Turismo 4 Spec II ISO (copied 12-04 night, sha256 verified). Wi-Fi config
@@ -67,11 +68,13 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
 ## Built, checked, NOT yet run on hardware
 | Image | sha256 | What | Test |
 |---|---|---|---|
-| 23z2 | c918de66 | sleep test aids on the OLD base (has the glitch bug): rebuild on rp4pro-boot25+ before use | research/suspend.md s9.5 |
+| **27z** | dbae445b | sleep test aids (6 commits of 23z/23z2) on 27, release g90a05d131ff1, tarball fe558e45 served: THE sleep image | research/suspend.md s9.5, handoff-integrator.md "Image 27z" |
+| 26z | 221f9152 | same aids on 26 (no display fix): superseded by 27z, do not flash | - |
+| 23z2 | c918de66 | sleep test aids on the OLD base (has the glitch bug): superseded by 27z | - |
 | 23v | 2be8a7e3 | voltage-margin diagnostic, moot (the glitch was not voltage), has the glitch bug | - |
 | ROCKNIX boot_a | ada5beaf | ROCKNIX-MT6893 on the plain 23 kernel: has the glitch bug, no USB host fixes: rebuild first | research/rocknix.md s4.5 |
-Kernel branches (local only, never push): rp4pro-boot23 ... 23u3, 23v, 23f, 24, 25, 26 in /Volumes/rp4build/wt-boot23u
-(the obj dir obj-23u holds the last image built there); 23z, 23z2 in wt-boot23z; rp4pro-mic in wt-mic (obj-mic).
+Kernel branches (local only, never push): rp4pro-boot23 ... 23u3, 23v, 23f, 24, 25, 26, 27 in /Volumes/rp4build/wt-boot23u
+(obj-23u holds 27); 23z, 23z2, 26z, 27z in wt-boot23z (obj-23z holds 27z; controls ctl-26-*, ctl-27-*, ctl-26z-*, ctl-23z2 in out-rp4pro); rp4pro-mic in wt-mic (obj-mic).
 All images <= 25 MiB kernel+ramdisk.
 
 ## Solved
@@ -108,7 +111,7 @@ All images <= 25 MiB kernel+ramdisk.
 PLAN.md is the ordered plan; short form:
 1. Blank screen: FIXED by image 27 (P43); desktop + fpcheck PASS. Watch for any storm in later use.
 2. Image 26 leftovers closed 12-05 (owner): no headset with a mic (jack mic untested); playback + USB host covered earlier.
-3. Sleep: image 26z (221f9152, 26 + sleep aids, built + checked, not flashed) lacks 27's fix: rebuild as 27z, run the ladder; the runtime CPU-off / cluster-off steps come
+3. Sleep: image 27z (dbae445b, 27 + sleep aids, built + checked, not flashed) is ready: flash it (owner go), run the ladder; the runtime CPU-off / cluster-off steps come
    first because they are also the heat fix (PLAN 2). Owner go for the flash, the expdb cleanup, the MCUPM write.
 4. Internal storage write proof without data loss (PLAN 3; owner go at that moment).
 5. Kernel defaults: fan steps in the device tree; U11; video out = owner decision (PLAN 4, 5).
@@ -157,8 +160,8 @@ The Debian test userland is only a kernel test vehicle: do not polish it (owner,
 - Follow-ups: voltage battery daemon still on, SM8250-copied emulator configs untested, no git hash in uname.
 
 ## Disk
-- /Volumes/rp4build + /Volumes/external2 share one 954 GB drive: 169 GB free at 23:03 on 12-04. obj trees kept: 23,
-  23s, 23u (= the last image built in wt-boot23u), 23z (= 23z2), obj-mic (3.2 GB, deletable once 26 has passed). Keep /Volumes/rp4build/rom-sample (the owner's ROM reload set). Deletable after
+- /Volumes/rp4build + /Volumes/external2 share one 954 GB drive: 167 GB free at 01:20 on 12-05. obj trees kept: 23,
+  23s, 23u (= 27), 23z (= 27z), obj-mic (3.2 GB, deletable once 26 has passed). Keep /Volumes/rp4build/rom-sample (the owner's ROM reload set). Deletable after
   the ROCKNIX first boot: /Volumes/rp4build/rocknix-card/rocknix.img (2.2 GB; the glitch copy load uses it now) and
   /Volumes/rp4build/rocknix-mt6893-out (the provisional 21-kernel build).
 

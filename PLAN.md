@@ -62,8 +62,9 @@ and it does not work every time.
 ## 2. Sleep (the big one; research/suspend.md s9.4-9.6)
 
 State: the first SPM s2idle never woke (Z1-Z12). The vendor firmware stops the watchdog on SPM entry and mainline never
-did the MCUPM handshake. The image 23z2 test aids exist but 23z2 lacks the SIMD fix.
-1. Build the sleep image: 23z2's series (patches-run23/23z + 23z2) on the passing base. Check as 23z2 plus fpcheck.
+did the MCUPM handshake.
+1. DONE 12-05: sleep image 27z (dbae445b, rp4pro-boot27z = 27 + the 6 sleep commits of 23z/23z2, check27z PASS,
+   tarball fe558e45 served). On first boot: fpcheck -t 60 and 0 underflow lines, then the ladder.
 2. Owner go for: the flash, the expdb kedump header cleanup (tools/expdb-kedump.py --clean, so reboots are warm and
    pstore survives), and later the MCUPM handshake write (step M).
 3. Run the ladder in order, busybox stage, one step per row of suspend.md s9.5: 0 (read MCUPM state), R1a, R1b, R2
