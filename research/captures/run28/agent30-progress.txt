@@ -1,0 +1,6 @@
+2026-12-05 11:08:44 agent30 start: reading docs
+2026-12-05 11:09:10 docs read; studying stock DT/dmesg for charger
+2026-12-05 11:10:19 found: SGM41513 present on stock (i2c3 0x1a, probed, DualSwitchCharging, carries ~1.5 A of ~1.7 A); checking mainline state
+2026-12-05 11:12:26 SGM41513 is real + unmanaged under mainline (i2c3 disabled, GPIO127 unset): safety unclear -> phase 1 doc then STOP likely; reading mainline mt6360_charger/tcpm
+2026-12-05 11:16:42 SGM datasheet not downloadable; writing research/charging.md (decision: STOP after phase 1)
+2026-12-05 11:18:15 charging.md written; committing; STOP (no build)
