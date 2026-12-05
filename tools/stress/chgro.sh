@@ -13,7 +13,7 @@ echo "== MT6360 regmap (0x34)"
 R=$(ls -d /sys/kernel/debug/regmap/*-0034* 2>/dev/null | head -1)
 if [ -n "$R" ] && [ -r "$R/registers" ]; then
 	echo "regmap: $R"
-	grep -E '^(1[1-9a-d]|4a):' "$R/registers"
+	cat "$R/registers" | grep -E '^0(1[1-9a-d]|4a):'
 else
 	echo "no regmap debugfs for 0x34"
 fi

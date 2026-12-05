@@ -1,0 +1,32 @@
+== 20:47:59 uptime 4356.60 7.3.4-rp4pro-g747cc0b27f57
+== pins 5 / 127
+pin 5 (GPIO5) 5:pinctrl_paris 005: 0100001110
+pin 127 (GPIO127) 127:pinctrl_paris 127: 0100000110
+pin 5 (GPIO5): input bias pull down (1 ohms), output drive strength (2 mA), input enabled, pin output (0 level), slew rate (0x1)
+pin 127 (GPIO127): input bias pull down (1 ohms), output drive strength (2 mA), input enabled, pin output (0 level), slew rate (0x1)
+== MT6360 regmap (0x34)
+regmap: /sys/kernel/debug/regmap/1-0034
+011: 02
+012: ff
+013: 7f
+014: ff
+015: ff
+016: 01
+017: 07
+018: 60
+019: 00
+01a: 0a
+01b: 00
+01c: 68
+01d: 00
+04a: 00
+== power_supply
+-- /sys/class/power_supply/battery
+type=Battery
+status=Discharging
+present=1
+voltage_now=4173596
+capacity=95
+-- /sys/class/power_supply/rp4pro-usb
+type=USB
+online=0
