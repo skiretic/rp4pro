@@ -1,0 +1,28 @@
+image 2198863872 bytes (2097 MiB); hashing
+want sha256 3aba6d0604014620601cf993ce60818e3bc8f18536a8360e2b03658fe7966829
+target /dev/sda: 249737216 sectors; clearing the first and last 8 MiB
+  written 128 of 2097 MiB (7.1 MiB/s)
+  written 256 of 2097 MiB (7.1 MiB/s)
+  written 384 of 2097 MiB (6.9 MiB/s)
+  written 512 of 2097 MiB (6.8 MiB/s)
+  written 640 of 2097 MiB (6.9 MiB/s)
+  written 768 of 2097 MiB (6.9 MiB/s)
+  written 896 of 2097 MiB (6.9 MiB/s)
+  written 1024 of 2097 MiB (7.0 MiB/s)
+  written 1152 of 2097 MiB (7.0 MiB/s)
+  written 1280 of 2097 MiB (7.1 MiB/s)
+  written 1408 of 2097 MiB (7.1 MiB/s)
+  written 1536 of 2097 MiB (7.1 MiB/s)
+  written 1664 of 2097 MiB (7.1 MiB/s)
+  written 1792 of 2097 MiB (7.1 MiB/s)
+  written 1920 of 2097 MiB (7.1 MiB/s)
+  written 2048 of 2097 MiB (7.2 MiB/s)
+  written 2097 of 2097 MiB (7.2 MiB/s)
+read-back 1 ...
+got  sha256 3aba6d0604014620601cf993ce60818e3bc8f18536a8360e2b03658fe7966829
+NAME     SIZE TYPE FSTYPE LABEL
+sda    119.1G disk        
+├─sda1     2G part vfat   ROCKNIX
+└─sda2    32M part ext4   STORAGE
+IMAGE VERIFIED ON THE CARD
+exit 0

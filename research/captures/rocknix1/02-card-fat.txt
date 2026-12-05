@@ -1,0 +1,32 @@
+total 1350688
+drwxr-xr-x  4 root root       4096 Jan  1  1970 .
+drwxrwxrwt 11 root root        260 Apr 13 19:55 ..
+-rwxr-xr-x  1 root root   50567680 Dec  4  2026 KERNEL
+-rwxr-xr-x  1 root root         48 Dec  4  2026 KERNEL.md5
+-rwxr-xr-x  1 root root 1332514816 Dec  4  2026 SYSTEM
+-rwxr-xr-x  1 root root         48 Dec  4  2026 SYSTEM.md5
+drwxr-xr-x  2 root root       4096 Dec  4  2026 dtbs
+drwxr-xr-x  2 root root       4096 Dec  4  2026 rp4pro
+boot-rocknix.img post-flash.sh.debug stock-dtb 
+debug console hook installed
+# SPDX-License-Identifier: GPL-2.0
+# Retroid Pocket 4 Pro bring-up hook for the ROCKNIX initramfs.
+#
+# Inactive as shipped: the image carries it as rp4pro/post-flash.sh.debug on
+# the ROCKNIX FAT partition.  To use it, copy it to /post-flash.sh on that
+# partition (from the Mac, or from the init's USB mass storage recovery:
+# boot with Vol- held, or "recovery" on the cmdline).  The init sources
+# /flash/post-flash.sh right after mounting /flash, before SYSTEM.
+#
+# It binds a USB ACM gadget with the rp4pro console identity (product "RP4
+# Pro mainline console", so tools/acm/*.py accept it): ttyGS0 = busybox
+# shell (initramfs view), ttyGS1 = live kernel log.  ROCKNIX's usbgadget
+# service takes the UDC over later in boot (network/MTP modes), which ends
+# these ports; the kernel log stays in pstore (ramoops) either way.
+
+rp4pro_acm() {
+  local G=/sys/kernel/config/usb_gadget/rp4 UDC i
+  mountpoint -q /sys/kernel/config || mount -t configfs configfs /sys/kernel/config 2>/dev/null
+  [ -d /sys/kernel/config/usb_gadget ] || return 0
+  [ -d $G ] && return 0
+unmounted
