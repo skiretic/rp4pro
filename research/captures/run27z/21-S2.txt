@@ -1,0 +1,56 @@
+cat /tmp/z-last.txt | grep -vE "cmdline|Kernel command line"
+ztest v2 secs=20 states='1 2' delay=0 guard=1 rtc=1 syst_ms=0 trace=48 uptime=553.65 rel=7.3.4-rp4pro-g90a05d131ff1
+spm before: 0x634=0x00000000 0x640=0x00000000 0x638=0x00000000 0x17c=0x00000000 0x110=0x84000C00 0x160=0x024767F3 0x114=0x15400000 0x84c=0xF0000000 
+spm latch before: 0x800=0x00000000 0x808=0x00000000 0x810=0x00000000 0x814=0x00000000 0x820=0x00000000 0x828=0x00000000 0x82c=0x00000000 0x830=0x00000000 0x834=0x00000000 0x838=0x00000000 0x83c=0x00000000 0x840=0x00000000 0x844=0x00000000 0x848=0x00000000 
+rgu before: MODE=0x00000035 LEN=0x0000F800 STA=0x00000000 NONRST2=0x40002000
+mbox3 before (AP_READY PWR_CTRL_EN BUCK ARMPLL TASK_STA): 0x00000000 0x00000000 0x00000000 0x00000000 0x00000001 
+s2idle usage/rejected before: s1:1/315 1/57 1/29 1/7 1/9 1/7 1/7 1/5 s2:0/356 0/15 0/13 0/8 0/14 0/2 0/35 0/13 s3:0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 s4:0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 
+freeze rc=0 uptime 553.80 -> 573.94, rtc elapsed 20 s
+spm after:  0x634=0x00000000 0x640=0x00000000 0x638=0x00000000 0x17c=0x00000000 0x110=0x84000C00 0x160=0x024767F7 0x114=0x15400000 0x84c=0xF0000000 
+spm latch after:  0x800=0x00000000 0x808=0x00000000 0x810=0x00000000 0x814=0x00000000 0x820=0x00000000 0x828=0x00000000 0x82c=0x00000000 0x830=0x00000000 0x834=0x00000000 0x838=0x00000000 0x83c=0x00000000 0x840=0x00000000 0x844=0x00000000 0x848=0x00000000 
+rgu after:  MODE=0x00000035 LEN=0x0000F800 STA=0x00000000 NONRST2=0x40002000
+mbox3 after:  0x00000000 0x00000000 0x00000000 0x00000000 0x00000001 
+s2idle usage/rejected after:  s1:1/315 1/58 1/30 1/7 1/9 1/7 1/7 1/6 s2:1/358 1/17 1/13 1/8 1/17 1/3 1/37 1/15 s3:0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 s4:0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 
+wakeup irq: 237 last_failed:  success=2 fail=0
+[  462.085046] PM: resume of devices complete after 499.328 msecs
+[  462.089707] Restarting tasks: Starting
+[  462.090840] Restarting tasks: Done
+[  462.094919] PM: suspend exit
+[  534.949815] ztest: freeze states '1 2' rtc=1/20 s syst=0 ms guard=1 at rtc 3155794472
+[  534.951463] PM: suspend entry (s2idle)
+[  534.958084] Freezing user space processes
+[  534.959349] Freezing user space processes completed (elapsed 0.001 seconds)
+[  534.963781] Freezing remaining freezable tasks
+[  534.966925] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+[  535.149560] mtk-wdt 10007000.toprgu: sleep guard: watchdog stays on (31 s) across sleep
+[  535.153537] PM: suspend of devices complete after 172.398 msecs
+[  535.174817] PM: suspend-to-idle
+[  535.177509] CPUidle PSCI: s2idle: cpu2 -> state2 0x1010001
+[  535.177578] CPUidle PSCI: s2idle: cpu0 -> state2 0x1010001
+[  535.177607] CPUidle PSCI: s2idle: cpu1 -> state2 0x1010001
+[  535.177615] CPUidle PSCI: s2idle: cpu3 -> state2 0x1010001
+[  535.177693] CPUidle PSCI: s2idle: cpu4 -> state2 0x1010001
+[  535.177718] CPUidle PSCI: s2idle: cpu7 -> state2 0x1010001
+[  535.177803] CPUidle PSCI: s2idle: cpu5 -> state2 0x1010001
+[  535.177851] CPUidle PSCI: s2idle: cpu6 -> state2 0x1010001
+[  535.177851] CPUidle PSCI: s2idle: cpu0 <- state2 ret 2
+[  535.177885] PM: CHOPIN-ABORT: wakeup irq 237 (mt6358-irq) while suspending
+[  535.185164] PM: CHOPIN-ABORT: hard wakeup event while suspending
+[  535.199968]  cpuidle_enter_s2idle+0x94/0xc0 (P)
+[  535.203094] CPUidle PSCI: s2idle: cpu2 <- state2 ret 2
+[  535.256262] PM: resume from suspend-to-idle
+[  535.256337] CPUidle PSCI: s2idle: cpu1 <- state2 ret 2
+[  535.256345] CPUidle PSCI: s2idle: cpu3 <- state2 ret 2
+[  535.256432] CPUidle PSCI: s2idle: cpu4 <- state2 ret 2
+[  535.256464] CPUidle PSCI: s2idle: cpu7 <- state2 ret 2
+[  535.256534] CPUidle PSCI: s2idle: cpu5 <- state2 ret 2
+[  535.256599] CPUidle PSCI: s2idle: cpu6 <- state2 ret 2
+[  535.278832] PM: CHOPIN-WAKEUP: 'mt6359-rtc' activated during suspend
+[  535.327039] PM: CHOPIN-WAKEUP: 'disp_crtc0_wakelock' activated during suspend
+[  535.351047] PM: CHOPIN-WAKEUP: 'cmdq_pm_lock' activated during suspend
+[  535.808187] PM: resume of devices complete after 484.098 msecs
+[  535.812800] Restarting tasks: Starting
+[  535.813944] Restarting tasks: Done
+[  535.819393] PM: suspend exit
+ZTEST-END
+rp4pro# [6n
