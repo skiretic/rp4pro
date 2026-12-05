@@ -1,0 +1,8 @@
+2026-12-05 10:07:12 start fan/thermal research
+2026-12-05 10:07:29 read CLAUDE/FINDINGS/LOG/cpufreq-fan/perf-modes; next RP3Settings fan code
+2026-12-05 10:07:48 stock fan = RP3Settings class f; SMART polls thermal_zone1=mtktsAP every 5 s; looking at thermal configs
+2026-12-05 10:09:51 stock dmesg: thermal_manager ATM/CTM writes found; fetched UP01 atm/eem/cpufreq sources to scratch
+2026-12-05 10:10:59 coordinator msg: look for slow sensor/threshold for fan-off-while-warm; checking all fan writers
+2026-12-05 10:12:17 stock fan = mode-driven only (no kernel fan control); ATM target Tj 95/enter 77/exit 75; EEM AP-side; now checking our driver + captures
+2026-12-05 10:13:56 writing research/fan-thermal.md
+2026-12-05 10:15:30 fan-thermal.md committed

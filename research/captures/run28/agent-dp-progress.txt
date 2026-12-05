@@ -1,0 +1,5 @@
+Sat Dec  5 10:42:07 EST 2026 start: reading CLAUDE.md, usb-host-dp.md
+Sat Dec  5 10:42:20 EST 2026 read docs; checking kernel tree rp4pro-boot28
+Sat Dec  5 10:43:07 EST 2026 reading stock live.dts DP nodes
+Sat Dec  5 10:43:32 EST 2026 stock pinctrl decoded; checking strings/vendor src
+Sat Dec  5 10:47:20 EST 2026 stock usb_dp = PI3DPX1205A ref driver (NAK); U3_MUX off on stock; now vendor mtk_dp HPD path

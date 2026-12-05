@@ -1,0 +1,8 @@
+Sat Dec  5 10:39:35 EST 2026 agent29 start
+Sat Dec  5 10:40:04 EST 2026 read docs; inspecting tree
+Sat Dec  5 10:42:57 EST 2026 design: fan driver max(user,thermal), auxadc mt6893+mt8173 fallback, ntc ncp03wf104 table
+Sat Dec  5 10:45:13 EST 2026 verified: NTC table = vendor table7; stock MT6893 pull-up default 100k (not 390k); auxadc binding mt6893->mt8173. Reading check23z2.sh
+Sat Dec  5 10:46:39 EST 2026 ctl-28 saved (4639 builtin files, boot-28 43ebbbd4 verified)
+Sat Dec  5 10:48:24 EST 2026 branch rp4pro-boot29: 3 commits made; next build case 29
+Sat Dec  5 10:52:21 EST 2026 build+pack 29 done: 7.3.4-rp4pro-g71791cde83d8
+Sat Dec  5 10:53:18 EST 2026 running check23z2.sh 29

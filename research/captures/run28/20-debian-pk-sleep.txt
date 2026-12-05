@@ -1,0 +1,18 @@
+ztest v2 secs=20 states='3' delay=45 guard=1 rtc=0 syst_ms=0 trace=16 uptime=398.77 rel=7.3.4-rp4pro-g747cc0b27f57
+s2idle usage/rejected before: s1:0/148 0/214 0/316 0/173 0/142 0/111 0/86 0/132 s2:0/73 0/174 0/215 0/165 0/178 0/251 0/93 0/192 s3:1/1579 1/379 1/431 1/374 1/314 2/293 1/299 1/243 s4:0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 
+freeze rc=0 uptime 444.04 -> 453.22, rtc elapsed 9 s
+s2idle usage/rejected after:  s1:0/148 0/214 0/316 0/173 0/142 0/111 0/86 0/132 s2:0/73 0/174 0/215 0/165 0/178 0/251 0/93 0/192 s3:2/1989 2/472 3/523 2/422 2/344 3/320 2/314 2/288 s4:0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 
+wakeup irq: 237 last_failed:  success=2 fail=0
+[  427.111702] PM: CHOPIN-ABORT: wakeup irq 237 (mt6358-irq) while suspending
+3
+1
+255
+0
+1
+1
+98
+[  427.174319] Hynitron-TS 0-001a: cst3xx touch read failure
+[  427.273534] [disp_aal]get pwm cust info fail
+[  429.150368] [wlan][989]kalIndicateDriverEvent:(INIT ERROR) DPP event to cfg80211[id:8][len:1][F:1]:7
+[  432.153102] [wlan][989]kalIndicateDriverEvent:(INIT ERROR) DPP event to cfg80211[id:8][len:1][F:1]:6
+[  433.156243] [wlan][989]qmReleaseCHAtFinishedDhcp:(QM ERROR) No channel occupation

@@ -1,0 +1,6 @@
+Sat Dec  5 10:39:35 EST 2026 start svs research
+Sat Dec  5 10:40:02 EST 2026 read svs.c / mcupm.c from rp4pro-boot28
+Sat Dec  5 10:41:28 EST 2026 decoded devinfo EEM words from live.dts (FT_PGM 3, seg 0x10, RES1 set)
+Sat Dec  5 10:48:11 EST 2026 vendor eem read; picachu RES==ORIG in expdb; drafting design
+Sat Dec  5 10:50:22 EST 2026 wrote research/svs-eem.md; committing
+Sat Dec  5 10:50:22 EST 2026 committed b1e016c; done
