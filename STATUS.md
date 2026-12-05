@@ -1,17 +1,15 @@
-# STATUS (current state only) - 2026-12-04 night, end of session 4
+# STATUS (current state only) - 2026-12-05 early, session 5
 
 Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test), RESUME.md (prompt for a new thread).
 
 ## Device now
-- boot_a = **boot-rp4pro-26.img** (d0d3da8d; image 25 + microphone capture; release 7.3.4-rp4pro-g999c52ec49ea,
-  init v6 = netroot, no SD boot), flashed 12-04 23:16. Microphone WORKS (A21). boot_b = STOCK Android. Active slot a.
-  Fallbacks: 25 832198a4 (USB host fix, proven), 24 46bcc167, 23f 32470d91.
-- Blank-panel storm (P34, P40, P41): 26 stormed on its first 3 boots (white / black / white; a power-key start with
-  the cable out, a kiosk restart and a backlight off/on did not cure it), then a clean `systemctl reboot` out of the
-  storming Debian came up normal. Not specific to 26. Register dumps of a storm boot and a good boot are in
-  captures/run26/10-13: in the storm no frame data flows through the display path. First job of the next session.
-- Left running: 26, fourth boot, panel fine, netroot Debian from rootfs v12 (rp4-perf applied normal + fan steps by
-  itself), Wi-Fi up (address: `ip -4 addr show wlan0` on the console), kiosk running. fpcheck 60 s: 0 events.
+- boot_a = **boot-rp4pro-27.img** (f305494f; image 26 + display takeover reset; release 7.3.4-rp4pro-gf8d5c3db2f1c,
+  init v6 = netroot, no SD boot), flashed 12-05 00:39. boot_b = STOCK Android. Active slot a.
+  Fallbacks: 26 d0d3da8d (mic), 25 832198a4 (USB host fix, proven), 24 46bcc167, 23f 32470d91.
+- **Blank-panel storm FIXED by 27 (P43):** 12 of 12 boots clean (warm + cold, cable out), 0 underflow lines on each.
+  Cause (P42, research/display-adopt.md): the kernel reprogrammed the path LK left streaming and wedged OVL0_2L in
+  reset; 27 stops DSI0, resets OVL0_2L/OVL0/RDMA0 through MMSYS and starts clean. Not yet on 27: Debian desktop, fpcheck.
+- Left: 27 at the busybox stage after cold start 5, panel fine, USB console only.
 - Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
   + persist.img (4 GiB) + boot.conf + bootstate.bin (the SD-boot system of image 23s, not used by 24/25); /Roms = the
   200-file sample plus Roms/PS2/ Gran Turismo 4 Spec II ISO (copied 12-04 night, sha256 verified). Wi-Fi config
@@ -108,11 +106,9 @@ All images <= 25 MiB kernel+ramdisk.
 
 ## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 medium, no Fable agents)
 PLAN.md is the ordered plan; short form:
-1. Blank screen (P34, P40, P41) is the first job: start from the two register dumps (storm vs good, run26/10-13),
-   find what differs before the kernel adopts the panel, make the driver reset the path instead of adopting it
-   blindly (PLAN 1). No flash needed to reproduce: reboot out of the Debian desktop until it storms.
+1. Blank screen: FIXED by image 27 (P43). Left: Debian desktop + fpcheck on 27; watch for any storm in later use.
 2. Image 26 leftovers closed 12-05 (owner): no headset with a mic (jack mic untested); playback + USB host covered earlier.
-3. Sleep: rebuild the sleep image on rp4pro-boot25+, run the ladder; the runtime CPU-off / cluster-off steps come
+3. Sleep: image 26z (221f9152, 26 + sleep aids, built + checked, not flashed) lacks 27's fix: rebuild as 27z, run the ladder; the runtime CPU-off / cluster-off steps come
    first because they are also the heat fix (PLAN 2). Owner go for the flash, the expdb cleanup, the MCUPM write.
 4. Internal storage write proof without data loss (PLAN 3; owner go at that moment).
 5. Kernel defaults: fan steps in the device tree; U11; video out = owner decision (PLAN 4, 5).

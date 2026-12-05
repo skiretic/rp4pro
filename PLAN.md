@@ -11,7 +11,7 @@ boot_a = boot-rp4pro-25.img 832198a4, release 7.3.4-rp4pro-ga1a8f38115a8, branch
 On hardware: 9 reader sessions in one boot, unplug under I/O, software role switch, quick replugs, Mac gadget back,
 0 controller errors, fpcheck 0 events (U20). rp4pro-boot25 is the base for everything below.
 
-**Base rule:** every new image is built on rp4pro-boot25 or later. Nothing older:
+**Base rule:** every new image is built on rp4pro-boot27 or later (25 before the display fix). Nothing older:
 all earlier images carry the display-driver SIMD bug (P32). Quick check on any image: `fpcheck -t 60` = 0 events.
 One untested hardware piece per image (bisect before combining); kernel + ramdisk <= 25 MiB (M18).
 
@@ -30,7 +30,12 @@ only audio capture). Userspace (ROCKNIX): PGA 4 plus about 12 dB software gain f
 - Second read-only storage pass (3.1): busybox stage of the next boot, before netroot.
 - The hardware re-check list at the end of 4.
 
-## 1. Blank / white screen at boot (P34, P40) - FIRST JOB
+## 1. Blank / white screen at boot (P34, P40) - DONE 12-05: image 27 fixes it (P43, 12 of 12 boots clean)
+
+Result: the kernel's first enable reprogrammed the path LK left streaming and wedged OVL0_2L in reset (P42,
+research/display-adopt.md); image 27 stops DSI0 and resets OVL0_2L / OVL0 / RDMA0 through MMSYS before the enable.
+rp4pro-boot27 is the new base for everything below. Still to see on 27: Debian desktop + fpcheck. The history below
+is kept for reference.
 
 What is known: the storm (OVL0 frame underflow, RDMA0 abnormal, panel white or black) starts 1.2 s into boot, right
 after the kernel adopts the panel the boot loader left on, and never recovers (kiosk restart and backlight off/on do
