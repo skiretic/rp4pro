@@ -1339,3 +1339,59 @@ ZSYST/ZTRACE, which applies to 26z too. Difference from run 23z worth knowing: 2
 switch, xHCI unregister, tcpci/charger modules by hand) and the mic card driver in the device suspend path.
 Test: flash 26z, install the gbc25f2275f8a tarball (rp4-fetch-mods), then suspend.md s9.5 from step 0 (26z stands for
 23z2 in the "image" column). Fallback 26 (d0d3da8d).
+
+### Image 27z (2026-12-05, build agent; built + checked, NOT flashed, nothing pushed)
+27z = image 27 (26 + display LK takeover, the base that fixed the blank-screen storm) + the same six deep-sleep commits as
+26z (research/suspend.md s9.4-9.6). Branch rp4pro-boot27z (LOCAL ONLY, checked out in /Volumes/rp4build/wt-boot23z; series
+kernel/rp4pro-boot/patches-run23/27z/0001-0007) = rp4pro-boot27 (f8d5c3db2) + 7 commits; the six were cherry-picked from
+rp4pro-boot26z (rp4pro-boot26..rp4pro-boot26z~1, not 26z's marker) and applied cleanly (no conflict, nothing changed by hand):
+- d81f7f0db (= 26z 019cd9481 = 494766cab) cpuidle-psci ->enter_s2idle for linux,s2idle-state flat states.
+- e0b95abd5 (= be351007d = a4ca94c26) the six idle states get linux,s2idle-state.
+- 38a07c976 (= 19355a651 = 912f9ab5a) mtk_wdt.sleep_guard (default 0).
+- 0bf8e709a (= 7efd2603f = 0faa334b0) sys_timer@10017000 = SYST broadcast clockevent, 13 MHz rp4-clk13m.
+- 69b2e26f4 (= 0f03b1db7 = 53f34cd98) cpuidle_psci.s2idle_trace (default 0).
+- 8085e6c40 (= a18a813d6 = 1c6d5af52) timer_mediatek.s2idle_wake_ms (default 0).
+- 90a05d131 rp4pro_27z.config = rp4pro_27.config's CONFIG_CMDLINE with the marker rp4pro=firstboot27z (no other change).
+Build (no new tree or obj dir): `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run27z.sh'` = build23z2.sh 27z (new case,
+USB=1, K=wt-boot23z, O=obj-23z rebuilt in place) + pack16.sh 27z obj-23z initramfs-tiny.cpio + check23z2.sh 27z; logs
+run27z.log, build27z.log, check27z.log. wt-boot23u / obj-23u (image 27's build) were only read and still hold 27 (the check
+verifies Image = Image-27.gz). obj-23z now holds 27z: check23z2.sh 26z can no longer be rerun; boot-rp4pro-26z.img, Image-26z.gz
+and 26z's tarball are untouched. Controls saved before the build (out-rp4pro): ctl-26z-* from obj-23z (config, board.dtb,
+modules.builtin.modinfo, mtk_drm_crtc.o, mtk_dsi.o, vmlinux, System.map, vmlinux.a.list, ctl-26z-builtin/ 4638 files; sums
+ctl-26z.sha256, ctl-26z-builtin.sha256) and the same set ctl-27-* copied from obj-23u (sums ctl-27.sha256, ctl-27-builtin.sha256).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-27z.img sha256 dbae445b758f842990c7702c7b1772c8d8eacaa980c5c1f75a87de9c21e05ecc
+  (18094080 B, rel 7.3.4-rp4pro-g90a05d131ff1); kernel 0x110cc57 + ramdisk 0x5a = 17878193 B = 17.050 MiB
+  (8336207 B under 25 MiB, 9384783 B under the 26 MiB LK limit).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-g90a05d131ff1.tar.gz (4066211 B) sha256
+  fe558e45bf6cc58e79bd572bbe37a24414be98ee9fe342041fc2faca7407386c, also copied with its .sha256 to
+  /Volumes/rp4build/rootfs/v11/ (vendor firmware inside: never in git).
+Check PASS (out-rp4pro/check27z.log). The 26z block of check23z2.sh now takes its base as BV (26 for 26z, 27 for 27z; the 26z
+logic is unchanged apart from the variable) and runs with BV=27, plus a 27z block:
+- release = HEAD 90a05d131ff1, tree clean; branch = rp4pro-boot27 + 7; each of the 6 picks = 26z's pick AND the 23z/23z2
+  commit by patch-id and message; `git diff rp4pro-boot27 HEAD~1` = `git diff rp4pro-boot26 rp4pro-boot26z~1` byte for byte;
+  the 3 C files + dts = 26z's; last commit = the fragment only (= 27's with the marker); exported series = the 7 commits.
+- .config = ctl-27.config except CONFIG_CMDLINE (marker) and INITRAMFS_SOURCE; Image cmdline = Image-27.gz's with the
+  marker; cpio = initramfs-27.cpio except /init's two VARIANT lines.
+- board dtb vs ctl-27-board.dtb (node diff): only the sleep change (rp4-clk13m added, 6x linux,s2idle-state, sys_timer
+  compatible/clocks/reg-names; 60 phandles renumbered by dtc) and byte-identical to 26z's dtb (27's dtb = 26's).
+- sleep items 11 of 11 present; the same test on the 27 build's files (ctl-27-builtin, -modinfo, -vmlinux, -board.dtb) finds 0
+  of 11 (the control is part of the check). Test-aid variables in .bss, not on the cmdline.
+- display fix of 27 still there: mtk_dsi_lk_takeover_stop defined in mtk_dsi.o and called from mtk_drm_crtc.o (with
+  mtk_crtc_lk_takeover_state.constprop.0.isra.0, the calls to disconnect / write_mask_cpu / poll_for_idle / poweroff /
+  default_rate, the takeover log strings); passes on ctl-27-* objects, FAILS on ctl-26-* (control); Image has the takeover
+  strings, Image-26.gz has none; vmlinux control-flow test of mtk_drm_crtc_enable / mtk_dsi_lk_takeover_stop passes on 27z and
+  ctl-27-vmlinux, fails on ctl-26-vmlinux (control); mtk_drm_crtc.o and mtk_dsi.o = the 27 build's (debug info stripped, paths
+  mapped). vmlinux symbol names = 27's + 16 sleep symbols; the only "missing" names are two initcalls renamed by
+  __COUNTER__/line in the changed cpuidle-psci.c / mtk_wdt.c (the check pairs them; the first run failed on exactly that, the
+  test was then made to allow only that rename; run27z.log shows both runs).
+- SIMD: 0 FP/SIMD/SVE in mtk_drm_crtc.o, mtk_dsi.o and every changed object with code, by the check's encoding scan and by
+  tools/stress/simdscan.py (12 objects); positive controls aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131.
+- built-in: same 4636 vmlinux.a members as 27; 4624 identical (stripped, paths mapped), 14 differ, each explained exactly as for
+  26z (3 sleep objects = 23z2's and 26z's byte for byte, dtb / cpio / IKCONFIG payloads, vdso build-id, release / UTS / marker).
+- modules: same file list as 27's tarball; all 42 identical to 27's in every section except .modinfo release and build-id;
+  modules.dep/alias/symbols = 27's; builtin modinfo = 27's + the 5 sleep parameter lines (= 26z's).
+Not shown: vmlinux byte-level comparison with 27 (code moves; objects compared instead); run time (no device touched).
+Assumed, not verified: that the sleep path and the LK takeover do not interact at run time (the takeover runs once, at the first
+CRTC0 enable; a suspend/resume that re-enables the CRTC skips it because of the static done flag, as in 27); everything in
+suspend.md s9.5. Test: flash 27z, install the g90a05d131ff1 tarball (rp4-fetch-mods), check "LK takeover" in dmesg and the
+picture first, then suspend.md s9.5 from step 0 (27z stands for 23z2/26z). Fallback 27 (f305494f).
