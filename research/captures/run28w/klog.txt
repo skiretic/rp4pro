@@ -1154,3 +1154,48 @@ KDT: rm mblock-8-atf-log-reserved [no-map] reg: 00000000 bfe00000 00000000 00040
 3,827,164837330,-;ufshcd-mtk 11270000.ufshci: ufshcd_update_rtc: Failed to update rtc -1
  SUBSYSTEM=platform
  DEVICE=+platform:11270000.ufshci
+12,830,404899751,-;ufsw: stack already loaded with the 28w window; load step skipped
+12,831,404963403,-;ufsw: PASS 1: load: lock logs the one window, host probe shows it, no SCSI refusal so far (query refusals idn 0x03 / 0x0f are expected)
+12,832,405468011,-;ufsw: LUN 2 = sdc (0:0:0:2), boot LUs sda sdb; init_boot_a = sdc32 start 206080 size 2048 (4 KiB); vendor_boot_a = sdc31, dtbo_a = sdc33; all other partitions ro=1
+12,833,405586908,-;ufsw: init_boot_a sha256 = 2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74 (all zeros)
+0
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+3,852,406454135,-;critical target error, dev sdc, sector 1665024 op 0x1:(WRITE) flags 0x8800 phys_seg 1 prio class 2
+12,853,406471175,-;ufsw: PASS 3-after: LBA 208128 count 1 on LUN 2 refused (EIO, one refused line), content unchanged
+4,854,406481624,-;ufshcd-mtk 11270000.ufshci: write guard: refused opcode 0x2a to LUN 2
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,855,406485351,-;sd 0:0:0:2: [sdc] tag#23 UNKNOWN(0x2003) Result: hostbyte=0x00 driverbyte=DRIVER_OK cmd_age=0s
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+6,856,406487015,-;sd 0:0:0:2: [sdc] tag#23 Sense Key : 0x7 [current] 
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+6,857,406488657,-;sd 0:0:0:2: [sdc] tag#23 ASC=0x27 ASCQ=0x0 
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+6,858,406490328,-;sd 0:0:0:2: [sdc] tag#23 CDB: opcode=0x2a 2a 00 00 03 2c ff 00 00 02 00
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+3,859,406492063,-;critical target error, dev sdc, sector 1665016 op 0x1:(WRITE) flags 0x8800 phys_seg 2 prio class 2
+12,860,406511191,-;ufsw: PASS 3-straddle: LBA 208127 count 2 on LUN 2 refused (EIO, one refused line), content unchanged
+4,861,406518928,-;ufshcd-mtk 11270000.ufshci: write guard: refused opcode 0x2a to LUN 0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+12,862,406534235,-;ufsw: PASS 3-lun0: SG_IO WRITE(10) to LBA 1023 of LUN 0 refused (DATA PROTECT/27, one refused line), unchanged
+4,863,406544387,-;ufshcd-mtk 11270000.ufshci: write guard: refused opcode 0x2a to LUN 1
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+12,864,406557354,-;ufsw: PASS 3-lun1: SG_IO WRITE(10) to LBA 1023 of LUN 1 refused (DATA PROTECT/27, one refused line), unchanged
+12,865,406585832,-;ufsw: PASS 3: guard: 3 writes outside the window on LUN 2 and 1 on each boot LU refused, nothing changed
+6,866,406763167,-;sh (28245): drop_caches: 3
+12,867,406802045,-;ufsw: PASS 4-head: 4 MiB at init_boot_a +0 MiB written back with its own bytes (O_DIRECT, fsync), sync, caches dropped, read back equal (bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8)
+6,868,406877728,-;sh (28245): drop_caches: 3
+12,869,406893674,-;ufsw: PASS 4-tail: 1 MiB at init_boot_a +7 MiB written back with its own bytes (O_DIRECT, fsync), sync, caches dropped, read back equal (30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58)
+12,870,406929092,-;ufsw: PASS 4: step a: write path works, content unchanged
+12,871,407339675,-;ufsw: pattern: 4 MiB, sha256 aae30f3345c057a90943cf87906e2c34318a9ee8502e9b2efbe78859835d242f; expected whole partition with it: ba2627940141c0ec2afe38811bb4ceae810eac5013d140138b19ad0fd5326770
+6,872,407383347,-;sh (28245): drop_caches: 3
+12,873,407565863,-;ufsw: PASS 5-pattern: 4 MiB pattern written at +1 MiB, read back equal after sync + drop caches; rest of init_boot_a still zero
+6,874,407591455,-;sh (28245): drop_caches: 3
+12,875,407676617,-;ufsw: PASS 5: step b: pattern round trip, then zeros back: init_boot_a = 2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74 again

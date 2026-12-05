@@ -169,3 +169,5 @@ State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal 
   or edit STATUS/LOG/FINDINGS/RESUME.
 - Every device write (flash, erase, mtkclient write, storage format) needs the owner's go at that moment.
 - Kernel tree and worktrees: never push. Project and memory repos: the two listed pairs in CLAUDE.md only.
+
+- **README.md refresh** (OWNER 12-05): once 28w/30/31/32dp are tested and folded into one new base image with everything that works, update README.md to match (hardware status, how to build/flash/boot, what works / what does not).
