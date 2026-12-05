@@ -1,0 +1,291 @@
+cat /tmp/fan29.txt
+== fan29 7.3.4-rp4pro-ga07b446cce8d HW=/sys/class/hwmon/hwmon18 CD=/sys/class/thermal/cooling_device3 BIG0=/sys/class/thermal/thermal_zone9 BOARD=/sys/class/thermal/thermal_zone17 ADC=/sys/bus/iio/devices/iio:device1/in_voltage0_input
+19:16:18 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=34376 gpu=32049 board=32428 adc=749
+19:16:19 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33467 gpu=32049 board=32428 adc=749
+19:16:20 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33452 gpu=32003 board=32428 adc=748
+19:16:21 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33436 gpu=32003 board=32428 adc=750
+19:16:22 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33405 gpu=32049 board=32428 adc=750
+19:16:23 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33436 gpu=32003 board=32428 adc=748
+19:16:24 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33436 gpu=32003 board=32428 adc=750
+19:16:25 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33452 gpu=31926 board=32479 adc=750
+19:16:26 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33405 gpu=31941 board=32529 adc=748
+19:16:27 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33390 gpu=31926 board=32428 adc=749
+19:16:28 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33467 gpu=31988 board=32428 adc=749
+19:16:29 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33421 gpu=32018 board=32428 adc=750
+19:16:30 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33421 gpu=31988 board=32428 adc=750
+19:16:31 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33421 gpu=31880 board=32479 adc=750
+19:16:32 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33436 gpu=31972 board=32428 adc=750
+19:16:33 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33375 gpu=31926 board=32479 adc=750
+19:16:34 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33606 gpu=32003 board=32428 adc=750
+19:16:35 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33344 gpu=32003 board=32428 adc=750
+19:16:36 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33405 gpu=31972 board=32428 adc=749
+19:16:37 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33405 gpu=31941 board=32428 adc=750
+19:16:38 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33328 gpu=31895 board=32428 adc=749
+19:16:39 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33436 gpu=32003 board=32428 adc=750
+19:16:41 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33436 gpu=31926 board=32428 adc=750
+19:16:42 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33436 gpu=31895 board=32428 adc=750
+19:16:43 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33452 gpu=31926 board=32428 adc=750
+19:16:44 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33328 gpu=31941 board=32428 adc=750
+19:16:45 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33344 gpu=31941 board=32479 adc=750
+19:16:46 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33467 gpu=31988 board=32428 adc=750
+19:16:47 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33282 gpu=32003 board=32479 adc=750
+19:16:48 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33359 gpu=31972 board=32428 adc=750
+19:16:49 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33421 gpu=31972 board=32428 adc=750
+19:16:50 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33405 gpu=31895 board=32428 adc=750
+19:16:51 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33359 gpu=31880 board=32428 adc=750
+19:16:52 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33359 gpu=31957 board=32479 adc=750
+19:16:53 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33436 gpu=31941 board=32428 adc=750
+19:16:54 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33436 gpu=31895 board=32428 adc=750
+19:16:55 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33405 gpu=31926 board=32479 adc=750
+19:16:56 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33344 gpu=31941 board=32479 adc=748
+19:16:57 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33313 gpu=31941 board=32428 adc=750
+19:16:58 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33344 gpu=31864 board=32479 adc=748
+19:16:59 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33375 gpu=31926 board=32529 adc=750
+19:17:00 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33390 gpu=31972 board=32428 adc=749
+19:17:01 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33390 gpu=31941 board=32529 adc=749
+19:17:02 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33390 gpu=31941 board=32479 adc=750
+19:17:03 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33405 gpu=31941 board=32428 adc=750
+19:17:04 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33390 gpu=31880 board=32428 adc=749
+19:17:05 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33298 gpu=31972 board=32428 adc=750
+19:17:06 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33313 gpu=31941 board=32428 adc=750
+19:17:07 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33359 gpu=31926 board=32529 adc=749
+19:17:08 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33436 gpu=31895 board=32479 adc=748
+19:17:09 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33344 gpu=31833 board=32479 adc=748
+19:17:10 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33313 gpu=31880 board=32428 adc=749
+19:17:11 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33390 gpu=32018 board=32529 adc=750
+19:17:12 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33405 gpu=31849 board=32428 adc=750
+19:17:13 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33405 gpu=31849 board=32428 adc=749
+19:17:14 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33359 gpu=31895 board=32428 adc=749
+19:17:15 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33405 gpu=31895 board=32428 adc=749
+19:17:16 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33452 gpu=31895 board=32529 adc=748
+19:17:17 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33405 gpu=31972 board=32529 adc=750
+19:17:18 s3 pwm=128 idle pwm1=128 en=1 cur=0 big=33298 gpu=32003 board=32428 adc=749
+19:17:19 s3 pwm=128 load pwm1=128 en=1 cur=0 big=42698 gpu=31972 board=32479 adc=748
+19:17:20 s3 pwm=128 load pwm1=128 en=1 cur=0 big=63242 gpu=34500 board=32529 adc=748
+19:17:22 s3 pwm=128 load pwm1=128 en=1 cur=0 big=67572 gpu=36534 board=32831 adc=742
+19:17:23 s3 pwm=128 load pwm1=128 en=1 cur=0 big=69761 gpu=38044 board=33229 adc=734
+19:17:24 s3 pwm=128 load pwm1=128 en=1 cur=0 big=71903 gpu=39216 board=33669 adc=725
+19:17:25 s3 pwm=128 load pwm1=128 en=1 cur=0 big=72735 gpu=40032 board=34055 adc=717
+19:17:26 s3 pwm=128 load pwm1=128 en=1 cur=0 big=74091 gpu=40787 board=34387 adc=710
+19:17:27 s3 pwm=128 load pwm1=128 en=1 cur=0 big=75386 gpu=41358 board=34715 adc=703
+19:17:28 s3 pwm=128 load pwm1=128 en=1 cur=0 big=75725 gpu=41866 board=34993 adc=696
+19:17:29 s3 pwm=128 load pwm1=128 en=1 cur=0 big=76187 gpu=42252 board=35344 adc=691
+19:17:30 s3 pwm=128 load pwm1=128 en=1 cur=0 big=76943 gpu=42575 board=35578 adc=686
+19:17:31 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77775 gpu=42960 board=35925 adc=682
+19:17:32 s3 pwm=128 load pwm1=128 en=1 cur=0 big=78160 gpu=43207 board=36097 adc=678
+19:17:33 s3 pwm=128 load pwm1=128 en=1 cur=0 big=78530 gpu=43407 board=36326 adc=674
+19:17:34 s3 pwm=128 load pwm1=128 en=1 cur=0 big=79008 gpu=43777 board=36552 adc=670
+19:17:35 s3 pwm=128 load pwm1=128 en=1 cur=0 big=79424 gpu=43993 board=36777 adc=667
+19:17:36 s3 pwm=128 load pwm1=128 en=1 cur=0 big=79501 gpu=44178 board=36944 adc=664
+19:17:37 s3 pwm=128 load pwm1=128 en=1 cur=0 big=80071 gpu=44332 board=37167 adc=661
+19:17:39 s3 pwm=128 load pwm1=128 en=1 cur=0 big=80287 gpu=44687 board=37277 adc=658
+19:17:40 s3 pwm=128 load pwm1=128 en=1 cur=0 big=80287 gpu=44825 board=37442 adc=655
+19:17:41 s3 pwm=128 load pwm1=128 en=1 cur=0 big=80734 gpu=45133 board=37552 adc=652
+19:17:42 s3 pwm=128 load pwm1=128 en=1 cur=0 big=81073 gpu=45133 board=37661 adc=648
+19:17:43 s3 pwm=128 load pwm1=128 en=1 cur=0 big=81381 gpu=45365 board=37932 adc=646
+19:17:44 s3 pwm=128 load pwm1=128 en=1 cur=0 big=76973 gpu=45288 board=37986 adc=644
+19:17:45 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77097 gpu=45072 board=38094 adc=643
+19:17:46 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77081 gpu=44995 board=38147 adc=640
+19:17:47 s3 pwm=128 load pwm1=128 en=1 cur=0 big=76711 gpu=44979 board=38201 adc=640
+19:17:48 s3 pwm=128 load pwm1=128 en=1 cur=0 big=76604 gpu=44902 board=38255 adc=639
+19:17:49 s3 pwm=128 load pwm1=128 en=1 cur=0 big=75756 gpu=45010 board=38308 adc=638
+19:17:50 s3 pwm=128 load pwm1=128 en=1 cur=0 big=75663 gpu=45072 board=38361 adc=637
+19:17:51 s3 pwm=128 load pwm1=128 en=1 cur=0 big=75648 gpu=45180 board=38468 adc=636
+19:17:52 s3 pwm=128 load pwm1=128 en=1 cur=0 big=75694 gpu=45195 board=38521 adc=635
+19:17:53 s3 pwm=128 load pwm1=128 en=1 cur=0 big=75725 gpu=45241 board=38574 adc=633
+19:17:54 s3 pwm=128 load pwm1=128 en=1 cur=0 big=75910 gpu=45380 board=38679 adc=632
+19:17:55 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77050 gpu=45488 board=38732 adc=631
+19:17:57 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77282 gpu=45580 board=38785 adc=630
+19:17:58 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77220 gpu=45627 board=38837 adc=628
+19:17:59 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77913 gpu=45735 board=38890 adc=626
+19:18:00 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77929 gpu=45812 board=38994 adc=626
+19:18:01 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77143 gpu=45873 board=39046 adc=625
+19:18:02 s3 pwm=128 load pwm1=128 en=1 cur=0 big=76927 gpu=45966 board=39098 adc=624
+19:18:03 s3 pwm=128 load pwm1=128 en=1 cur=0 big=76989 gpu=45950 board=39150 adc=622
+19:18:04 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77127 gpu=46181 board=39254 adc=621
+19:18:05 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77189 gpu=46243 board=39254 adc=620
+19:18:06 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77143 gpu=46274 board=39357 adc=618
+19:18:07 s3 pwm=128 load pwm1=128 en=1 cur=0 big=78253 gpu=46382 board=39409 adc=617
+19:18:08 s3 pwm=128 load pwm1=128 en=1 cur=0 big=78592 gpu=46474 board=39460 adc=615
+19:18:09 s3 pwm=128 load pwm1=128 en=1 cur=0 big=78499 gpu=46551 board=39563 adc=614
+19:18:10 s3 pwm=128 load pwm1=128 en=1 cur=0 big=79254 gpu=46582 board=39614 adc=613
+19:18:11 s3 pwm=128 load pwm1=128 en=1 cur=0 big=78946 gpu=46675 board=39665 adc=612
+19:18:12 s3 pwm=128 load pwm1=128 en=1 cur=0 big=78792 gpu=46705 board=39716 adc=611
+19:18:14 s3 pwm=128 load pwm1=128 en=1 cur=0 big=78129 gpu=46767 board=39767 adc=610
+19:18:15 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77836 gpu=46798 board=39818 adc=609
+19:18:16 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77790 gpu=46921 board=39970 adc=607
+19:18:17 s3 pwm=128 load pwm1=128 en=1 cur=0 big=77944 gpu=47044 board=39970 adc=606
+19:18:18 s3 pwm=128 load pwm1=128 en=1 cur=0 big=78098 gpu=46998 board=40026 adc=605
+19:18:19 s3 pwm=128 load pwm1=128 en=1 cur=0 big=79270 gpu=47183 board=40091 adc=604
+19:18:20 s3 pwm=128 load pwm1=128 en=1 cur=0 big=52454 gpu=46305 board=40155 adc=603
+19:18:21 s3 pwm=128 load pwm1=128 en=1 cur=0 big=46798 gpu=43793 board=40091 adc=604
+19:18:22 s3 pwm=128 load pwm1=128 en=1 cur=0 big=44471 gpu=42144 board=39767 adc=610
+fpcheck pwm=128: DONE w7 cpu7: 150585 windows of 1000000 spins in 60 s, EVENTS 0
+19:18:23 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=43053 gpu=41049 board=39460 adc=616
+19:18:24 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=42067 gpu=40109 board=39150 adc=622
+19:18:25 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=41296 gpu=39508 board=38785 adc=629
+19:18:26 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=40772 gpu=38938 board=38574 adc=633
+19:18:27 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=40572 gpu=38584 board=38308 adc=637
+19:18:28 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=40109 gpu=38260 board=38147 adc=642
+19:18:29 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=39878 gpu=37998 board=37932 adc=645
+19:18:30 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=39632 gpu=37813 board=37770 adc=648
+19:18:31 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=39169 gpu=37551 board=37607 adc=651
+19:18:32 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=39108 gpu=37304 board=37442 adc=654
+19:18:33 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=38892 gpu=37258 board=37332 adc=656
+19:18:34 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=38846 gpu=37042 board=37167 adc=659
+19:18:35 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=38692 gpu=36996 board=37111 adc=660
+19:18:36 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=38383 gpu=36750 board=37000 adc=662
+19:18:37 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=38491 gpu=36703 board=36889 adc=663
+19:18:38 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=38291 gpu=36565 board=36777 adc=665
+19:18:39 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=38183 gpu=36503 board=36721 adc=667
+19:18:40 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=38060 gpu=36441 board=36608 adc=669
+19:18:41 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37875 gpu=36287 board=36552 adc=670
+19:18:42 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37875 gpu=36257 board=36552 adc=671
+19:18:43 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37828 gpu=36133 board=36382 adc=673
+19:18:44 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37659 gpu=36072 board=36382 adc=673
+19:18:45 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37597 gpu=35995 board=36326 adc=675
+19:18:47 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37659 gpu=35948 board=36211 adc=675
+19:18:48 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37551 gpu=35871 board=36155 adc=677
+19:18:49 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37459 gpu=35779 board=36155 adc=678
+19:18:50 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37366 gpu=35794 board=36097 adc=679
+19:18:51 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37412 gpu=35655 board=36040 adc=680
+19:18:52 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37397 gpu=35640 board=35982 adc=681
+19:18:53 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37243 gpu=35578 board=35925 adc=681
+19:18:54 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37197 gpu=35578 board=35868 adc=681
+19:18:55 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37120 gpu=35471 board=35868 adc=682
+19:18:56 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37089 gpu=35455 board=35752 adc=683
+19:18:57 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36996 gpu=35393 board=35752 adc=685
+19:18:58 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36827 gpu=35424 board=35752 adc=684
+19:18:59 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=37027 gpu=35347 board=35636 adc=685
+19:19:00 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36750 gpu=35332 board=35636 adc=686
+19:19:01 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36919 gpu=35270 board=35578 adc=688
+19:19:02 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36734 gpu=35224 board=35520 adc=688
+19:19:03 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36750 gpu=35209 board=35520 adc=689
+19:19:04 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36688 gpu=35101 board=35461 adc=689
+19:19:05 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36734 gpu=35054 board=35461 adc=689
+19:19:06 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36673 gpu=35054 board=35403 adc=690
+19:19:07 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36626 gpu=35039 board=35344 adc=691
+19:19:08 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36426 gpu=34931 board=35344 adc=691
+19:19:09 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36380 gpu=34931 board=35286 adc=692
+19:19:10 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36441 gpu=34947 board=35286 adc=692
+19:19:11 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36441 gpu=34808 board=35227 adc=693
+19:19:12 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36395 gpu=34885 board=35168 adc=694
+19:19:13 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36380 gpu=34916 board=35168 adc=695
+19:19:14 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36257 gpu=34762 board=35109 adc=695
+19:19:15 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36257 gpu=34762 board=35109 adc=695
+19:19:16 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36226 gpu=34762 board=35050 adc=696
+19:19:17 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36149 gpu=34746 board=35050 adc=696
+19:19:18 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36179 gpu=34715 board=35050 adc=696
+19:19:19 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36102 gpu=34669 board=34993 adc=697
+19:19:20 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36257 gpu=34561 board=34993 adc=698
+19:19:21 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36472 gpu=34685 board=34947 adc=698
+19:19:22 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=36179 gpu=34623 board=34901 adc=698
+19:19:23 s3 pwm=182 idle pwm1=182 en=1 cur=0 big=35948 gpu=34592 board=34947 adc=699
+19:19:24 s3 pwm=182 load pwm1=182 en=1 cur=0 big=44856 gpu=34453 board=34901 adc=699
+19:19:25 s3 pwm=182 load pwm1=182 en=1 cur=0 big=66386 gpu=37073 board=34901 adc=699
+19:19:26 s3 pwm=182 load pwm1=182 en=1 cur=0 big=70701 gpu=39231 board=35227 adc=694
+19:19:28 s3 pwm=182 load pwm1=182 en=1 cur=0 big=72982 gpu=40834 board=35694 adc=686
+19:19:29 s3 pwm=182 load pwm1=182 en=1 cur=0 big=75216 gpu=41851 board=36097 adc=678
+19:19:30 s3 pwm=182 load pwm1=182 en=1 cur=0 big=76881 gpu=42683 board=36552 adc=670
+19:19:31 s3 pwm=182 load pwm1=182 en=1 cur=0 big=77775 gpu=43407 board=36944 adc=663
+19:19:32 s3 pwm=182 load pwm1=182 en=1 cur=0 big=78268 gpu=43901 board=37277 adc=658
+19:19:33 s3 pwm=182 load pwm1=182 en=1 cur=0 big=79439 gpu=44440 board=37607 adc=651
+19:19:34 s3 pwm=182 load pwm1=182 en=1 cur=0 big=79902 gpu=44841 board=37878 adc=647
+19:19:35 s3 pwm=182 load pwm1=182 en=1 cur=0 big=80518 gpu=45118 board=38094 adc=642
+19:19:36 s3 pwm=182 load pwm1=182 en=1 cur=0 big=80271 gpu=45550 board=38361 adc=638
+19:19:37 s3 pwm=182 load pwm1=182 en=1 cur=0 big=76989 gpu=45503 board=38468 adc=634
+19:19:38 s3 pwm=182 load pwm1=182 en=1 cur=0 big=76234 gpu=45426 board=38627 adc=631
+19:19:39 s3 pwm=182 load pwm1=182 en=1 cur=0 big=75787 gpu=45411 board=38785 adc=630
+19:19:40 s3 pwm=182 load pwm1=182 en=1 cur=0 big=75864 gpu=45473 board=38890 adc=628
+19:19:41 s3 pwm=182 load pwm1=182 en=1 cur=0 big=76203 gpu=45519 board=38942 adc=626
+19:19:42 s3 pwm=182 load pwm1=182 en=1 cur=0 big=76064 gpu=45611 board=39046 adc=625
+19:19:43 s3 pwm=182 load pwm1=182 en=1 cur=0 big=76881 gpu=45796 board=39150 adc=623
+19:19:44 s3 pwm=182 load pwm1=182 en=1 cur=0 big=77004 gpu=45796 board=39202 adc=621
+19:19:46 s3 pwm=182 load pwm1=182 en=1 cur=0 big=77775 gpu=45966 board=39306 adc=619
+19:19:47 s3 pwm=182 load pwm1=182 en=1 cur=0 big=77497 gpu=46027 board=39357 adc=618
+19:19:48 s3 pwm=182 load pwm1=182 en=1 cur=0 big=78037 gpu=46135 board=39409 adc=617
+19:19:49 s3 pwm=182 load pwm1=182 en=1 cur=0 big=77744 gpu=46228 board=39512 adc=615
+19:19:50 s3 pwm=182 load pwm1=182 en=1 cur=0 big=76835 gpu=46289 board=39563 adc=613
+19:19:51 s3 pwm=182 load pwm1=182 en=1 cur=0 big=77282 gpu=46428 board=39614 adc=612
+19:19:52 s3 pwm=182 load pwm1=182 en=1 cur=0 big=77050 gpu=46505 board=39716 adc=611
+19:19:53 s3 pwm=182 load pwm1=182 en=1 cur=0 big=77312 gpu=46567 board=39767 adc=610
+19:19:54 s3 pwm=182 load pwm1=182 en=1 cur=0 big=77035 gpu=46644 board=39919 adc=608
+19:19:55 s3 pwm=182 load pwm1=182 en=1 cur=0 big=77852 gpu=46798 board=39970 adc=607
+19:19:56 s3 pwm=182 load pwm1=182 en=1 cur=0 big=78607 gpu=46875 board=40026 adc=605
+19:19:57 s3 pwm=182 load pwm1=182 en=1 cur=0 big=79131 gpu=47029 board=40091 adc=604
+19:19:58 s3 pwm=182 load pwm1=182 en=1 cur=0 big=79270 gpu=47091 board=40155 adc=603
+19:19:59 s3 pwm=182 load pwm1=182 en=1 cur=0 big=79670 gpu=47137 board=40219 adc=601
+19:20:00 s3 pwm=182 load pwm1=182 en=1 cur=0 big=79994 gpu=47229 board=40347 adc=600
+19:20:01 s3 pwm=182 load pwm1=182 en=1 cur=0 big=78453 gpu=47276 board=40347 adc=599
+19:20:02 s3 pwm=182 load pwm1=182 en=1 cur=0 big=78114 gpu=47414 board=40475 adc=598
+19:20:04 s3 pwm=182 load pwm1=182 en=1 cur=0 big=78468 gpu=47384 board=40539 adc=597
+19:20:05 s3 pwm=182 load pwm1=182 en=1 cur=0 big=78715 gpu=47522 board=40602 adc=596
+19:20:06 s3 pwm=182 load pwm1=182 en=1 cur=0 big=79763 gpu=47538 board=40666 adc=595
+19:20:07 s3 pwm=182 load pwm1=182 en=1 cur=0 big=79193 gpu=47599 board=40792 adc=594
+19:20:08 s3 pwm=182 load pwm1=182 en=1 cur=0 big=79208 gpu=47646 board=40792 adc=593
+19:20:09 s3 pwm=182 load pwm1=182 en=1 cur=0 big=79886 gpu=47784 board=40918 adc=592
+19:20:10 s3 pwm=182 load pwm1=182 en=1 cur=0 big=79146 gpu=47830 board=40918 adc=591
+19:20:11 s3 pwm=182 load pwm1=182 en=1 cur=0 big=80271 gpu=47954 board=40981 adc=590
+19:20:12 s3 pwm=182 load pwm1=182 en=1 cur=0 big=80703 gpu=47938 board=41044 adc=589
+19:20:13 s3 pwm=182 load pwm1=182 en=1 cur=0 big=80842 gpu=48092 board=41107 adc=588
+19:20:14 s3 pwm=182 load pwm1=182 en=1 cur=0 big=80795 gpu=48092 board=41170 adc=587
+19:20:15 s3 pwm=182 load pwm1=182 en=1 cur=0 big=80842 gpu=48108 board=41294 adc=586
+19:20:16 s3 pwm=182 load pwm1=182 en=1 cur=0 big=80749 gpu=48293 board=41294 adc=585
+19:20:17 s3 pwm=182 load pwm1=182 en=1 cur=0 big=81227 gpu=48277 board=41357 adc=584
+19:20:18 s3 pwm=182 load pwm1=182 en=1 cur=0 big=81242 gpu=48354 board=41419 adc=583
+19:20:19 s3 pwm=182 load pwm1=182 en=1 cur=0 big=81042 gpu=48354 board=41481 adc=582
+19:20:20 s3 pwm=182 load pwm1=182 en=1 cur=0 big=80826 gpu=48524 board=41543 adc=581
+19:20:21 s3 pwm=182 load pwm1=182 en=1 cur=0 big=80934 gpu=48493 board=41543 adc=580
+19:20:22 s3 pwm=182 load pwm1=182 en=1 cur=0 big=81427 gpu=48524 board=41667 adc=580
+19:20:23 s3 pwm=182 load pwm1=182 en=1 cur=0 big=81366 gpu=48647 board=41667 adc=578
+19:20:25 s3 pwm=182 load pwm1=182 en=1 cur=0 big=58526 gpu=48524 board=41729 adc=578
+19:20:26 s3 pwm=182 load pwm1=182 en=1 cur=0 big=49433 gpu=46012 board=41729 adc=578
+19:20:27 s3 pwm=182 load pwm1=182 en=1 cur=0 big=46490 gpu=44008 board=41419 adc=583
+fpcheck pwm=182: DONE w7 cpu7: 149080 windows of 1000000 spins in 60 s, EVENTS 0
+19:20:28 s3 en=3 pwm=0 pwm1=0 en=3 cur=0 big=44933 gpu=42637 board=41107 adc=589
+19:20:29 s3 en=3 pwm=0 pwm1=0 en=3 cur=0 big=43793 gpu=41882 board=40666 adc=595
+19:20:30 s3 en=3 pwm=0 pwm1=0 en=3 cur=0 big=42945 gpu=41127 board=40347 adc=601
+19:20:31 s3 en=3 pwm=0 pwm1=0 en=3 cur=0 big=42359 gpu=40695 board=40026 adc=605
+19:20:32 s3 en=3 pwm=0 pwm1=0 en=3 cur=0 big=41943 gpu=40248 board=39767 adc=610
+19:20:33 s3 en=3 pwm=0 pwm1=0 en=3 cur=0 big=41543 gpu=39909 board=39563 adc=614
+19:20:34 s3 en=3 pwm=0 pwm1=0 en=3 cur=0 big=41404 gpu=39539 board=39409 adc=617
+19:20:35 s3 en=3 pwm=0 pwm1=0 en=3 cur=0 big=41034 gpu=39323 board=39254 adc=620
+19:20:36 s3 en=3 pwm=0 pwm1=0 en=3 cur=0 big=40926 gpu=39262 board=39098 adc=622
+19:20:37 s3 en=3 pwm=0 pwm1=0 en=3 cur=0 big=40741 gpu=38969 board=38994 adc=625
+19:20:38 s5 pre pwm1=0 en=1 cur=0 big=40371 gpu=38784 board=38890 adc=627
+19:20:39 s5 pre pwm1=0 en=1 cur=0 big=40310 gpu=38707 board=38785 adc=629
+19:20:40 s5 pre pwm1=0 en=1 cur=0 big=40479 gpu=38630 board=38679 adc=630
+19:20:41 s5 pre pwm1=0 en=1 cur=0 big=40125 gpu=38491 board=38574 adc=633
+19:20:42 s5 pre pwm1=0 en=1 cur=0 big=40001 gpu=38399 board=38521 adc=634
+s5 lower /sys/class/thermal/thermal_zone9 trip 5 to 32875
+19:20:43 s5 tripped pwm1=255 en=1 cur=3 big=40418 gpu=38214 board=38414 adc=636
+19:20:44 s5 tripped pwm1=255 en=1 cur=3 big=39894 gpu=38198 board=38414 adc=637
+19:20:45 s5 tripped pwm1=255 en=1 cur=3 big=39878 gpu=38090 board=38308 adc=638
+19:20:46 s5 tripped pwm1=255 en=1 cur=3 big=39832 gpu=37998 board=38255 adc=640
+19:20:47 s5 tripped pwm1=255 en=1 cur=3 big=39770 gpu=37828 board=38201 adc=641
+19:20:48 s5 tripped pwm1=255 en=1 cur=3 big=39662 gpu=37921 board=38094 adc=643
+19:20:49 s5 tripped pwm1=255 en=1 cur=3 big=39431 gpu=37828 board=37986 adc=643
+19:20:50 s5 tripped pwm1=255 en=1 cur=3 big=39400 gpu=37644 board=37932 adc=644
+19:20:51 s5 wrote77 pwm1=255 en=1 cur=3 big=39185 gpu=37674 board=37878 adc=645
+19:20:52 s5 wrote77 pwm1=255 en=1 cur=3 big=39293 gpu=37505 board=37824 adc=647
+19:20:53 s5 wrote77 pwm1=255 en=1 cur=3 big=39262 gpu=37459 board=37770 adc=648
+19:20:54 s5 wrote77 pwm1=255 en=1 cur=3 big=38876 gpu=37489 board=37715 adc=649
+19:20:55 s5 wrote77 pwm1=255 en=1 cur=3 big=39000 gpu=37304 board=37661 adc=650
+19:20:56 s5 restored pwm1=255 en=1 cur=3 big=38907 gpu=37243 board=37607 adc=651
+19:20:57 s5 restored pwm1=77 en=1 cur=0 big=38784 gpu=37135 board=37552 adc=653
+19:20:58 s5 restored pwm1=77 en=1 cur=0 big=38861 gpu=37120 board=37497 adc=653
+19:20:59 s5 restored pwm1=77 en=1 cur=0 big=38815 gpu=37089 board=37442 adc=654
+19:21:00 s5 restored pwm1=77 en=1 cur=0 big=38738 gpu=37120 board=37387 adc=654
+19:21:01 s5 restored pwm1=77 en=1 cur=0 big=38815 gpu=36996 board=37387 adc=655
+19:21:02 s5 restored pwm1=77 en=1 cur=0 big=38584 gpu=36996 board=37332 adc=656
+19:21:03 s5 restored pwm1=77 en=1 cur=0 big=38614 gpu=36919 board=37332 adc=657
+19:21:04 s5 restored pwm1=77 en=1 cur=0 big=38630 gpu=36904 board=37277 adc=658
+19:21:05 s5 restored pwm1=77 en=1 cur=0 big=38476 gpu=36919 board=37222 adc=658
+19:21:06 s5 restored pwm1=77 en=1 cur=0 big=38491 gpu=36919 board=37222 adc=658
+19:21:08 s5 restored pwm1=77 en=1 cur=0 big=38430 gpu=36842 board=37167 adc=659
+19:21:09 s5 restored pwm1=77 en=1 cur=0 big=38368 gpu=36873 board=37167 adc=660
+19:21:10 s5 restored pwm1=77 en=1 cur=0 big=38368 gpu=36781 board=37111 adc=660
+19:21:11 s5 restored pwm1=77 en=1 cur=0 big=38275 gpu=36688 board=37056 adc=661
+19:21:12 end pwm1=77 en=1 cur=0 big=38352 gpu=36611 board=37056 adc=661
+== fan29 done
+rp4pro# [6n
