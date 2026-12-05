@@ -1,0 +1,8 @@
+touch /tmp/hold; sha256sum /tmp/z*.sh | cut -c1-16; cut -d" " -f1 /proc/
+uptime; sh /tmp/zmcupm.sh
+aa3c35ca62d1f6e5
+bc778b4cc6ea5757
+1d7e0b0c8e134540
+75.03
+AP_READY=0x00000000 PWR_CTRL_EN=0x00000000 L3_MODE=0x00000000 BUCK_MODE=0x00000000 ARMPLL_MODE=0x00000000 TASK_STA=0x00000001 WAKEUP_CPU=0x00000000
+rp4pro# [6n

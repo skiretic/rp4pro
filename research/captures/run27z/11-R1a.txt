@@ -1,0 +1,46 @@
+sh /tmp/zidle.sh 1 7 20; cat /tmp/zi-last.txt | tail -25
+zidle state1 (cpuoff_l) cpus='7' secs=20 uptime=97.59 rel=7.3.4-rp4pro-g90a05d131ff1
+broadcast: mtk-clkevt  syst irqs: 9:0 (sys_timer@10017000) 
+mbox3 before (AP_READY PWR_CTRL_EN BUCK ARMPLL TASK_STA): 0x00000000 0x00000000 0x00000000 0x00000000 0x00000001 
+rgu before: MODE=0x00000035 NONRST2=0x40002000
+usage/time_us/rejected before: cpu7:0/0/0 
+t=5 s: 5x200ms on cpu7 took 1.01 s; cpu7:196/5025732/0 
+t=10 s: 5x200ms on cpu7 took 1.01 s; cpu7:444/10049258/0 
+t=15 s: 5x200ms on cpu7 took 1.01 s; cpu7:713/15070146/0 
+t=20 s: 5x200ms on cpu7 took 1.02 s; cpu7:1129/20083285/1 
+usage/time_us/rejected after:  cpu7:1131/20087248/1 
+mbox3 after:  0x00000000 0x00000000 0x00000000 0x00000000 0x00000001 
+rgu after:  MODE=0x00000035 NONRST2=0x40002000
+syst irqs: 9:949 (sys_timer@10017000) 
+[    0.008418] rcu: 	Max phase no-delay instances is 1000.
+[    0.144178] cpuidle: using governor menu
+[    1.133114] [disp_aal][debug] dre30 is not support
+[    1.145683] [mi_disp:mi_disp_debugfs_init] [error]create debugfs entry failed for debug_log
+[    1.146010] [mi_disp:mi_disp_feature_attach_display] [error]failed to create debugfs entry
+[    1.332642] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot27z mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+[    1.378215] rp4pro-init: cpuidle cpu0: WFI=dis0 cpuoff_l=dis1 clusteroff_l=dis1 mcusysoff=dis1 s2idle=dis1 
+[    1.490398] rp4pro-init: [    1.332642] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot27z mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+ZIDLE-END
+zidle state1 (cpuoff_l) cpus='7' secs=20 uptime=97.59 rel=7.3.4-rp4pro-g90a05d131ff1
+broadcast: mtk-clkevt  syst irqs: 9:0 (sys_timer@10017000) 
+mbox3 before (AP_READY PWR_CTRL_EN BUCK ARMPLL TASK_STA): 0x00000000 0x00000000 0x00000000 0x00000000 0x00000001 
+rgu before: MODE=0x00000035 NONRST2=0x40002000
+usage/time_us/rejected before: cpu7:0/0/0 
+t=5 s: 5x200ms on cpu7 took 1.01 s; cpu7:196/5025732/0 
+t=10 s: 5x200ms on cpu7 took 1.01 s; cpu7:444/10049258/0 
+t=15 s: 5x200ms on cpu7 took 1.01 s; cpu7:713/15070146/0 
+t=20 s: 5x200ms on cpu7 took 1.02 s; cpu7:1129/20083285/1 
+usage/time_us/rejected after:  cpu7:1131/20087248/1 
+mbox3 after:  0x00000000 0x00000000 0x00000000 0x00000000 0x00000001 
+rgu after:  MODE=0x00000035 NONRST2=0x40002000
+syst irqs: 9:949 (sys_timer@10017000) 
+[    0.008418] rcu: 	Max phase no-delay instances is 1000.
+[    0.144178] cpuidle: using governor menu
+[    1.133114] [disp_aal][debug] dre30 is not support
+[    1.145683] [mi_disp:mi_disp_debugfs_init] [error]create debugfs entry failed for debug_log
+[    1.146010] [mi_disp:mi_disp_feature_attach_display] [error]failed to create debugfs entry
+[    1.332642] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot27z mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+[    1.378215] rp4pro-init: cpuidle cpu0: WFI=dis0 cpuoff_l=dis1 clusteroff_l=dis1 mcusysoff=dis1 s2idle=dis1 
+[    1.490398] rp4pro-init: [    1.332642] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot27z mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+ZIDLE-END
+rp4pro# [6n
