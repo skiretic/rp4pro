@@ -1,0 +1,320 @@
+cat /tmp/dp32/state.txt
+===== t=0 up=199.80
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=10 up=209.84
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=20 up=219.88
+data_role: host [device]
+power_role: source [sink]
+port0.0 
+xbar state: enable(GPIO112)=0 power(GPIO113)=1 orientation=none mode=0 conf=0 at_default=0
+xbar regs: off (GPIO112 low, chip not addressed)
+ gpio-112 (                    |enable              ) out lo 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=0 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=0 v=0 i=0
+===== t=30 up=229.90
+data_role: [host] device
+power_role: [source] sink
+port0-partner.0 port0-partner.1 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=ff01 vdo=0x00000405 active=yes
+  dp conf=[USB [sink]] pin=[[C]] hpd=1
+/sys/bus/typec/devices/port0-partner.1 svid=04e8 vdo=0x00000001 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=normal mode=4 conf=2 at_default=0
+xbar regs: 13 12 20 22 06 25 25 25 25 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=0 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=0 v=0 i=0
+===== t=40 up=239.94
+data_role: [host] device
+power_role: [source] sink
+port0-partner.0 port0-partner.1 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=ff01 vdo=0x00000405 active=yes
+  dp conf=[USB [sink]] pin=[[C]] hpd=1
+/sys/bus/typec/devices/port0-partner.1 svid=04e8 vdo=0x00000001 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=normal mode=4 conf=2 at_default=0
+xbar regs: 13 12 20 22 06 25 25 25 25 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=0 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=0 v=0 i=0
+===== t=50 up=249.99
+data_role: [host] device
+power_role: [source] sink
+port0-partner.0 port0-partner.1 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=ff01 vdo=0x00000405 active=yes
+  dp conf=[USB [sink]] pin=[[C]] hpd=1
+/sys/bus/typec/devices/port0-partner.1 svid=04e8 vdo=0x00000001 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=normal mode=4 conf=2 at_default=0
+xbar regs: 13 12 20 22 06 25 25 25 25 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=0 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=0 v=0 i=0
+===== t=61 up=260.03
+data_role: [host] device
+power_role: [source] sink
+port0-partner.0 port0-partner.1 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=ff01 vdo=0x00000405 active=yes
+  dp conf=[USB [sink]] pin=[[C]] hpd=1
+/sys/bus/typec/devices/port0-partner.1 svid=04e8 vdo=0x00000001 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=normal mode=4 conf=2 at_default=0
+xbar regs: 13 12 20 22 06 25 25 25 25 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=0 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=0 v=0 i=0
+===== t=71 up=270.07
+data_role: [host] device
+power_role: [source] sink
+port0.0 
+xbar state: enable(GPIO112)=0 power(GPIO113)=1 orientation=none mode=0 conf=0 at_default=0
+xbar regs: off (GPIO112 low, chip not addressed)
+ gpio-112 (                    |enable              ) out lo 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=0 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=0 v=0 i=0
+===== t=81 up=280.10
+data_role: [host] device
+power_role: [source] sink
+port0-partner.0 port0-partner.1 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=ff01 vdo=0x00000405 active=yes
+  dp conf=[USB [sink]] pin=[[C]] hpd=1
+/sys/bus/typec/devices/port0-partner.1 svid=04e8 vdo=0x00000405 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=4 conf=3 at_default=0
+xbar regs: 13 12 20 32 06 25 25 25 25 f3 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=0 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=0 v=0 i=0
+===== t=91 up=290.14
+data_role: [host] device
+power_role: [source] sink
+port0-partner.0 port0-partner.1 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=ff01 vdo=0x00000405 active=yes
+  dp conf=[USB [sink]] pin=[[C]] hpd=1
+/sys/bus/typec/devices/port0-partner.1 svid=04e8 vdo=0x00000405 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=4 conf=3 at_default=0
+xbar regs: 13 12 20 32 06 25 25 25 25 f3 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=0 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=0 v=0 i=0
+===== t=101 up=300.19
+data_role: [host] device
+power_role: [source] sink
+port0-partner.0 port0-partner.1 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=ff01 vdo=0x00000405 active=yes
+  dp conf=[USB [sink]] pin=[[C]] hpd=1
+/sys/bus/typec/devices/port0-partner.1 svid=04e8 vdo=0x00000405 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=4 conf=3 at_default=0
+xbar regs: 13 12 20 32 06 25 25 25 25 f3 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=0 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=0 v=0 i=0
+===== t=111 up=310.25
+data_role: [host] device
+power_role: [source] sink
+port0-partner.0 port0-partner.1 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=ff01 vdo=0x00000405 active=yes
+  dp conf=[USB [sink]] pin=[[C]] hpd=1
+/sys/bus/typec/devices/port0-partner.1 svid=04e8 vdo=0x00000405 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=4 conf=3 at_default=0
+xbar regs: 13 12 20 32 06 25 25 25 25 f3 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=0 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=0 v=0 i=0
+===== t=121 up=320.30
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0-partner.3 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=0451 vdo=0x00000003 active=no
+/sys/bus/typec/devices/port0-partner.3 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=131 up=330.35
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0-partner.3 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=0451 vdo=0x00000003 active=no
+/sys/bus/typec/devices/port0-partner.3 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=141 up=340.39
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0-partner.3 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=0451 vdo=0x00000003 active=no
+/sys/bus/typec/devices/port0-partner.3 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=151 up=350.44
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0-partner.3 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=0451 vdo=0x00000003 active=no
+/sys/bus/typec/devices/port0-partner.3 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=161 up=360.48
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0-partner.3 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=0451 vdo=0x00000003 active=no
+/sys/bus/typec/devices/port0-partner.3 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=171 up=370.53
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0-partner.3 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=0451 vdo=0x00000003 active=no
+/sys/bus/typec/devices/port0-partner.3 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=181 up=380.58
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0-partner.3 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=0451 vdo=0x00000003 active=no
+/sys/bus/typec/devices/port0-partner.3 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=191 up=390.63
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0-partner.3 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=0451 vdo=0x00000003 active=no
+/sys/bus/typec/devices/port0-partner.3 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=201 up=400.68
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0-partner.3 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=0451 vdo=0x00000003 active=no
+/sys/bus/typec/devices/port0-partner.3 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=211 up=410.72
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0-partner.3 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=0451 vdo=0x00000003 active=no
+/sys/bus/typec/devices/port0-partner.3 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=221 up=420.78
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0-partner.3 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=0451 vdo=0x00000003 active=no
+/sys/bus/typec/devices/port0-partner.3 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+===== t=231 up=430.82
+data_role: host [device]
+power_role: source [sink]
+port0-partner.0 port0-partner.1 port0-partner.2 port0-partner.3 port0.0 
+/sys/bus/typec/devices/port0-partner.0 svid=8087 vdo=0x00000001 active=no
+/sys/bus/typec/devices/port0-partner.1 svid=ff01 vdo=0x00001c46 active=no
+/sys/bus/typec/devices/port0-partner.2 svid=0451 vdo=0x00000003 active=no
+/sys/bus/typec/devices/port0-partner.3 svid=05ac vdo=0x00000002 active=no
+xbar state: enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+xbar regs: 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+ gpio-112 (                    |enable              ) out hi 
+ gpio-113 (                    |power               ) out hi 
+/sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+/sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+rp4pro# [6n

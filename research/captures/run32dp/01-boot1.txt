@@ -1,0 +1,10 @@
+uname -r; tr " " "\n" < /proc/cmdline | grep rp4pro=; dmesg | grep -iE "
+dpxbar|i2c6|11f01000|typec|tcpci|altmode" | head -20
+7.3.4-rp4pro-g4b9ae84fea9c
+rp4pro=firstboot32dp
+[    0.264599] /i2c5@11F00000/pmic@34/tcpc/connector: Fixed dependency cycle(s) with /i2c6@11F01000/typec-mux@50
+[    0.264721] /i2c6@11F01000/typec-mux@50: Fixed dependency cycle(s) with /i2c5@11F00000/pmic@34/tcpc/connector
+[    0.854219] rp4pro-dpxbar 3-0050: power-gpios: boot state output 0 -> output 1 (0)
+[    0.855767] rp4pro-dpxbar 3-0050: enable-gpios: boot state output 0 -> output 0 (0)
+[    0.857021] rp4pro-dpxbar 3-0050: ready: orientation switch + mode switch; chip not addressed until a partner attaches (GPIO112 high)
+rp4pro# [6n

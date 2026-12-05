@@ -1,0 +1,43 @@
+dmesg | grep -iE "dpxbar|typec_displayport|tcpm|DR_SWAP|PR_SWAP" | tail 
+-40
+[  168.163341] rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+[  168.200647] rp4pro-dpxbar 3-0050: detached: GPIO112 low, crossbar off
+[  168.630658] rp4pro-dpxbar 3-0050: attached, orientation reverse: GPIO112 high, crossbar on (power-on defaults)
+[  168.633338] rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+[  168.903123] rp4pro-dpxbar 3-0050: detached: GPIO112 low, crossbar off
+[  169.750306] rp4pro-dpxbar 3-0050: attached, orientation reverse: GPIO112 high, crossbar on (power-on defaults)
+[  169.752525] rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+[  169.886551] rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+[  169.894216] rp4pro-dpxbar 3-0050: detached: GPIO112 low, crossbar off
+[  170.272154] rp4pro-dpxbar 3-0050: attached, orientation reverse: GPIO112 high, crossbar on (power-on defaults)
+[  170.274318] rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+[  171.113738] typec_displayport port0-partner.1: probe with driver typec_displayport failed with error -71
+[  213.781096] rp4pro-dpxbar 3-0050: detached: GPIO112 low, crossbar off
+[  221.396067] rp4pro-dpxbar 3-0050: attached, orientation normal: GPIO112 high, crossbar on (power-on defaults)
+[  221.402589] rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+[  221.680216] rp4pro-dpxbar 3-0050: mode safe: crossbar at its power-on defaults, nothing written
+[  221.766421] rp4pro-dpxbar 3-0050: mode safe: crossbar at its power-on defaults, nothing written
+[  221.794547] rp4pro-dpxbar 3-0050: dp-c: CONF 2, B3..B9 = 22 06 25 25 25 25 e0 written; was 13 12 20 02 00 07 07 07 07 e0 fc fc 71, now 13 12 20 22 06 25 25 25 25 e0 fc fc 71
+[  222.305585] rp4pro-dpxbar 3-0050: dp-c: CONF 2 already set, nothing written (13 12 20 22 06 25 25 25 25 e0 fc fc 71)
+[  222.925309] rp4pro-dpxbar 3-0050: dp-c: CONF 2 already set, nothing written (13 12 20 22 06 25 25 25 25 e0 fc fc 71)
+[  223.381037] rp4pro-dpxbar 3-0050: dp-c: CONF 2 already set, nothing written (13 12 20 22 06 25 25 25 25 e0 fc fc 71)
+[  267.042221] rp4pro-dpxbar 3-0050: safe: CONF 0, B3..B9 = 02 00 07 07 07 07 e0 written; was 13 12 20 22 06 25 25 25 25 e0 fc fc 71, now 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+[  267.050507] rp4pro-dpxbar 3-0050: detached: GPIO112 low, crossbar off
+[  273.322005] rp4pro-dpxbar 3-0050: attached, orientation reverse: GPIO112 high, crossbar on (power-on defaults)
+[  273.325133] rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+[  273.593861] rp4pro-dpxbar 3-0050: mode safe: crossbar at its power-on defaults, nothing written
+[  273.687477] rp4pro-dpxbar 3-0050: mode safe: crossbar at its power-on defaults, nothing written
+[  273.772517] rp4pro-dpxbar 3-0050: dp-c, orientation reverse: CONF 3, B9 0xf3 (stock flip capture)
+[  273.773992] rp4pro-dpxbar 3-0050: dp-c: CONF 3, B3..B9 = 32 06 25 25 25 25 f3 written; was 13 12 20 02 00 07 07 07 07 e0 fc fc 71, now 13 12 20 32 06 25 25 25 25 f3 fc fc 71
+[  274.167925] rp4pro-dpxbar 3-0050: dp-c, orientation reverse: CONF 3, B9 0xf3 (stock flip capture)
+[  274.169314] rp4pro-dpxbar 3-0050: dp-c: CONF 3 already set, nothing written (13 12 20 32 06 25 25 25 25 f3 fc fc 71)
+[  274.714737] rp4pro-dpxbar 3-0050: dp-c, orientation reverse: CONF 3, B9 0xf3 (stock flip capture)
+[  274.715870] rp4pro-dpxbar 3-0050: dp-c: CONF 3 already set, nothing written (13 12 20 32 06 25 25 25 25 f3 fc fc 71)
+[  275.260725] rp4pro-dpxbar 3-0050: dp-c, orientation reverse: CONF 3, B9 0xf3 (stock flip capture)
+[  275.261905] rp4pro-dpxbar 3-0050: dp-c: CONF 3 already set, nothing written (13 12 20 32 06 25 25 25 25 f3 fc fc 71)
+[  314.246869] rp4pro-dpxbar 3-0050: safe: CONF 0, B3..B9 = 02 00 07 07 07 07 e0 written; was 13 12 20 32 06 25 25 25 25 f3 fc fc 71, now 13 12 20 02 00 07 07 07 07 e0 fc fc 71
+[  314.253233] rp4pro-dpxbar 3-0050: detached: GPIO112 low, crossbar off
+[  317.214112] rp4pro-dpxbar 3-0050: attached, orientation reverse: GPIO112 high, crossbar on (power-on defaults)
+[  317.218551] rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+[  318.124112] typec_displayport port0-partner.1: probe with driver typec_displayport failed with error -71
+rp4pro# [6n

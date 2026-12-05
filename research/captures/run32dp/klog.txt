@@ -1,0 +1,22 @@
+4,756,56890879,-;pmic-codec-accdet mt6359-accdet: accdet caps=125
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6359-accdet
+12,757,56897014,-;rp4pro-init: [56.89] audio: modprobe snd-soc-aw87390 (BEGIN)
+12,758,56903866,-;rp4pro-init: [56.89] audio: modprobe mt6893-rp4pro (BEGIN)
+6,759,56921110,-;mt8192-audio 11210000.syscon:audio-controller: mtkaif calibration done: chosen phase 1/0/1, cycle 3/3/3 (swept 0..2, last monitor 0xf1555444)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11210000.syscon:audio-controller
+6,760,56926698,-;input: rp4pro Headset Jack as /devices/platform/sound/sound/card0/input3
+12,761,56933415,-;rp4pro-init: [56.92] audio: card up:  0 [rp4pro         ]: rp4pro - rp4pro
+12,762,56935103,-;rp4pro-init: [56.93] modules: done
+6,763,61536308,-;rp4pro-mcupm: gate: AP_READY 0x1 PWR_CTRL_EN 0x7 BUCK_MODE 0x2 ARMPLL_MODE 0x2 TASK_STA 0x3
+6,764,61548354,-;rp4pro-mcupm: cpuidle: enabled cpuoff/clusteroff/mcusysoff: 24 states on 8 CPUs (s2idle state left as it was)
+6,768,167169124,-;rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:3-0050
+6,769,168163341,-;rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+ SUBSYSTEM=i2c
+ DEVICE=+i2c:3-0050
+6,770,168197297,-;mt6360-tcpc mt6360-tcpc.5.auto: TCPC re-init: alert mask 0x007f restored
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6360-tcpc.5.auto

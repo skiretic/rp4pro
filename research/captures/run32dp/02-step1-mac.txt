@@ -1,0 +1,19 @@
+dmesg | grep -iE "dpxbar|alert mask|tcpci|typec" | tail -10; B=$(basenam
+e $(ls -d /sys/devices/platform/11f01000.i2c6/i2c-*) | cut -d- -f2); D=/sys/bus/
+i2c/devices/$B-0050; cat $D/state; cat $D/regs; cat /sys/class/typec/port0/data_
+role /sys/class/typec/port0/power_role; cat /sys/kernel/debug/devices_deferred
+[  168.903123] rp4pro-dpxbar 3-0050: detached: GPIO112 low, crossbar off
+[  168.909247] mt6360-tcpc mt6360-tcpc.5.auto: TCPC re-init: alert mask 0x007f restored
+[  169.750306] rp4pro-dpxbar 3-0050: attached, orientation reverse: GPIO112 high, crossbar on (power-on defaults)
+[  169.752525] rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+[  169.886551] rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+[  169.892267] mt6360-tcpc mt6360-tcpc.5.auto: TCPC re-init: alert mask 0x007f restored
+[  169.894216] rp4pro-dpxbar 3-0050: detached: GPIO112 low, crossbar off
+[  170.272154] rp4pro-dpxbar 3-0050: attached, orientation reverse: GPIO112 high, crossbar on (power-on defaults)
+[  170.274318] rp4pro-dpxbar 3-0050: mode usb: crossbar at its power-on defaults, nothing written
+[  171.113738] typec_displayport port0-partner.1: probe with driver typec_displayport failed with error -71
+enable(GPIO112)=1 power(GPIO113)=1 orientation=reverse mode=1 conf=0 at_default=1
+13 12 20 02 00 07 07 07 07 e0 fc fc 71
+host [device]
+source [sink]
+rp4pro# [6n

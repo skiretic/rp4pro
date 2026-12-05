@@ -1,0 +1,87 @@
+grep -E "^\[ *2[2-6][0-9]\." /tmp/dp32/tcpm.txt | grep -iE "swap|state c
+hange|VDM|vdo|PD TX|PD RX|Rejected|cap" | head -90
+[  220.540508] state change TOGGLING -> SRC_ATTACH_WAIT [rev3 NONE_AMS]
+[  220.540513] pending state change SRC_ATTACH_WAIT -> SNK_TRY @ 200 ms [rev3 NONE_AMS]
+[  220.741316] state change SRC_ATTACH_WAIT -> SNK_TRY [delayed 200 ms]
+[  220.741662] pending state change SNK_TRY -> SNK_TRY_WAIT @ 100 ms [rev3 NONE_AMS]
+[  220.842688] state change SNK_TRY -> SNK_TRY_WAIT [delayed 100 ms]
+[  220.842707] state change SNK_TRY_WAIT -> SNK_TRY_WAIT_DEBOUNCE [rev3 NONE_AMS]
+[  220.842714] pending state change SNK_TRY_WAIT_DEBOUNCE -> SNK_TRY_WAIT_DEBOUNCE_CHECK_VBUS @ 15 ms [rev3 NONE_AMS]
+[  220.858670] state change SNK_TRY_WAIT_DEBOUNCE -> SNK_TRY_WAIT_DEBOUNCE_CHECK_VBUS [delayed 15 ms]
+[  221.109431] pending state change SNK_TRY_WAIT_DEBOUNCE_CHECK_VBUS -> SRC_TRYWAIT @ 15 ms [rev3 NONE_AMS]
+[  221.125334] state change SNK_TRY_WAIT_DEBOUNCE_CHECK_VBUS -> SRC_TRYWAIT [delayed 15 ms]
+[  221.126752] pending state change SRC_TRYWAIT -> SRC_TRYWAIT_UNATTACHED @ 100 ms [rev3 NONE_AMS]
+[  221.165331] state change SRC_TRYWAIT -> SRC_TRYWAIT_DEBOUNCE [rev3 NONE_AMS]
+[  221.165344] pending state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED @ 200 ms [rev3 NONE_AMS]
+[  221.366385] state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED [delayed 200 ms]
+[  221.407363] pending state change SRC_ATTACHED -> SRC_UNATTACHED @ 480 ms [rev3 NONE_AMS]
+[  221.407460] state change SRC_ATTACHED -> SRC_STARTUP [rev3 NONE_AMS]
+[  221.407624] state change SRC_STARTUP -> AMS_START [rev3 POWER_NEGOTIATION]
+[  221.407628] state change AMS_START -> SRC_SEND_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  221.407630] PD TX, header: 0x11a1
+[  221.409561] PD TX complete, status: 0
+[  221.409571] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES_TIMEOUT @ 60 ms [rev3 POWER_NEGOTIATION]
+[  221.413401] PD RX, header: 0x1082 [1]
+[  221.413413] state change SRC_SEND_CAPABILITIES -> SRC_NEGOTIATE_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  221.413432] PD TX, header: 0x3a3
+[  221.415093] PD TX complete, status: 0
+[  221.415135] Setting usb_comm capable true
+[  221.415139] pending state change SRC_NEGOTIATE_CAPABILITIES -> SRC_TRANSITION_SUPPLY @ 35 ms [rev3 POWER_NEGOTIATION]
+[  221.450477] state change SRC_NEGOTIATE_CAPABILITIES -> SRC_TRANSITION_SUPPLY [delayed 35 ms]
+[  221.450493] PD TX, header: 0x5a6
+[  221.452785] PD TX complete, status: 0
+[  221.453135] state change SRC_TRANSITION_SUPPLY -> SRC_READY [rev3 POWER_NEGOTIATION]
+[  221.453826] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  221.471043] PD TX, header: 0x17af
+[  221.474021] PD TX complete, status: 0
+[  221.506965] PD RX, header: 0x528f [1]
+[  221.506983] PD TX, header: 0x9b0
+[  221.565214] PD TX complete, status: 0
+[  221.565280] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  221.582744] PD TX, header: 0x1baf
+[  221.602726] PD TX complete, status: 0
+[  221.608272] PD RX, header: 0x548f [1]
+[  221.608280] Rx VDM cmd 0xff008041 type 1 cmd 1 len 5
+[  221.608522] vdm discovery state changed: VDM_DISCOVERY_UNKNOWN -> VDM_DISCOVERY_PARTNER_IDENT
+[  221.625857] PD TX, header: 0x1daf
+[  221.628123] PD TX complete, status: 0
+[  221.632962] PD RX, header: 0x368f [1]
+[  221.632974] Rx VDM cmd 0xff008042 type 1 cmd 2 len 3
+[  221.633251] vdm discovery state changed: VDM_DISCOVERY_PARTNER_IDENT -> VDM_DISCOVERY_PARTNER_SVIDS
+[  221.649715] PD TX, header: 0x1faf
+[  221.651898] PD TX complete, status: 0
+[  221.656598] PD RX, header: 0x288f [1]
+[  221.656606] Rx VDM cmd 0xff018043 type 1 cmd 3 len 2
+[  221.656789]  Alternate mode 0: SVID 0xff01, VDO 1: 0x00000405
+[  221.656794] vdm discovery state changed: VDM_DISCOVERY_PARTNER_SVIDS -> VDM_DISCOVERY_PARTNER_MODES
+[  221.673846] PD TX, header: 0x11af
+[  221.675865] PD TX complete, status: 0
+[  221.679648] PD RX, header: 0x2a8f [1]
+[  221.679653] Rx VDM cmd 0x4e88043 type 1 cmd 3 len 2
+[  221.679961]  Alternate mode 1: SVID 0x04e8, VDO 1: 0x00000001
+[  221.680188] vdm discovery state changed: VDM_DISCOVERY_PARTNER_MODES -> VDM_DISCOVERY_COMPLETE
+[  221.700218] PD TX, header: 0x13af
+[  221.734834] PD TX complete, status: 0
+[  221.739246] PD RX, header: 0x1c8f [1]
+[  221.739254] Rx VDM cmd 0xff018144 type 1 cmd 4 len 1
+[  221.739503] AMS STRUCTURED_VDMS start
+[  221.755809] PD TX, header: 0x25af
+[  221.757907] PD TX complete, status: 0
+[  221.765662] PD RX, header: 0x2e8f [1]
+[  221.765680] Rx VDM cmd 0xff018150 type 1 cmd 16 len 2
+[  221.765694] AMS STRUCTURED_VDMS finished
+[  221.769592] AMS STRUCTURED_VDMS start
+[  221.787182] PD TX, header: 0x27af
+[  221.790248] PD TX complete, status: 0
+[  221.793143] PD RX, header: 0x108f [1]
+[  221.793147] Rx VDM cmd 0xff018151 type 1 cmd 17 len 1
+[  221.793155] AMS STRUCTURED_VDMS finished
+[  222.305317] PD RX, header: 0x228f [1]
+[  222.305343] Rx VDM cmd 0xff018106 type 0 cmd 6 len 2
+[  222.925105] PD RX, header: 0x248f [1]
+[  222.925113] Rx VDM cmd 0xff018106 type 0 cmd 6 len 2
+[  223.380792] PD RX, header: 0x268f [1]
+[  223.380804] Rx VDM cmd 0xff018106 type 0 cmd 6 len 2
+[  267.041122] state change SRC_READY -> SNK_UNATTACHED [rev3 NONE_AMS]
+[  267.041292] vdm discovery state changed: VDM_DISCOVERY_COMPLETE -> VDM_DISCOVERY_UNKNOWN
+rp4pro# [6n
