@@ -1,0 +1,92 @@
+From d618f3e9fffdf7b01fd306319b55b89e57faf777 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 11:26:05 -0500
+Subject: [PATCH 1/2] arm64: dts: rp4pro: i2c3 bus for userspace reads of the
+ SGM41513 charger (rp4pro local)
+
+The handheld has a second charger, an SGM41513 on i2c3 at 0x1a, which
+does most of the charging on stock (research/charging.md).  Under
+mainline nothing manages it and its state is unknown.  Enable the i2c3
+controller so its registers can be READ from userspace (i2c-dev,
+i2cget / i2cdump) to settle that:
+
+- &i2c3 status okay, no child node: no driver binds to 0x1a and the
+  kernel never addresses the chip; the adapter has no I2C class, so no
+  detect() scan runs on it.  GPIO127 (nCE) and GPIO5 (IRQ) are not
+  described and stay as the boot loaders left them.
+- clocks: main = imp_iic_wrap_e AP_I2C3 (as stock's i2c3 node and
+  mainline MT8192), dma = infra_ao APDMA, arb = infra_ao I2C3 (the
+  gate mt6893.dtsi named as main), so both candidate gates are on while
+  the bus is used.
+- pins: GPIO160/161 function 1 (SCL3/SDA3), pull-up RSEL 3 + 1000 uA,
+  the i2c0 pad recipe (the preloader sets both pins to mode 1 with
+  pull-up; stock has no pinctrl state for i2c3).
+- 100 kHz (stock 400 kHz): reads only, most margin.
+---
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    | 50 +++++++++++++++++++
+ 1 file changed, 50 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index 349b88a48..2e6e1f9c3 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -738,6 +738,56 @@ touchscreen@1a {
+ 	};
+ };
+ 
++/* ------------------------------------------------------- i2c3 (SGM41513 read) */
++
++/*
++ * i2c3 @11cb0000: the bus of the second charger, SGM41513 at 0x1a (stock
++ * live.dts sgm4151x-charger@1a, driver sgm41513; also a "mediatek,nfc"
++ * placeholder at 0x08 with no driver).  Enabled for READS FROM USERSPACE
++ * ONLY (/dev/i2c-N, i2cget/i2cdump): there is deliberately NO child node,
++ * so no driver binds to 0x1a and the kernel never addresses the chip.
++ * The adapter has no I2C class, so no detect() scan runs on it either.
++ * The charger's enable pin GPIO127 (nCE) and its IRQ GPIO5 are NOT
++ * described here: both stay exactly as the boot loaders left them.
++ * research/charging.md s3 step 0.
++ *
++ * Clocks as stock (live.dts i2c3: <imp_iic_wrap_e 0>, <infracfg_ao APDMA>)
++ * and mainline MT8192 (imp_iic_wrap_e I2C3 + AP_DMA): the IIC_WRAP_E gate
++ * of AP_I2C3 is the main clock.  mt6893.dtsi's infra_ao I2C3 gate stays
++ * on too ("arb", only enabled around transfers): whichever of the two
++ * gates the controller is on while the bus is used.
++ *
++ * Pins: GPIO160 = SCL3, GPIO161 = SDA3 (function 1); the preloader
++ * gpio_init table sets both to mode 1 with pull-up (dtbo_a_0.dts
++ * gpio_init_default), stock has no pinctrl state for i2c3.  Claimed here
++ * with the pad recipe proven on i2c0 (same PU/PD/RSEL + DRV_ADV pad type):
++ * RSEL 3 + 1000 uA, so the bus does not depend on boot-loader pad state
++ * and DRV_ADV is not cleared (research/touch.md s11).
++ * 100 kHz (stock 400 kHz; the SGM41513 supports 100 and 400 kHz): reads
++ * only, the slower clock gives the most margin.
++ */
++&pio {
++	i2c3_pins: i2c3-pins {
++		pins-bus {
++			/* GPIO160 = SCL3, GPIO161 = SDA3 (function 1) */
++			pinmux = <0xa001>, <0xa101>;
++			bias-pull-up = <MTK_PULL_SET_RSEL_011>;
++			drive-strength-microamp = <1000>;
++		};
++	};
++};
++
++&i2c3 {
++	status = "okay";
++	clock-frequency = <100000>;
++	clocks = <&imp_iic_wrap_e CLK_IMP_IIC_WRAP_E_AP_I2C3>,
++		 <&infracfg_ao CLK_INFRA_AO_APDMA>,
++		 <&infracfg_ao CLK_INFRA_AO_I2C3>;
++	clock-names = "main", "dma", "arb";
++	pinctrl-names = "default";
++	pinctrl-0 = <&i2c3_pins>;
++};
++
+ /* ------------------------------------------------------------ CPU idle / suspend */
+ 
+ /*
+-- 
+2.56.1
+

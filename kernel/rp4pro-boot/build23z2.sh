@@ -26,6 +26,11 @@
 #   CONFIG_SENSORS_NTC_THERMISTOR=y).  USB=1.  Branch rp4pro-boot29 checked out in wt-boot23z, obj-23z rebuilt in place
 #   (no longer 28's; 28's objects saved in ctl-28-* by save-ctl-28.sh).  run29.sh = build + pack16.sh 29 obj-23z
 #   initramfs-tiny.cpio + check23z2.sh 29.
+# 29i (added 2026-12-05) = rp4pro-boot29i = rp4pro-boot29 + the i2c3 bus enabled for userspace reads of the SGM41513
+#   charger (DT only: &i2c3 okay with clocks / pins, no child node) + rp4pro_29i.config (firstboot29i; cmdline = 29's with
+#   the marker, nothing else).  USB=1.  Branch rp4pro-boot29i checked out in wt-boot23z, obj-23z rebuilt in place (no
+#   longer 29's; 29's objects saved in ctl-29-* by save-ctl-29.sh).  run29i.sh = build + pack16.sh 29i obj-23z
+#   initramfs-tiny.cpio + check23z2.sh 29i.
 # Images 23 / 23u (= build22.sh with the 23 trees, fragments and CPU DVFS mode=1).
 #   23  = rp4pro-boot23 (wt-boot23) = rp4pro-boot22 (21n feature set, option B) + the MCUPM fast-switch
 #         fix (ac90e46c0 = a20b8aad7) + diagnostics (e4362eb8e = e0c242841, trace 0) + no MT6360
@@ -70,7 +75,8 @@ case "$V" in
 27z) USB=1; KV=23z; OV=23z; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_27z.config rp4pro_ufs_mod.config" ;;
 28) USB=1; KV=23z; OV=23z; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_28.config rp4pro_ufs_mod.config" ;;
 29) USB=1; KV=23z; OV=23z; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_29.config rp4pro_ufs_mod.config" ;;
-*) echo "variant must be 23, 23u, 23u2, 23u3, 23z, 23z2, 26z, 27z, 28 or 29"; exit 1 ;;
+29i) USB=1; KV=23z; OV=23z; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_29i.config rp4pro_ufs_mod.config" ;;
+*) echo "variant must be 23, 23u, 23u2, 23u3, 23z, 23z2, 26z, 27z, 28, 29 or 29i"; exit 1 ;;
 esac
 R=/Volumes/rp4build/out-rp4pro
 K=/Volumes/rp4build/wt-boot${KV:-$V}

@@ -1,0 +1,5 @@
+Sat Dec  5 11:19:07 EST 2026 agent29i start: reading docs
+2026-12-05 11:22:56 read docs; i2c3 = mt8192-i2c @11cb0000, GPIO160/161 mode1 pull-up in preloader table, GPIO127 preloader out-low (dtbo); CONFIG_I2C_CHARDEV=y already; adapter class 0 -> no detect scans. Next: datasheet + DT commit
+2026-12-05 11:26:17 ctl-29 saved (4639 members); branch rp4pro-boot29i = 29 + d618f3e9f (DT i2c3) + c1d17ddc0 (marker); build started
+2026-12-05 11:30:16 build+pack OK: boot-rp4pro-29i.img 02a728dc, rel g c1d17ddc0eef, tarball b155828f; running check23z2.sh 29i
+2026-12-05 11:33:39 check PASS; handoff section written

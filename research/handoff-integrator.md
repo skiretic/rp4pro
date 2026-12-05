@@ -1824,3 +1824,192 @@ scsi_build_sense); (c) LK does not read init_boot_a when it is zero and is not a
 (block 0 is never written non-zero; a crash mid-step-b leaves a pattern there until zeros are written back); (d) with
 LUN 2 not WP, sd enables the device write cache and SYNCHRONIZE CACHE (allowed on LUN 2) flushes it on fsync; (e)
 nothing else in busybox / the kernel writes to sdc while it is rw at disk level (the host guard refuses it anyway).
+
+### Image 29i (2026-12-05, build agent; built + checked, NOT flashed, nothing pushed)
+29i = image 29 + ONLY the i2c3 bus enabled so the second charger, SGM41513 at 0x1a, can be READ from userspace (research/
+charging.md s3 "step 0"). Branch rp4pro-boot29i (LOCAL ONLY, checked out in /Volumes/rp4build/wt-boot23z; series kernel/
+rp4pro-boot/patches-run23/29i/0001-0002) = rp4pro-boot29 (71791cde8) + 2 commits:
+- d618f3e9f mt6893-retroid-rp4pro.dts only, 50 lines added, 0 removed: `&pio { i2c3_pins: pins-bus pinmux <0xa001>, <0xa101>
+  (GPIO160 SCL3 / GPIO161 SDA3, function 1), bias-pull-up = <MTK_PULL_SET_RSEL_011>, drive-strength-microamp = <1000> }` and
+  `&i2c3 { status "okay"; clock-frequency 100000; clocks = <&imp_iic_wrap_e CLK_IMP_IIC_WRAP_E_AP_I2C3>, <&infracfg_ao
+  CLK_INFRA_AO_APDMA>, <&infracfg_ao CLK_INFRA_AO_I2C3>; clock-names "main", "dma", "arb"; pinctrl default }`. NO child node,
+  no compatible, no reg, nothing about GPIO127 (nCE) or GPIO5 (nINT): both stay exactly as in 29 (not configured by our DT).
+- c1d17ddc0 rp4pro_29i.config = rp4pro_29.config's CONFIG lines with the marker firstboot29i, nothing else. CONFIG_I2C_CHARDEV=y
+  is already in rp4pro_defconfig (built in, /dev/i2c-N exists in busybox and Debian; nothing new in the tarball).
+
+Why these values (OBS unless tagged):
+- Clocks: stock's i2c3 node (live.dts:8392) uses <imp_iic_wrap_e 0> as "main" and infracfg_ao APDMA as "dma"; mainline MT8192
+  i2c3 does the same (EXT, mt8192.dtsi). mt6893.dtsi had infra_ao I2C3 (8) as main. Both gates are now held on during a
+  transfer (wrap_e as main, infra_ao I2C3 as the optional "arb" clock, which i2c-mt65xx only enables/disables with the
+  others); both have parent i2c_sel, so the SCL rate computation is the same. Which gate really gates the block: UNK.
+- Pins: the preloader gpio_init table (stock-image/dtbo/dtbo_a_0.dts:2170, tuple = pin, mode, dir, dout, pullen, pullsel, x;
+  field order cross-checked on GPIO20/21/204/205, touch.md T5) sets GPIO160/161 to mode 1 + pull-up; stock has no pinctrl
+  state for i2c3. Claimed explicitly with the i2c0 pad recipe (same PU_PD_RSEL + DRV_ADV pad type, pinctrl-mt6893.c), so a
+  pinconf state does not clear DRV_ADV (touch.md U1).
+- 100 kHz instead of stock 400 kHz: reads only, most margin (SGM41513 supports 100 and 400 kHz, datasheet PDF p.32).
+
+Does enabling the bus write anything to a device? (source read in the tree; OBS from source, not run)
+- i2c-mt65xx probe: ioremap, clocks, mtk_i2c_init_hw = controller registers only (soft reset, IO config open drain, timing,
+  EXT_CONF), no START on the bus; then i2c_add_adapter. No bus recovery, no "vbus" regulator.
+- i2c core registration: of_i2c_register_devices finds no child node; no board info on DT arm64; i2c_detect (class-based
+  auto-detect) returns at `if (!(adapter->class & driver->class))` because i2c-mt65xx sets no adapter class (the check greps it,
+  control: the same grep finds i2c-i801's). Other scanners in the tree: chromeos_of_hw_prober only runs on google,* machines;
+  i2c_register_spd only from x86 SMBus drivers. i2c-dev creates /dev/i2c-N without bus traffic.
+- No charger driver can bind: no sgm*/bq2* alias in the tarball, CONFIG_CHARGER_SGM41542 / BQ256XX / BQ24190 / BQ2515X not set,
+  and without a child node nothing would match anyway (the check verifies all three).
+- Userspace on the images: init.v6 (busybox) and rp4-charge (Debian) find the MT6360 by its bound client N-0034 (of_node
+  mediatek,mt6360), not by number, so they never write to i2c3. tools/touch-i2c.py hardcodes /dev/i2c-0 = i2c0 (unchanged).
+
+Bus number (INF): adapters are numbered dynamically in probe order (no i2c aliases in our DT). Expected on 29i: i2c-0 = i2c0
+(touch), i2c-1 = i2c3 (NEW), i2c-2 = i2c5 (MT6360, was i2c-1 on 23u2..29), i2c-3 = i2c7 (speaker amps). Always resolve it:
+`B=$(basename $(dirname $(ls -d /sys/devices/platform/11cb0000.i2c3/i2c-*/name)) | cut -d- -f2); echo i2c3 = /dev/i2c-$B`
+(or `ls -d /sys/devices/platform/11cb0000.i2c3/i2c-*`). WARNING: on 29i any hand command copied from charging.md s5.1 with a
+hardcoded MT6360 bus "1" would address i2c3: resolve the MT6360 bus the same way (11f00000.i2c5) before every i2cget.
+
+Read-only commands (no -f needed: no driver owns 0x1a; if i2cget says "Device or resource busy", something bound to it: STOP;
+NEVER i2cset, NEVER -f writes, do NOT run i2cdetect on this bus, do NOT use i2cdump mode i/s/c):
+```
+B=$(basename $(dirname $(ls -d /sys/devices/platform/11cb0000.i2c3/i2c-*/name)) | cut -d- -f2)
+i2cdump -y -r 0x00-0x0f $B 0x1a b                  # Debian (i2c-tools); 16 single-byte register reads
+for r in 0 1 2 3 4 5 6 7 8 9 9 a b c d e f; do echo "REG0$r $(i2cget -y $B 0x1a 0x0$r b)"; done   # busybox or Debian;
+                                                   # REG09 is read twice on purpose (first = latched history, second = now)
+```
+Side effect to know (datasheet PDF p.30): REG09 (faults) and REG0E (flags) are latched and CLEARED BY A READ (first read = history
+since the last read, second = current). Reading them changes no charging setting, but the history is gone after the first
+read: record both reads. i2cdump b mode reads each register singly; the chip's multi-read skips REG09/REG0E, so a block read
+(mode i) would misalign. Registers beyond 0x0F read 0xFF.
+Do the dump twice: cable OUT, then cable IN (charging from the usual 5 V source, battery below ~95 %), plus the pin state of
+GPIO127 / GPIO5 (`mount -t debugfs none /sys/kernel/debug 2>/dev/null; grep -E '^pin (5|127) ' /sys/kernel/debug/pinctrl/*/pins`,
+format "mode dir out in drive smt ies pullen pullup").
+
+SGM41513 register decode (EXT: SG Micro datasheet SGM41513/A/D, Rev. Sept 2022, LCSC copy C5153778, sha256 21a9a86d...;
+read today, PDF pages 37-48; "PDF p." = page index in that file). "Stock" = stock probe dump (device-snapshot/dmesg.txt:3350-3373) decoded with this table:
+| Reg | Bits | Field | Decode | POR | Stock |
+|---|---|---|---|---|---|
+| 00 | 7 | EN_HIZ | 1 = input disconnected (HIZ) | 0 | 0x04: 0 |
+| 00 | 6:5 | EN_ICHG_MON | STAT pin function | 00 | 00 |
+| 00 | 4:0 | IINDPM | input limit = 100 + 100 n mA (100..3200) | 10111 = 2400 | 4 = 500 mA (run time code 14 = 1500) |
+| 01 | 7 | PFM_DIS | 1 = PFM off | 0 | 0x9b: 1 |
+| 01 | 6 | WD_RST | write 1 = kick watchdog (reads 0) | 0 | 0 |
+| 01 | 5 | OTG_CONFIG | 1 = boost (OTG) on, has priority over charging | 0 | 0 |
+| 01 | 4 | CHG_CONFIG | 1 = charge enabled (charging needs this = 1 AND nCE low) | 1 | 1 |
+| 01 | 3:1 | SYS_MIN | 2.6 + 0.2 n V up to 3.4, then 3.5/3.6/3.7 | 101 = 3.5 V | 101 = 3.5 V |
+| 02 | 7 | BOOST_LIM | 0 = 0.5 A, 1 = 1.2 A | 1 | 0xb0: 1 |
+| 02 | 6 | Q1_FULLON | | 0 | 0 |
+| 02 | 5:0 | ICHG | table: 0-7: 5n; 8-15: 40 + 10(n-8); 16-23: 130 + 20(n-16); 24-31: 300 + 30(n-24); 32-47: 540 + 60(n-32); 48-60: 1500 + 120(n-48); 61-63: 3000 mA | 110100 = 1980 mA | 110000 = 1500 mA |
+| 03 | 7:4 | IPRECHG | 0-3: 5,10,15,20; 4-7: 30..60; 8-15: 80,100,120,140,160,180,200,240 mA | 1010 = 120 | 1111 = 240 mA |
+| 03 | 3:0 | ITERM | same table (x6 if REG0D bit 0 = 0 and ICHG > 300 mA) | 1010 = 120 | 1101 = 180 mA |
+| 04 | 7:3 | VREG | 3856 + 32 n mV (n <= 24, n != 15); n = 15: 4350 mV; n > 24: 4624 mV | 01011 = 4208 mV | 0x88: 10001 = 4400 mV |
+| 04 | 2:1 | TOPOFF_TIMER | 00 off, 15/30/45 min | 00 | 00 |
+| 04 | 0 | VRECHG | recharge at VREG - 100 mV (0) / - 200 mV (1) | 0 | 0 |
+| 05 | 7 | EN_TERM | 1 = termination on | 1 | 0x87: 1 |
+| 05 | 6 | ITERM_TIMER | deglitch 200 ms / 16 ms | 0 | 0 |
+| 05 | 5:4 | WATCHDOG | 00 off, 01 40 s, 10 80 s, 11 160 s | 11 | 00 (off) |
+| 05 | 3 | EN_TIMER | safety timer on | 1 | 0 (off) |
+| 05 | 2 | CHG_TIMER | 0 = 7 h, 1 = 16 h | 1 | 1 |
+| 05 | 1 | TREG | thermal regulation 80 C (0) / 120 C (1) | 1 | 1 |
+| 05 | 0 | JEITA_ISET_L | cool current 50 % / 20 % | 1 | 1 |
+| 06 | 7:6 | OVP | VAC OVP 5.5 / 6.5 / 10.5 / 14 V | 11 | 0xe0: 11 = 14 V |
+| 06 | 5:4 | BOOSTV | 4.85 / 5.00 / 5.15 / 5.30 V | 10 | 10 = 5.15 V |
+| 06 | 3:0 | VINDPM | offset (REG0F 1:0: 3.9/5.9/7.5/10.5 V) + 0.1 n V | 0110 = 4.5 V | 0 = 3.9 V |
+| 07 | 7..0 | IINDET_EN, TMR2X_EN, BATFET_DIS, JEITA_VSET_H, BATFET_DLY, BATFET_RST_EN, VDPM_BAT_TRACK | BATFET_DIS 1 = battery FET off | 0x4c | 0x4c (= POR) |
+| 08 | 7:5 | VBUS_STAT (RO) | 000 none, 001 SDP (500 mA, PSEL high), 010 adapter 2.4 A (PSEL low), 111 OTG | - | 0x34: 001 SDP |
+| 08 | 4:3 | CHRG_STAT (RO) | 00 not charging, 01 pre-charge, 10 fast charge (CC or CV), 11 terminated | - | 10 fast |
+| 08 | 2 | PG_STAT (RO) | 1 = input power good | - | 1 |
+| 08 | 1 | THERM_STAT (RO) | 1 = in thermal regulation | - | 0 |
+| 08 | 0 | VSYS_STAT (RO) | 1 = VBAT < SYS_MIN | - | 0 |
+| 09 | 7 | WATCHDOG_FAULT (RO, latched, read clears) | 1 = watchdog expired (default mode) | - | 0x00 |
+| 09 | 6 | BOOST_FAULT | | - | 0 |
+| 09 | 5:4 | CHRG_FAULT | 01 input fault, 10 thermal shutdown, 11 safety timer expired | - | 00 |
+| 09 | 3 | BAT_FAULT | battery OVP | - | 0 |
+| 09 | 2:0 | NTC_FAULT (real time) | 000 normal, 010 warm, 011 cool, 101 cold, 110 hot | - | 000 |
+| 0A | 7 | VBUS_GD (RO) | good VBUS attached | - | 0xa0: 1 |
+| 0A | 6 / 5 | VINDPM_STAT / IINDPM_STAT | in input voltage / current regulation | - | 0 / 1 |
+| 0A | 3 / 2 | TOPOFF_ACTIVE / ACOV_STAT | | - | 0 / 0 |
+| 0A | 1:0 | VINDPM / IINDPM INT masks (R/W) | | 00 | 00 |
+| 0B | 7 | REG_RST | write 1 = reset all R/W registers (NEVER) | 0 | 0 |
+| 0B | 6:3 | PN | 0000 = SGM41513, 0001 = SGM41513A/D | - | 0x00: 0000 = SGM41513 |
+| 0B | 2 / 1:0 | SGMPART / DEV_REV | | - | 0 / 00 |
+| 0C | 7:0 | JEITA settings | | 0x75 | 0x75 (= POR) |
+| 0D | 7:1 | PUMPX, D+/D- drive | | 0x01 | 0x01 (= POR) |
+| 0D | 0 | OTGF_ITREMR | charge mode: 1 = ITERM as table, 0 = x6 | 1 | 1 |
+| 0E | 7 | INPUT_DET_DONE (RO, latched) | | - | 0x80: 1 |
+| 0F | 7:6 | VREG_FT | 00 none, 01 +8 mV, 10 -8 mV, 11 -16 mV | 00 | 0x00 |
+| 0F | 4 / 3:2 / 1:0 | ISHORT_SET / STAT_SET / VINDPM_OS | trickle 90/30 mA; STAT LED; VINDPM offset | 00 | 0 / 00 / 00 |
+Corrections to charging.md s1.3 (that table was INF): ICHG code 48 = 1500 mA exactly (not ~1.72 A); IPRECHG 0xf = 240 mA, ITERM
+0xd = 180 mA (= DT 180); REG06 0xe0 = OVP 14 V, BOOSTV 5.15 V, VINDPM 3.9 V; default VREG 4.208 V and default ICHG 1980 mA confirmed.
+
+How to tell (cable IN, from the dump):
+- Charging allowed by register: REG01 bit 4 (CHG_CONFIG) = 1, REG01 bit 5 (OTG) = 0, REG00 bit 7 (EN_HIZ) = 0, REG07 bit 5
+  (BATFET_DIS) = 0.
+- Charging NOW: REG08 bits 4:3 = 01 or 10 (pre / fast), with PG_STAT (REG08 bit 2) = 1 and VBUS_GD (REG0A bit 7) = 1.
+  `echo $(( (0xXX >> 3) & 3 ))` on REG08. 11 = terminated (battery at VREG and below ITERM).
+- VREG = 3856 + 32 x (REG04 >> 3) mV (code 15 = 4350, > 24 = 4624), + REG0F bits 7:6 fine tune. Stock's held value: 0x88 -> 4400.
+- ICHG = table above on (REG02 & 0x3f). IINDPM = 100 + 100 x (REG00 & 0x1f) mA.
+- Default mode (watchdog expired or power-on reset = registers at defaults): REG05 bits 5:4 = 11 (watchdog 160 s, not kicked by
+  anyone -> it stays expired), REG04 0x58 (4.208 V), REG02 0xb4 (1980 mA), REG05 0xbf, REG01 0x1a, and REG09 bit 7 = 1 on the
+  first read. Note IINDPM, VINDPM, VINDPM_OS, BATFET_DLY / BATFET_DIS keep their values across a watchdog reset (PDF p.23).
+  Stock-programmed (watchdog off, values survived): REG05 bits 5:4 = 00 with REG04 0x88 / REG02 0xb0 / REG01 0x9b / REG05 0x87.
+- Map to charging.md's cases: S1 (idle) = CHRG_STAT 00 with cable in, PG 1, no REG09 fault, NTC 000; S2 (stock values held) =
+  REG04 0x88 + WATCHDOG 00 + CHRG_STAT 01/10 = charging to 4.40 V unmanaged; S3 (defaults) = REG04 0x58 + WATCHDOG 11 +
+  CHRG_STAT 01/10 = charging at 1980 mA to 4.208 V (MT6360 finishes to 4.35 V).
+- nCE polarity on this board (EXT datasheet PDF p.5, p.11, p.23: nCE pin 9 is ACTIVE LOW: charging is enabled when CHG_CONFIG = 1 AND nCE
+  is pulled low; VIL 0.35 V, VIH 0.9 V, so 1.8 V logic drives it). Board: GPIO127 per stock DT "sgm,chg-en-gpio = <&pio 127 0>";
+  inverter or not UNK. The preloader table sets GPIO127 = GPIO mode, OUTPUT, LOW, pull-down (DER from dtbo_a_0.dts with the field
+  order above) and our DT never touches it, so INF: GPIO127 is still driven low under mainline. Decide with the cable-in dump:
+  GPIO127 out 0 / in 0 + CHG_CONFIG 1 + CHRG_STAT 01/10 => nCE low = enabled, wired directly (no inverter): driving GPIO127 HIGH
+  would disable the SGM (a hog "output-high" is the future fix, own image). GPIO127 low + CHG_CONFIG 1 + PG 1 + no fault + NTC
+  000 + battery not full + CHRG_STAT 00 => the pin path is inverted (or nCE is held high elsewhere).
+
+Build: same steps as 29, run separately (run29i.sh = the chain, for a rerun): save-ctl-29.sh first (ctl-29-config/-board.dtb/
+-modules.builtin.modinfo/-mtk_drm_crtc.o/-mtk_dsi.o/-vmlinux/-System.map/-vmlinux.a.list, ctl-29-builtin/ 4641 files, sums
+ctl-29.sha256 incl. Image-29.gz, initramfs-29.cpio, boot-rp4pro-29.img 13c44f7d, ctl-29-builtin.sha256); then build23z2.sh 29i +
+pack16.sh 29i obj-23z initramfs-tiny.cpio (out-rp4pro/build29i-run.log, build29i.log; compiler / dtc / modpost warnings identical
+to 29's build29.log), then check23z2.sh 29i (out-rp4pro/check29i.log, copy research/captures/run28/check29i.log). obj-23z now
+holds 29i: check23z2.sh 29 can no longer be rerun; boot-rp4pro-29.img, Image-29.gz and 29's tarball are untouched. Scripts copied
+to kernel/rp4pro-boot/ (build23z2.sh, check23z2.sh with the new 29i case + Z29I block, run29i.sh, save-ctl-29.sh).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-29i.img sha256 02a728dcfafa9011b902323558d3c29e9adc2748e3e83a71b71482ccce82a17b
+  (18100224 B, rel 7.3.4-rp4pro-gc1d17ddc0eef); kernel 0x110e4be + ramdisk 0x5a = 17884440 B = 17.056 MiB (8329960 B under 25 MiB).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-gc1d17ddc0eef.tar.gz (4067076 B) sha256
+  b155828f113fa92233a053fc313e7b2bce5ca6e4527af5eb6578b9ab8e4dc87a, copied with its .sha256 to /Volumes/rp4build/rootfs/v11/
+  (vendor firmware inside: never in git).
+Check PASS ("== 29i checks PASS"; every FAIL line in the log is a control failing as it should), the common checks plus Z29I:
+- release = HEAD c1d17ddc0eef, tree clean, differs from 26..29; branch = rp4pro-boot29 + exactly the 2 named commits, commit 1 =
+  rp4pro.dts only, commit 2 = rp4pro_29i.config only (control: base rp4pro-boot28 fails); the rp4pro.dts change adds lines only
+  and its code lines are exactly the pins group + i2c3 override, no compatible / reg / gpios / @ / 127 (controls: 28..29's dts
+  change fails; the diff with a "charger@1a { compatible; reg }" line added fails); fragment = 29's + marker (control: 28's
+  fragment fails); exported series = the commits by patch-id; no adapter class in i2c-mt65xx.c (control: i2c-i801.c's found).
+- .config = ctl-29.config except CMDLINE (marker) and INITRAMFS_SOURCE; I2C_CHARDEV / I2C_MT65XX / CLK IMP_IIC_WRAP / PINCTRL_MT6893
+  =y, no SGM / BQ charger driver (control: ctl-28.config fails); Image cmdline = 29's with the marker; cpio = 29's except VARIANT.
+- dtb (structured compare vs ctl-29-board.dtb): 1162 -> 1164 nodes, added exactly /pinctrl/i2c3-pins + pins-bus with the exact
+  values; /i2c3@11CB0000 status disabled -> okay, clock-frequency 400000 -> 100000, clocks <&infracfg_ao 8 &infracfg_ao 73> ->
+  <&imp_iic_wrap_e 0 &infracfg_ao 73 &infracfg_ao 8>, clock-names + "arb", + pinctrl-names / pinctrl-0; everything else equal (38
+  values differ only by renumbered phandles to the same path); no i2c3 child; no pinmux of GPIO5/127 and no <&pio 5|127>
+  reference anywhere (controls: 29's dtb as new fails; cpu-big0 82 C trip +1 mC fails; pinmux 0xa001 -> 0x7f01 fails on the
+  GPIO127 rule; one i2c3 clock-frequency byte changed fails). Decompiled diff of the change: research/captures/run28/
+  dt29i-i2c3.diff; raw full dtc diff out-rp4pro/dt29i-raw.diff (162 lines, the rest phandle renumbering).
+- objects: vmlinux.a member list = 29's exactly; all members byte-identical to 29's (with debug info) except chopin-dtb.o (.rodata
+  = exactly the new dtb), initramfs_data.o, configs.o and the release / marker string objects, each explained;
+  .vmlinux.export.o identical (controls: a .text byte flipped in sys.o fails; 29's dtb named as 29i's fails; a __ksymtab_strings
+  byte flipped in .vmlinux.export.o fails). Named byte-identical: i2c-mt65xx.o, i2c-core-base.o, i2c-core-of.o, i2c-core-smbus.o,
+  i2c-dev.o, clk-mt6893-imp_iic_wrap.o, clk-mt6893-infra_ao.o, pinctrl-paris.o, pinctrl-mtk-common-v2.o, pinctrl-mt6893.o,
+  chromeos_of_hw_prober.o, pwm-fan.o, mt6577_auxadc.o, ntc_thermistor.o, mtk-mcupm-lp.o, mtk_drm_crtc.o, mtk_dsi.o,
+  mediatek-cpufreq-mcupm.o.
+- FP/SIMD: 0 in every changed object with code and in the i2c path objects (i2c-mt65xx.o, i2c-dev.o, i2c-core-base.o,
+  i2c-core-smbus.o), = 29's counts, by encodings and simdscan.py; positive controls in the same run aes-neonbs-core.o 996, image
+  23's pre-fix mtk_drm_crtc.o 131 (control: the equality test aes-neonbs vs 29's pwm-fan.o fails).
+- vmlinux symbol names = 29's (control: ctl-28-vmlinux fails); modules: same 42 files, every section = 29's except .modinfo release
+  and build-id (control: flipped panfrost.ko byte fails); modules.dep/alias/symbols/builtin/order and builtin modinfo = 29's.
+Not shown: anything at run time (that the bus works with these clocks / pads, the bus number, the chip answering); the boot
+loaders' real GPIO127 level.
+Test plan on the handheld (owner go; read only):
+1. Flash 29i (owner go), install the gc1d17ddc0eef tarball. `uname -r` = 7.3.4-rp4pro-gc1d17ddc0eef, cmdline rp4pro=firstboot29i.
+   Boot looks like 29 (fan, board zone, 0 underflow). Fallback: 29 (13c44f7d). If it hangs at i2c3 probe (clock gate), that is the
+   failure mode to report (pstore).
+2. `dmesg | grep -i 11cb0000`: no error lines; `ls -d /sys/devices/platform/11cb0000.i2c3/i2c-*` -> the bus; `ls
+   /sys/devices/platform/11cb0000.i2c3/i2c-*/` must show NO "N-001a" device; dev node /dev/i2c-$B exists.
+3. MT6360 bus check (it moved): `ls -d /sys/devices/platform/11f00000.i2c5/i2c-*`; rp4pro-init's "charger: i2c-N 0x34" line names it.
+4. Pins: GPIO127 / GPIO5 lines (above), cable out and in.
+5. Dump with cable OUT, then IN (commands above), both REG09 reads. Compare with the table; decide S1 / S2 / S3 and the nCE
+   polarity as above. If CHRG_STAT = 01/10 and VREG = 4.40 V (0x88): S2 confirmed = keep the owner's rule (do not leave it on the
+   charger unattended) until the SGM-off image exists.

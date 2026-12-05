@@ -1,0 +1,106 @@
+== 29i rel 7.3.4-rp4pro-gc1d17ddc0eef
+kernel_size            DIFF  stock=0xb2652d new=0x110e4be
+ramdisk_size           DIFF  stock=0xe98ec9 new=0x5a
+id                     DIFF  stock='39387eae47a64a68a98fe5c2f6de3d5c3cfe2594000000000000000000000000' new='4dec00bb5bfb6c93868f49b6007b580dfd64749f000000000000000000000000'
+dtb section bytes      IDENTICAL (sha256 7f17c472ed46b6cb)
+new kernel gzip FLG    0x00 (FNAME bit clear)
+new file size          18100224
+packed ramdisk MATCHES initramfs-tiny.cpio (512 B cpio, 90 B gz)
+kernel gz FLG 0x00 sha256 4ea99802621d3764
+kernel_size 0x110e4be + ramdisk_size 0x5a = 0x110e518 = 17884440 B = 17.056 MiB; LK limit 26 MiB (0x1a00000) margin 9378536 B; rule 25 MiB (0x1900000) margin 8329960 B
+packed kernel = obj-23z Image
+embedded cpio = initramfs-29i.cpio (2623488 B raw, 1309534 B gz)
+embedded cpio minimal: 16 files, no modules/firmware: ./bin/batt ./bin/busybox ./bin/fan-status ./bin/fan-test ./bin/gpu-test ./bin/netroot ./bin/netroot-switch ./bin/reboot-mode ./bin/reboot-to ./bin/rp4-fetch-mods ./bin/rp4-pstore-check ./bin/rp4-shot ./bin/rp4-ufs-ro ./bin/ufs-ro.sh ./bin/usbnet ./init 
+/init = init.v6 + VARIANT=29i; usbnet, netroot.v6, netroot-switch, rp4-fetch-mods, rp4-ufs-ro.v6, rp4-pstore-check, ufs-ro.sh byte-identical to the repo
+Image cmdline: rp4pro=firstboot29i mode=1 + UFS blacklist
+cmdline: no governor/trace override; .config: schedutil default, MCUPM cpufreq built in
+MCUPM driver source = 21v's (fast-switch fix + diagnostics; Image carries the diagnostics strings)
+rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot29i
+Image has the cpufreq20 'not settled' check
+rp4pro-mods-7.3.4-rp4pro-gc1d17ddc0eef.tar.gz: OK
+tarball: owners 0/0 , entries only lib/modules/7.3.4-rp4pro-gc1d17ddc0eef, lib/firmware, lib/ufs-ro
+tarball: 38 modules in lib/modules + 4 in lib/ufs-ro, all vermagic 7.3.4-rp4pro-gc1d17ddc0eef; ufs order ufshcd-core ufshcd-pltfrm phy-mtk-ufs ufs-mediatek 
+depmod -e clean; shipped modules.dep = regenerated
+depmod -e clean with the UFS stack too
+modules.alias lines: 76
+Wi-Fi/BT firmware in the tarball matches wifi-fw SHA256SUMS (11 files)
+aw87390_acf.bin sha256 d71e5941829e5551
+7 Wi-Fi/BT modules, no aliases
+wlan wifi19 RP4-REG strings present
+misc20 + touch + sound modules present
+usb-c modules tcpci_mt6360 + mt6360_charger present, no aliases
+panfrost params 0012-0016 + clk_switch/clk_trace/vgpu_boost_uv/vgpu_boost_min_mhz present
+built-in params present: clk_mt6893_topckgen.parm=mfg_park_parent clk_mt6893_apmixedsys.parm=mfgpll_vendor_postdiv retroid_pocket_gamepad.parm=invert_x retroid_pocket_gamepad.parm=invert_rx retroid_pocket_gamepad.parm=invert_y mtu3.parm=phy_host_mode
+embedded dtb: no MT6360 led-controller, no indicator LEDs (the handheld has none)
+embedded dtb: MT6360 TCPC + charger + usb-otg-vbus present
+embedded dtb: 800 mV GPU rail ceilings, ramoops@200000000, misc20 nodes, UFS host okay + ldo_vemc_1 (21n DT)
+embedded dtb: 6 idle states arm,idle-state + linux,cpuidle-default-off + linux,s2idle-state
+embedded dtb: sys_timer@10017000 = SYST broadcast (mt6765-timer compatible, 13 MHz rp4-clk13m)
+sleep: mtk_wdt.sleep_guard param, cpuidle-psci s2idle-state hook, MTK_TIMER/ARM_PSCI_CPUIDLE/PM_DEBUG/SUSPEND =y, mem_sleep_default=s2idle
+29i release = HEAD of rp4pro-boot29i (c1d17ddc0eef), differs from 26's, 26z's, 27's, 27z's, 28's and 29's
+branch: HEAD = rp4pro-boot29 (71791cde8) + d618f3e9f (i2c3: rp4pro.dts) + c1d17ddc0 (rp4pro_29i.config); 2 files changed, 63 insertions(+)
+  control: the same branch check with base rp4pro-boot28 fails (HEAD is rp4pro-boot28 + 5 commits, not + 2)
+rp4pro.dts: 50 lines added, 0 removed; code = &pio i2c3-pins (GPIO160/161 function 1, RSEL 3, 1000 uA) + &i2c3 (okay, 100 kHz, clocks main/dma/arb, pinctrl), no child node / compatible / reg / gpios / GPIO127
+  control: the same dts test on 28..29's rp4pro.dts change (comment edits) fails (FAIL: rp4pro.dts change: 1 removed lines, code ['* fan: GPIO18 power + PWM_1 on GPIO148, Q)
+  control: the same dts test with a 'charger@1a { compatible ...; reg = <0x1a>; }' line added fails (FAIL: rp4pro.dts change: 0 removed lines, code ['&pio {', 'i)
+rp4pro_29i.config: rp4pro_29.config's CONFIG lines with the marker firstboot29i, nothing else
+  control: the same fragment test against rp4pro_28.config fails
+exported series /Volumes/external2/rp4pro/kernel/rp4pro-boot/patches-run23/29i = the 2 commits (patch-id)
+i2c-mt65xx.c sets no adapter class (control: the same grep finds i2c-i801.c's); i2c_detect returns when adapter->class & driver->class = 0
+controls: ctl-29.sha256 (incl. Image-29.gz, initramfs-29.cpio, boot-rp4pro-29.img 13c44f7d), ctl-29-builtin.sha256 (4641 files) and 29's tarball verify
+.config = ctl-29.config (10045 symbols) except CONFIG_CMDLINE (marker firstboot29 -> firstboot29i) and CONFIG_INITRAMFS_SOURCE (initramfs-29 -> -29i.cpio); I2C_CHARDEV, I2C_MT65XX, COMMON_CLK_MT6893_IMP_IIC_WRAP, PINCTRL_MT6893 =y; SGM41542 / BQ256XX / BQ24190 / BQ2515X charger drivers not set
+  control: the same config check against ctl-28.config fails (FAIL: config: removed [], added [], changed ['CONFIG_CMDLINE', 'CONFIG_INITRAMFS_SOURCE', 'CONFIG_MEDIATEK_MT6577_AUXADC', 'CONFIG_SENSORS_NTC_THERMISTOR'])
+Image cmdline = image 29's (from Image-29.gz) with only the marker changed
+embedded cpio = image 29's except /init's two VARIANT lines (29 -> 29i)
+dtb: 1162 nodes -> 1164; added exactly /pinctrl/i2c3-pins and /pinctrl/i2c3-pins/pins-bus (pinmux <0xa001 0xa101> = GPIO160/161 function 1, bias-pull-up 203 = RSEL_011, 1000 uA)
+dtb: /i2c3@11CB0000: status disabled -> okay, clock-frequency 400000 -> 100000, clocks <&infracfg_ao 8 &infracfg_ao 73> -> <&imp_iic_wrap_e 0 &infracfg_ao 73 &infracfg_ao 8>, clock-names main,dma -> main,dma,arb, + pinctrl-names "default", pinctrl-0 = <&i2c3-pins>; no child node
+dtb: every other node and property equal (38 property values differ only by renumbered phandles that point to the same node path); no pinmux of GPIO5 / GPIO127 and no <&pio 5> / <&pio 127> reference anywhere in the new tree
+dtb: raw dtc -O dts diff out-rp4pro/dt29i-raw.diff (162 lines)
+  control: the same dt check with 29's dtb as the new one fails (FAIL: dt: removed nodes [], added [] (expected ['/pinctrl/i2c3-pins', '/pinctrl/i2c3-pins/pins-bus']))
+  control: the same dt check on a copy of 29i's dtb with cpu-big0's 82 C passive trip changed by 1 mC fails (FAIL: dt: changed properties [('/i2c3@11CB0000', 'clock-frequency'), ('/i2c3@11CB0000', 'clock-names'), ('/i2c3@11CB0000)
+  control: the same dt check on a copy of 29i's dtb with pinmux 0xa001 -> 0x7f01 (GPIO127) fails (FAIL: dt: /pinctrl/i2c3-pins/pins-bus pinmux touches GPIO5 / GPIO127: ['0x7f01', '0xa101'])
+  control: the same dt check on a copy of 29i's dtb with one byte of i2c3 clock-frequency changed fails (FAIL: dt: i2c3 clock-frequency [400000] -> [72352])
+vmlinux.a: 4639 members = 29's list exactly (control: 28's list differs)
+objects: 4639 members + version-timestamp.o + .vmlinux.export.o: 4629 byte-identical to the base build's (same tree and obj dir, debug info included), 10 differ
+objects that differ, each explained:
+  usr/initramfs_data.o (.init.ramfs+.init.ramfs.info = the payload; only __irf_end may move)
+  arch/arm64/kernel/chopin-dtb.o (.rodata = the payload; only _binary_chopin_board_dtb_end may move)
+  kernel/configs.o (.rodata = IKCFG_ST + gzip of each build's .config + IKCFG_ED; the proc_ops tail, the relocations into it and the symbols after the payload moved by +0: $d (end of IKCFG_ED), kernel_config_data_end)
+  arch/arm64/kernel/pi/idreg-override.pi.o (.init.rodata marker x1; symbol __pi_cmdline.0 size 701 -> 702)
+  drivers/base/firmware_loader/main.o (.rodata.str1.8 release x2)
+  drivers/of/fdt.o (.rodata.str1.8 marker x1; .rodata.str1.8 (string section, the shorter marker string left one byte of padding))
+  init/version-timestamp.o (.data release x1; .data UTS_VERSION x1; .rodata release x1; .rodata UTS_VERSION x1)
+  init/version.o (.data release x1; .rodata release x1)
+  kernel/module/main.o (.rodata release x1)
+  kernel/sys.o (.rodata.str1.8 release x1)
+objects: release 7.3.4-rp4pro-g71791cde83d8 -> 7.3.4-rp4pro-gc1d17ddc0eef; UTS_VERSION "#15 SMP PREEMPT Sat Dec  5 10:50:01 EST 2026" -> "#16 SMP PREEMPT Sat Dec  5 11:27:56 EST 2026"; marker firstboot29 -> firstboot29i
+  control: the same member test with one .text byte flipped in a copy of kernel/sys.o fails (FAIL: objects: kernel/sys.o: section .text differs beyond the release / UTS / marker strings)
+  control: the same member test with 29's dtb named as 29i's fails (FAIL: objects: chopin-dtb.o payload is not the dtb)
+  control: the same member test with one __ksymtab_strings byte flipped in a copy of .vmlinux.export.o fails (FAIL: objects: differing members ['.vmlinux.export.o', 'arch/arm64/kernel/chopin-dtb.o', 'arch/arm64/kernel/pi)
+unchanged and byte-identical to 29's: i2c-mt65xx.o, i2c-core-base.o, i2c-core-of.o, i2c-core-smbus.o, i2c-dev.o, clk-mt6893-imp_iic_wrap.o, clk-mt6893-infra_ao.o, pinctrl-paris.o, pinctrl-mtk-common-v2.o, pinctrl-mt6893.o, chromeos_of_hw_prober.o, pwm-fan.o, mt6577_auxadc.o, ntc_thermistor.o (29), mtk-mcupm-lp.o (28), mtk_drm_crtc.o, mtk_dsi.o (27), mediatek-cpufreq-mcupm.o
+  drivers/i2c/busses/i2c-mt65xx.o: FP/SIMD instructions 0 = 29's 0 (encodings)
+  drivers/i2c/i2c-dev.o: FP/SIMD instructions 0 = 29's 0 (encodings)
+  drivers/i2c/i2c-core-base.o: FP/SIMD instructions 0 = 29's 0 (encodings)
+  drivers/i2c/i2c-core-smbus.o: FP/SIMD instructions 0 = 29's 0 (encodings)
+  init/version.o: FP/SIMD instructions 0 = 29's 0 (encodings)
+  usr/initramfs_data.o: no code
+  arch/arm64/kernel/pi/idreg-override.pi.o: FP/SIMD instructions 0 = 29's 0 (encodings)
+  arch/arm64/kernel/chopin-dtb.o: no code
+  kernel/sys.o: FP/SIMD instructions 0 = 29's 0 (encodings)
+  kernel/module/main.o: FP/SIMD instructions 0 = 29's 0 (encodings)
+  kernel/configs.o: FP/SIMD instructions 0 = 29's 0 (encodings)
+  drivers/base/firmware_loader/main.o: FP/SIMD instructions 0 = 29's 0 (encodings)
+  drivers/of/fdt.o: FP/SIMD instructions 0 = 29's 0 (encodings)
+  init/version-timestamp.o: no code
+  control: the same equality test on aes-neonbs-core.o (996) vs 29's pwm-fan.o (0) fails; positive controls in the same run: aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131
+simdscan.py: i2c-mt65xx.o 0, i2c-dev.o 0, i2c-core-base.o 0, i2c-core-smbus.o 0, version.o 0, idreg-override.pi.o 0, sys.o 0, main.o 0, configs.o 0, main.o 0, fdt.o 0, positive controls aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131
+vmlinux symbol names = 29's (194286; linker veneers aside: 0 gone, 0 new)
+  control: the same symbol test against ctl-28-vmlinux fails (FAIL: vmlinux symbols: gone ['__initcall__kmod_pwm_fan__671_749_pwm_fan_driver_init6'], new ['__init)
+modules: 42 (lib/modules + lib/ufs-ro), every section identical to image base's module except .modinfo (release) and the build-id note; same file list as base's tarball
+  control: the same module test with one .text byte flipped in a copy of panfrost.ko fails (FAIL: panfrost.ko: sections ['.text'] differ from image base's module)
+modules.dep / alias / symbols / softdep / builtin / order and modules.builtin.modinfo = 29's (control: 28's builtin modinfo differs)
+no sgm* / bq2* alias in the tarball, no sgm41 / bq25 built-in driver: nothing can bind to 0x1a
+29i: image 29 + the i2c3 bus (DT only); every object except chopin-dtb.o and the release / payload ones, the modules and the rest of the DT = 29's
+02a728dcfafa9011b902323558d3c29e9adc2748e3e83a71b71482ccce82a17b  boot-rp4pro-29i.img
+-rw-r--r-- 1 anthony anthony 18100224 Dec  5 11:28 boot-rp4pro-29i.img
+== 29i checks PASS

@@ -42,6 +42,17 @@
 #   build; vmlinux.a = 28's + the two drivers, every other member = 28's or explained (chopin-dtb.o = the new dtb, pwm-fan.o,
 #   payload / release ones); no FP/SIMD in any changed or new object (encodings + simdscan.py, positive controls); modules
 #   = 28's.  Every new test is run once on something that must fail it.
+# 29i (added 2026-12-05): image 29 + the i2c3 bus enabled for userspace reads of the SGM41513 charger at 0x1a (DT only: &i2c3
+#   okay, clocks imp_iic_wrap_e / APDMA / infra_ao I2C3, pins GPIO160/161; NO child node, no driver, GPIO127 / GPIO5 untouched)
+#   + marker firstboot29i, built by build23z2.sh 29i in wt-boot23z / obj-23z.  The common checks plus the 29i block (Z29I=1):
+#   release = HEAD, branch = rp4pro-boot29 + the 2 named commits (rp4pro.dts additions = exactly the &pio i2c3-pins group and
+#   the &i2c3 override; rp4pro_29i.config = 29's + marker), exported series; no adapter class on i2c-mt65xx (no detect scan);
+#   .config = 29's except marker / cpio path; cmdline / cpio = 29's except marker / VARIANT; dtb = 29's except the i2c3
+#   properties and the new pins group (structured compare, exact values, no i2c3 child, no GPIO5 / GPIO127 pinmux or
+#   reference); vmlinux.a members = 29's, every member byte-identical except chopin-dtb.o (= the new dtb) and the release /
+#   payload ones (each explained), the i2c / clock / pinctrl objects named one by one; no FP/SIMD in any changed or i2c path
+#   object (encodings + simdscan.py, positive controls); vmlinux symbols and modules = 29's.  Every new test is run once on
+#   something that must fail it.
 # check23x.sh <23s|23z>: check23.sh for the two image-23 variants (run in the VM after the build + pack16.sh <V> obj-<V> initramfs-tiny.cpio):
 #   23s = image 23 + init v7 SD boot (build23s.sh; tree wt-boot23, release = image 23's, 23's tarball; adds check22s.sh's
 #         SD checks: init.v7, rp4-sdboot, static aarch64 rp4-sdmap, SD boot path built in)
@@ -66,7 +77,7 @@
 #   Wi-Fi/BT firmware sums, panfrost/clock/gamepad params, embedded DT nodes.
 set -e
 V=$1; R=/Volumes/rp4build/out-rp4pro; P=/Volumes/external2/rp4pro
-Z2=0; Z26=0; Z27=0; Z28=0; Z29=0; BV=26
+Z2=0; Z26=0; Z27=0; Z28=0; Z29=0; Z29I=0; BV=26
 case "$V" in
 23s) USB=0; SD=1; SLEEP=0; FIX=0; INIT=v7; K=/Volumes/rp4build/wt-boot23; TV=23; OV=23s ;;
 23z) USB=0; SD=0; SLEEP=1; FIX=0; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=23z; OV=23z ;;
@@ -77,7 +88,8 @@ case "$V" in
 27z) USB=1; SD=0; SLEEP=1; FIX=0; Z26=1; Z27=1; BV=27; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=27z; OV=23z ;;
 28) USB=1; SD=0; SLEEP=1; FIX=0; Z28=1; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=28; OV=23z ;;
 29) USB=1; SD=0; SLEEP=1; FIX=0; Z29=1; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=29; OV=23z ;;
-*) echo "variant must be 23s, 23z, 23u2, 23u3, 23z2, 26z, 27z, 28 or 29"; exit 1 ;;
+29i) USB=1; SD=0; SLEEP=1; FIX=0; Z29I=1; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=29i; OV=23z ;;
+*) echo "variant must be 23s, 23z, 23u2, 23u3, 23z2, 26z, 27z, 28, 29 or 29i"; exit 1 ;;
 esac
 ALERT=${ALERT:-0}; NC=${NC:-2}
 cd $R
@@ -2364,6 +2376,512 @@ PYMUT2
 	grep '^>' $X/bi.txt | grep -v -E '^> (mt6577_auxadc|ntc_thermistor)\.' && { echo "FAIL: builtin modinfo gained lines of other modules"; exit 1; }
 	echo "modules.builtin.modinfo = 28's + $(grep -c '^>' $X/bi.txt) lines, all mt6577_auxadc.* / ntc_thermistor.*"
 	echo "29: image 28 + the fan default (pwm-fan.o, DT fan trips) + the board NTC zone (DT, two drivers built in); every other object, the modules and the rest of the DT = 28's"
+fi
+if [ $Z29I = 1 ]; then
+	# --- 29i = 29 + the i2c3 bus enabled for userspace reads of the SGM41513 charger at 0x1a (DT only: &i2c3 okay, clocks,
+	# pins; NO child node, no driver, GPIO127 / GPIO5 untouched) + marker firstboot29i.  Base = the 29 build, whose files were
+	# saved from obj-23z before the rebuild (save-ctl-29.sh: ctl-29-*, sums ctl-29.sha256, ctl-29-builtin.sha256).
+	# Every new test below is also run once on something that must fail it (28, 29 or a deliberately changed copy).
+	B29=rp4pro-boot29; DD=arch/arm64/boot/dts/mediatek; RDTS=$DD/mt6893-retroid-rp4pro.dts
+	for r in 26 26z 27 27z 28 29; do
+		test -s rel-$r.txt || continue
+		test "$REL" != "$(cat rel-$r.txt)" || { echo "FAIL: 29i release equals image $r's"; exit 1; }
+	done
+	test "$(git -C $K branch --show-current)" = rp4pro-boot29i || { echo "FAIL: $K is not on rp4pro-boot29i"; exit 1; }
+	test -z "$(git -C $K status --porcelain --untracked-files=no)" || { echo "FAIL: $K dirty"; exit 1; }
+	H=$(git -C $K rev-parse --short=12 HEAD)
+	case "$REL" in *-g$H) echo "29i release = HEAD of rp4pro-boot29i ($H), differs from 26's, 26z's, 27's, 27z's, 28's and 29's" ;; *) echo "FAIL: release $REL is not HEAD $H"; exit 1 ;; esac
+	# --- branch = 29 + exactly the two named commits, each touching only its file
+	brchk29i() {
+		local b=$1 n
+		n=$(git -C $K rev-list --count $b..HEAD)
+		test "$n" = 2 || { echo "HEAD is $b + $n commits, not + 2"; return 1; }
+		test "$(git -C $K merge-base $b HEAD)" = "$(git -C $K rev-parse $b)" || { echo "$b is not an ancestor of HEAD"; return 1; }
+		test "$(git -C $K diff --name-only HEAD~2 HEAD~1)" = "$RDTS" || { echo "commit 1 touches $(git -C $K diff --name-only HEAD~2 HEAD~1 | tr '\n' ' ')"; return 1; }
+		test "$(git -C $K diff --name-only HEAD~1 HEAD)" = arch/arm64/configs/rp4pro_29i.config || { echo "commit 2 is not the marker fragment alone"; return 1; }
+		test "$(git -C $K log -1 --format=%s HEAD~1)" = "arm64: dts: rp4pro: i2c3 bus for userspace reads of the SGM41513 charger (rp4pro local)" \
+			&& test "$(git -C $K log -1 --format=%s HEAD)" = "arm64: configs: rp4pro: marker firstboot29i (29 + i2c3 bus for SGM41513 reads)" \
+			|| { echo "commit subjects differ"; return 1; }
+		echo "HEAD = $b ($(git -C $K rev-parse --short=9 $b)) + $(git -C $K rev-parse --short=9 HEAD~1) (i2c3: rp4pro.dts) + $(git -C $K rev-parse --short=9 HEAD) (rp4pro_29i.config)"
+	}
+	BR=$(brchk29i $B29) || { echo "FAIL: branch: $BR"; exit 1; }
+	echo "branch: $BR; $(git -C $K diff --stat $B29 HEAD | tail -1 | sed 's/^ *//')"
+	BR=$(brchk29i rp4pro-boot28) && { echo "FAIL: control: the branch check passes with base rp4pro-boot28"; exit 1; }
+	echo "  control: the same branch check with base rp4pro-boot28 fails ($BR)"
+	# --- the DT source change: additions only, an &pio i2c3-pins group and an &i2c3 override, no child node, no compatible,
+	# no reg, no gpios, no GPIO127 / GPIO5 pinmux
+	cat > $X/dts29i.py <<'PYS'
+import re, sys
+# dts29i.py <unified diff of rp4pro.dts, -U0>: the change must add lines only, and its non-comment lines must be exactly the
+# &pio { i2c3-pins } group and the &i2c3 override below.
+d = open(sys.argv[1]).read().split('\n')
+body = [l for l in d if l[:1] in '+-' and not l.startswith(('+++', '---'))]
+rem = [l for l in body if l.startswith('-')]
+add = [l[1:] for l in body if l.startswith('+')]
+code, inc = [], False
+for l in add:
+    s = l.strip()
+    if inc:
+        if '*/' in s:
+            inc = False
+        continue
+    if s.startswith('/*'):
+        inc = '*/' not in s
+        continue
+    s = re.sub(r'/\*.*?\*/', '', s).strip()
+    if s:
+        code.append(s)
+want = ['&pio {', 'i2c3_pins: i2c3-pins {', 'pins-bus {', 'pinmux = <0xa001>, <0xa101>;', 'bias-pull-up = <MTK_PULL_SET_RSEL_011>;',
+        'drive-strength-microamp = <1000>;', '};', '};', '};',
+        '&i2c3 {', 'status = "okay";', 'clock-frequency = <100000>;', 'clocks = <&imp_iic_wrap_e CLK_IMP_IIC_WRAP_E_AP_I2C3>,',
+        '<&infracfg_ao CLK_INFRA_AO_APDMA>,', '<&infracfg_ao CLK_INFRA_AO_I2C3>;', 'clock-names = "main", "dma", "arb";',
+        'pinctrl-names = "default";', 'pinctrl-0 = <&i2c3_pins>;', '};']
+bad = [s for s in code if re.search(r'compatible|reg\s*=|gpios|@|interrupt|127|0x7f|<&pio', s)]
+if rem or code != want or bad:
+    sys.exit('FAIL: rp4pro.dts change: %d removed lines, code %r, forbidden %r' % (len(rem), code if code != want else 'ok', bad))
+print('rp4pro.dts: %d lines added, 0 removed; code = &pio i2c3-pins (GPIO160/161 function 1, RSEL 3, 1000 uA) + &i2c3 (okay, 100 kHz, clocks main/dma/arb, pinctrl), no child node / compatible / reg / gpios / GPIO127' % len(add))
+PYS
+	git -C $K diff -U0 $B29 HEAD -- $RDTS > $X/dts29i.diff
+	python3 -I $X/dts29i.py $X/dts29i.diff || exit 1
+	git -C $K diff -U0 rp4pro-boot28 $B29 -- $RDTS > $X/dts28.diff
+	python3 -I $X/dts29i.py $X/dts28.diff > $X/dtsc1.txt 2>&1 && { echo "FAIL: control: the dts test passes on 28..29's rp4pro.dts change"; exit 1; }
+	echo "  control: the same dts test on 28..29's rp4pro.dts change (comment edits) fails ($(cat $X/dtsc1.txt | cut -c1-90))"
+	sed 's/^+	status = "okay";$/+	status = "okay";\n+	charger@1a { compatible = "sgm,sgm41513"; reg = <0x1a>; };/' $X/dts29i.diff > $X/dts29i-mut.diff
+	cmp -s $X/dts29i.diff $X/dts29i-mut.diff && { echo "FAIL: dts mutation changed nothing"; exit 1; }
+	python3 -I $X/dts29i.py $X/dts29i-mut.diff > $X/dtsc2.txt 2>&1 && { echo "FAIL: control: the dts test passes with a charger child node added"; exit 1; }
+	echo "  control: the same dts test with a 'charger@1a { compatible ...; reg = <0x1a>; }' line added fails ($(cut -c1-60 $X/dtsc2.txt))"
+	test "$(git -C $K show $B29:arch/arm64/configs/rp4pro_29.config | grep '^CONFIG_' | sed 's/rp4pro=firstboot29 /rp4pro=firstboot29i /')" = "$(git -C $K show HEAD:arch/arm64/configs/rp4pro_29i.config | grep '^CONFIG_')" \
+		&& echo "rp4pro_29i.config: rp4pro_29.config's CONFIG lines with the marker firstboot29i, nothing else" || { echo "FAIL: rp4pro_29i.config"; exit 1; }
+	test "$(git -C $K show rp4pro-boot28:arch/arm64/configs/rp4pro_28.config | grep '^CONFIG_' | sed 's/rp4pro=firstboot28 /rp4pro=firstboot29i /')" = "$(git -C $K show HEAD:arch/arm64/configs/rp4pro_29i.config | grep '^CONFIG_')" \
+		&& { echo "FAIL: control: the fragment test passes against 28's fragment"; exit 1; }
+	echo "  control: the same fragment test against rp4pro_28.config fails"
+	PD=$P/kernel/rp4pro-boot/patches-run23/29i
+	test "$(ls $PD/*.patch | wc -l)" = 2 || { echo "FAIL: $PD does not hold 2 patches"; exit 1; }
+	i=0
+	for c in $(git -C $K rev-list --reverse $B29..HEAD); do
+		i=$((i + 1)); f=$(ls $PD/000$i-*.patch)
+		test "$(git -C $K show $c | git patch-id --stable | cut -d' ' -f1)" = "$(git patch-id --stable < $f | cut -d' ' -f1)" || { echo "FAIL: $f is not commit $c"; exit 1; }
+	done
+	echo "exported series $PD = the 2 commits (patch-id)"
+	# --- the bus driver and core: no adapter class on i2c-mt65xx (so i2c_detect returns before any address) and the
+	# class gate in i2c_detect; control: the same grep finds the class assignment in i2c-i801.c
+	test "$(grep -c -E '(adap|adapter)\.class' $K/drivers/i2c/busses/i2c-mt65xx.c)" = 0 || { echo "FAIL: i2c-mt65xx sets an adapter class"; exit 1; }
+	test "$(grep -c -E '(adap|adapter)\.class' $K/drivers/i2c/busses/i2c-i801.c)" -gt 0 || { echo "FAIL: control: the class grep cannot see i2c-i801's class"; exit 1; }
+	grep -q 'if (!(adapter->class & driver->class))' $K/drivers/i2c/i2c-core-base.c || { echo "FAIL: i2c_detect class gate not found"; exit 1; }
+	echo "i2c-mt65xx.c sets no adapter class (control: the same grep finds i2c-i801.c's); i2c_detect returns when adapter->class & driver->class = 0"
+	# --- the 29 controls
+	(cd $R && sha256sum -c --quiet ctl-29.sha256) || { echo "FAIL: ctl-29.sha256"; exit 1; }
+	(cd $R/ctl-29-builtin && sha256sum -c --quiet ../ctl-29-builtin.sha256) && test "$(wc -l < $R/ctl-29-builtin.sha256)" = 4641 || { echo "FAIL: ctl-29-builtin"; exit 1; }
+	(cd $R/mods && sha256sum -c --quiet rp4pro-mods-$(cat $R/rel-29.txt).tar.gz.sha256) || { echo "FAIL: 29 tarball"; exit 1; }
+	test "$(sha256sum $R/boot-rp4pro-29.img | cut -d' ' -f1)" = 13c44f7dc1dbae80c272de1575fb63148fef9b0455cb5b26b93735e353b3b843 || { echo "FAIL: boot-rp4pro-29.img is not 13c44f7d"; exit 1; }
+	gzip -dc $R/Image-29.gz | strings | grep -q 'rp4pro=firstboot29 ' || { echo "FAIL: Image-29.gz is not firstboot29"; exit 1; }
+	echo "controls: ctl-29.sha256 (incl. Image-29.gz, initramfs-29.cpio, boot-rp4pro-29.img 13c44f7d), ctl-29-builtin.sha256 (4641 files) and 29's tarball verify"
+	# --- configuration: 29's except the marker and the cpio path; i2c-dev and the bus driver built in
+	cat > $X/cfg29i.py <<'PYC'
+import re, sys
+def rd(p):
+    d = {}
+    for l in open(p):
+        l = l.rstrip('\n')
+        m = re.match(r'^(CONFIG_\w+)=', l) or re.match(r'^# (CONFIG_\w+) is not set$', l)
+        if m:
+            if m.group(1) in d:
+                sys.exit('FAIL: %s twice in %s' % (m.group(1), p))
+            d[m.group(1)] = l
+    return d
+a, b = rd(sys.argv[1]), rd(sys.argv[2])
+gone = sorted(set(a) - set(b)); new = sorted(set(b) - set(a))
+chg = sorted(k for k in a if k in b and a[k] != b[k])
+if gone or new or chg != ['CONFIG_CMDLINE', 'CONFIG_INITRAMFS_SOURCE']:
+    sys.exit('FAIL: config: removed %r, added %r, changed %r' % (gone, new, chg))
+if a['CONFIG_CMDLINE'].replace('rp4pro=firstboot29 ', 'rp4pro=firstboot29i ') != b['CONFIG_CMDLINE'] or b['CONFIG_CMDLINE'].count('firstboot29i ') != 1:
+    sys.exit('FAIL: config: CONFIG_CMDLINE differs beyond the marker firstboot29 -> firstboot29i')
+if a['CONFIG_INITRAMFS_SOURCE'].replace('/initramfs-29.cpio"', '/initramfs-29i.cpio"') != b['CONFIG_INITRAMFS_SOURCE']:
+    sys.exit('FAIL: config: INITRAMFS_SOURCE is not initramfs-29 -> -29i.cpio')
+for k in ('CONFIG_I2C_CHARDEV', 'CONFIG_I2C_MT65XX', 'CONFIG_COMMON_CLK_MT6893_IMP_IIC_WRAP', 'CONFIG_PINCTRL_MT6893'):
+    if b.get(k) != k + '=y':
+        sys.exit('FAIL: config: %s is %r, not =y' % (k, b.get(k)))
+for k in ('CONFIG_CHARGER_SGM41542', 'CONFIG_CHARGER_BQ256XX', 'CONFIG_CHARGER_BQ24190', 'CONFIG_CHARGER_BQ2515X'):
+    if b.get(k, '# %s is not set' % k) != '# %s is not set' % k:
+        sys.exit('FAIL: config: %s is %r' % (k, b[k]))
+print('.config = %s (%d symbols) except CONFIG_CMDLINE (marker firstboot29 -> firstboot29i) and CONFIG_INITRAMFS_SOURCE (initramfs-29 -> -29i.cpio); I2C_CHARDEV, I2C_MT65XX, COMMON_CLK_MT6893_IMP_IIC_WRAP, PINCTRL_MT6893 =y; SGM41542 / BQ256XX / BQ24190 / BQ2515X charger drivers not set' % (sys.argv[1].split('/')[-1], len(a)))
+PYC
+	python3 -I $X/cfg29i.py $R/ctl-29.config $O/.config || exit 1
+	python3 -I $X/cfg29i.py $R/ctl-28.config $O/.config > $X/cfgc.txt 2>&1 && { echo "FAIL: control: the config check passes against 28's config"; exit 1; }
+	echo "  control: the same config check against ctl-28.config fails ($(cat $X/cfgc.txt))"
+	test "$(echo "$CL" | sed 's/rp4pro=firstboot29i /rp4pro=firstboot29 /')" = "$(gzip -dc $R/Image-29.gz | strings | grep 'rp4pro=firstboot29 ' | head -1)" \
+		&& echo "Image cmdline = image 29's (from Image-29.gz) with only the marker changed" || { echo "FAIL: cmdline differs from 29's beyond the marker"; exit 1; }
+	mkdir $X/cpio29 && (cd $X/cpio29 && cpio -id --quiet --nonmatching 'dev/*' < $R/initramfs-29.cpio)
+	DC=$(diff -rq $X/cpio29 $X/cpio | tr '\n' ';')
+	test "$DC" = "Files $X/cpio29/init and $X/cpio/init differ;" && test "$(diff $X/cpio29/init $X/cpio/init | grep -c '^[<>]')" = 4 \
+		&& ! diff $X/cpio29/init $X/cpio/init | grep '^[<>]' | grep -v -E 'VARIANT=(29|29i)' \
+		&& echo "embedded cpio = image 29's except /init's two VARIANT lines (29 -> 29i)" || { echo "FAIL: cpio differs from 29's: $DC"; exit 1; }
+	# --- device tree: 29's except the i2c3 node's properties and the new i2c3-pins group (structured compare)
+	B=$O/arch/arm64/kernel/rp4pro-drm-gpu-audio-board.dtb
+	cmp $B $O/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-drm-gpu-audio.dtb || { echo "FAIL: embedded dtb != built dtb"; exit 1; }
+	cat > $X/dt29i.py <<'PYDT'
+import struct, sys
+# dt29i.py <old dtb> <new dtb>: image 29's board dtb vs 29i's.  Every node and property equal (phandle cells may differ only
+# when both values point to nodes with the same path) except: /i2c3@11CB0000 status / clock-frequency / clocks /
+# clock-names changed and pinctrl-names / pinctrl-0 added; one new node group <pinctrl>/i2c3-pins/pins-bus.  The new values
+# are checked exactly, plus whole-tree invariants: i2c3 has no child node, no pinmux of GPIO5 or GPIO127 anywhere, no
+# property that references (&pio 5) or (&pio 127).
+def parse(p):
+    d = open(p, 'rb').read()
+    magic, tot, ost, ostr, orsv, ver, lcv, cpu, sstr, sst = struct.unpack_from('>10I', d, 0)
+    if magic != 0xd00dfeed:
+        sys.exit('FAIL: dt: %s is not a dtb' % p)
+    rsv, i = [], orsv
+    while True:
+        a, n = struct.unpack_from('>QQ', d, i); i += 16
+        if a == 0 and n == 0:
+            break
+        rsv.append((a, n))
+    nodes, order, stack, i = {}, {}, [], ost
+    while True:
+        tok, = struct.unpack_from('>I', d, i); i += 4
+        if tok == 1:
+            e = d.index(b'\0', i); name = d[i:e].decode(); i = (e + 4) & ~3
+            path = '/' if not stack else (stack[-1].rstrip('/') + '/' + name)
+            if stack:
+                order[stack[-1]].append(path)
+            stack.append(path); nodes[path] = {}; order[path] = []
+        elif tok == 2:
+            stack.pop()
+        elif tok == 3:
+            ln, no = struct.unpack_from('>II', d, i); i += 8
+            e = d.index(b'\0', ostr + no); pn = d[ostr + no:e].decode()
+            nodes[stack[-1]][pn] = d[i:i + ln]; i = (i + ln + 3) & ~3
+        elif tok == 4:
+            continue
+        elif tok == 9:
+            break
+        else:
+            sys.exit('FAIL: dt: bad token %d in %s' % (tok, p))
+    ph = {}
+    for p_, pr in nodes.items():
+        if 'phandle' in pr:
+            v, = struct.unpack('>I', pr['phandle'])
+            if v in ph:
+                sys.exit('FAIL: dt: phandle %#x twice' % v)
+            ph[v] = p_
+    return dict(nodes=nodes, order=order, ph=ph, rsv=rsv, cpu=cpu, ver=ver)
+def cells(b):
+    return list(struct.unpack('>%dI' % (len(b) // 4), b)) if len(b) % 4 == 0 else None
+def strs(b):
+    return b.rstrip(b'\0').split(b'\0')
+A, B = parse(sys.argv[1]), parse(sys.argv[2])
+fails = []
+fail = fails.append
+if (A['rsv'], A['cpu'], A['ver']) != (B['rsv'], B['cpu'], B['ver']):
+    fail('header / memreserve differ')
+na, nb = A['nodes'], B['nodes']
+I2C3, WRAPE, INFRA = '/i2c3@11CB0000', '/imp_iic_wrap_e@11cb2000', '/infracfg_ao@10001000'
+pio = [p for p in nb if 'gpio-controller' in nb[p] and 'pinctrl' in p.split('/')[-1]]
+if len(pio) != 1:
+    fail('pinctrl node %r' % pio)
+PIO = pio[0] if pio else '?'
+GRP, PB = PIO + '/i2c3-pins', PIO + '/i2c3-pins/pins-bus'
+rm, add = set(na) - set(nb), set(nb) - set(na)
+if rm or add != {GRP, PB}:
+    fail('removed nodes %r, added %r (expected %r)' % (sorted(rm), sorted(add), [GRP, PB]))
+if I2C3 not in na or I2C3 not in nb:
+    fail('no %s' % I2C3)
+renum, changed = 0, {}
+for p in sorted(set(na) & set(nb)):
+    if [c for c in A['order'][p] if c in nb] != [c for c in B['order'][p] if c in na]:
+        fail('%s: child order differs' % p)
+    pa, pb = na[p], nb[p]
+    if p == I2C3:
+        extra = [k for k in pb if k not in pa]
+        if [k for k in pa if k not in pb] or extra != ['pinctrl-names', 'pinctrl-0'] or [k for k in pb if k in pa] != list(pa):
+            fail('%s: property names %r -> %r' % (p, list(pa), list(pb)))
+    elif list(pa) != list(pb):
+        fail('%s: property names %r -> %r' % (p, list(pa), list(pb)))
+        continue
+    for n in pa:
+        if n not in pb:
+            continue
+        x, y = pa[n], pb[n]
+        if n == 'phandle' or x == y:
+            continue
+        cx, cy = cells(x), cells(y)
+        if cx is not None and cy is not None and len(cx) == len(cy):
+            if not [i for i, (u, v) in enumerate(zip(cx, cy)) if u != v and not (u in A['ph'] and v in B['ph'] and A['ph'][u] == B['ph'][v])]:
+                renum += 1
+                continue
+        changed[(p, n)] = (x, y)
+want = {(I2C3, 'status'), (I2C3, 'clock-frequency'), (I2C3, 'clocks'), (I2C3, 'clock-names')}
+if set(changed) != want:
+    fail('changed properties %r, expected %r' % (sorted(changed), sorted(want)))
+if not fails:
+    a3, b3 = na[I2C3], nb[I2C3]
+    if a3['status'] != b'disabled\0' or b3['status'] != b'okay\0':
+        fail('i2c3 status %r -> %r' % (a3['status'], b3['status']))
+    if cells(a3['clock-frequency']) != [400000] or cells(b3['clock-frequency']) != [100000]:
+        fail('i2c3 clock-frequency %r -> %r' % (cells(a3['clock-frequency']), cells(b3['clock-frequency'])))
+    ca, cb = cells(a3['clocks']), cells(b3['clocks'])
+    if [A['ph'].get(ca[0]), ca[1], A['ph'].get(ca[2]), ca[3]] != [INFRA, 8, INFRA, 73]:
+        fail('i2c3 old clocks %r' % ca)
+    if len(cb) != 6 or [B['ph'].get(cb[0]), cb[1], B['ph'].get(cb[2]), cb[3], B['ph'].get(cb[4]), cb[5]] != [WRAPE, 0, INFRA, 73, INFRA, 8]:
+        fail('i2c3 clocks %r' % cb)
+    if strs(a3['clock-names']) != [b'main', b'dma'] or strs(b3['clock-names']) != [b'main', b'dma', b'arb']:
+        fail('i2c3 clock-names %r' % b3['clock-names'])
+    if strs(b3['pinctrl-names']) != [b'default'] or len(cells(b3['pinctrl-0'])) != 1 or B['ph'].get(cells(b3['pinctrl-0'])[0]) != GRP:
+        fail('i2c3 pinctrl %r %r' % (b3['pinctrl-names'], b3['pinctrl-0']))
+    if sorted(nb[GRP]) != ['phandle'] or B['order'][GRP] != [PB] or B['order'][PB]:
+        fail('%s: %r children %r' % (GRP, sorted(nb[GRP]), B['order'][GRP]))
+    pbp = nb[PB]
+    if sorted(pbp) != ['bias-pull-up', 'drive-strength-microamp', 'pinmux'] or cells(pbp['pinmux']) != [0xa001, 0xa101] \
+            or cells(pbp['bias-pull-up']) != [203] or cells(pbp['drive-strength-microamp']) != [1000]:
+        fail('%s: %r' % (PB, {k: v for k, v in pbp.items()}))
+    if WRAPE not in nb or cells(nb[WRAPE].get('#clock-cells', b'')) != [1] or 'disabled' in nb[WRAPE].get('status', b'').decode():
+        fail('imp_iic_wrap_e provider node')
+# whole-tree invariants of the new dtb
+if B['order'].get(I2C3):
+    fail('i2c3 has child nodes %r' % B['order'][I2C3])
+pio_ph = [v for v, p in B['ph'].items() if p == PIO]
+for p, pr in nb.items():
+    if 'pinmux' in pr:
+        pins = [c >> 8 for c in cells(pr['pinmux'])]
+        if 5 in pins or 127 in pins:
+            fail('%s pinmux touches GPIO5 / GPIO127: %r' % (p, [hex(c) for c in cells(pr['pinmux'])]))
+    for n, v in pr.items():
+        c = cells(v)
+        if not c or n in ('pinmux', 'phandle', 'reg') or 'pinctrl-' in n:
+            continue
+        for i in range(len(c) - 1):
+            if c[i] in pio_ph and c[i + 1] in (5, 127):
+                fail('%s %s references <&pio %d>' % (p, n, c[i + 1]))
+if fails:
+    for f in fails:
+        print('FAIL: dt: ' + f)
+    sys.exit(1)
+print('dtb: %d nodes -> %d; added exactly %s and %s (pinmux <0xa001 0xa101> = GPIO160/161 function 1, bias-pull-up 203 = RSEL_011, 1000 uA)' % (len(na), len(nb), GRP, PB))
+print('dtb: %s: status disabled -> okay, clock-frequency 400000 -> 100000, clocks <&infracfg_ao 8 &infracfg_ao 73> -> <&imp_iic_wrap_e 0 &infracfg_ao 73 &infracfg_ao 8>, clock-names main,dma -> main,dma,arb, + pinctrl-names "default", pinctrl-0 = <&i2c3-pins>; no child node' % I2C3)
+print('dtb: every other node and property equal (%d property values differ only by renumbered phandles that point to the same node path); no pinmux of GPIO5 / GPIO127 and no <&pio 5> / <&pio 127> reference anywhere in the new tree' % renum)
+PYDT
+	python3 -I $X/dt29i.py $R/ctl-29-board.dtb $B || exit 1
+	$O/scripts/dtc/dtc -q -I dtb -O dts $R/ctl-29-board.dtb > $X/d29.dts; $O/scripts/dtc/dtc -q -I dtb -O dts $B > $X/d29i.dts
+	diff -u $X/d29.dts $X/d29i.dts > $R/dt29i-raw.diff || true
+	echo "dtb: raw dtc -O dts diff out-rp4pro/dt29i-raw.diff ($(grep -c '^[-+][^-+]' $R/dt29i-raw.diff) lines)"
+	python3 -I $X/dt29i.py $R/ctl-29-board.dtb $R/ctl-29-board.dtb > $X/dtc1.txt 2>&1 && { echo "FAIL: control: the dt check passes on 29's dtb against itself"; exit 1; }
+	echo "  control: the same dt check with 29's dtb as the new one fails ($(head -1 $X/dtc1.txt | cut -c1-120))"
+	cat > $X/dtmut.py <<'PYMD'
+import struct, sys
+# dtmut.py <in> <out> <node path components, '/'-joined, without the leading ''> <property> <byte offset> <new byte>
+d = bytearray(open(sys.argv[1], 'rb').read())
+want, prop, off, val = sys.argv[3].split('/'), sys.argv[4], int(sys.argv[5]), int(sys.argv[6], 0)
+ost, ostr = struct.unpack_from('>II', d, 8)
+i, depth, hit = ost, [], None
+while True:
+    t, = struct.unpack_from('>I', d, i); i += 4
+    if t == 1:
+        e = d.index(b'\0', i); depth.append(d[i:e].decode()); i = (e + 4) & ~3
+    elif t == 2:
+        depth.pop()
+    elif t == 3:
+        ln, no = struct.unpack_from('>II', d, i); i += 8
+        pn = d[ostr + no:d.index(b'\0', ostr + no)].decode()
+        if depth[1:] == want and pn == prop:
+            hit = i
+        i = (i + ln + 3) & ~3
+    elif t == 9:
+        break
+if hit is None:
+    sys.exit('mutation target not found')
+d[hit + off] = val
+open(sys.argv[2], 'wb').write(d)
+PYMD
+	python3 -I - $B $X/mut1.dtb <<'PYM1'
+import struct, sys
+d = bytearray(open(sys.argv[1], 'rb').read()); ost, ostr = struct.unpack_from('>II', d, 8)
+i, depth, hit = ost, [], None
+while True:
+    t, = struct.unpack_from('>I', d, i); i += 4
+    if t == 1:
+        e = d.index(b'\0', i); depth.append(d[i:e].decode()); i = (e + 4) & ~3
+    elif t == 2:
+        depth.pop()
+    elif t == 3:
+        ln, no = struct.unpack_from('>II', d, i); i += 8
+        if depth == ['', 'thermal-zones', 'cpu-big0-thermal', 'trips', 'trip-alert'] and d[ostr + no:d.index(b'\0', ostr + no)] == b'temperature':
+            hit = i
+        i = (i + ln + 3) & ~3
+    elif t == 9:
+        break
+d[hit + 3] ^= 0x01
+open(sys.argv[2], 'wb').write(d)
+PYM1
+	python3 -I $X/dt29i.py $R/ctl-29-board.dtb $X/mut1.dtb > $X/dtc2.txt 2>&1 && { echo "FAIL: control: the dt check passes with cpu-big0 trip-alert temperature changed by 1"; exit 1; }
+	echo "  control: the same dt check on a copy of 29i's dtb with cpu-big0's 82 C passive trip changed by 1 mC fails ($(head -1 $X/dtc2.txt | cut -c1-120))"
+	PIOP=$(python3 -I - $B <<'PYP'
+import struct, sys
+d = open(sys.argv[1], 'rb').read(); ost, ostr = struct.unpack_from('>II', d, 8)
+i, depth = ost, []
+while True:
+    t, = struct.unpack_from('>I', d, i); i += 4
+    if t == 1:
+        e = d.index(b'\0', i); depth.append(d[i:e].decode()); i = (e + 4) & ~3
+    elif t == 2:
+        depth.pop()
+    elif t == 3:
+        ln, no = struct.unpack_from('>II', d, i); i += 8; i = (i + ln + 3) & ~3
+        if depth[-1:] == ['i2c3-pins']:
+            print(depth[1]); break
+    elif t == 9:
+        break
+PYP
+)
+	test -n "$PIOP" || { echo "FAIL: pinctrl node of i2c3-pins not found"; exit 1; }
+	python3 -I $X/dtmut.py $B $X/mut2.dtb $PIOP/i2c3-pins/pins-bus pinmux 2 0x7f || { echo "FAIL: mutation 2"; exit 1; }
+	python3 -I $X/dt29i.py $R/ctl-29-board.dtb $X/mut2.dtb > $X/dtc3.txt 2>&1 && { echo "FAIL: control: the dt check passes with the SCL pinmux moved to GPIO127"; exit 1; }
+	grep -q 'GPIO5 / GPIO127' $X/dtc3.txt && echo "  control: the same dt check on a copy of 29i's dtb with pinmux 0xa001 -> 0x7f01 (GPIO127) fails ($(grep 'GPIO127' $X/dtc3.txt | head -1 | cut -c1-110))" \
+		|| { cat $X/dtc3.txt; echo "FAIL: GPIO127 control failed in an unexpected way"; exit 1; }
+	python3 -I $X/dtmut.py $B $X/mut3.dtb i2c3@11CB0000 clock-frequency 2 0x1a || { echo "FAIL: mutation 3"; exit 1; }
+	python3 -I $X/dt29i.py $R/ctl-29-board.dtb $X/mut3.dtb > $X/dtc4.txt 2>&1 && { echo "FAIL: control: the dt check passes with i2c3 clock-frequency changed"; exit 1; }
+	echo "  control: the same dt check on a copy of 29i's dtb with one byte of i2c3 clock-frequency changed fails ($(head -1 $X/dtc4.txt | cut -c1-100))"
+	# --- built-in objects: same member list as 29's; every member byte-identical except chopin-dtb.o (= the new dtb) and the
+	# release / marker / payload ones, each explained (objs29.py's explanations, with no new driver and no pwm-fan change)
+	(cd $O && ar t vmlinux.a) > $X/members.txt
+	cmp -s $R/ctl-29-vmlinux.a.list $X/members.txt || { echo "FAIL: vmlinux.a members differ from 29's: $(diff $R/ctl-29-vmlinux.a.list $X/members.txt | grep '^[<>]' | head -5)"; exit 1; }
+	cmp -s $R/ctl-28-vmlinux.a.list $X/members.txt && { echo "FAIL: control: 28's member list equals 29i's"; exit 1; }
+	echo "vmlinux.a: $(wc -l < $X/members.txt) members = 29's list exactly (control: 28's list differs)"
+	awk '$0 == "\tcat > $X/objs29.py <<\047PYO\047" {f=1; next} f && $0 == "PYO" {exit} f' $0 > $X/objs29.py
+	grep -q "^NEWO = {'drivers/iio/adc/mt6577_auxadc.o', 'drivers/hwmon/ntc_thermistor.o'}$" $X/objs29.py && grep -q '^export_o(EXO)$' $X/objs29.py \
+		&& grep -q "^REQ = PAY | {DTO, FANO, EXO}$" $X/objs29.py && grep -q "^expl.append('%s (the code change of commit 1, see the tests above)' % FANO)$" $X/objs29.py \
+		&& grep -q "^    return a, b$" $X/objs29.py || { echo "FAIL: objs29.py source not found in this script"; exit 1; }
+	sed -e "s/^NEWO = {'drivers\/iio\/adc\/mt6577_auxadc.o', 'drivers\/hwmon\/ntc_thermistor.o'}$/NEWO = set()/" \
+	    -e 's/^REQ = PAY | {DTO, FANO, EXO}$/REQ = PAY | {DTO}/' \
+	    -e "/^expl.append('%s (the code change of commit 1, see the tests above)' % FANO)$/d" \
+	    -e 's/^export_o(EXO)$/pass  # 29i: .vmlinux.export.o must be byte-identical (not in REQ or STR)/' \
+	    -e "s/(len(mem) - 2, len(mem) - len(diff), len(diff))/(len(mem), len(mem) - len(diff), len(diff))/" \
+	    -e "s/members (without the 2 new ones)/members/" -e "s/to the 28 build/to the base build/g" $X/objs29.py > $X/objs29i.py
+	grep -q '^NEWO = set()$' $X/objs29i.py && grep -q '^REQ = PAY | {DTO}$' $X/objs29i.py && ! grep -q 'FANO)$' $X/objs29i.py && grep -q '^pass  # 29i' $X/objs29i.py \
+		|| { echo "FAIL: objs29i.py derivation"; exit 1; }
+	python3 -I $X/objs29i.py $R/ctl-29-builtin $O $X/members.txt $R/ctl-29-board.dtb $B $R/ctl-29.config $O/.config $R/initramfs-29.cpio $R/initramfs-29i.cpio \
+		$(cat rel-29.txt) $REL 29 29i > $X/objs29i.txt || { cat $X/objs29i.txt; exit 1; }
+	grep -v '^DIFFERS ' $X/objs29i.txt
+	grep '^DIFFERS ' $X/objs29i.txt | cut -d' ' -f2 > $X/differ.txt
+	grep -qx '.vmlinux.export.o' $X/differ.txt && { echo "FAIL: .vmlinux.export.o differs"; exit 1; }
+	mkdir -p $X/mut/kernel && cp -a $O/kernel/sys.o $X/mut/kernel/sys.o
+	python3 -I - $X/mut/kernel/sys.o <<'PYMUT'
+import struct, sys
+p = sys.argv[1]; d = bytearray(open(p, 'rb').read())
+shoff, = struct.unpack_from('<Q', d, 0x28); es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]; so = sh[sx][4]
+t = [s for s in sh if d[so + s[0]:d.index(b'\0', so + s[0])] == b'.text'][0]
+d[t[4] + 0x40] ^= 0x01
+open(p, 'wb').write(d)
+PYMUT
+	mkdir -p $X/ob2 && for m in $(cat $X/members.txt) init/version-timestamp.o .vmlinux.export.o; do mkdir -p $X/ob2/$(dirname $m); ln -s $O/$m $X/ob2/$m; done
+	rm $X/ob2/kernel/sys.o && ln -s $X/mut/kernel/sys.o $X/ob2/kernel/sys.o
+	python3 -I $X/objs29i.py $R/ctl-29-builtin $X/ob2 $X/members.txt $R/ctl-29-board.dtb $B $R/ctl-29.config $O/.config $R/initramfs-29.cpio $R/initramfs-29i.cpio \
+		$(cat rel-29.txt) $REL 29 29i > $X/objmut.txt 2>&1 && { echo "FAIL: control: the member test passes with a changed .text byte in kernel/sys.o"; exit 1; }
+	grep -q '^FAIL: objects: kernel/sys.o: section .text differs' $X/objmut.txt && echo "  control: the same member test with one .text byte flipped in a copy of kernel/sys.o fails ($(tail -1 $X/objmut.txt))" \
+		|| { cat $X/objmut.txt; echo "FAIL: member-test control failed in an unexpected way"; exit 1; }
+	python3 -I $X/objs29i.py $R/ctl-29-builtin $O $X/members.txt $R/ctl-29-board.dtb $R/ctl-29-board.dtb $R/ctl-29.config $O/.config $R/initramfs-29.cpio $R/initramfs-29i.cpio \
+		$(cat rel-29.txt) $REL 29 29i > $X/objdtb.txt 2>&1 && { echo "FAIL: control: the member test passes with 29's dtb given as 29i's"; exit 1; }
+	grep -q '^FAIL: objects: chopin-dtb.o payload is not the dtb' $X/objdtb.txt && echo "  control: the same member test with 29's dtb named as 29i's fails ($(tail -1 $X/objdtb.txt))" \
+		|| { cat $X/objdtb.txt; echo "FAIL: chopin-dtb control failed in an unexpected way"; exit 1; }
+	mkdir -p $X/ob3 && cp -a $X/ob2/. $X/ob3/ && rm $X/ob3/kernel/sys.o && ln -s $O/kernel/sys.o $X/ob3/kernel/sys.o
+	mkdir -p $X/mut2 && cp $O/.vmlinux.export.o $X/mut2/e.o && python3 -I - $X/mut2/e.o <<'PYMUT3'
+import struct, sys
+p = sys.argv[1]; d = bytearray(open(p, 'rb').read())
+shoff, = struct.unpack_from('<Q', d, 0x28); es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]; so = sh[sx][4]
+t = [s for s in sh if d[so + s[0]:d.index(b'\0', so + s[0])] == b'__ksymtab_strings'][0]
+d[t[4] + 1] ^= 0x01
+open(p, 'wb').write(d)
+PYMUT3
+	rm $X/ob3/.vmlinux.export.o && ln -s $X/mut2/e.o $X/ob3/.vmlinux.export.o
+	python3 -I $X/objs29i.py $R/ctl-29-builtin $X/ob3 $X/members.txt $R/ctl-29-board.dtb $B $R/ctl-29.config $O/.config $R/initramfs-29.cpio $R/initramfs-29i.cpio \
+		$(cat rel-29.txt) $REL 29 29i > $X/objexp.txt 2>&1 && { echo "FAIL: control: the member test passes with a flipped byte in .vmlinux.export.o"; exit 1; }
+	grep -q 'differing members' $X/objexp.txt && echo "  control: the same member test with one __ksymtab_strings byte flipped in a copy of .vmlinux.export.o fails ($(tail -1 $X/objexp.txt | cut -c1-110))" \
+		|| { cat $X/objexp.txt; echo "FAIL: export control failed in an unexpected way"; exit 1; }
+	for f in drivers/i2c/busses/i2c-mt65xx.o drivers/i2c/i2c-core-base.o drivers/i2c/i2c-core-of.o drivers/i2c/i2c-core-smbus.o drivers/i2c/i2c-dev.o \
+		drivers/clk/mediatek/clk-mt6893-imp_iic_wrap.o drivers/clk/mediatek/clk-mt6893-infra_ao.o drivers/pinctrl/mediatek/pinctrl-paris.o \
+		drivers/pinctrl/mediatek/pinctrl-mtk-common-v2.o drivers/pinctrl/mediatek/pinctrl-mt6893.o drivers/platform/chrome/chromeos_of_hw_prober.o \
+		drivers/hwmon/pwm-fan.o drivers/iio/adc/mt6577_auxadc.o drivers/hwmon/ntc_thermistor.o drivers/soc/mediatek/mtk-mcupm-lp.o \
+		drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o drivers/gpu/drm/mediatek/mediatek_v2/mtk_dsi.o drivers/cpufreq/mediatek-cpufreq-mcupm.o; do
+		test -e $O/$f || { echo "FAIL: $f not built"; exit 1; }
+		cmp -s $O/$f $R/ctl-29-builtin/$f || { echo "FAIL: $f differs from 29's"; exit 1; }
+	done
+	echo "unchanged and byte-identical to 29's: i2c-mt65xx.o, i2c-core-base.o, i2c-core-of.o, i2c-core-smbus.o, i2c-dev.o, clk-mt6893-imp_iic_wrap.o, clk-mt6893-infra_ao.o, pinctrl-paris.o, pinctrl-mtk-common-v2.o, pinctrl-mt6893.o, chromeos_of_hw_prober.o, pwm-fan.o, mt6577_auxadc.o, ntc_thermistor.o (29), mtk-mcupm-lp.o (28), mtk_drm_crtc.o, mtk_dsi.o (27), mediatek-cpufreq-mcupm.o"
+	# --- FP/SIMD over every changed object with code (same count as 29's) and the i2c path objects, simdscan.py, positive controls
+	NCT=$(simd_count $O/arch/arm64/crypto/aes-neonbs-core.o); NS23=$(simd_count $R/obj-23/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o)
+	test "$NCT" -gt 0 && test "$NS23" -gt 0 || { echo "FAIL: positive controls $NCT / $NS23"; exit 1; }
+	: > $X/simdlist.txt
+	for m in drivers/i2c/busses/i2c-mt65xx.o drivers/i2c/i2c-dev.o drivers/i2c/i2c-core-base.o drivers/i2c/i2c-core-smbus.o $(cat $X/differ.txt); do
+		objdump -d $O/$m | grep -q -E '^ +[0-9a-f]+:' || { echo "  $m: no code"; continue; }
+		echo $O/$m >> $X/simdlist.txt
+		a=$(simd_count $O/$m); b=$(simd_count $R/ctl-29-builtin/$m)
+		test "$a" = "$b" || { echo "FAIL: $m FP/SIMD $a, 29's $b"; exit 1; }
+		echo "  $m: FP/SIMD instructions $a = 29's $b (encodings)"
+	done
+	b=$(simd_count $R/ctl-29-builtin/drivers/hwmon/pwm-fan.o); a=$(simd_count $O/arch/arm64/crypto/aes-neonbs-core.o)
+	test "$a" = "$b" && { echo "FAIL: control: the equality test passes for aes-neonbs-core.o vs 29's pwm-fan.o"; exit 1; }
+	echo "  control: the same equality test on aes-neonbs-core.o ($a) vs 29's pwm-fan.o ($b) fails; positive controls in the same run: aes-neonbs-core.o $NCT, image 23's pre-fix mtk_drm_crtc.o $NS23"
+	python3 -I $P/tools/stress/simdscan.py $(cat $X/simdlist.txt) $O/arch/arm64/crypto/aes-neonbs-core.o $R/obj-23/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o > $X/simdscan.txt
+	NL=$(wc -l < $X/simdlist.txt)
+	test "$(wc -l < $X/simdscan.txt)" = $((NL + 2)) || { cat $X/simdscan.txt; echo "FAIL: simdscan output"; exit 1; }
+	BAD=$(head -n $NL $X/simdscan.txt | awk '$1 != 0')
+	set -- $(tail -n 2 $X/simdscan.txt | awk '{print $1}')
+	test "$1" -gt 0 && test "$2" -gt 0 || { echo "FAIL: simdscan positive controls $1 / $2"; exit 1; }
+	echo "simdscan.py: $(head -n $NL $X/simdscan.txt | awk '{n=split($2,a,"/"); printf "%s %s, ", a[n], $1}')positive controls aes-neonbs-core.o $1, image 23's pre-fix mtk_drm_crtc.o $2"
+	test -z "$BAD" || { echo "FAIL: simdscan finds FP/SIMD register operands in a changed / i2c object: $BAD"; exit 1; }
+	# --- vmlinux symbols: = 29's (linker veneers may be renamed); control: 28's vmlinux fails
+	cat > $X/sym29i.py <<'PYSY'
+import re, subprocess, sys
+def names(p):
+    out = set()
+    for l in subprocess.run(['nm', p], capture_output=True, text=True, check=True).stdout.split('\n'):
+        f = l.split()
+        if len(f) == 3:
+            out.add(f[2])
+    return out
+a, b = names(sys.argv[1]), names(sys.argv[2])
+ven = r'e843419@[0-9a-f]+_[0-9a-f]+_[0-9a-f]+$'
+gone = [x for x in a - b if not re.match(ven, x)]; new = [x for x in b - a if not re.match(ven, x)]
+if gone or new:
+    sys.exit('FAIL: vmlinux symbols: gone %r, new %r' % (sorted(gone)[:5], sorted(new)[:5]))
+print('vmlinux symbol names = 29\'s (%d; linker veneers aside: %d gone, %d new)' % (len(b), len(a - b), len(b - a)))
+PYSY
+	python3 -I $X/sym29i.py $R/ctl-29-vmlinux $O/vmlinux || exit 1
+	python3 -I $X/sym29i.py $R/ctl-28-vmlinux $O/vmlinux > $X/symc.txt 2>&1 && { echo "FAIL: control: the symbol test passes against 28's vmlinux"; exit 1; }
+	echo "  control: the same symbol test against ctl-28-vmlinux fails ($(cut -c1-100 $X/symc.txt))"
+	# --- modules: identical to 29's except .modinfo release and the build-id; control: one flipped byte must fail
+	mkdir $X/tp && tar xzf $R/mods/rp4pro-mods-$(cat rel-29.txt).tar.gz -C $X/tp
+	test "$(cd $X/t && find . -type f | sed "s#$REL#REL#" | LC_ALL=C sort)" = "$(cd $X/tp && find . -type f | sed "s#$(cat $R/rel-29.txt)#REL#" | LC_ALL=C sort)" \
+		|| { echo "FAIL: tarball file list differs from 29's"; exit 1; }
+	awk '$0 == "\tcat > $X/mods29.py <<\047PYMOD\047" {f=1; next} f && $0 == "PYMOD" {exit} f' $0 | sed "s/28\\\\'s/base\\\\'s/g; s/from 28'/from base'/" > $X/mods29i.py
+	grep -q "^new, old, rn, ro = sys.argv\[1:5\]$" $X/mods29i.py || { echo "FAIL: mods29.py source not found"; exit 1; }
+	python3 -I $X/mods29i.py $X/t $X/tp $REL $(cat rel-29.txt) || exit 1
+	cp -a $X/t $X/tm
+	KM=$(find $X/tm -name panfrost.ko)
+	python3 -I - $KM <<'PYMUT2'
+import struct, sys
+p = sys.argv[1]; d = bytearray(open(p, 'rb').read())
+shoff, = struct.unpack_from('<Q', d, 0x28); es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]; so = sh[sx][4]
+t = [s for s in sh if d[so + s[0]:d.index(b'\0', so + s[0])] == b'.text'][0]
+d[t[4] + 0x40] ^= 0x01
+open(p, 'wb').write(d)
+PYMUT2
+	python3 -I $X/mods29i.py $X/tm $X/tp $REL $(cat rel-29.txt) > $X/modmut.txt 2>&1 && { echo "FAIL: control: the module test passes with a flipped byte in panfrost.ko"; exit 1; }
+	echo "  control: the same module test with one .text byte flipped in a copy of panfrost.ko fails ($(cat $X/modmut.txt))"
+	R29=$(cat rel-29.txt)
+	for f in modules.dep modules.alias modules.symbols modules.softdep modules.builtin modules.order; do
+		test -e $X/t/lib/modules/$REL/$f || continue
+		cmp -s $X/t/lib/modules/$REL/$f $X/tp/lib/modules/$R29/$f || { echo "FAIL: $f differs from 29's"; exit 1; }
+	done
+	cmp -s $R/ctl-29-modules.builtin.modinfo $BI || { echo "FAIL: builtin modinfo differs from 29's"; exit 1; }
+	cmp -s $R/ctl-28-modules.builtin.modinfo $BI && { echo "FAIL: control: 28's builtin modinfo equals 29i's"; exit 1; }
+	echo "modules.dep / alias / symbols / softdep / builtin / order and modules.builtin.modinfo = 29's (control: 28's builtin modinfo differs)"
+	grep -q -i 'sgm\|bq2' $X/t/lib/modules/$REL/modules.alias && { echo "FAIL: a charger alias for sgm / bq2 in the tarball"; exit 1; }
+	tr '\0' '\n' < $BI | grep -i -E 'sgm41|bq25' && { echo "FAIL: a built-in sgm / bq25 driver"; exit 1; }
+	echo "no sgm* / bq2* alias in the tarball, no sgm41 / bq25 built-in driver: nothing can bind to 0x1a"
+	echo "29i: image 29 + the i2c3 bus (DT only); every object except chopin-dtb.o and the release / payload ones, the modules and the rest of the DT = 29's"
 fi
 if [ $FIX = 1 ]; then
 	# FINDINGS U1/U2: i2c-mt65xx asks for an optional "vbus" bus regulator and the regulator core searches every
