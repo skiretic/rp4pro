@@ -8,7 +8,7 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
   Fallbacks: 26 d0d3da8d (mic), 25 832198a4 (USB host fix, proven), 24 46bcc167, 23f 32470d91.
 - **Blank-panel storm FIXED by 27 (P43):** 12 of 12 boots clean (warm + cold, cable out), 0 underflow lines on each.
   Cause (P42, research/display-adopt.md): the kernel reprogrammed the path LK left streaming and wedged OVL0_2L in
-  reset; 27 stops DSI0, resets OVL0_2L/OVL0/RDMA0 through MMSYS and starts clean. Not yet on 27: Debian desktop, fpcheck.
+  reset; 27 stops DSI0, resets OVL0_2L/OVL0/RDMA0 through MMSYS and starts clean. Debian desktop + fpcheck 60 s (0 events) PASS on 27.
 - Left: 27 at the busybox stage after cold start 5, panel fine, USB console only.
 - Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
   + persist.img (4 GiB) + boot.conf + bootstate.bin (the SD-boot system of image 23s, not used by 24/25); /Roms = the
@@ -106,7 +106,7 @@ All images <= 25 MiB kernel+ramdisk.
 
 ## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 medium, no Fable agents)
 PLAN.md is the ordered plan; short form:
-1. Blank screen: FIXED by image 27 (P43). Left: Debian desktop + fpcheck on 27; watch for any storm in later use.
+1. Blank screen: FIXED by image 27 (P43); desktop + fpcheck PASS. Watch for any storm in later use.
 2. Image 26 leftovers closed 12-05 (owner): no headset with a mic (jack mic untested); playback + USB host covered earlier.
 3. Sleep: image 26z (221f9152, 26 + sleep aids, built + checked, not flashed) lacks 27's fix: rebuild as 27z, run the ladder; the runtime CPU-off / cluster-off steps come
    first because they are also the heat fix (PLAN 2). Owner go for the flash, the expdb cleanup, the MCUPM write.
