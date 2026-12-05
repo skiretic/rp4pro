@@ -1,0 +1,39 @@
+cut -d" " -f1 /proc/uptime; grep -vE "cmdline|Kernel command line" /tmp/
+z-last.txt | sed -n "/rtc=0 syst_ms=0/,\$p" | grep -vE "CPUidle PSCI: s2idle: cp
+u[1-7] |spm latch|Freezing|Restarting"; dmesg | grep -iE "pwrkey|power.?key|keys
+" | tail -5
+1358.73
+ztest v2 secs=20 states='1 2' delay=30 guard=1 rtc=0 syst_ms=0 trace=64 uptime=1296.61 rel=7.3.4-rp4pro-g90a05d131ff1
+spm before: 0x634=0x00000040 0x640=0x0009B09B 0x638=0x00000000 0x17c=0x00000000 0x110=0x84000C00 0x160=0x024767F7 0x114=0x15400000 0x84c=0xF8040000 
+rgu before: MODE=0x00000035 LEN=0x0000F800 STA=0x00000000 NONRST2=0x40002000
+mbox3 before (AP_READY PWR_CTRL_EN BUCK ARMPLL TASK_STA): 0x00000001 0x00000007 0x00000002 0x00000002 0x00000003 
+s2idle usage/rejected before: s1:1/513 1/94 1/41 1/11 1/55 1/97 1/7 1/6 s2:1/672 1/46 1/14 1/11 1/26 1/94 1/46 1/42 s3:1/159 1/81 1/45 1/27 1/25 1/8 1/39 1/44 s4:2/0 2/0 2/0 2/0 2/0 2/0 2/0 3/0 
+freeze rc=0 uptime 1326.76 -> 1341.78, rtc elapsed 15 s
+spm after:  0x634=0x00000040 0x640=0x0009B09B 0x638=0x00000000 0x17c=0x00000000 0x110=0x84000C00 0x160=0x024767F3 0x114=0x15400000 0x84c=0xF8040000 
+rgu after:  MODE=0x00000035 LEN=0x0000F800 STA=0x00000000 NONRST2=0x40002000
+mbox3 after:  0x00000001 0x00000007 0x00000002 0x00000002 0x00000003 
+s2idle usage/rejected after:  s1:1/530 1/95 1/41 1/11 1/58 1/97 1/7 1/6 s2:2/961 2/56 2/20 2/11 2/116 2/98 2/47 2/49 s3:1/159 1/81 1/45 1/27 1/25 1/8 1/39 1/44 s4:2/0 2/0 2/0 2/0 2/0 2/0 2/0 3/0 
+wakeup irq: 237 last_failed:  success=6 fail=0
+[ 1116.932199] PM: CHOPIN-WAKEUP: 'cmdq_pm_lock' activated during suspend
+[ 1117.373049] PM: resume of devices complete after 468.453 msecs
+[ 1117.382699] PM: suspend exit
+[ 1239.213794] ztest: freeze states '1 2' rtc=0/20 s syst=0 ms guard=1 at rtc 3155795245
+[ 1239.214914] PM: suspend entry (s2idle)
+[ 1239.388244] mtk-wdt 10007000.toprgu: sleep guard: watchdog stays on (31 s) across sleep
+[ 1239.390640] PM: suspend of devices complete after 154.167 msecs
+[ 1239.406478] PM: suspend-to-idle
+[ 1239.408123] CPUidle PSCI: s2idle: cpu0 -> state2 0x1010001
+[ 1239.408354] CPUidle PSCI: s2idle: cpu0 <- state2 ret 2
+[ 1239.408389] PM: CHOPIN-ABORT: wakeup irq 237 (mt6358-irq) while suspending
+[ 1239.416428] PM: CHOPIN-ABORT: hard wakeup event while suspending
+[ 1239.431461]  cpuidle_enter_s2idle+0x94/0xc0 (P)
+[ 1239.460825] PM: resume from suspend-to-idle
+[ 1239.481792] PM: CHOPIN-WAKEUP: 'disp_crtc0_wakelock' activated during suspend
+[ 1239.505109] PM: CHOPIN-WAKEUP: 'cmdq_pm_lock' activated during suspend
+[ 1239.906354] PM: resume of devices complete after 426.251 msecs
+[ 1239.916801] PM: suspend exit
+ZTEST-END
+[    0.766021] input: mtk-pmic-keys as /devices/platform/10026000.pwrap/10026000.pwrap:mt6359-pmic/mt6359-keys/input/input0
+[    0.829638] mtk-kpd 10010000.kp: mtk keypad ready (72 keys, irq 254)
+[    1.503244] rp4pro-init: N: Name="mtk-pmic-keys"
+rp4pro# [6n
