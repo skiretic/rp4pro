@@ -2233,3 +2233,112 @@ LVTS temperature source) is right; that writing CORESEL / INTEN and leaving the 
 (check: thermal zones read as before after the eem block); that IRQ SPI 0xa8 staying unrequested is harmless while INTEN is
 set during the runs; the vendor-vs-fork VMIN choice (0x18); Picachu on other units; whether the raw results match what stock
 EEM computed (no stock capture of VDESIGN30 exists).
+
+### Image 28a (2026-12-05, SVS apply build agent; built + checked, NOT flashed, nothing pushed)
+28a = image 28e + the SVS/EEM APPLY step (research/svs-eem.md v1, image B) + marker firstboot28a, cmdline
+`mediatek_cpufreq_mcupm.eem=2`. Gate (owner): flash only after 28e's results agree over >= 3 boots incl. one cold boot. On
+this unit, with 28e's boot-1/2 numbers, 28a applies NOTHING (see "Expected on this unit" below). Branch rp4pro-boot28a (LOCAL
+ONLY, worktree /Volumes/rp4build/wt-svs; series kernel/rp4pro-boot/patches-run23/28a/0001-0002) = rp4pro-boot28e (731e9e3ec) + 2:
+- 63dd92aaa cpufreq: mediatek-mcupm: SVS/EEM apply at DVFS start with eem=2 (mediatek-cpufreq-mcupm.c, -eem.c, -eem.h only).
+- dd9846c83 rp4pro_28a.config = rp4pro_28e.config with firstboot28a and eem=1 -> eem=2; nothing else.
+Parameter `mediatek_cpufreq_mcupm.eem` (0444): 0 = nominal, SVS not run; 1 = compute and log only (= 28e exactly); 2 = compute
+and apply if every check passes. Nothing is stored: a boot with eem=0/1 is the nominal table. (CONFIG_CMDLINE is forced, so on
+28a eem=1 needs a rebuild; fallback image 28e IS the eem=1 kernel.)
+When it applies, and why there (design choice):
+- Once in probe, after the 28e INIT02 computation and BEFORE mcupm_start(): the calibrated table replaces FY_26G26G in the table
+  written to CSRAM before IPI_DVFS_INIT_PTBL; INIT_VOLT and DVFS_INIT are unchanged. The firmware never runs the nominal table
+  first and then switches; it takes the calibrated one exactly as it takes the nominal one today.
+- Why: svs-eem.md s3.1.2 ("write the result into the table that we hand the firmware at INIT_PTBL. The firmware path for the
+  initial table is proven on hardware. The stock run-time path (+0x300 flag) never has been") and s5 risk #1 ("v1 avoids it").
+  The stock run-time sequence (vendor cpuhvfs_update_volt(): voltage fields, then 1 to CSRAM +0x300 + 4*domain; 23v's
+  mcupm_vmargin_apply) is what stock uses AFTER its firmware has started (EEM runs at late_initcall, then MON); its firmware
+  semantics are UNK on our side. 28a therefore does NOT write the +0x300 flags at all (the driver has no store to them; the
+  check proves it in source and object); the INIT_PTBL IPI is the signal for the initial table. The flags are shown read-only
+  in debugfs (expected 0: mcupm_write_tables clears that area).
+Checks before the apply (all or nothing; any failure = nominal FY_26G26G for ALL four domains + one line
+"eem: APPLY REFUSED (<reason>): nominal FY_26G26G table"):
+1. EEM object (mcupm_eem_effective / eem_apply_refusal): eem=2; eFuse words + SVS block ok; no global FALLBACK; NO FALLBACK
+   AND NO WARN line at all (stricter than "no FALLBACK": the LIMITVALS-bound WARN also blocks); all four domains INIT02 ok;
+   guard >= 3 steps; per OPP nominal - 100 mV <= eff <= nominal, eff >= 600 mV, eff >= min(nominal, raw + guard),
+   non-rising; at least one OPP under nominal.
+2. Driver, independently, against its own fy_26g26g (eem_tbl_check): <= nominal, <= 100 mV under, >= 600 mV, inside the vendor
+   vproc range 600..1120 mV, non-rising; then table_sane() on the calibrated table.
+3. Only then opp_tbl (the pointer dvfs_row() reads) = eem_tbl (a copy of fy_26g26g with only the vproc column replaced); set
+   once, never changed. write_tables / csram_intact / table_sane are textually unchanged and so write and check the active
+   table (read-back after write, after INIT_PTBL, after DVFS_INIT, as on 28).
+Not handled (as 28): a CSRAM read-back failure with the calibrated table aborts the start like on 28 (no retry with nominal;
+same SRAM, it would fail the same way).
+Build: `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run28a.sh'` (= build28a.sh 28a + pack16.sh 28a obj-svs
+initramfs-tiny.cpio + check28a.sh 28a). 28e's built objects were saved first by save-ctl-28e.sh as ctl-28e-* (ctl-28e.sha256,
+ctl-28e-builtin.sha256 4640 files, ctl-28e-ko.sha256 1647 modules; Image = Image-28e.gz checked); boot-rp4pro-28e.img
+(721b2d38) and its tarball (0c398d3e) untouched (re-verified by the check). obj-svs now holds 28a. Logs out-rp4pro
+run28a.log, build28a.log (C: 0 warnings; the 18 DT warnings are 28e's), check28a.log. Scripts in kernel/rp4pro-boot/
+(build28a.sh, run28a.sh, save-ctl-28e.sh, check28a.sh, check28a-block.sh, check28a-objs.sh); host tests
+kernel/rp4pro-boot/eem-ut/apply-ut.sh (+ apply-ut.c, extract-apply.py).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-28a.img sha256 cf56494d7fc1c71eedfc15967352dcd6db028d28d4074973a4cd69c6510028de
+  (18106368 B, rel 7.3.4-rp4pro-gdd9846c833d1); kernel 0x110fd4e + ramdisk 0x5a = 17890728 B = 17.062 MiB (8323672 B under 25 MiB).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-gdd9846c833d1.tar.gz (4066220 B) sha256
+  257ddcabf2a054e8109ec571c1df70947de22fad35125d28d08fff77d8364211, copied with .sha256 to /Volumes/rp4build/rootfs/v11/
+  (vendor firmware inside: never in git).
+Check PASS (check28a.log "== 28a checks PASS"; every FAIL line in it is a control failing as it should): all common checks of
+check28e.sh (header, FLG, tiny ramdisk, size, cmdline, tarball/vermagic/depmod, firmware, DT items, sleep) plus the 28a block:
+- release = HEAD dd9846c833d1, differs from 26..29 and 28e; branch = 28e + exactly the 2 named commits, each only its files
+  (control: base 28 fails); Makefile and DT sources unchanged; exported series = commits (patch-id).
+- driver source vs 28e: only 7 of 28e's lines changed, all on a fixed list (eem text, dvfs_row -> opp_tbl, debugfs text, a
+  comment); fy_26g26g, cci_26g26g, rails_sane, table_sane, mcupm_write_tables, csram_intact, mcupm_start, mcupm_check_running,
+  mcupm_ipi, mcupm_dvfs_ipi and 9 more textually identical; no write to OFFS_EEM_S; opp_tbl = eem_tbl only in mcupm_eem_apply,
+  called once in probe between mcupm_eem_run and mcupm_start (controls: a changed line in mcupm_write_tables, a copy writing 1
+  to OFFS_EEM_S both fail). EEM source keeps 28e's const-table rule and drops the "eem=2 not built in" note (control: 28e's file
+  fails).
+- fragment / .config / Image cmdline / cpio = 28e's except marker, eem=1 -> 2, cpio path, VARIANT (controls: eem=1 copy, 28's
+  config fail); board dtb byte-identical to 28e's and 28's; svs node disabled (control: okay copy fails).
+- objects: vmlinux.a members = 28e's; 4629 of 4640 byte-identical to 28e's WITH debug info; 11 differ, each explained (cpio,
+  configs.o, cmdline/release/UTS ones, the two cpufreq objects) (controls: a flipped sys.o byte, eem=1 as the new cmdline fail);
+  mtk-mcupm-lp, sleep objects, mtk_drm_crtc, mtk_dsi, chopin-dtb, mtk-svs, lvts_thermal byte-identical.
+- new code 8 of 8 present, 0 of 8 in 28e's build (control: the call to mcupm_eem_effective renamed fails); EEM object's 32
+  undefined symbols on 28e's whitelist (no CSRAM / driver table / regulator / mailbox; control: driver object fails).
+- driver.o per function vs 28e: 16 unchanged incl. mcupm_ipi / mcupm_dvfs_ipi; 9 changed only by data layout (new .data/.bss
+  variables move the section-anchored offsets) / the dvfs_row pointer load (register allocation), each with the same calls,
+  strings and store mnemonics as 28e (csram_intact.isra.0, mcupm_get, mcupm_target_index, mcupm_state_show, ...); probe keeps
+  every call and string of 28e's except those of table_sane, now out of line and called from probe and mcupm_eem_apply
+  (controls: a str->strb in mcupm_ipi, a retargeted probe call both fail). No store with offset 0x300..0x30c in the object.
+- FP/SIMD: -mgeneral-regs-only in both cpufreq objects' commands; 0 FP/SIMD in both (2048 / 3190 instructions) and in every
+  changed object, simdscan 0; positive controls aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131.
+- modules = image 28e's tarball's in every section except .modinfo release and build-id (control: flipped panfrost byte);
+  modules.* = 28e's; builtin modinfo = 28e's except the eem parameter description.
+- host tests: apply-ut.sh 20 cases PASS (accept a plausible table and applied == logged effective; refuse eem=1, a FALLBACK
+  domain, a WARN line, a global fallback, a domain not run, guard < 3, each clamp rule violated, eff == nominal, the 28e boot-1
+  hardware values; the driver's own check catches each rule); controls: apply-ut FAILS with the WARN/FALLBACK refusal removed
+  and with the driver's 100 mV rule removed; 28e's eem-ut.sh PASS on 28a's source.
+Expected on this unit (from 28e boots 1-2, research/captures/run28e/): every domain FALLBACKs (raw + guard 106-181 mV under
+nominal at the top OPPs, > 100 mV rule) and three LIMITVALS-bound WARNs => 28a logs "APPLY REFUSED (a FALLBACK or WARN line)"
+and runs the nominal table: 28a behaves as 28e. It applies only on a unit whose numbers pass, or after the owner changes the
+rules (not done here). See svs-eem.md "Image 28a notes" for the vendor-source assessment of these numbers.
+How to verify on the handheld (read-only):
+1. `uname -r` = 7.3.4-rp4pro-gdd9846c833d1; cmdline has `rp4pro=firstboot28a ... mediatek_cpufreq_mcupm.eem=2`;
+   `cat /sys/module/mediatek_cpufreq_mcupm/parameters/eem` = 2. Install tarball 257ddcab.
+2. `dmesg | grep -E "eem:|CHOPIN-DTB|MCUPM CPU DVFS"`: the 28e block, then either "eem: result passes every check (eem=2)" +
+   "eem: APPLIED: calibrated table (4 domains, largest drop N uV) handed to MCUPM at INIT_PTBL" + after "MCUPM CPU DVFS running"
+   "eem: firmware runs the CALIBRATED table ...", or "eem: APPLY REFUSED (<reason>): nominal FY_26G26G table". DVFS start lines
+   as on 28 (cluster 0/1/2 "firmware at OPP 15").
+3. `cat /sys/kernel/debug/mtk-mcupm-cpufreq/eem_table`: header (apply state, "active table CALIBRATED|nominal", "csram ... ==
+   active table: yes", EEM flags 0 0 0 0), 64 lines "<dom> OPPnn MHz: nominal X uV active Y uV (delta) csram Z uV", last line
+   "N of 64 OPPs differ from nominal; 0 csram words differ from the active table". Applied == logged: for every OPP the
+   eem_table "active" and "csram" columns equal the dmesg "-> effective" value of the same domain/OPP (script: compare the two
+   column sets; any difference or MISMATCH = stop). `cat .../eem` ends with "apply: ..." and "csram ... == active table
+   (CALIBRATED): yes". Save dmesg lines, eem, eem_table, state to captures/run28a/ every boot.
+4. Rails: `cat .../state` / railwatch.py at fixed OPPs (glitchctl.sh fix low/mid/top): firmware vproc of each rail >=
+   max(active) of its two domains (LL+CCI = vproc2, L+B = vproc1); a rail BELOW the active table = the P20 firmware
+   correction stacks on ours: stop, report.
+Pass criteria (applied case): no FALLBACK/WARN, APPLIED line, eem_table 0 mismatches and active == logged effective; DVFS
+starts as on 28; fpcheck all cores 60 s = 0 events; stability soak = svs-eem.md s4 image B legs (cpucheck + glitchprobe -t 110 -m
+all at fix-low / fix-mid / performance / schedutil with loginloop.sh 600, PS2 load 20 min, a suspend/resume cycle then eem_table
+still 0 mismatches) with the same zero counts as 28e on the same day; any event on 28a and none on 28e = stop, back to 28e,
+report leg + OPP. Temperatures/clocks under fpcheck vs 28e: fpab-style ABBA (28e, 28a, 28a, 28e; fan fixed pwm1 128, hottest
+zone < 40 C at each start): time to the 82 C passive trip, peak zone at 60 s, mean L/B kHz, cpu4/cpu7 fpcheck windows, mean
+battery power; expect (INF) later trip / higher mean kHz / lower power at the same kHz on 28a. Refused case: pass = "APPLY
+REFUSED" with the expected reason, eem_table "active table nominal", 0 mismatches, everything else as 28e.
+Fallback: 28e (721b2d38; same computation, log only), then 28 (43ebbbd4).
+Verified (OBS build/host): everything in the check list; the apply/refusal logic on synthetic and 28e-captured inputs. NOT
+shown (INF/UNK): that the firmware runs a lowered INIT_PTBL table exactly like the nominal one (only the nominal table has run
+on hardware); P20 interaction; anything at run time.

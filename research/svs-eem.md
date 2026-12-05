@@ -408,3 +408,40 @@ mtk_eem_config.h, mtk_defeem.h, mtk_eem.h (EXT, fetched again 2026-12-05 with gh
   online and the CPU-off idle states are still disabled at cpufreq probe time, about 1 s; mtk-mcupm-lp enables them at
   60 s); CORESEL bit 8 (the fork sets 0x0fff010x; the vendor keeps bit 8 only with CFG_LVTS_DOMINATOR, comment "get temp from
   AUXADC" otherwise) is the fork's choice, not verified against the vendor build's config.
+
+## Image 28a notes (apply build agent, 2026-12-05) and the 28e boot-1/2 numbers against the vendor source
+
+28a = image B (apply at INIT_PTBL with eem=2, all or nothing; details in handoff-integrator.md "Image 28a"). Design choice
+recorded: the calibrated table goes in BEFORE the firmware start (s3.1.2), the +0x300 EEM flags are never written (s5 #1).
+
+28e boots 1-2 (captures/run28e/): INIT02 completes on all four detectors (INTSTS 1, ~6 ms), identical VDESIGN30/VOP30 on both
+boots, but raw is 106-181 mV under nominal at the top OPPs (LL OPP0 818.75 vs 1000, L/B OPP0 912.5 vs 1050, CCI OPP1 850 vs
+1000), so every domain falls back under the 100 mV rule and 28a would apply nothing. Vendor source read again
+(werunplugged/UP01-Kernel kernel-4.19 eem_v2/mt6893, fetched with gh api by a read-only research agent; file:line from that copy;
+the two points marked "re-read" were re-read by the 28a agent):
+- EXT (re-read): read_volt_from_VOP() (mtk_eem.c:2118) reads EEM_VDESIGN30, not VOP30, into volt_tbl, as 28e does. VOP30 =
+  VDESIGN30 + DVTFIXED (6) in every capture (OBS); the vendor uses VOP only for logs. (The sibling mt6885 reads VOP30.)
+- EXT (re-read): the per-OPP value handed to MCUPM (mtk_eem.c:1438-1503) = min(clamp(eem_2_pmic(volt_tbl + volt_offset +
+  low_temp_offset + volt_aging), VMIN 0x18, VMAX 0x99), volt_tbl_orig + volt_clamp + t_clamp), then non-rising. Between 18 and
+  85 C low_temp_offset = 0. eem_2_pmic(e) = e + 64 PMIC steps (400 mV base, 6.25 mV) as 28e.
+- EXT (agent): volt_offset 0 (DT eem-offset 0xff = unchanged), volt_clamp 0, volt_aging 0 (never computed at boot); <= 18 C:
+  +8 and the cap rises by 8 (max 0xB3); >= 85 C / >= 95 C: +3 (seg 0x10; the 2/3/6 values are seg 0x40 only); an invalid
+  temperature only sets a flag (no +8: 28e's "unreadable = +8" is not stock); no DVTFIXED added, no max-drop rule, floor 550 mV.
+  cpuhvfs_update_volt adds nothing.
+- EXT (agent): DCCONFIG, AGECONFIG, RUNCONFIG, DETWINDOW, DETMAX, LIMITVALS, VCO, DVTFIXED 6, CHKSHIFT, CTL0, INTEN, EEMEN,
+  DESCHAR/TEMPCHAR/DETCHAR packing, fuse decode, FREQPCT bases, turn points, interpolation and CORESEL bit 8 (CFG_LVTS_DOMINATOR
+  = 1 in mt6893 mtk_thermal.h) all match 28e. Differences: the vendor never writes INIT2VALS or FREQPCT74 (28e writes 0 to
+  both); CORESEL read-modify-write vs 28e's constant (same value here); vendor runs the four detectors overlapped by IRQ, 28e
+  in sequence polled. No INIT01 in the vendor either.
+- DER (agent): 28e's "VDESIGN30 at a LIMITVALS bound" WARN is a false alarm: VDESIGN30 is not bounded by LIMITVALS (L seg2 v_lo
+  0x12, LL seg1 0x15 are below VMIN 0x18); the 0x18 bytes are VOP30's unused slots. In 28a this WARN still blocks the apply
+  (all-or-nothing on any WARN), so on this unit 28a refuses for two reasons.
+- INF (agent), ranked: (1) no port error: this chip's calibration is that aggressive and stock would hand MCUPM 28e's raw
+  column (floored at 550 mV, capped at nominal; +50 mV at <= 18 C, +18.75 mV at >= 85 C); stock's two rail datapoints (vproc1
+  618.75, vproc2 718.75 mV) equal computed L/B and CCI mid OPPs (OPP at the time UNK); (2) the block's TEMP input differs from
+  stock (not logged: svs+0x50); (3) INIT2VALS non-zero on stock (svs+0x3c/0x40/0x44 not logged); (4) VDESIGN-vs-VOP is a vendor
+  quirk (stock 37.5 mV more aggressive than VOP); (5) arithmetic error in the port: none found. Oddity: L seg1 and B seg1 both
+  return VDESIGN30 0x3652 though MDES differs.
+- Cheap next checks (no rule change): log svs TEMP (+0x50), INIT2VALS/DCVALUES/AGEVALUES (+0x3c/+0x40/+0x44) read-only per
+  segment; on stock Android read /proc/eem/eem_dump (per detector/phase register snapshots incl. VDESIGN30 and TEMP) and
+  /proc/eem/EEM_DET_{L,BL,B,CCI}/eem_cur_volt (per OPP eem= raw, pmic=, volt=) to compare with 28e directly.

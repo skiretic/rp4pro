@@ -1,0 +1,6 @@
+2026-12-05 12:23:07 28a agent start: docs read (svs-eem.md, handoff 28e, P44, LOG)
+2026-12-05 12:24:55 ctl-28e-* saved from obj-svs (Image = Image-28e.gz checked)
+2026-12-05 12:26:52 coordinator: 28e boot1 data = all domains FALLBACK (>100 mV); continue 28a as specified; vendor-source assessment delegated to a read-only research subagent
+2026-12-05 12:32:20 branch rp4pro-boot28a = 28e + 63dd92aaa (apply) + dd9846c83 (marker, eem=2); apply-ut PASS (controls fail); build started
+2026-12-05 12:35:33 28a built: boot-rp4pro-28a.img cf56494d, rel g dd9846c833d1, tarball 257ddcab; check28a running
+2026-12-05 12:41:40 check28a PASS (rerun after control label fix); handoff 'Image 28a' + svs-eem.md 'Image 28a notes' + LOG written; committing
