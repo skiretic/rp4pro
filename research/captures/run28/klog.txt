@@ -1059,3 +1059,1768 @@
 12,770,159895133,-;netroot: copied /lib/firmware (BT_FW.cfg WIFI_RAM_CODE_soc3_0_1a_1.bin aw87390_acf.bin bt.cfg mediatek soc3_0_patch_wmmcu_1a_1_hdr.bin soc3_0_ram_bt_1_1_hdr.bin soc3_0_ram_bt_1a_1_hdr.bin soc3_0_ram_mcu_1a_1_hdr.bin soc3_0_ram_wifi_1a_1_hdr.bin soc3_0_ram_wmmcu_1a_1_hdr.bin )
 12,771,159901885,-;netroot: rootfs ready on /newroot
 12,772,159904073,-;netroot: switching root (busybox init restart -> netroot-switch)
+6,0,0,-;Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+5,1,0,-;Linux version 7.3.4-rp4pro-gc1d17ddc0eef (anthony@debian) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #16 SMP PREEMPT Sat Dec  5 11:27:56 EST 2026
+6,2,0,-;Machine model: MT8797Z/CNZA
+6,3,0,-;CHOPIN-DTB: overriding LK FDT with embedded board tree (172256 bytes)
+6,4,0,-;CHOPIN-LKDT: bootloader tree (before override):
+6,5,0,-;CHOPIN-LKDT: /memory reg: 00000000 40000000 00000002 00000000
+6,6,0,-;CHOPIN-LKDT: rm mblock-24-dtb_addr_mrdump reg: 00000000 47c80000 00000000 00080000
+6,7,0,-;CHOPIN-LKDT: rm mblock-23-lk_addr_mrdump [no-map] reg: 00000000 48200000 00000000 00900000
+6,8,0,-;CHOPIN-LKDT: rm mblock-22-DPM-reserved [no-map] reg: 00000000 ffe60000 00000000 00190000
+6,9,0,-;CHOPIN-LKDT: rm mblock-21-SCP-reserved [no-map] reg: 00000000 9fb00000 00000000 00400000
+6,10,0,-;CHOPIN-LKDT: rm mblock-20-SPM-reserved [no-map] reg: 00000000 77ff0000 00000000 00010000
+6,11,0,-;CHOPIN-LKDT: rm mblock-19-vpu_binary [no-map] reg: 00000000 be0b0000 00000000 01d50000
+6,12,0,-;CHOPIN-LKDT: rm mblock-18-framebuffer reg: 00000000 7e3b0000 00000000 00c4e000
+6,13,0,-;CHOPIN-LKDT: rm mblock-17-pl-boottag reg: 00000000 49000000 00000000 00100000
+6,14,0,-;CHOPIN-LKDT: rm mblock-16-pl-drambuf reg: 00000000 48f00000 00000000 00100000
+6,15,0,-;CHOPIN-LKDT: rm mblock-15-minirdump [no-map] reg: 00000000 48170000 00000000 00010000
+6,16,0,-;CHOPIN-LKDT: rm mblock-14-pstore [no-map] reg: 00000000 48090000 00000000 000e0000
+6,17,0,-;CHOPIN-LKDT: rm mblock-13-aee_debug_kinfo [no-map] reg: 00000000 48080000 00000000 00010000
+6,18,0,-;CHOPIN-LKDT: rm mblock-12-PICACHU [no-map] reg: 00000000 5ff00000 00000000 00080000
+6,19,0,-;CHOPIN-LKDT: rm mblock-11-MCUPM-reserved [no-map] reg: 00000000 7f500000 00000000 00100000
+6,20,0,-;CHOPIN-LKDT: rm mblock-10-SSPM-reserved [no-map] reg: 00000000 7feb0000 00000000 00100000
+6,21,0,-;CHOPIN-LKDT: rm mblock-9-tee-secmem [no-map] reg: 00000000 7f000000 00000000 00400000
+6,22,0,-;CHOPIN-LKDT: rm mblock-8-atf-log-reserved [no-map] reg: 00000000 bfe00000 00000000 00040000
+6,23,0,-;CHOPIN-LKDT: rm mblock-7-atf-ramdump-reserved [no-map] reg: 00000000 bff80000 00000000 00080000
+6,24,0,-;CHOPIN-LKDT: rm mblock-6-atf-reserved [no-map] reg: 00000000 48c00000 00000000 00200000
+6,25,0,-;CHOPIN-LKDT: rm mblock-5-log_store reg: 00000000 7ffbf000 00000000 00040000
+6,26,0,-;CHOPIN-LKDT: rm mblock-4-gz-log reg: 00000000 7f400000 00000000 00041000
+6,27,0,-;CHOPIN-LKDT: rm mblock-3-gz [no-map] reg: 00000000 7f600000 00000000 00800000
+6,28,0,-;CHOPIN-LKDT: rm mblock-2-emi_mbist_buf [no-map] reg: 00000000 7ffff000 00000000 00001000
+6,29,0,-;CHOPIN-LKDT: rm mblock-1-dramc-rk0 [no-map] reg: 00000001 3ffff000 00000000 00001000
+6,30,0,-;CHOPIN-LKDT: rm zone-movable-cma-memory reg:
+6,31,0,-;CHOPIN-LKDT: rm reserve-memory-dram_r1_dummy_read reg:
+6,32,0,-;CHOPIN-LKDT: rm reserve-memory-dram_r0_dummy_read reg:
+6,33,0,-;CHOPIN-LKDT: rm ion-carveout-heap [no-map] reg:
+6,34,0,-;CHOPIN-LKDT: rm consys-reserve-memory [no-map] reg:
+6,35,0,-;CHOPIN-LKDT: rm wifi-reserve-memory [no-map] reg:
+6,36,0,-;CHOPIN-LKDT: rm gps-reserve-memory [no-map] reg:
+6,37,0,-;CHOPIN-LKDT: rm reserve-memory-sspm_share [no-map] reg:
+6,38,0,-;CHOPIN-LKDT: rm reserve-memory-adsp_share [no-map] reg:
+6,39,0,-;CHOPIN-LKDT: rm reserve-memory-scp_share [no-map] reg:
+6,40,0,-;CHOPIN-LKDT: rm reserve-memory-mcupm_share [no-map] reg:
+6,41,0,-;CHOPIN-LKDT: rm ssmr-reserved-cma_memory reg:
+6,42,0,-;CHOPIN-DTB: captured LK /chosen/atag,devinfo (884 bytes)
+6,43,0,-;earlycon: mtk8250 MMIO32:0x0000000011002000 (options '')
+6,44,0,-;printk: legacy bootconsole [mtk8250] enabled
+6,45,0,-;efi: UEFI not found.
+4,46,0,-;[Firmware Bug]: Kernel image misaligned at boot, please fix your bootloader!
+6,47,0,-;OF: reserved mem: 0x000000013ffff000..0x000000013fffffff (4 KiB) nomap non-reusable mblock-1-dramc-rk0@13ffff000
+6,48,0,-;OF: reserved mem: 0x000000007ffff000..0x000000007fffffff (4 KiB) nomap non-reusable mblock-2-emi_mbist_buf@7ffff000
+6,49,0,-;OF: reserved mem: 0x000000007f600000..0x000000007fdfffff (8192 KiB) nomap non-reusable mblock-3-gz@7f600000
+6,50,0,-;OF: reserved mem: 0x000000007f400000..0x000000007f440fff (260 KiB) map non-reusable mblock-4-gz-log@7f400000
+6,51,0,-;OF: reserved mem: 0x000000007ffbf000..0x000000007fffefff (256 KiB) map non-reusable mblock-5-log_store@7ffbf000
+6,52,0,-;OF: reserved mem: 0x0000000048c00000..0x0000000048dfffff (2048 KiB) nomap non-reusable mblock-6-atf-reserved@48c00000
+6,53,0,-;OF: reserved mem: 0x00000000bff80000..0x00000000bfffffff (512 KiB) nomap non-reusable mblock-7-atf-ramdump-reserved@bff80000
+6,54,0,-;OF: reserved mem: 0x00000000bfe00000..0x00000000bfe3ffff (256 KiB) nomap non-reusable mblock-8-atf-log-reserved@bfe00000
+6,55,0,-;OF: reserved mem: 0x000000007f000000..0x000000007f3fffff (4096 KiB) nomap non-reusable mblock-9-tee-secmem@7f000000
+6,56,0,-;OF: reserved mem: 0x000000007feb0000..0x000000007ffaffff (1024 KiB) nomap non-reusable mblock-10-SSPM-reserved@7feb0000
+6,57,0,-;OF: reserved mem: 0x000000007f500000..0x000000007f5fffff (1024 KiB) nomap non-reusable mblock-11-MCUPM-reserved@7f500000
+6,58,0,-;OF: reserved mem: 0x000000005ff00000..0x000000005ff7ffff (512 KiB) nomap non-reusable mblock-12-PICACHU@5ff00000
+6,59,0,-;OF: reserved mem: 0x0000000048080000..0x000000004808ffff (64 KiB) nomap non-reusable mblock-13-aee_debug_kinfo@48080000
+6,60,0,-;OF: reserved mem: 0x0000000048090000..0x000000004816ffff (896 KiB) nomap non-reusable mblock-14-pstore@48090000
+6,61,0,-;OF: reserved mem: 0x0000000200000000..0x00000002000fffff (1024 KiB) nomap non-reusable rp4pro-ramoops@200000000
+6,62,0,-;OF: reserved mem: 0x0000000048170000..0x000000004817ffff (64 KiB) nomap non-reusable mblock-15-minirdump@48170000
+6,63,0,-;OF: reserved mem: 0x0000000048f00000..0x0000000048ffffff (1024 KiB) map non-reusable mblock-16-pl-drambuf@48f00000
+6,64,0,-;OF: reserved mem: 0x0000000049000000..0x00000000490fffff (1024 KiB) map non-reusable mblock-17-pl-boottag@49000000
+6,65,0,-;OF: reserved mem: 0x000000007e3b0000..0x000000007effdfff (12600 KiB) nomap non-reusable mblock-18-framebuffer@7e3b0000
+6,66,0,-;OF: reserved mem: 0x00000000be0b0000..0x00000000bfdfffff (30016 KiB) nomap non-reusable mblock-19-vpu_binary@be0b0000
+6,67,0,-;OF: reserved mem: 0x0000000077ff0000..0x0000000077ffffff (64 KiB) nomap non-reusable mblock-20-SPM-reserved@77ff0000
+6,68,0,-;OF: reserved mem: 0x000000009fb00000..0x000000009fefffff (4096 KiB) nomap non-reusable mblock-21-SCP-reserved@9fb00000
+6,69,0,-;OF: reserved mem: 0x00000000ffe60000..0x00000000fffeffff (1600 KiB) nomap non-reusable mblock-22-DPM-reserved@ffe60000
+6,70,0,-;OF: reserved mem: 0x0000000048200000..0x0000000048afffff (9216 KiB) nomap non-reusable mblock-23-lk_addr_mrdump@48200000
+6,71,0,-;OF: reserved mem: 0x0000000047c80000..0x0000000047cfffff (512 KiB) map non-reusable mblock-24-dtb_addr_mrdump@47c80000
+6,72,0,-;OF: reserved mem: 0x000000007d3b0000..0x000000007e3affff (16384 KiB) nomap non-reusable lk-logo-db@7d3b0000
+6,73,0,-;OF: reserved mem: 0x000000007cfc0000..0x000000007d3affff (4032 KiB) nomap non-reusable lk-display-others-logo-fb@7cfc0000
+6,74,0,-;OF: reserved mem: 0x000000008fb00000..0x000000008ff4ffff (4416 KiB) nomap non-reusable consys-reserve-memory@8fb00000
+6,75,0,-;Reserved memory: created DMA memory pool at 0x00000000bc000000, size 15488 KiB
+6,76,0,-;OF: reserved mem: initialized node wifi-reserve-memory@bc000000, compatible id shared-dma-pool
+6,77,0,-;OF: reserved mem: 0x00000000bc000000..0x00000000bcf1ffff (15488 KiB) nomap non-reusable wifi-reserve-memory@bc000000
+6,78,0,-;NUMA: Faking a node at [mem 0x0000000040000000-0x000000023fffffff]
+6,79,0,-;NODE_DATA(0) allocated [mem 0x23ef38d00-0x23ef3b3ff]
+6,80,0,-;cma: Reserved 256 MiB at 0x00000000efe00000
+6,81,0,-;psci: probing for conduit method from DT.
+6,82,0,-;psci: PSCIv1.1 detected in firmware.
+6,83,0,-;psci: Using standard PSCI v0.2 function IDs
+6,84,0,-;psci: MIGRATE_INFO_TYPE not supported.
+6,85,0,-;psci: SMC Calling Convention v1.1
+6,86,0,-;Zone ranges:
+6,87,0,-;  DMA      [mem 0x0000000040000000-0x00000000ffffffff]
+6,88,0,-;  DMA32    empty
+6,89,0,-;  Normal   [mem 0x0000000100000000-0x000000023fffffff]
+6,90,0,-;Movable zone start for each node
+6,91,0,-;Early memory node ranges
+6,92,0,-;  node   0: [mem 0x0000000040000000-0x000000004807ffff]
+6,93,0,-;  node   0: [mem 0x0000000048080000-0x000000004817ffff]
+6,94,0,-;  node   0: [mem 0x0000000048180000-0x00000000481fffff]
+6,95,0,-;  node   0: [mem 0x0000000048200000-0x0000000048afffff]
+6,96,0,-;  node   0: [mem 0x0000000048b00000-0x0000000048bfffff]
+6,97,0,-;  node   0: [mem 0x0000000048c00000-0x0000000048dfffff]
+6,98,0,-;  node   0: [mem 0x0000000048e00000-0x000000005fefffff]
+6,99,0,-;  node   0: [mem 0x000000005ff00000-0x000000005ff7ffff]
+6,100,0,-;  node   0: [mem 0x000000005ff80000-0x0000000077feffff]
+6,101,0,-;  node   0: [mem 0x0000000077ff0000-0x0000000077ffffff]
+6,102,0,-;  node   0: [mem 0x0000000078000000-0x000000007cfbffff]
+6,103,0,-;  node   0: [mem 0x000000007cfc0000-0x000000007effdfff]
+6,104,0,-;  node   0: [mem 0x000000007effe000-0x000000007effffff]
+6,105,0,-;  node   0: [mem 0x000000007f000000-0x000000007f3fffff]
+6,106,0,-;  node   0: [mem 0x000000007f400000-0x000000007f4fffff]
+6,107,0,-;  node   0: [mem 0x000000007f500000-0x000000007fdfffff]
+6,108,0,-;  node   0: [mem 0x000000007fe00000-0x000000007feaffff]
+6,109,0,-;  node   0: [mem 0x000000007feb0000-0x000000007ffaffff]
+6,110,0,-;  node   0: [mem 0x000000007ffb0000-0x000000007fffefff]
+6,111,0,-;  node   0: [mem 0x000000007ffff000-0x000000007fffffff]
+6,112,0,-;  node   0: [mem 0x0000000080000000-0x000000008fafffff]
+6,113,0,-;  node   0: [mem 0x000000008fb00000-0x000000008ff4ffff]
+6,114,0,-;  node   0: [mem 0x000000008ff50000-0x000000009fafffff]
+6,115,0,-;  node   0: [mem 0x000000009fb00000-0x000000009fefffff]
+6,116,0,-;  node   0: [mem 0x000000009ff00000-0x00000000bbffffff]
+6,117,0,-;  node   0: [mem 0x00000000bc000000-0x00000000bcf1ffff]
+6,118,0,-;  node   0: [mem 0x00000000bcf20000-0x00000000be0affff]
+6,119,0,-;  node   0: [mem 0x00000000be0b0000-0x00000000bfe3ffff]
+6,120,0,-;  node   0: [mem 0x00000000bfe40000-0x00000000bff7ffff]
+6,121,0,-;  node   0: [mem 0x00000000bff80000-0x00000000bfffffff]
+6,122,0,-;  node   0: [mem 0x00000000c0000000-0x00000000ffe5ffff]
+6,123,0,-;  node   0: [mem 0x00000000ffe60000-0x00000000fffeffff]
+6,124,0,-;  node   0: [mem 0x00000000ffff0000-0x000000013fffefff]
+6,125,0,-;  node   0: [mem 0x000000013ffff000-0x000000013fffffff]
+6,126,0,-;  node   0: [mem 0x0000000140000000-0x00000001ffffffff]
+6,127,0,-;  node   0: [mem 0x0000000200000000-0x00000002000fffff]
+6,128,0,-;  node   0: [mem 0x0000000200100000-0x000000023fffffff]
+6,129,0,-;Initmem setup node 0 [mem 0x0000000040000000-0x000000023fffffff]
+6,130,0,-;percpu: Embedded 26 pages/cpu s68696 r8192 d29608 u106496
+7,131,0,-;pcpu-alloc: s68696 r8192 d29608 u106496 alloc=26*4096
+7,132,0,-;pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 [0] 4 [0] 5 [0] 6 [0] 7 
+6,133,0,-;Detected VIPT I-cache on CPU0
+6,134,0,-;CPU features: detected: GICv3 CPU interface
+6,135,0,-;CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+6,136,0,-;alternatives: applying boot alternatives
+5,137,0,-;Kernel command line: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot29i mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+5,138,0,-;Unknown kernel command line parameters "rp4pro=firstboot29i", will be passed to user space.
+6,139,0,-;printk: log buffer data + meta data: 4194304 + 14680064 = 18874368 bytes
+6,140,0,-;printk: early log buf free: 118976(90%)
+6,141,0,-;Dentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)
+6,142,0,-;Inode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+6,143,0,-;software IO TLB: area num 8.
+6,144,0,-;software IO TLB: SWIOTLB bounce buffer size roundup to 2MB
+6,145,0,-;software IO TLB: mapped [mem 0x00000000efc00000-0x00000000efe00000] (2MB)
+6,146,0,-;Fallback order for Node 0: 0 
+6,147,0,-;Built 1 zonelists, mobility grouping on.  Total pages: 2097152
+6,148,0,-;Policy zone: Normal
+6,149,0,-;mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+6,150,0,-;SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=8, Nodes=1
+6,151,0,-;rcu: Preemptible hierarchical RCU implementation.
+6,152,0,-;rcu: \x09RCU event tracing is enabled.
+6,153,0,-;rcu: \x09RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=8.
+6,154,0,-;\x09Trampoline variant of Tasks RCU enabled.
+6,155,0,-;\x09Tracing variant of Tasks RCU enabled.
+6,156,0,-;rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+6,157,0,-;rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=8
+6,158,0,-;RCU Tasks: Setting shift to 3 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=8.
+6,159,0,-;NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+6,160,0,-;GICv3: 832 SPIs implemented
+6,161,0,-;GICv3: 0 Extended SPIs implemented
+6,162,0,-;Root IRQ handler: gic_handle_irq
+6,163,0,-;GICv3: GICv3 features: 16 PPIs
+6,164,0,-;GICv3: GICD_CTLR.DS=0, SCR_EL3.FIQ=1
+6,165,0,-;GICv3: CPU0: found redistributor 0 region 0:0x000000000c040000
+6,166,0,-;rcu: srcu_init: Setting srcu_struct sizes based on contention.
+6,167,0,-;clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+6,168,0,-;arch_timer: cp15 timer running at 13.00MHz (virt).
+6,169,0,-;clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x2ff89eacb, max_idle_ns: 440795202429 ns
+6,170,3,-;sched_clock: 56 bits at 13MHz, resolution 76ns, wraps every 4398046511101ns
+6,171,4059,-;Console: colour dummy device 80x25
+6,172,4654,-;printk: legacy console [tty0] enabled
+6,173,5281,-;printk: legacy bootconsole [mtk8250] disabled
+6,174,6070,-;Calibrating delay loop (skipped), value calculated using timer frequency.. 26.00 BogoMIPS (lpj=52000)
+6,175,6089,-;pid_max: default: 32768 minimum: 301
+6,176,6348,-;Mount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+6,177,6377,-;Mountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+6,178,6635,-;VFS: Finished mounting rootfs on nullfs
+6,179,8242,-;CHOPIN-DTB: restored LK /chosen/atag,devinfo (884 bytes, replaced static DTB)
+6,180,8355,-;rcu: Hierarchical SRCU implementation.
+6,181,8366,-;rcu: \x09Max phase no-delay instances is 1000.
+6,182,8546,-;Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+6,183,14010,-;mtk-logstore: [mtk-fb] --- early, right after the logstore early_initcall ---
+6,184,14029,-;mtk-logstore: [mtk-fb] ovl0+0x000c = 0x00000001  (canary: block is alive)
+6,185,14041,-;mtk-logstore: [mtk-fb] rdma0+0x0f00 = 0x00000000
+6,186,14051,-;mtk-logstore: [mtk-fb] rdma1+0x0f00 = 0x00000000
+6,187,14060,-;mtk-logstore: [mtk-fb] ovl0+0x0f40 = 0x00000000
+6,188,14069,-;mtk-logstore: [mtk-fb] ovl1+0x0f40 = 0x00000000
+6,189,14078,-;mtk-logstore: [mtk-fb] disp_rdma4+0x0f00 = 0x00000000
+6,190,14092,-;mtk-logstore: [mtk-fb] mdp_rdma0+0x0f00 = 0x00000000
+6,191,37750,-;printk: legacy console [mtk_logstore_co0] enabled
+6,192,40650,-;mtk-logstore: windows at +0x800 and +0x20000 of 0x2ba2/0x2ab1 used
+6,193,43283,-;EFI services will not be available.
+6,194,43577,-;smp: Bringing up secondary CPUs ...
+6,195,44298,-;Detected VIPT I-cache on CPU1
+6,196,44349,-;GICv3: CPU1: found redistributor 100 region 0:0x000000000c060000
+6,197,44377,-;CPU1: Booted secondary processor 0x0000000100 [0x412fd050]
+6,198,45122,-;Detected VIPT I-cache on CPU2
+6,199,45164,-;GICv3: CPU2: found redistributor 200 region 0:0x000000000c080000
+6,200,45187,-;CPU2: Booted secondary processor 0x0000000200 [0x412fd050]
+6,201,45888,-;Detected VIPT I-cache on CPU3
+6,202,45922,-;GICv3: CPU3: found redistributor 300 region 0:0x000000000c0a0000
+6,203,45942,-;CPU3: Booted secondary processor 0x0000000300 [0x412fd050]
+6,204,46790,-;CPU features: detected: Spectre-v4
+6,205,46799,-;CPU features: detected: Spectre-BHB
+6,206,46807,-;CPU features: detected: Broken broadcast TLBI completion
+6,207,46811,-;CPU features: detected: SSBS not fully self-synchronizing
+6,208,46815,-;Detected PIPT I-cache on CPU4
+6,209,46857,-;GICv3: CPU4: found redistributor 400 region 0:0x000000000c0c0000
+6,210,46880,-;CPU4: Booted secondary processor 0x0000000400 [0x411fd410]
+6,211,47656,-;Detected PIPT I-cache on CPU5
+6,212,47704,-;GICv3: CPU5: found redistributor 500 region 0:0x000000000c0e0000
+6,213,47728,-;CPU5: Booted secondary processor 0x0000000500 [0x411fd410]
+6,214,48535,-;Detected PIPT I-cache on CPU6
+6,215,48584,-;GICv3: CPU6: found redistributor 600 region 0:0x000000000c100000
+6,216,48608,-;CPU6: Booted secondary processor 0x0000000600 [0x411fd410]
+6,217,49381,-;Detected PIPT I-cache on CPU7
+6,218,49432,-;GICv3: CPU7: found redistributor 700 region 0:0x000000000c120000
+6,219,49455,-;CPU7: Booted secondary processor 0x0000000700 [0x411fd410]
+6,220,49551,-;smp: Brought up 1 node, 8 CPUs
+6,221,49706,-;SMP: Total of 8 processors activated.
+6,222,49716,-;CPU: All CPU(s) started at EL1
+6,223,49734,-;CPU features: detected: 32-bit EL0 Support
+6,224,49745,-;CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+6,225,49757,-;CPU features: detected: Common not Private translations
+6,226,49767,-;CPU features: detected: CRC32 instructions
+6,227,49781,-;CPU features: detected: RCpc load-acquire (LDAPR)
+6,228,49791,-;CPU features: detected: LSE atomic instructions
+6,229,49802,-;CPU features: detected: Privileged Access Never
+6,230,49811,-;CPU features: detected: PMUv3
+6,231,49820,-;CPU features: detected: RAS Extension Support
+6,232,49831,-;CPU features: detected: XNX
+6,233,49842,-;CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+6,234,49913,-;alternatives: applying system-wide alternatives
+6,235,53442,-;CPU features: detected: Hardware dirty bit management on CPU4-7
+6,236,54047,-;Memory: 7770904K/8388608K available (20224K kernel code, 5790K rwdata, 15800K rodata, 4864K init, 1224K bss, 350808K reserved, 262144K cma-reserved)
+6,237,56183,-;devtmpfs: initialized
+6,238,70327,-;posixtimers hash table entries: 4096 (order: 4, 65536 bytes, linear)
+6,239,70398,-;futex hash table entries: 2048 (131072 bytes on 1 NUMA nodes, total 128 KiB, linear).
+6,240,71178,-;20736 pages in range for non-PLT usage
+6,241,71183,-;512256 pages in range for PLT usage
+6,242,75142,-;DMI: not present or invalid.
+6,243,77371,-;NET: Registered PF_NETLINK/PF_ROUTE protocol family
+6,244,77969,-;DMA: preallocated 1024 KiB GFP_KERNEL pool for atomic allocations
+6,245,78094,-;DMA: preallocated 1024 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+6,246,78124,-;audit: initializing netlink subsys (disabled)
+5,247,78227,-;audit: type=2000 audit(0.076:1): state=initialized audit_enabled=0 res=1
+6,248,78246,-;ramoops: using module parameters
+6,249,78371,-;ramoops: ramoops:dmesg(0/7): found existing empty buffer
+6,250,78383,-;ramoops: attached ramoops:dmesg(0/7) 0x11e00@0x200000000: 12 header, 65044 data, 8160 ecc (16/128)
+6,251,78410,-;ramoops: ramoops:dmesg(1/7): found existing empty buffer
+6,252,78419,-;ramoops: attached ramoops:dmesg(1/7) 0x11e00@0x200011e00: 12 header, 65044 data, 8160 ecc (16/128)
+6,253,78448,-;ramoops: error in header, 1
+6,254,78455,-;ramoops: ramoops:dmesg(2/7): found existing empty buffer
+6,255,78463,-;ramoops: attached ramoops:dmesg(2/7) 0x11e00@0x200023c00: 12 header, 65044 data, 8160 ecc (16/128)
+6,256,78485,-;ramoops: ramoops:dmesg(3/7): found existing empty buffer
+6,257,78494,-;ramoops: attached ramoops:dmesg(3/7) 0x11e00@0x200035a00: 12 header, 65044 data, 8160 ecc (16/128)
+6,258,78517,-;ramoops: ramoops:dmesg(4/7): found existing empty buffer
+6,259,78525,-;ramoops: attached ramoops:dmesg(4/7) 0x11e00@0x200047800: 12 header, 65044 data, 8160 ecc (16/128)
+6,260,78545,-;ramoops: ramoops:dmesg(5/7): found existing empty buffer
+6,261,78553,-;ramoops: attached ramoops:dmesg(5/7) 0x11e00@0x200059600: 12 header, 65044 data, 8160 ecc (16/128)
+6,262,78574,-;ramoops: ramoops:dmesg(6/7): found existing empty buffer
+6,263,78582,-;ramoops: attached ramoops:dmesg(6/7) 0x11e00@0x20006b400: 12 header, 65044 data, 8160 ecc (16/128)
+6,264,78605,-;ramoops: ramoops:dmesg(7/7): found existing empty buffer
+6,265,78613,-;ramoops: attached ramoops:dmesg(7/7) 0x11e00@0x20007d200: 12 header, 65044 data, 8160 ecc (16/128)
+6,266,78638,-;ramoops: ramoops:console: found existing buffer, size 162339, start 162339
+6,267,143710,-;ramoops: attached ramoops:console 0x40000@0x20008f000: 12 header, 232980 data, 29152 ecc (16/128)
+6,268,143790,-;ramoops: ramoops:pmsg: found existing buffer, size 58228, start 2306
+6,269,167216,-;ramoops: attached ramoops:pmsg 0x10000@0x2000cf000: 12 header, 58228 data, 7296 ecc (16/128)
+6,270,167249,-;ramoops: ramoops:ftrace(0/7): found existing empty buffer
+6,271,167260,-;ramoops: attached ramoops:ftrace(0/7) 0x200@0x2000df000: 12 header, 420 data, 80 ecc (16/128)
+6,272,167283,-;ramoops: ramoops:ftrace(1/7): found existing empty buffer
+6,273,167291,-;ramoops: attached ramoops:ftrace(1/7) 0x200@0x2000df200: 12 header, 420 data, 80 ecc (16/128)
+6,274,167312,-;ramoops: ramoops:ftrace(2/7): found existing empty buffer
+6,275,167320,-;ramoops: attached ramoops:ftrace(2/7) 0x200@0x2000df400: 12 header, 420 data, 80 ecc (16/128)
+6,276,167339,-;ramoops: ramoops:ftrace(3/7): found existing empty buffer
+6,277,167347,-;ramoops: attached ramoops:ftrace(3/7) 0x200@0x2000df600: 12 header, 420 data, 80 ecc (16/128)
+6,278,167366,-;ramoops: ramoops:ftrace(4/7): found existing empty buffer
+6,279,167374,-;ramoops: attached ramoops:ftrace(4/7) 0x200@0x2000df800: 12 header, 420 data, 80 ecc (16/128)
+6,280,167393,-;ramoops: ramoops:ftrace(5/7): found existing empty buffer
+6,281,167401,-;ramoops: attached ramoops:ftrace(5/7) 0x200@0x2000dfa00: 12 header, 420 data, 80 ecc (16/128)
+6,282,167420,-;ramoops: ramoops:ftrace(6/7): found existing empty buffer
+6,283,167428,-;ramoops: attached ramoops:ftrace(6/7) 0x200@0x2000dfc00: 12 header, 420 data, 80 ecc (16/128)
+6,284,167447,-;ramoops: ramoops:ftrace(7/7): found existing empty buffer
+6,285,167455,-;ramoops: attached ramoops:ftrace(7/7) 0x200@0x2000dfe00: 12 header, 420 data, 80 ecc (16/128)
+6,286,167478,-;printk: legacy console [ramoops-1] enabled
+6,287,187785,-;pstore: Registered ramoops as persistent store backend
+6,288,187842,-;ramoops: using 0xe0000@0x200000000, ecc: 16
+6,289,191633,-;thermal_sys: Registered thermal governor 'step_wise'
+6,290,191639,-;thermal_sys: Registered thermal governor 'power_allocator'
+6,291,191757,-;cpuidle: using governor menu
+6,292,192122,-;hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+6,293,192351,-;ASID allocator initialised with 65536 entries
+6,294,194697,-;Serial: AMBA PL011 UART driver
+6,295,201277,-;mt6893-pinctrl 10005000.pinctrl: EINT 12 left unmasked (owned by another core)
+ SUBSYSTEM=platform
+ DEVICE=+platform:10005000.pinctrl
+6,296,249777,-;/mdpsys_config@1f000000: Fixed dependency cycle(s) with /mdpsys_config@1f000000
+6,297,260926,-;/dsi@1400e000/panel@0: Fixed dependency cycle(s) with /dsi@1400e000
+6,298,261040,-;/dsi@1400e000: Fixed dependency cycle(s) with /dsi@1400e000/panel@0
+6,299,263647,-;/dispsys_config@14116000: Fixed dependency cycle(s) with /dispsys_config@14116000
+6,300,269708,-;/camsys@1a000000: Fixed dependency cycle(s) with /camsys@1a000000
+6,301,276721,-;/imgsys_config@15020000: Fixed dependency cycle(s) with /imgsys_config@15020000
+6,302,311167,-;HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+6,303,311241,-;HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+6,304,311344,-;HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+6,305,311400,-;HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+6,306,311498,-;HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+6,307,311553,-;HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+6,308,311610,-;HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+6,309,311705,-;HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+6,310,313863,-;ACPI: Interpreter disabled.
+6,311,327431,-;iommu: Default domain type: Passthrough (set via kernel command line)
+5,312,327963,-;SCSI subsystem initialized
+7,313,328145,-;libata version 3.00 loaded.
+6,314,328321,-;usbcore: registered new interface driver usbfs
+6,315,328399,-;usbcore: registered new interface driver hub
+6,316,328507,-;usbcore: registered new device driver usb
+6,317,332305,-;pps_core: LinuxPPS API ver. 1 registered
+6,318,332403,-;pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+6,319,332501,-;PTP clock support registered
+6,320,332867,-;EDAC MC: Ver: 3.0.0
+6,321,333299,-;scmi_core: SCMI protocol bus registered
+6,322,336115,-;FPGA manager framework
+6,323,337127,-;vgaarb: loaded
+6,324,337642,-;clocksource: Switched to clocksource arch_sys_counter
+5,325,337933,-;VFS: Disk quotas dquot_6.6.0
+6,326,337999,-;VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+6,327,338272,-;pnp: PnP ACPI: disabled
+6,328,342284,-;NET: Registered PF_INET protocol family
+6,329,342517,-;IP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+6,330,347027,-;tcp_listen_portaddr_hash hash table entries: 4096 (order: 4, 65536 bytes, linear)
+6,331,347146,-;Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+6,332,347208,-;TCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)
+6,333,347447,-;TCP bind hash table entries: 65536 (order: 9, 2097152 bytes, linear)
+6,334,347942,-;TCP: Hash tables configured (established 65536 bind 65536)
+6,335,348058,-;UDP hash table entries: 4096 (order: 6, 262144 bytes, linear)
+6,336,348296,-;NET: Registered PF_UNIX/PF_LOCAL protocol family
+6,337,348617,-;RPC: Registered named UNIX socket transport module.
+6,338,348714,-;RPC: Registered udp transport module.
+6,339,348765,-;RPC: Registered tcp transport module.
+6,340,348855,-;RPC: Registered tcp-with-tls transport module.
+6,341,348906,-;RPC: Registered tcp NFSv4.1 backchannel transport module.
+6,342,349552,-;PCI: CLS 0 bytes, default 64
+6,343,353866,-;kvm [1]: HYP mode not available
+5,344,354645,-;Initialise system trusted keyrings
+6,345,354837,-;workingset: timestamp_bits=42 (anon: 37) max_order=21 bucket_order=0 (anon: 0)
+6,346,355154,-;squashfs: version 4.0 (2009/01/31) Phillip Lougher
+5,347,355390,-;NFS: Registering the id_resolver key type
+5,348,355522,-;Key type id_resolver registered
+5,349,355573,-;Key type id_legacy registered
+6,350,355634,-;nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+6,351,355724,-;nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+6,352,356069,-;NET: Registered PF_ALG protocol family
+5,353,356127,-;Key type asymmetric registered
+5,354,356180,-;Asymmetric key parser 'x509' registered
+6,355,356291,-;Block layer SCSI generic (bsg) driver version 0.4 loaded (major 241)
+6,356,356348,-;io scheduler mq-deadline registered
+6,357,356442,-;io scheduler kyber registered
+6,358,356516,-;io scheduler bfq registered
+6,359,377608,-;Unpacking initramfs...
+6,360,409109,-;ledtrig-cpu: registered to indicate activity on CPUs
+6,361,477658,-;mt6893-scpsys-clk 10001000.scpsys: boot: PWR_STATUS 10180e00/10180e01 DIS_PWR_CON 0000000d
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,362,477781,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG0_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,363,477879,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG1_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,364,477935,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG2_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,365,478030,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG3_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,366,478126,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG4_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,367,478182,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG5_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,368,478278,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG6_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,369,478337,-;mt6893-scpsys-clk 10001000.scpsys: boot: bus prot EN 00000080/00000000/00000000/000000c0 STA1 e70c508e/519c0000/000000e7/000500c0
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,370,478567,-;mt6893-scpsys-clk 10001000.scpsys: MTCMOS clocks: 7 real (MFG), 33 placeholders
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,371,550142,-;Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+6,372,553491,-;printk: console [ttyS0] disabled
+6,373,573891,-;11002000.serial: ttyS0 MMIO32:0x0000000011002000 (irq = 240, base_baud = 1625000) is a ST16650V2
+6,374,574129,-;printk: console [ttyS0] enabled
+6,375,594888,-;11003000.serial: ttyS1 MMIO32:0x0000000011003000 (irq = 241, base_baud = 1625000) is a ST16650V2
+6,376,595058,-;serial serial0: tty port ttyS1 registered
+ SUBSYSTEM=serial
+ DEVICE=+serial:serial0
+6,377,600171,-;msm_serial: driver initialized
+6,378,601850,-;SuperH (H)SCI(F) driver initialized
+6,379,603045,-;STM32 USART driver initialized
+6,380,612615,-;mi_disp_core:[mi_disp_core_init:148] mi disp_core driver initialized!
+6,381,612722,-;mi_disp_core:[mi_disp_cdev_register:54] cdev name = disp_feature, dev_id = (510:0)
+6,382,612840,-;mi_disp_log:[mi_disp_feature_init:499] mi disp_feature driver initialized!
+6,383,612994,-;mi_disp_core:[mi_disp_cdev_register:54] cdev name = disp_log, dev_id = (509:0)
+6,384,613066,-;mi_disp_log:[mi_disp_log_init:641] mi disp_log driver initialized!
+5,385,639867,-;[mml_pq_core][flow]mml_pq_core_init result: 0
+5,386,639975,-;[mml]mml_topology_register_ip ip mt6895
+6,387,641339,-;[drm] Initialized simpledrm 1.0.0 for 7e3b0000.framebuffer on minor 0
+6,388,656888,-;Console: switching to colour frame buffer device 111x34
+6,389,662637,-;simple-framebuffer 7e3b0000.framebuffer: [drm] fb0: simpledrmdrmfb frame buffer device
+ SUBSYSTEM=platform
+ DEVICE=+platform:7e3b0000.framebuffer
+6,390,670963,-;loop: module loaded
+5,391,671637,-;[cmdq] cmdq_drv_init enter
+5,392,671728,-;[cmdq] cmdq_util_init begin
+5,393,671898,-;[cmdq] cmdq_util_init end
+5,394,677093,-;mtk_cmdq_mbox 10228000.gce_mbox: cmdq thread:24 shift:3 mminfra:0x0 base:0xffff8000831d4000 pa:0x10228000
+ SUBSYSTEM=platform
+ DEVICE=+platform:10228000.gce_mbox
+5,395,679021,-;[cmdq] cmdq thread:24 shift:3 base:0xffff8000831d4000 pa:0x10228000\x0a
+5,396,680749,-;[cmdq] mbox set dma mask bit:32 result:0\x0a
+5,397,689854,-;[cmdq] init cmd buffer:0xffff8000831d9000 (0xf0000000)
+5,398,690966,-;[cmdq] failed to get mediatek,smi
+5,399,692062,-;[cmdq] failed to find smi node
+5,400,693029,-;mtk_cmdq_mbox 10228000.gce_mbox: register mailbox successfully
+ SUBSYSTEM=platform
+ DEVICE=+platform:10228000.gce_mbox
+5,401,697470,-;[cmdq] cmdq_util_track_ctrl cmdq:(____ptrval____) sec:false
+5,402,701654,-;[cmdq] cmdq_util_get_hw_id cmdq_platform->util_hw_id is NULL 
+5,403,705692,-;mtk_cmdq_mbox 10318000.gce_mbox_m: cmdq thread:24 shift:3 mminfra:0x0 base:0xffff800083818000 pa:0x10318000
+ SUBSYSTEM=platform
+ DEVICE=+platform:10318000.gce_mbox_m
+5,404,707781,-;[cmdq] cmdq thread:24 shift:3 base:0xffff800083818000 pa:0x10318000\x0a
+5,405,709784,-;[cmdq] mbox set dma mask bit:32 result:0\x0a
+5,406,712432,-;[cmdq] init cmd buffer:0xffff8000831f4000 (0xf0004000)
+5,407,713534,-;[cmdq] failed to get mediatek,smi
+5,408,714580,-;[cmdq] failed to find smi node
+5,409,715592,-;mtk_cmdq_mbox 10318000.gce_mbox_m: register mailbox successfully
+ SUBSYSTEM=platform
+ DEVICE=+platform:10318000.gce_mbox_m
+5,410,716841,-;[cmdq] cmdq_util_track_ctrl cmdq:(____ptrval____) sec:false
+5,411,717877,-;[cmdq] cmdq_util_get_hw_id cmdq_platform->util_hw_id is NULL 
+5,412,719977,-;[cmdq] cmdq_helper_init enter
+5,413,721082,-;[cmdq] hwid:0 client:0000000000000000
+5,414,722005,-;[cmdq][err] unknown addr:10318000 @cmdq_util_hw_id,154
+5,415,722958,-;[cmdq] hwid:0 client:0000000000000000
+6,416,732210,-;megasas: 07.734.00.00-rc1
+6,417,755572,-;tun: Universal TUN/TAP device driver, 1.6
+6,418,760890,-;VFIO - User Level meta-driver version: 0.3
+4,419,774250,-;mtu3 11201000.usb: supply vbus not found, using dummy regulator
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,420,777752,-;mtu3 11201000.usb: dr_mode: 3, drd: auto
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,421,778593,-;mtu3 11201000.usb: u2p_dis_msk: 0, u3p_dis_msk: 0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,422,779827,-;mtu3 11201000.usb: usb3-drd: 0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,423,780704,-;mtu3 11201000.usb: irq 252
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,424,781545,-;mtu3 11201000.usb: IP version 0x1001(U3 IP)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,425,782350,-;mtu3 11201000.usb: max_speed: high-speed
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,426,783246,-;mtu3 11201000.usb: fifosz/epnum: Tx=0x2000/8, Rx=0x2000/8
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,427,784052,-;mtu3 11201000.usb: dma mask: 36 bits
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,428,786451,-;mtu3 11201000.usb: xHCI platform device register success...
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,429,789670,-;mtu3 11201000.usb: set role : device (phy_host_mode 1)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+4,430,793131,-;xhci-mtk 11200000.usb: supply vbus not found, using dummy regulator
+ SUBSYSTEM=platform
+ DEVICE=+platform:11200000.usb
+6,431,794330,-;xhci-mtk 11200000.usb: xHCI Host Controller
+ SUBSYSTEM=platform
+ DEVICE=+platform:11200000.usb
+6,432,795139,-;xhci-mtk 11200000.usb: new USB bus registered, assigned bus number 1
+ SUBSYSTEM=platform
+ DEVICE=+platform:11200000.usb
+6,433,795976,-;xhci-mtk 11200000.usb: USB0 root hub has no ports
+ SUBSYSTEM=platform
+ DEVICE=+platform:11200000.usb
+6,434,796691,-;xhci-mtk 11200000.usb: hcc params 0x01400f99 hci version 0x110 quirks 0x0000000000200010
+ SUBSYSTEM=platform
+ DEVICE=+platform:11200000.usb
+6,435,797426,-;xhci-mtk 11200000.usb: irq 253, io mem 0x11200000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11200000.usb
+6,436,798646,-;hub 1-0:1.0: USB hub found
+ SUBSYSTEM=usb
+ DEVICE=+usb:1-0:1.0
+6,437,799482,-;hub 1-0:1.0: 1 port detected
+ SUBSYSTEM=usb
+ DEVICE=+usb:1-0:1.0
+6,438,801156,-;usbcore: registered new interface driver usb-storage
+6,439,808536,-;LUN: removable file: (no medium)
+3,440,809433,-;no file given for LUN0
+3,441,813446,-;udc 11201000.usb: failed to start g_multi: -22
+ SUBSYSTEM=udc
+ DEVICE=+udc:11201000.usb
+3,442,814191,-;g_multi gadget.0: probe with driver g_multi failed with error -22
+ SUBSYSTEM=gadget
+ DEVICE=+gadget:gadget.0
+6,443,814956,-;UDC core: g_multi: couldn't find an available UDC
+6,444,817892,-;input: mtk-pmic-keys as /devices/platform/10026000.pwrap/10026000.pwrap:mt6359-pmic/mt6359-keys/input/input0
+6,445,877806,-;input: mtk-kpd as /devices/platform/10010000.kp/input/input1
+6,446,881758,-;mtk-kpd 10010000.kp: mtk keypad ready (72 keys, irq 254)
+ SUBSYSTEM=platform
+ DEVICE=+platform:10010000.kp
+4,447,883685,-;mt6577-uart 11003000.serial: failed to request DMA
+ SUBSYSTEM=platform
+ DEVICE=+platform:11003000.serial
+6,448,885162,-;input: Retroid Pocket Controller as /devices/platform/11003000.serial/11003000.serial:0/11003000.serial:0.0/serial0/serial0-0/input/input2
+6,449,887509,-;mt6397-rtc mt6359-rtc: registered as rtc0
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6359-rtc
+6,450,888835,-;mt6397-rtc mt6359-rtc: setting system clock to 2070-01-01T13:09:31 UTC (3155807371)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6359-rtc
+6,451,892153,-;i2c_dev: i2c /dev entries driver
+4,452,900083,-;mt6360-adc: Failed to locate of_node [id: -2]
+4,453,902041,-;platform mt6360-chg.2.auto: DMA mask not set
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6360-chg.2.auto
+4,454,903974,-;mt6360-led: Failed to locate of_node [id: -2]
+4,455,906278,-;platform mt6360-tcpc.5.auto: DMA mask not set
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6360-tcpc.5.auto
+6,456,916747,-;mt6359-pwrc pmic-poweroff: PONSTS=0x0 POFFSTS=0x0 PPCCTL0=0x1 [0xa12]=0x21e0 TOPSTATUS=0x6
+ SUBSYSTEM=platform
+ DEVICE=+platform:pmic-poweroff
+6,457,926780,-;vtp: Bringing 1800000uV into 2800000-2800000uV
+6,458,929452,-;mtk-lvts-thermal 1100b000.lvts: Loaded LVTS calibration from /chosen/atag,devinfo (words=220, gt=60)
+ SUBSYSTEM=platform
+ DEVICE=+platform:1100b000.lvts
+6,459,931742,-;mtk-lvts-thermal 1100b000.lvts: golden temp=60
+ SUBSYSTEM=platform
+ DEVICE=+platform:1100b000.lvts
+6,460,933796,-;thermal_sys: No trip points found for lvts@1100b000 id=0
+6,461,939550,-;thermal_sys: No trip points found for lvts@1100b000 id=1
+6,462,954869,-;thermal_sys: No trip points found for lvts@1100b000 id=4
+6,463,962055,-;thermal_sys: No trip points found for lvts@1100b000 id=5
+6,464,968197,-;thermal_sys: No trip points found for lvts@1100b000 id=6
+6,465,973647,-;thermal_sys: No trip points found for lvts@1100b000 id=7
+6,466,979095,-;thermal_sys: No trip points found for lvts@1100b000 id=8
+6,467,984796,-;mtk-lvts-thermal 11278000.lvts: Loaded LVTS calibration from /chosen/atag,devinfo (words=220, gt=60)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11278000.lvts
+6,468,986853,-;mtk-lvts-thermal 11278000.lvts: golden temp=60
+ SUBSYSTEM=platform
+ DEVICE=+platform:11278000.lvts
+6,469,1031993,-;mtk-wdt 10007000.toprgu: Watchdog enabled (timeout=31 sec, nowayout=0)
+ SUBSYSTEM=platform
+ DEVICE=+platform:10007000.toprgu
+6,470,1038596,-;mtk-mcupm-cpufreq 11bc00.cpufreq: csram guard 29d12d93 26016808 tbl[0] b2c054b0 data 97c39f1a sched_dis 3786903777
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,471,1040655,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 0: cur idx 69287761 req idx 2015604774 ppm 8f546cb9 onoff 68034867
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,472,1043337,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 1: cur idx 727172781 req idx 1704054582 ppm 5492e5d3 onoff 63d6007e
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,473,1045982,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 2: cur idx 3615371302 req idx 1117039237 ppm bdb12650 onoff 65cf8cc4
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,474,1048608,-;mtk-mcupm-cpufreq 11bc00.cpufreq: mbox at probe: send sta 0x00000000 recv sta 0x00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,475,1050741,-;mtk-mcupm-cpufreq 11bc00.cpufreq: pmic hwcid 0x5930 (MT6359P)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,476,1052048,-;mtk-mcupm-cpufreq 11bc00.cpufreq: rails (read-only): vproc1 650000 uV vsram1 750000 uV (rg 750000), vproc2 1000000 uV vsram2 1000000 uV (rg 1000000)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,477,1054538,-;mtk-mcupm-cpufreq 11bc00.cpufreq: mbox before start: send sta 0x00000000 recv sta 0x00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,478,1056044,-;mtk-mcupm-cpufreq 11bc00.cpufreq: MCUPM alive query: answer 00000001
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,479,1057658,-;mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 0 (0 0 0) ack 00000000 00000000 00000000 00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,480,1059113,-;mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 10 (0 100000 100000) ack 00000000 0000000a 00000000 000186a0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,481,1061609,-;mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 10 (1 65000 75000) ack 00000000 0000000a 00000001 0000fde8
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,482,1063004,-;mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 10 (2 65000 75000) ack 00000000 0000000a 00000002 0000fde8
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,483,1064395,-;mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 10 (3 100000 100000) ack 00000000 0000000a 00000003 000186a0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,484,1069366,-;mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 1 (0 0 0) ack 00000000 00000001 00000000 00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,485,1071665,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 0: firmware at OPP 15 (500 MHz)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,486,1073820,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 1: firmware at OPP 15 (437 MHz)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,487,1075913,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 2: firmware at OPP 15 (659 MHz)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,488,1078011,-;mtk-mcupm-cpufreq 11bc00.cpufreq: csram guard 55aa55aa aa55aa55 tbl[0] 00a007d0 data 55aa55aa sched_dis 1
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,489,1082007,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 0: cur idx 15 req idx 15 ppm 0000000f onoff 00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,490,1084143,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 1: cur idx 15 req idx 15 ppm 0000000f onoff 00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,491,1086221,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 2: cur idx 15 req idx 15 ppm 0000000f onoff 00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,492,1088201,-;mtk-mcupm-cpufreq 11bc00.cpufreq: mbox after start: send sta 0x00000000 recv sta 0x00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,493,1107268,-;mtk-mcupm-cpufreq 11bc00.cpufreq: MCUPM CPU DVFS running
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,494,1111984,-;mtk-msdc 11240000.msdc: Got CD GPIO
+ SUBSYSTEM=platform
+ DEVICE=+platform:11240000.msdc
+6,495,1117319,-;usbcore: registered new interface driver usbhid
+6,496,1118101,-;usbhid: USB HID core driver
+3,497,1119358,-;vmc: unsupportable voltage range: 3500000-3300000uV
+6,498,1125849,-;hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 (0,8000003f) counters available
+6,499,1132854,-;NET: Registered PF_INET6 protocol family
+6,500,1134202,-;Segment Routing with IPv6
+6,501,1135123,-;In-situ OAM (IOAM) with IPv6
+6,502,1136041,-;NET: Registered PF_PACKET protocol family
+5,503,1136898,-;Key type dns_resolver registered
+6,504,1144692,-;registered taskstats version 1
+5,505,1145442,-;Loading compiled-in X.509 certificates
+6,506,1146688,-;mtk-msdc 11240000.msdc: msdc probed
+ SUBSYSTEM=platform
+ DEVICE=+platform:11240000.msdc
+6,507,1148540,-;Demotion targets for Node 0: null
+6,508,1155504,-;rp4pro-mcupm: before: AP_READY 0x0 PWR_CTRL_EN 0x0 BUCK_MODE 0x0 ARMPLL_MODE 0x0 TASK_STA 0x1
+6,509,1157469,-;rp4pro-mcupm: wrote ARMPLL_MODE 2, BUCK_MODE 2, PWR_CTRL_EN 0x7, AP_READY 1 (TASK_STA was 1)
+6,510,1159097,-;rp4pro-mcupm: after: AP_READY 0x1 PWR_CTRL_EN 0x7 BUCK_MODE 0x2 ARMPLL_MODE 0x2 TASK_STA 0x3
+6,511,1175971,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_ovl@14000000, comp_id:28
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,512,1177344,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_ovl@14001000, comp_id:31
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,513,1180861,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_rdma@14003000, comp_id:53
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,514,1181946,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_wdma@14006000, comp_id:65
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,515,1182976,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_color@14007000, comp_id:15
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,516,1183949,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_ccorr@14008000, comp_id:11
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,517,1184887,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_aal@14009000, comp_id:0
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,518,1185777,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_gamma@1400a000, comp_id:24
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,519,1186857,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_dither@1400b000, comp_id:18
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,520,1188221,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_postmask@1400d000, comp_id:72
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,521,1189521,-;mediatek-drm mediatek-drm.7.auto: Adding component match for dsi@1400e000, comp_id:22
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+3,522,1200670,-;[DISP][E]Cannot find disp pinctrl!
+3,523,1203374,-;[DISP][E]read ccorr_bit failed
+3,524,1204713,-;[DISP][E]read ccorr_number failed
+3,525,1205120,-;[DISP][E]read ccorr_linear failed
+3,526,1205484,-;[DISP][E]read ccorr_prim_force_linear failed
+3,527,1207802,-;[DISP][E]comp_id: 24, gamma_data_mode = 0
+3,528,1209670,-;[DISP][E]comp_id: 24, color_protect_lsb = 0
+3,529,1210216,-;[DISP][E]comp_id: 24, color_protect_red = 0
+3,530,1210560,-;[DISP][E]comp_id: 24, color_protect_green = 0
+3,531,1210924,-;[DISP][E]comp_id: 24, color_protect_blue = 0
+3,532,1211228,-;[DISP][E]comp_id: 24, color_protect_black = 0
+3,533,1211565,-;[DISP][E]comp_id: 24, color_protect_white = 0
+5,534,1212764,-;[disp_aal][ERR]mtk_disp_aal_probe:comp_id: 0, mtk_aal_support = 0
+5,535,1213182,-;[disp_aal][ERR]mtk_disp_aal_probe:comp_id: 0, mtk_dre30_support = 0
+5,536,1213648,-;[disp_aal][debug] dre30 is not support
+3,537,1215336,-;[DISP][E]comp_id: 18, pure_clr_det = 0
+3,538,1215725,-;[DISP][E]comp_id: 18, pure_clr_num = 0
+3,539,1216081,-;[DISP][E]comp_id: 18, get pure_clr error
+6,540,1219527,-;panel-retroid-rp4pro 1400e000.dsi.0: panel left on by the bootloader, adopted
+ SUBSYSTEM=mipi-dsi
+ DEVICE=+mipi-dsi:1400e000.dsi.0
+6,541,1221911,-;mediatek-drm mediatek-drm.7.auto: no display OPP table, mmdvfs voting disabled
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,542,1222383,-;mediatek-drm mediatek-drm.7.auto: bound 14000000.disp_ovl (ops mtk_disp_ovl_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,543,1222759,-;mediatek-drm mediatek-drm.7.auto: bound 14001000.disp_ovl (ops mtk_disp_ovl_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,544,1223092,-;mediatek-drm mediatek-drm.7.auto: bound 14003000.disp_rdma (ops mtk_disp_rdma_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,545,1223407,-;mediatek-drm mediatek-drm.7.auto: bound 14006000.disp_wdma (ops mtk_disp_wdma_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,546,1223720,-;mediatek-drm mediatek-drm.7.auto: bound 14007000.disp_color (ops mtk_disp_color_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,547,1224034,-;mediatek-drm mediatek-drm.7.auto: bound 14008000.disp_ccorr (ops mtk_disp_ccorr_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,548,1224344,-;mediatek-drm mediatek-drm.7.auto: bound 14009000.disp_aal (ops mtk_disp_aal_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,549,1224641,-;mediatek-drm mediatek-drm.7.auto: bound 1400a000.disp_gamma (ops mtk_disp_gamma_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,550,1224968,-;mediatek-drm mediatek-drm.7.auto: bound 1400b000.disp_dither (ops mtk_disp_dither_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,551,1225291,-;mediatek-drm mediatek-drm.7.auto: bound 1400d000.disp_postmask (ops mtk_disp_postmask_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,552,1225846,-;mtk_dsi_create_conn_enc init mtk ealry resume resources
+6,553,1226425,-;[mi_disp:mi_disp_feature_attach_display] [info]create disp_feature:0 kthread success
+6,554,1226787,-;[mi_disp:mi_disp_procfs_init] [info]create procfs mipi_rw_prim success!
+3,555,1227164,-;[mi_disp:mi_disp_debugfs_init] [error]create debugfs entry failed for debug_log
+3,556,1227533,-;[mi_disp:mi_disp_feature_attach_display] [error]failed to create debugfs entry
+6,557,1227939,-;[mi_disp:mi_disp_feature_thread_destroy] [info]destroy disp_feature:0 kthread success
+3,558,1228413,-;failed to attach primary display(DSI intf)
+6,559,1228868,-;mediatek-drm mediatek-drm.7.auto: bound 1400e000.dsi (ops mtk_dsi_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,560,1229361,-;mtk_crtc_init_gce_obj(), CLIENT_CFG, 0
+6,561,1229505,-;mtk_crtc_init_gce_obj(), CLIENT_TRIG_LOOP, 0
+6,562,1230175,-;mtk_crtc_init_gce_obj(), CLIENT_SODI_LOOP, 0
+6,563,1230695,-;mtk_crtc_init_gce_obj(), CLIENT_SUB_CFG, 0
+6,564,1231320,-;mtk_crtc_init_gce_obj(), CLIENT_DSI_CFG, 0
+6,565,1231898,-;mtk_crtc_init_gce_obj(), CLIENT_PQ, 0
+5,566,1232411,-;[cmdq][err] no gce-event-names property or no such event:disp_token_sodi0 @cmdq_dev_get_event,673
+5,567,1233760,-;[cmdq][err] no gce-event-names property or no such event:disp_wdma1_eof0 @cmdq_dev_get_event,673
+5,568,1234303,-;[cmdq][err] no gce-event-names property or no such event:disp_token_vfp_period0 @cmdq_dev_get_event,673
+5,569,1235240,-;[cmdq][err] no gce-event-names property or no such event:disp_gpio_te1 @cmdq_dev_get_event,673
+5,570,1235768,-;[cmdq][err] no gce-event-names property or no such event:disp_token_disp_va_start0 @cmdq_dev_get_event,673
+5,571,1236819,-;[cmdq][err] no gce-event-names property or no such event:disp_token_disp_va_end0 @cmdq_dev_get_event,673
+6,572,1238943,-;mediatek-drm mediatek-drm.7.auto: Not creating crtc 1 because component 33 is disabled or missing
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+3,573,1240292,-;[DISP][E]Not creating crtc 1 because component 33 is disabled or missing
+6,574,1241012,-;mediatek-drm mediatek-drm.7.auto: Not creating crtc 1 because component 33 is disabled or missing
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+3,575,1242422,-;[DISP][E]Not creating crtc 1 because component 33 is disabled or missing
+6,576,1245047,-;Console: switching to colour dummy device 80x25
+4,577,1245615,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:37:plane-0] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,578,1245694,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:49:plane-1] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,579,1245752,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:51:plane-2] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,580,1245833,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:53:plane-3] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,581,1245890,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:55:plane-4] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,582,1245945,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:57:plane-5] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,583,1245999,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:59:plane-6] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,584,1246053,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:61:plane-7] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,585,1246108,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:63:plane-8] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,586,1246164,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:65:plane-9] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,587,1246220,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:67:plane-10] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,588,1246304,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:69:plane-11] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,589,1246889,-;[drm] Initialized mediatek 0.0.0 for mediatek-drm.7.auto on minor 1
+6,590,1248513,-;rp4pro: crtc0 LK takeover: found: DDP_COMPONENT_OVL0_2L EN 0x1 FLOW_CTRL_DBG 0x8041020 ADDCON_DBG 0x2b14189 L0_RDMA_DBG 0x20000001; DDP_COMPONENT_OVL0 EN 0x1 FLOW_CTRL_DBG 0x80b1020 ADDCON_DBG 0x2b18238 L0_RDMA_DBG 0x10000001; DDP_COMPONENT_RDMA0 GLOBAL_CON 0x101 INT_STATUS 0x66;
+6,591,1256751,-;rp4pro: crtc0 LK takeover: stopped DSI0 START 0x1 MODE 0x3 CON 0x1000000 INTEN 0x0 INTSTA 0x80000080 DBG7 0x2020 WC 0x8000064a LC 0x2202, stopped after frame done, idle after stop, data_rate 624, clk_refcnt 2
+6,592,1257863,-;rp4pro: crtc0 LK takeover: MMSYS reset SW0_RST_B mask 0x10004 SW1_RST_B mask 0x100: asserted 0xfffefffb 0xfffffeff, released 0xffffffff 0xffffffff; restored OVL0_2L EN 0x0 OVL0 EN 0x0 RDMA0 +0xbc 0x2
+6,593,1257874,-;rp4pro: crtc0 LK takeover: path stopped and reset, now: DDP_COMPONENT_OVL0_2L EN 0x0 FLOW_CTRL_DBG 0xc8c01 ADDCON_DBG 0x0 L0_RDMA_DBG 0x1; DDP_COMPONENT_OVL0 EN 0x0 FLOW_CTRL_DBG 0xf8c01 ADDCON_DBG 0x0 L0_RDMA_DBG 0x1; DDP_COMPONENT_RDMA0 GLOBAL_CON 0x100 INT_STATUS 0x0;
+5,594,1258062,-;[disp_aal]Cannot find LED node from dts
+5,595,1258064,-;[disp_aal]get pwm cust info fail
+5,596,1258065,-;[disp_aal]disp_aal_get_cust_led mode=0
+4,597,1258227,-;panel-retroid-rp4pro 1400e000.dsi.0: Skipping prepare of already prepared panel
+ SUBSYSTEM=mipi-dsi
+ DEVICE=+mipi-dsi:1400e000.dsi.0
+6,598,1258234,-;[mi_disp:mi_dsi_display_wakeup_pending_doze_work] [info]pending_doze_cnt = 0
+4,599,1258239,-;panel-retroid-rp4pro 1400e000.dsi.0: Skipping enable of already enabled panel
+ SUBSYSTEM=mipi-dsi
+ DEVICE=+mipi-dsi:1400e000.dsi.0
+6,600,1258241,-;mi_disp_notifier_call_chain, notify = 1
+6,601,1259144,-;Console: switching to colour frame buffer device 111x34
+6,602,1266379,-;mediatek-drm mediatek-drm.7.auto: [drm] fb0: mediatekdrmfb frame buffer device
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,603,1269475,-;thermal_sys: No trip points found for thermistor-board id=0
+6,604,1270004,-;ntc-thermistor thermistor-board: Thermistor type: ncp03wf104 successfully probed.
+ SUBSYSTEM=platform
+ DEVICE=+platform:thermistor-board
+6,605,1272709,-;pwm-fan pwm-fan: rp4pro: duty = max(pwm1, cooling floor), pwm1 77 at boot, full until a thermal zone binds
+ SUBSYSTEM=platform
+ DEVICE=+platform:pwm-fan
+5,606,1274045,-;cfg80211: Loading compiled-in X.509 certificates for regulatory database
+5,607,1275153,-;Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+5,608,1275694,-;Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+4,609,1276162,-;clk: Not disabling unused clocks
+4,610,1276582,-;PM: genpd: Not disabling unused power domains
+6,611,1277543,-;Freeing unused kernel memory: 4864K
+4,612,1278051,-;faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+ SUBSYSTEM=faux
+ DEVICE=+faux:regulatory
+6,613,1278488,-;cfg80211: failed to load regulatory.db
+6,614,1317674,-;Run /init as init process
+7,615,1318266,-;  with arguments:
+7,616,1318664,-;    /init
+7,617,1319025,-;  with environment:
+7,618,1319376,-;    HOME=/
+7,619,1319712,-;    TERM=linux
+7,620,1320059,-;    rp4pro=firstboot29i
+12,621,1349919,-;rp4pro-init: [1.34] init v6 start, boot_id aefbcdfb-f16b-4ffd-8922-f74b2dce1559, variant 29i (MOD_DELAY=15 GPU_AUTO=1 PANFROST_ARGS='' AUDIO_AUTO=1)
+12,622,1471435,-;rp4pro-init: ==================================================
+12,623,1474438,-;rp4pro-init:  Retroid Pocket 4 Pro - mainline first boot
+4,624,1476453,-;mmc0: host does not support reading read-only switch, assuming write-enable
+6,625,1479819,-;mmc0: Host Software Queue enabled
+6,626,1479839,-;mmc0: new high speed SDXC card at address aaaa
+6,627,1482285,-;mmcblk0: mmc0:aaaa SD128 119 GiB
+12,628,1487142,-;rp4pro-init: ==================================================
+6,629,1489493,-; mmcblk0: p1
+12,630,1493404,-;rp4pro-init: Linux (none) 7.3.4-rp4pro-gc1d17ddc0eef #16 SMP PREEMPT Sat Dec  5 11:27:56 EST 2026 aarch64 GNU/Linux
+12,631,1507532,-;rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot29i mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+12,632,1520081,-;rp4pro-init: fb: 0 mediatekdrmfb 
+12,633,1524908,-;rp4pro-init: mem: MemTotal:        8042664 kB
+12,634,1528269,-;rp4pro-init: charger: i2c-2 0x34 reg13=0x72 (0x72 AICR 1500 mA) reg17=0x38 (0x38 ICHG 1500 mA)
+12,635,1532518,-;rp4pro-init: cpus online: 0-7
+12,636,1537231,-;rp4pro-init: pstore (previous boot): console-ramoops-0 pmsg-ramoops-0  (summary: cat /tmp/pstore-summary.txt)
+12,637,1555921,-;rp4pro-init: cpuidle cpu0: WFI=dis0 cpuoff_l=dis1 clusteroff_l=dis1 mcusysoff=dis1 s2idle=dis1 
+12,638,1563969,-;rp4pro-init: watchdog0: inactive timeout 31 toprgu mode 0x00000035
+12,639,1578503,-;rp4pro-init: --- key dmesg lines ---
+12,640,1581105,-;rp4pro-init: [    0.900083] mt6360-adc: Failed to locate of_node [id: -2]
+12,641,1583621,-;rp4pro-init: [    0.902041] platform mt6360-chg.2.auto: DMA mask not set
+12,642,1586022,-;rp4pro-init: [    0.903974] mt6360-led: Failed to locate of_node [id: -2]
+12,643,1588395,-;rp4pro-init: [    0.906278] platform mt6360-tcpc.5.auto: DMA mask not set
+12,644,1590704,-;rp4pro-init: [    1.111984] mtk-msdc 11240000.msdc: Got CD GPIO
+12,645,1592878,-;rp4pro-init: [    1.146688] mtk-msdc 11240000.msdc: msdc probed
+12,646,1595179,-;rp4pro-init: [    1.219527] panel-retroid-rp4pro 1400e000.dsi.0: panel left on by the bootloader, adopted
+12,647,1599678,-;rp4pro-init: [    1.245615] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:37:plane-0] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,648,1604379,-;rp4pro-init: [    1.245694] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:49:plane-1] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,649,1609197,-;rp4pro-init: [    1.245752] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:51:plane-2] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,650,1613632,-;rp4pro-init: [    1.245833] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:53:plane-3] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,651,1617531,-;rp4pro-init: [    1.245890] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:55:plane-4] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,652,1621612,-;rp4pro-init: [    1.245945] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:57:plane-5] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,653,1625822,-;rp4pro-init: [    1.245999] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:59:plane-6] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,654,1630131,-;rp4pro-init: [    1.246053] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:61:plane-7] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,655,1633853,-;rp4pro-init: [    1.246108] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:63:plane-8] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,656,1637495,-;rp4pro-init: [    1.246164] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:65:plane-9] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,657,1641044,-;rp4pro-init: [    1.246220] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:67:plane-10] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,658,1644335,-;rp4pro-init: [    1.246304] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:69:plane-11] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,659,1646750,-;rp4pro-init: [    1.246889] [drm] Initialized mediatek 0.0.0 for mediatek-drm.7.auto on minor 1
+12,660,1648362,-;rp4pro-init: [    1.258227] panel-retroid-rp4pro 1400e000.dsi.0: Skipping prepare of already prepared panel
+12,661,1650620,-;rp4pro-init: [    1.258239] panel-retroid-rp4pro 1400e000.dsi.0: Skipping enable of already enabled panel
+12,662,1652753,-;rp4pro-init: [    1.266379] mediatek-drm mediatek-drm.7.auto: [drm] fb0: mediatekdrmfb frame buffer device
+12,663,1654871,-;rp4pro-init: [    1.476453] mmc0: host does not support reading read-only switch, assuming write-enable
+12,664,1656897,-;rp4pro-init: [    1.479819] mmc0: Host Software Queue enabled
+12,665,1658264,-;rp4pro-init: [    1.479839] mmc0: new high speed SDXC card at address aaaa
+12,666,1659490,-;rp4pro-init: [    1.482285] mmcblk0: mmc0:aaaa SD128 119 GiB
+12,667,1660653,-;rp4pro-init: [    1.489493]  mmcblk0: p1
+12,668,1665425,-;rp4pro-init: [    1.507532] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot29i mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+12,669,1670337,-;rp4pro-init: [    1.537231] rp4pro-init: pstore (previous boot): console-ramoops-0 pmsg-ramoops-0  (summary: cat /tmp/pstore-summary.txt)
+12,670,1671933,-;rp4pro-init: --- /proc/bus/input/devices ---
+12,671,1677169,-;rp4pro-init: N: Name="mtk-pmic-keys"
+12,672,1678191,-;rp4pro-init: H: Handlers=kbd event0
+12,673,1679183,-;rp4pro-init: N: Name="mtk-kpd"
+12,674,1680188,-;rp4pro-init: H: Handlers=kbd event1
+12,675,1681177,-;rp4pro-init: N: Name="Retroid Pocket Controller"
+12,676,1682168,-;rp4pro-init: H: Handlers=kbd event2
+12,677,1685381,-;rp4pro-init: [1.67] gamepad dump
+12,678,1686722,-;rp4pro-init: gamepad on /dev/input/event2 - press buttons / move sticks (5 s)
+6,679,2181661,-;rp4pro-mcupm: MCUPM ready: TASK_STA 0x3, 1 s after the handshake
+6,680,2280277,-;mtk-logstore: [mtk-fb] cleared LK overlay buffer 0x7e7a0000 (4002000 bytes)
+6,681,3887597,-;retroid-pocket-gamepad serial0-0: right stick center (0,0) -> (-6,-10)
+ SUBSYSTEM=serial
+ DEVICE=+serial:serial0-0
+6,682,3903596,-;retroid-pocket-gamepad serial0-0: left stick center (0,0) -> (10,-36)
+ SUBSYSTEM=serial
+ DEVICE=+serial:serial0-0
+12,683,6724380,-;rp4pro-init: gamepad: 0 bytes of events (0 input_event records)
+12,684,6727274,-;rp4pro-init: [6.72] usb gadget setup
+6,685,6734040,-;mtu3 11201000.usb: gadget (high-speed) pullup D+
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+12,686,6736590,-;rp4pro-init: usb: ACM gadget bound to 11201000.usb (host: /dev/ttyACM0 or cu.usbmodem*)
+12,687,6739592,-;rp4pro-init: shell: tty1 (no keyboard on the device) and ttyGS0 over USB
+12,688,6742180,-;rp4pro-init: back to Android: 'reboot' in a shell, or hold power ~10 s
+12,689,6744771,-;rp4pro-init: ==================================================
+12,690,6746965,-;rp4pro-init: [6.74] sd mount
+12,691,6775193,-;rp4pro-init: sd: /dev/mmcblk0p1 mounted read-only on /mnt/sd (/dev/mmcblk0p1          119.1G     16.6G    102.5G  14% /mnt/sd)
+12,692,6779298,-;rp4pro-init: reboot to LK fastboot: reboot-bootloader   recovery: reboot-recovery
+12,693,6783631,-;rp4pro-init: USB network (opt-in, auto-reverts to ACM-only): usbnet [ecm|ncm|ecmlog]  (ecmlog: + 2nd ACM port with the live kernel log)
+12,694,6789854,-;rp4pro-init: pstore live check: rp4-pstore-check [mark]  (zone headers from DRAM; 'mark' writes a marker to find after the next reset)
+12,695,6794785,-;rp4pro-init: rootfs over USB: netroot [url]  (default http://10.55.0.2:8000/rootfs.squashfs; runs usbnet first)
+12,696,6803020,-;rp4pro-init: v6: modules load 15 s after the console is up IF rp4pro-mods-7.3.4-rp4pro-gc1d17ddc0eef.tar.gz can be fetched (SD or http after usbnet); 'touch /tmp/hold' to skip, 'rp4-modules' to fetch + load by hand
+12,697,6809152,-;rp4pro-init: v6: previous boot's pstore summary: cat /tmp/pstore-summary.txt (copy in /tmp/pstore-prev)
+12,698,6813447,-;rp4pro-init: console rotation: echo N > /sys/class/graphics/fbcon/rotate_all (0-3)
+12,699,6849068,-;rp4pro-init: [6.84] diag init written to pmsg
+12,700,6867373,-;rp4pro-init: [6.86] starting the module stage in 15 s (background), exec busybox init
+5,701,7330535,-;random: crng init done
+6,702,16870144,-;mtk-power-controller 10006000.syscon:power-controller: sync_state() pending due to 11210000.syscon:audio-controller
+ SUBSYSTEM=platform
+ DEVICE=+platform:10006000.syscon:power-controller
+12,703,21876056,-;rp4pro-init: [21.86] modules: none for 7.3.4-rp4pro-gc1d17ddc0eef in the initramfs (option B), rp4-fetch-mods
+12,704,21887332,-;rp4-fetch-mods: [21.88] USB network down (run usbnet first): skip http://10.55.0.2:8000/
+12,705,21890159,-;rp4-fetch-mods: [21.88] FAILED: no rp4pro-mods-7.3.4-rp4pro-gc1d17ddc0eef.tar.gz (serve it next to rootfs.squashfs, or put it in /mnt/sd/rp4pro/)
+12,706,21896690,-;rp4pro-init: [21.89] modules: tarball not available; usbnet + serve rp4pro-mods-7.3.4-rp4pro-gc1d17ddc0eef.tar.gz (or put it in /mnt/sd/rp4pro/), then rp4-modules
+4,707,31717691,-;regulator: Not disabling unused regulators
+6,708,61573662,-;rp4pro-mcupm: gate: AP_READY 0x1 PWR_CTRL_EN 0x7 BUCK_MODE 0x2 ARMPLL_MODE 0x2 TASK_STA 0x3
+6,709,61585701,-;rp4pro-mcupm: cpuidle: enabled cpuoff/clusteroff/mcusysoff: 24 states on 8 CPUs (s2idle state left as it was)
+6,710,89008158,-;mtu3 11201000.usb: gadget (high-speed) pullup D-
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,711,89020090,-;configfs-gadget.rp4 gadget.0: HOST MAC 02:52:50:34:00:02
+ SUBSYSTEM=gadget
+ DEVICE=+gadget:gadget.0
+6,712,89021255,-;configfs-gadget.rp4 gadget.0: MAC 02:52:50:34:00:01
+ SUBSYSTEM=gadget
+ DEVICE=+gadget:gadget.0
+6,713,89022336,-;mtu3 11201000.usb: gadget (high-speed) pullup D+
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+12,714,90053785,-;usbnet: ACM+ecm configured by host; usb0 10.55.0.1/24, udhcpd -> 10.55.0.2
+12,715,90056218,-;usbnet: kernel log streaming on ttyGS1 (second ACM port)
+12,716,100204163,-;rp4pro-init: [100.19] modules: none for 7.3.4-rp4pro-gc1d17ddc0eef in the initramfs (option B), rp4-fetch-mods
+12,717,100213563,-;rp4-fetch-mods: [100.20] wget http://10.55.0.2:8000/rp4pro-mods-7.3.4-rp4pro-gc1d17ddc0eef.tar.gz
+12,718,100420733,-;rp4-fetch-mods: [100.41] sha256 ok b155828f113fa92233a053fc313e7b2bce5ca6e4527af5eb6578b9ab8e4dc87a
+12,719,100807223,-;rp4-fetch-mods: [100.80] installed rp4pro-mods-7.3.4-rp4pro-gc1d17ddc0eef.tar.gz from http: 38 modules, 12 firmware files, ufs-ro 4
+12,720,100815586,-;rp4pro-init: [100.80] gpu: modprobe gpu-sched
+12,721,100823074,-;rp4pro-init: [100.81] gpu: modprobe panfrost  (BEGIN)
+6,722,100832131,-;panfrost 13000000.mali: GPU rails before: vgpu on 750000 uV, vsram on 750000 uV
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,723,100833808,-;panfrost 13000000.mali: GPU rails on: vgpu 750000 uV, vsram 750000 uV
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+12,737,103283080,-;rp4pro-init: [103.27] gpu: +2 s after probe, rpm active
+12,738,103288282,-;rp4pro-init: [103.28] audio: modprobe snd-soc-mt8192-afe (BEGIN)
+6,739,103321152,-;mt8192-audio 11210000.syscon:audio-controller: no reserved memory found, pre-allocating buffers instead
+ SUBSYSTEM=platform
+ DEVICE=+platform:11210000.syscon:audio-controller
+6,740,103325722,-;mt8192-audio 11210000.syscon:audio-controller: mt8192_dai_pcm_register()
+ SUBSYSTEM=platform
+ DEVICE=+platform:11210000.syscon:audio-controller
+6,741,103326656,-;mt8192-audio 11210000.syscon:audio-controller: mtk_afe_combine_sub_dai(), num of dai 39
+ SUBSYSTEM=platform
+ DEVICE=+platform:11210000.syscon:audio-controller
+12,750,105348462,-;rp4pro-init: [105.34] audio: card up:  0 [rp4pro         ]: rp4pro - rp4pro
+12,751,105350851,-;rp4pro-init: [105.34] modules: done
+6,0,0,-;Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+5,1,0,-;Linux version 7.3.4-rp4pro-gc1d17ddc0eef (anthony@debian) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #16 SMP PREEMPT Sat Dec  5 11:27:56 EST 2026
+6,2,0,-;Machine model: MT8797Z/CNZAe00: 12 header, 420 data, 80 ecc (16/128)
+6,286,167478,-;printk: legacy console [ramoops-1] enabled
+6,287,187785,-;pstore: Registered ramoops as persistent store backend
+6,288,187842,-;ramoops: using 0xe0000@0x200000000, ecc: 16
+6,289,191633,-;thermal_sys: Registered thermal governor 'step_wise'
+6,290,191639,-;thermal_sys: Registered thermal governor 'power_allocator'
+6,291,191757,-;cpuidle: using governor menu
+6,292,192122,-;hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+6,293,192351,-;ASID allocator initialised with 65536 entries
+6,294,194697,-;Serial: AMBA PL011 UART driver
+6,295,201277,-;mt6893-pinctrl 10005000.pinctrl: EINT 12 left unmasked (owned by another core)
+ SUBSYSTEM=platform
+ DEVICE=+platform:10005000.pinctrl
+6,296,249777,-;/mdpsys_config@1f000000: Fixed dependency cycle(s) with /mdpsys_config@1f000000
+6,297,260926,-;/dsi@1400e000/panel@0: Fixed dependency cycle(s) with /dsi@1400e000
+6,298,261040,-;/dsi@1400e000: Fixed dependency cycle(s) with /dsi@1400e000/panel@0
+6,299,263647,-;/dispsys_config@14116000: Fixed dependency cycle(s) with /dispsys_config@14116000
+6,300,269708,-;/camsys@1a000000: Fixed dependency cycle(s) with /camsys@1a000000
+6,301,276721,-;/imgsys_config@15020000: Fixed dependency cycle(s) with /imgsys_config@15020000
+6,302,311167,-;HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+6,303,311241,-;HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+6,304,311344,-;HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+6,305,311400,-;HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+6,306,311498,-;HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+6,307,311553,-;HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+6,308,311610,-;HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+6,309,311705,-;HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+6,310,313863,-;ACPI: Interpreter disabled.
+6,311,327431,-;iommu: Default domain type: Passthrough (set via kernel command line)
+5,312,327963,-;SCSI subsystem initialized
+7,313,328145,-;libata version 3.00 loaded.
+6,314,328321,-;usbcore: registered new interface driver usbfs
+6,315,328399,-;usbcore: registered new interface driver hub
+6,316,328507,-;usbcore: registered new device driver usb
+6,317,332305,-;pps_core: LinuxPPS API ver. 1 registered
+6,318,332403,-;pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+6,319,332501,-;PTP clock support registered
+6,320,332867,-;EDAC MC: Ver: 3.0.0
+6,321,333299,-;scmi_core: SCMI protocol bus registered
+6,322,336115,-;FPGA manager framework
+6,323,337127,-;vgaarb: loaded
+6,324,337642,-;clocksource: Switched to clocksource arch_sys_counter
+5,325,337933,-;VFS: Disk quotas dquot_6.6.0
+6,326,337999,-;VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+6,327,338272,-;pnp: PnP ACPI: disabled
+6,328,342284,-;NET: Registered PF_INET protocol family
+6,329,342517,-;IP idents hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+6,330,347027,-;tcp_listen_portaddr_hash hash table entries: 4096 (order: 4, 65536 bytes, linear)
+6,331,347146,-;Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+6,332,347208,-;TCP established hash table entries: 65536 (order: 7, 524288 bytes, linear)
+6,333,347447,-;TCP bind hash table entries: 65536 (order: 9, 2097152 bytes, linear)
+6,334,347942,-;TCP: Hash tables configured (established 65536 bind 65536)
+6,335,348058,-;UDP hash table entries: 4096 (order: 6, 262144 bytes, linear)
+6,336,348296,-;NET: Registered PF_UNIX/PF_LOCAL protocol family
+6,337,348617,-;RPC: Registered named UNIX socket transport module.
+6,338,348714,-;RPC: Registered udp transport module.
+6,339,348765,-;RPC: Registered tcp transport module.
+6,340,348855,-;RPC: Registered tcp-with-tls transport module.
+6,341,348906,-;RPC: Registered tcp NFSv4.1 backchannel transport module.
+6,342,349552,-;PCI: CLS 0 bytes, default 64
+6,343,353866,-;kvm [1]: HYP mode not available
+5,344,354645,-;Initialise system trusted keyrings
+6,345,354837,-;workingset: timestamp_bits=42 (anon: 37) max_order=21 bucket_order=0 (anon: 0)
+6,346,355154,-;squashfs: version 4.0 (2009/01/31) Phillip Lougher
+5,347,355390,-;NFS: Registering the id_resolver key type
+5,348,355522,-;Key type id_resolver registered
+5,349,355573,-;Key type id_legacy registered
+6,350,355634,-;nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+6,351,355724,-;nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+6,352,356069,-;NET: Registered PF_ALG protocol family
+5,353,356127,-;Key type asymmetric registered
+5,354,356180,-;Asymmetric key parser 'x509' registered
+6,355,356291,-;Block layer SCSI generic (bsg) driver version 0.4 loaded (major 241)
+6,356,356348,-;io scheduler mq-deadline registered
+6,357,356442,-;io scheduler kyber registered
+6,358,356516,-;io scheduler bfq registered
+6,359,377608,-;Unpacking initramfs...
+6,360,409109,-;ledtrig-cpu: registered to indicate activity on CPUs
+6,361,477658,-;mt6893-scpsys-clk 10001000.scpsys: boot: PWR_STATUS 10180e00/10180e01 DIS_PWR_CON 0000000d
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,362,477781,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG0_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,363,477879,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG1_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,364,477935,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG2_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,365,478030,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG3_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,366,478126,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG4_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,367,478182,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG5_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,368,478278,-;mt6893-scpsys-clk 10001000.scpsys: boot: MFG6_PWR_CON 00001112
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,369,478337,-;mt6893-scpsys-clk 10001000.scpsys: boot: bus prot EN 00000080/00000000/00000000/000000c0 STA1 e70c508e/519c0000/000000e7/000500c0
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,370,478567,-;mt6893-scpsys-clk 10001000.scpsys: MTCMOS clocks: 7 real (MFG), 33 placeholders
+ SUBSYSTEM=platform
+ DEVICE=+platform:10001000.scpsys
+6,371,550142,-;Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+6,372,553491,-;printk: console [ttyS0] disabled
+6,373,573891,-;11002000.serial: ttyS0 MMIO32:0x0000000011002000 (irq = 240, base_baud = 1625000) is a ST16650V2
+6,374,574129,-;printk: console [ttyS0] enabled
+6,375,594888,-;11003000.serial: ttyS1 MMIO32:0x0000000011003000 (irq = 241, base_baud = 1625000) is a ST16650V2
+6,376,595058,-;serial serial0: tty port ttyS1 registered
+ SUBSYSTEM=serial
+ DEVICE=+serial:serial0
+6,377,600171,-;msm_serial: driver initialized
+6,378,601850,-;SuperH (H)SCI(F) driver initialized
+6,379,603045,-;STM32 USART driver initialized
+6,380,612615,-;mi_disp_core:[mi_disp_core_init:148] mi disp_core driver initialized!
+6,381,612722,-;mi_disp_core:[mi_disp_cdev_register:54] cdev name = disp_feature, dev_id = (510:0)
+6,382,612840,-;mi_disp_log:[mi_disp_feature_init:499] mi disp_feature driver initialized!
+6,383,612994,-;mi_disp_core:[mi_disp_cdev_register:54] cdev name = disp_log, dev_id = (509:0)
+6,384,613066,-;mi_disp_log:[mi_disp_log_init:641] mi disp_log driver initialized!
+5,385,639867,-;[mml_pq_core][flow]mml_pq_core_init result: 0
+5,386,639975,-;[mml]mml_topology_register_ip ip mt6895
+6,387,641339,-;[drm] Initialized simpledrm 1.0.0 for 7e3b0000.framebuffer on minor 0
+6,388,656888,-;Console: switching to colour frame buffer device 111x34
+6,389,662637,-;simple-framebuffer 7e3b0000.framebuffer: [drm] fb0: simpledrmdrmfb frame buffer device
+ SUBSYSTEM=platform
+ DEVICE=+platform:7e3b0000.framebuffer
+6,390,670963,-;loop: module loaded
+5,391,671637,-;[cmdq] cmdq_drv_init enter
+5,392,671728,-;[cmdq] cmdq_util_init begin
+5,393,671898,-;[cmdq] cmdq_util_init end
+5,394,677093,-;mtk_cmdq_mbox 10228000.gce_mbox: cmdq thread:24 shift:3 mminfra:0x0 base:0xffff8000831d4000 pa:0x10228000
+ SUBSYSTEM=platform
+ DEVICE=+platform:10228000.gce_mbox
+5,395,679021,-;[cmdq] cmdq thread:24 shift:3 base:0xffff8000831d4000 pa:0x10228000\x0a
+5,396,680749,-;[cmdq] mbox set dma mask bit:32 result:0\x0a
+5,397,689854,-;[cmdq] init cmd buffer:0xffff8000831d9000 (0xf0000000)
+5,398,690966,-;[cmdq] failed to get mediatek,smi
+5,399,692062,-;[cmdq] failed to find smi node
+5,400,693029,-;mtk_cmdq_mbox 10228000.gce_mbox: register mailbox successfully
+ SUBSYSTEM=platform
+ DEVICE=+platform:10228000.gce_mbox
+5,401,697470,-;[cmdq] cmdq_util_track_ctrl cmdq:(____ptrval____) sec:false
+5,402,701654,-;[cmdq] cmdq_util_get_hw_id cmdq_platform->util_hw_id is NULL 
+5,403,705692,-;mtk_cmdq_mbox 10318000.gce_mbox_m: cmdq thread:24 shift:3 mminfra:0x0 base:0xffff800083818000 pa:0x10318000
+ SUBSYSTEM=platform
+ DEVICE=+platform:10318000.gce_mbox_m
+5,404,707781,-;[cmdq] cmdq thread:24 shift:3 base:0xffff800083818000 pa:0x10318000\x0a
+5,405,709784,-;[cmdq] mbox set dma mask bit:32 result:0\x0a
+5,406,712432,-;[cmdq] init cmd buffer:0xffff8000831f4000 (0xf0004000)
+5,407,713534,-;[cmdq] failed to get mediatek,smi
+5,408,714580,-;[cmdq] failed to find smi node
+5,409,715592,-;mtk_cmdq_mbox 10318000.gce_mbox_m: register mailbox successfully
+ SUBSYSTEM=platform
+ DEVICE=+platform:10318000.gce_mbox_m
+5,410,716841,-;[cmdq] cmdq_util_track_ctrl cmdq:(____ptrval____) sec:false
+5,411,717877,-;[cmdq] cmdq_util_get_hw_id cmdq_platform->util_hw_id is NULL 
+5,412,719977,-;[cmdq] cmdq_helper_init enter
+5,413,721082,-;[cmdq] hwid:0 client:0000000000000000
+5,414,722005,-;[cmdq][err] unknown addr:10318000 @cmdq_util_hw_id,154
+5,415,722958,-;[cmdq] hwid:0 client:0000000000000000
+6,416,732210,-;megasas: 07.734.00.00-rc1
+6,417,755572,-;tun: Universal TUN/TAP device driver, 1.6
+6,418,760890,-;VFIO - User Level meta-driver version: 0.3
+4,419,774250,-;mtu3 11201000.usb: supply vbus not found, using dummy regulator
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,420,777752,-;mtu3 11201000.usb: dr_mode: 3, drd: auto
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,421,778593,-;mtu3 11201000.usb: u2p_dis_msk: 0, u3p_dis_msk: 0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,422,779827,-;mtu3 11201000.usb: usb3-drd: 0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,423,780704,-;mtu3 11201000.usb: irq 252
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,424,781545,-;mtu3 11201000.usb: IP version 0x1001(U3 IP)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,425,782350,-;mtu3 11201000.usb: max_speed: high-speed
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,426,783246,-;mtu3 11201000.usb: fifosz/epnum: Tx=0x2000/8, Rx=0x2000/8
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,427,784052,-;mtu3 11201000.usb: dma mask: 36 bits
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,428,786451,-;mtu3 11201000.usb: xHCI platform device register success...
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,429,789670,-;mtu3 11201000.usb: set role : device (phy_host_mode 1)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+4,430,793131,-;xhci-mtk 11200000.usb: supply vbus not found, using dummy regulator
+ SUBSYSTEM=platform
+ DEVICE=+platform:11200000.usb
+6,431,794330,-;xhci-mtk 11200000.usb: xHCI Host Controller
+ SUBSYSTEM=platform
+ DEVICE=+platform:11200000.usb
+6,432,795139,-;xhci-mtk 11200000.usb: new USB bus registered, assigned bus number 1
+ SUBSYSTEM=platform
+ DEVICE=+platform:11200000.usb
+6,433,795976,-;xhci-mtk 11200000.usb: USB0 root hub has no ports
+ SUBSYSTEM=platform
+ DEVICE=+platform:11200000.usb
+6,434,796691,-;xhci-mtk 11200000.usb: hcc params 0x01400f99 hci version 0x110 quirks 0x0000000000200010
+ SUBSYSTEM=platform
+ DEVICE=+platform:11200000.usb
+6,435,797426,-;xhci-mtk 11200000.usb: irq 253, io mem 0x11200000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11200000.usb
+6,436,798646,-;hub 1-0:1.0: USB hub found
+ SUBSYSTEM=usb
+ DEVICE=+usb:1-0:1.0
+6,437,799482,-;hub 1-0:1.0: 1 port detected
+ SUBSYSTEM=usb
+ DEVICE=+usb:1-0:1.0
+6,438,801156,-;usbcore: registered new interface driver usb-storage
+6,439,808536,-;LUN: removable file: (no medium)
+3,440,809433,-;no file given for LUN0
+3,441,813446,-;udc 11201000.usb: failed to start g_multi: -22
+ SUBSYSTEM=udc
+ DEVICE=+udc:11201000.usb
+3,442,814191,-;g_multi gadget.0: probe with driver g_multi failed with error -22
+ SUBSYSTEM=gadget
+ DEVICE=+gadget:gadget.0
+6,443,814956,-;UDC core: g_multi: couldn't find an available UDC
+6,444,817892,-;input: mtk-pmic-keys as /devices/platform/10026000.pwrap/10026000.pwrap:mt6359-pmic/mt6359-keys/input/input0
+6,445,877806,-;input: mtk-kpd as /devices/platform/10010000.kp/input/input1
+6,446,881758,-;mtk-kpd 10010000.kp: mtk keypad ready (72 keys, irq 254)
+ SUBSYSTEM=platform
+ DEVICE=+platform:10010000.kp
+4,447,883685,-;mt6577-uart 11003000.serial: failed to request DMA
+ SUBSYSTEM=platform
+ DEVICE=+platform:11003000.serial
+6,448,885162,-;input: Retroid Pocket Controller as /devices/platform/11003000.serial/11003000.serial:0/11003000.serial:0.0/serial0/serial0-0/input/input2
+6,449,887509,-;mt6397-rtc mt6359-rtc: registered as rtc0
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6359-rtc
+6,450,888835,-;mt6397-rtc mt6359-rtc: setting system clock to 2070-01-01T13:09:31 UTC (3155807371)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6359-rtc
+6,451,892153,-;i2c_dev: i2c /dev entries driver
+4,452,900083,-;mt6360-adc: Failed to locate of_node [id: -2]
+4,453,902041,-;platform mt6360-chg.2.auto: DMA mask not set
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6360-chg.2.auto
+4,454,903974,-;mt6360-led: Failed to locate of_node [id: -2]
+4,455,906278,-;platform mt6360-tcpc.5.auto: DMA mask not set
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6360-tcpc.5.auto
+6,456,916747,-;mt6359-pwrc pmic-poweroff: PONSTS=0x0 POFFSTS=0x0 PPCCTL0=0x1 [0xa12]=0x21e0 TOPSTATUS=0x6
+ SUBSYSTEM=platform
+ DEVICE=+platform:pmic-poweroff
+6,457,926780,-;vtp: Bringing 1800000uV into 2800000-2800000uV
+6,458,929452,-;mtk-lvts-thermal 1100b000.lvts: Loaded LVTS calibration from /chosen/atag,devinfo (words=220, gt=60)
+ SUBSYSTEM=platform
+ DEVICE=+platform:1100b000.lvts
+6,459,931742,-;mtk-lvts-thermal 1100b000.lvts: golden temp=60
+ SUBSYSTEM=platform
+ DEVICE=+platform:1100b000.lvts
+6,460,933796,-;thermal_sys: No trip points found for lvts@1100b000 id=0
+6,461,939550,-;thermal_sys: No trip points found for lvts@1100b000 id=1
+6,462,954869,-;thermal_sys: No trip points found for lvts@1100b000 id=4
+6,463,962055,-;thermal_sys: No trip points found for lvts@1100b000 id=5
+6,464,968197,-;thermal_sys: No trip points found for lvts@1100b000 id=6
+6,465,973647,-;thermal_sys: No trip points found for lvts@1100b000 id=7
+6,466,979095,-;thermal_sys: No trip points found for lvts@1100b000 id=8
+6,467,984796,-;mtk-lvts-thermal 11278000.lvts: Loaded LVTS calibration from /chosen/atag,devinfo (words=220, gt=60)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11278000.lvts
+6,468,986853,-;mtk-lvts-thermal 11278000.lvts: golden temp=60
+ SUBSYSTEM=platform
+ DEVICE=+platform:11278000.lvts
+6,469,1031993,-;mtk-wdt 10007000.toprgu: Watchdog enabled (timeout=31 sec, nowayout=0)
+ SUBSYSTEM=platform
+ DEVICE=+platform:10007000.toprgu
+6,470,1038596,-;mtk-mcupm-cpufreq 11bc00.cpufreq: csram guard 29d12d93 26016808 tbl[0] b2c054b0 data 97c39f1a sched_dis 3786903777
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,471,1040655,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 0: cur idx 69287761 req idx 2015604774 ppm 8f546cb9 onoff 68034867
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,472,1043337,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 1: cur idx 727172781 req idx 1704054582 ppm 5492e5d3 onoff 63d6007e
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,473,1045982,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 2: cur idx 3615371302 req idx 1117039237 ppm bdb12650 onoff 65cf8cc4
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,474,1048608,-;mtk-mcupm-cpufreq 11bc00.cpufreq: mbox at probe: send sta 0x00000000 recv sta 0x00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,475,1050741,-;mtk-mcupm-cpufreq 11bc00.cpufreq: pmic hwcid 0x5930 (MT6359P)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,476,1052048,-;mtk-mcupm-cpufreq 11bc00.cpufreq: rails (read-only): vproc1 650000 uV vsram1 750000 uV (rg 750000), vproc2 1000000 uV vsram2 1000000 uV (rg 1000000)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,477,1054538,-;mtk-mcupm-cpufreq 11bc00.cpufreq: mbox before start: send sta 0x00000000 recv sta 0x00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,478,1056044,-;mtk-mcupm-cpufreq 11bc00.cpufreq: MCUPM alive query: answer 00000001
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,479,1057658,-;mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 0 (0 0 0) ack 00000000 00000000 00000000 00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,480,1059113,-;mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 10 (0 100000 100000) ack 00000000 0000000a 00000000 000186a0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,481,1061609,-;mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 10 (1 65000 75000) ack 00000000 0000000a 00000001 0000fde8
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,482,1063004,-;mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 10 (2 65000 75000) ack 00000000 0000000a 00000002 0000fde8
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,483,1064395,-;mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 10 (3 100000 100000) ack 00000000 0000000a 00000003 000186a0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,484,1069366,-;mtk-mcupm-cpufreq 11bc00.cpufreq: ipi 1 (0 0 0) ack 00000000 00000001 00000000 00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,485,1071665,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 0: firmware at OPP 15 (500 MHz)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,486,1073820,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 1: firmware at OPP 15 (437 MHz)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,487,1075913,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 2: firmware at OPP 15 (659 MHz)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,488,1078011,-;mtk-mcupm-cpufreq 11bc00.cpufreq: csram guard 55aa55aa aa55aa55 tbl[0] 00a007d0 data 55aa55aa sched_dis 1
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,489,1082007,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 0: cur idx 15 req idx 15 ppm 0000000f onoff 00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,490,1084143,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 1: cur idx 15 req idx 15 ppm 0000000f onoff 00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,491,1086221,-;mtk-mcupm-cpufreq 11bc00.cpufreq: cluster 2: cur idx 15 req idx 15 ppm 0000000f onoff 00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,492,1088201,-;mtk-mcupm-cpufreq 11bc00.cpufreq: mbox after start: send sta 0x00000000 recv sta 0x00000000
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,493,1107268,-;mtk-mcupm-cpufreq 11bc00.cpufreq: MCUPM CPU DVFS running
+ SUBSYSTEM=platform
+ DEVICE=+platform:11bc00.cpufreq
+6,494,1111984,-;mtk-msdc 11240000.msdc: Got CD GPIO
+ SUBSYSTEM=platform
+ DEVICE=+platform:11240000.msdc
+6,495,1117319,-;usbcore: registered new interface driver usbhid
+6,496,1118101,-;usbhid: USB HID core driver
+3,497,1119358,-;vmc: unsupportable voltage range: 3500000-3300000uV
+6,498,1125849,-;hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 (0,8000003f) counters available
+6,499,1132854,-;NET: Registered PF_INET6 protocol family
+6,500,1134202,-;Segment Routing with IPv6
+6,501,1135123,-;In-situ OAM (IOAM) with IPv6
+6,502,1136041,-;NET: Registered PF_PACKET protocol family
+5,503,1136898,-;Key type dns_resolver registered
+6,504,1144692,-;registered taskstats version 1
+5,505,1145442,-;Loading compiled-in X.509 certificates
+6,506,1146688,-;mtk-msdc 11240000.msdc: msdc probed
+ SUBSYSTEM=platform
+ DEVICE=+platform:11240000.msdc
+6,507,1148540,-;Demotion targets for Node 0: null
+6,508,1155504,-;rp4pro-mcupm: before: AP_READY 0x0 PWR_CTRL_EN 0x0 BUCK_MODE 0x0 ARMPLL_MODE 0x0 TASK_STA 0x1
+6,509,1157469,-;rp4pro-mcupm: wrote ARMPLL_MODE 2, BUCK_MODE 2, PWR_CTRL_EN 0x7, AP_READY 1 (TASK_STA was 1)
+6,510,1159097,-;rp4pro-mcupm: after: AP_READY 0x1 PWR_CTRL_EN 0x7 BUCK_MODE 0x2 ARMPLL_MODE 0x2 TASK_STA 0x3
+6,511,1175971,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_ovl@14000000, comp_id:28
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,512,1177344,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_ovl@14001000, comp_id:31
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,513,1180861,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_rdma@14003000, comp_id:53
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,514,1181946,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_wdma@14006000, comp_id:65
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,515,1182976,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_color@14007000, comp_id:15
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,516,1183949,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_ccorr@14008000, comp_id:11
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,517,1184887,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_aal@14009000, comp_id:0
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,518,1185777,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_gamma@1400a000, comp_id:24
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,519,1186857,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_dither@1400b000, comp_id:18
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,520,1188221,-;mediatek-drm mediatek-drm.7.auto: Adding component match for disp_postmask@1400d000, comp_id:72
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,521,1189521,-;mediatek-drm mediatek-drm.7.auto: Adding component match for dsi@1400e000, comp_id:22
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+3,522,1200670,-;[DISP][E]Cannot find disp pinctrl!
+3,523,1203374,-;[DISP][E]read ccorr_bit failed
+3,524,1204713,-;[DISP][E]read ccorr_number failed
+3,525,1205120,-;[DISP][E]read ccorr_linear failed
+3,526,1205484,-;[DISP][E]read ccorr_prim_force_linear failed
+3,527,1207802,-;[DISP][E]comp_id: 24, gamma_data_mode = 0
+3,528,1209670,-;[DISP][E]comp_id: 24, color_protect_lsb = 0
+3,529,1210216,-;[DISP][E]comp_id: 24, color_protect_red = 0
+3,530,1210560,-;[DISP][E]comp_id: 24, color_protect_green = 0
+3,531,1210924,-;[DISP][E]comp_id: 24, color_protect_blue = 0
+3,532,1211228,-;[DISP][E]comp_id: 24, color_protect_black = 0
+3,533,1211565,-;[DISP][E]comp_id: 24, color_protect_white = 0
+5,534,1212764,-;[disp_aal][ERR]mtk_disp_aal_probe:comp_id: 0, mtk_aal_support = 0
+5,535,1213182,-;[disp_aal][ERR]mtk_disp_aal_probe:comp_id: 0, mtk_dre30_support = 0
+5,536,1213648,-;[disp_aal][debug] dre30 is not support
+3,537,1215336,-;[DISP][E]comp_id: 18, pure_clr_det = 0
+3,538,1215725,-;[DISP][E]comp_id: 18, pure_clr_num = 0
+3,539,1216081,-;[DISP][E]comp_id: 18, get pure_clr error
+6,540,1219527,-;panel-retroid-rp4pro 1400e000.dsi.0: panel left on by the bootloader, adopted
+ SUBSYSTEM=mipi-dsi
+ DEVICE=+mipi-dsi:1400e000.dsi.0
+6,541,1221911,-;mediatek-drm mediatek-drm.7.auto: no display OPP table, mmdvfs voting disabled
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,542,1222383,-;mediatek-drm mediatek-drm.7.auto: bound 14000000.disp_ovl (ops mtk_disp_ovl_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,543,1222759,-;mediatek-drm mediatek-drm.7.auto: bound 14001000.disp_ovl (ops mtk_disp_ovl_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,544,1223092,-;mediatek-drm mediatek-drm.7.auto: bound 14003000.disp_rdma (ops mtk_disp_rdma_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,545,1223407,-;mediatek-drm mediatek-drm.7.auto: bound 14006000.disp_wdma (ops mtk_disp_wdma_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,546,1223720,-;mediatek-drm mediatek-drm.7.auto: bound 14007000.disp_color (ops mtk_disp_color_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,547,1224034,-;mediatek-drm mediatek-drm.7.auto: bound 14008000.disp_ccorr (ops mtk_disp_ccorr_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,548,1224344,-;mediatek-drm mediatek-drm.7.auto: bound 14009000.disp_aal (ops mtk_disp_aal_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,549,1224641,-;mediatek-drm mediatek-drm.7.auto: bound 1400a000.disp_gamma (ops mtk_disp_gamma_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,550,1224968,-;mediatek-drm mediatek-drm.7.auto: bound 1400b000.disp_dither (ops mtk_disp_dither_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,551,1225291,-;mediatek-drm mediatek-drm.7.auto: bound 1400d000.disp_postmask (ops mtk_disp_postmask_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,552,1225846,-;mtk_dsi_create_conn_enc init mtk ealry resume resources
+6,553,1226425,-;[mi_disp:mi_disp_feature_attach_display] [info]create disp_feature:0 kthread success
+6,554,1226787,-;[mi_disp:mi_disp_procfs_init] [info]create procfs mipi_rw_prim success!
+3,555,1227164,-;[mi_disp:mi_disp_debugfs_init] [error]create debugfs entry failed for debug_log
+3,556,1227533,-;[mi_disp:mi_disp_feature_attach_display] [error]failed to create debugfs entry
+6,557,1227939,-;[mi_disp:mi_disp_feature_thread_destroy] [info]destroy disp_feature:0 kthread success
+3,558,1228413,-;failed to attach primary display(DSI intf)
+6,559,1228868,-;mediatek-drm mediatek-drm.7.auto: bound 1400e000.dsi (ops mtk_dsi_component_ops)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,560,1229361,-;mtk_crtc_init_gce_obj(), CLIENT_CFG, 0
+6,561,1229505,-;mtk_crtc_init_gce_obj(), CLIENT_TRIG_LOOP, 0
+6,562,1230175,-;mtk_crtc_init_gce_obj(), CLIENT_SODI_LOOP, 0
+6,563,1230695,-;mtk_crtc_init_gce_obj(), CLIENT_SUB_CFG, 0
+6,564,1231320,-;mtk_crtc_init_gce_obj(), CLIENT_DSI_CFG, 0
+6,565,1231898,-;mtk_crtc_init_gce_obj(), CLIENT_PQ, 0
+5,566,1232411,-;[cmdq][err] no gce-event-names property or no such event:disp_token_sodi0 @cmdq_dev_get_event,673
+5,567,1233760,-;[cmdq][err] no gce-event-names property or no such event:disp_wdma1_eof0 @cmdq_dev_get_event,673
+5,568,1234303,-;[cmdq][err] no gce-event-names property or no such event:disp_token_vfp_period0 @cmdq_dev_get_event,673
+5,569,1235240,-;[cmdq][err] no gce-event-names property or no such event:disp_gpio_te1 @cmdq_dev_get_event,673
+5,570,1235768,-;[cmdq][err] no gce-event-names property or no such event:disp_token_disp_va_start0 @cmdq_dev_get_event,673
+5,571,1236819,-;[cmdq][err] no gce-event-names property or no such event:disp_token_disp_va_end0 @cmdq_dev_get_event,673
+6,572,1238943,-;mediatek-drm mediatek-drm.7.auto: Not creating crtc 1 because component 33 is disabled or missing
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+3,573,1240292,-;[DISP][E]Not creating crtc 1 because component 33 is disabled or missing
+6,574,1241012,-;mediatek-drm mediatek-drm.7.auto: Not creating crtc 1 because component 33 is disabled or missing
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+3,575,1242422,-;[DISP][E]Not creating crtc 1 because component 33 is disabled or missing
+6,576,1245047,-;Console: switching to colour dummy device 80x25
+4,577,1245615,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:37:plane-0] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,578,1245694,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:49:plane-1] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,579,1245752,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:51:plane-2] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,580,1245833,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:53:plane-3] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,581,1245890,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:55:plane-4] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,582,1245945,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:57:plane-5] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,583,1245999,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:59:plane-6] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,584,1246053,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:61:plane-7] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,585,1246108,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:63:plane-8] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,586,1246164,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:65:plane-9] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,587,1246220,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:67:plane-10] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+4,588,1246304,-;mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:69:plane-11] pixel format with alpha exposed but blend mode not setup. Please fix.
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,589,1246889,-;[drm] Initialized mediatek 0.0.0 for mediatek-drm.7.auto on minor 1
+6,590,1248513,-;rp4pro: crtc0 LK takeover: found: DDP_COMPONENT_OVL0_2L EN 0x1 FLOW_CTRL_DBG 0x8041020 ADDCON_DBG 0x2b14189 L0_RDMA_DBG 0x20000001; DDP_COMPONENT_OVL0 EN 0x1 FLOW_CTRL_DBG 0x80b1020 ADDCON_DBG 0x2b18238 L0_RDMA_DBG 0x10000001; DDP_COMPONENT_RDMA0 GLOBAL_CON 0x101 INT_STATUS 0x66;
+6,591,1256751,-;rp4pro: crtc0 LK takeover: stopped DSI0 START 0x1 MODE 0x3 CON 0x1000000 INTEN 0x0 INTSTA 0x80000080 DBG7 0x2020 WC 0x8000064a LC 0x2202, stopped after frame done, idle after stop, data_rate 624, clk_refcnt 2
+6,592,1257863,-;rp4pro: crtc0 LK takeover: MMSYS reset SW0_RST_B mask 0x10004 SW1_RST_B mask 0x100: asserted 0xfffefffb 0xfffffeff, released 0xffffffff 0xffffffff; restored OVL0_2L EN 0x0 OVL0 EN 0x0 RDMA0 +0xbc 0x2
+6,593,1257874,-;rp4pro: crtc0 LK takeover: path stopped and reset, now: DDP_COMPONENT_OVL0_2L EN 0x0 FLOW_CTRL_DBG 0xc8c01 ADDCON_DBG 0x0 L0_RDMA_DBG 0x1; DDP_COMPONENT_OVL0 EN 0x0 FLOW_CTRL_DBG 0xf8c01 ADDCON_DBG 0x0 L0_RDMA_DBG 0x1; DDP_COMPONENT_RDMA0 GLOBAL_CON 0x100 INT_STATUS 0x0;
+5,594,1258062,-;[disp_aal]Cannot find LED node from dts
+5,595,1258064,-;[disp_aal]get pwm cust info fail
+5,596,1258065,-;[disp_aal]disp_aal_get_cust_led mode=0
+4,597,1258227,-;panel-retroid-rp4pro 1400e000.dsi.0: Skipping prepare of already prepared panel
+ SUBSYSTEM=mipi-dsi
+ DEVICE=+mipi-dsi:1400e000.dsi.0
+6,598,1258234,-;[mi_disp:mi_dsi_display_wakeup_pending_doze_work] [info]pending_doze_cnt = 0
+4,599,1258239,-;panel-retroid-rp4pro 1400e000.dsi.0: Skipping enable of already enabled panel
+ SUBSYSTEM=mipi-dsi
+ DEVICE=+mipi-dsi:1400e000.dsi.0
+6,600,1258241,-;mi_disp_notifier_call_chain, notify = 1
+6,601,1259144,-;Console: switching to colour frame buffer device 111x34
+6,602,1266379,-;mediatek-drm mediatek-drm.7.auto: [drm] fb0: mediatekdrmfb frame buffer device
+ SUBSYSTEM=platform
+ DEVICE=+platform:mediatek-drm.7.auto
+6,603,1269475,-;thermal_sys: No trip points found for thermistor-board id=0
+6,604,1270004,-;ntc-thermistor thermistor-board: Thermistor type: ncp03wf104 successfully probed.
+ SUBSYSTEM=platform
+ DEVICE=+platform:thermistor-board
+6,605,1272709,-;pwm-fan pwm-fan: rp4pro: duty = max(pwm1, cooling floor), pwm1 77 at boot, full until a thermal zone binds
+ SUBSYSTEM=platform
+ DEVICE=+platform:pwm-fan
+5,606,1274045,-;cfg80211: Loading compiled-in X.509 certificates for regulatory database
+5,607,1275153,-;Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+5,608,1275694,-;Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+4,609,1276162,-;clk: Not disabling unused clocks
+4,610,1276582,-;PM: genpd: Not disabling unused power domains
+6,611,1277543,-;Freeing unused kernel memory: 4864K
+4,612,1278051,-;faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+ SUBSYSTEM=faux
+ DEVICE=+faux:regulatory
+6,613,1278488,-;cfg80211: failed to load regulatory.db
+6,614,1317674,-;Run /init as init process
+7,615,1318266,-;  with arguments:
+7,616,1318664,-;    /init
+7,617,1319025,-;  with environment:
+7,618,1319376,-;    HOME=/
+7,619,1319712,-;    TERM=linux
+7,620,1320059,-;    rp4pro=firstboot29i
+12,621,1349919,-;rp4pro-init: [1.34] init v6 start, boot_id aefbcdfb-f16b-4ffd-8922-f74b2dce1559, variant 29i (MOD_DELAY=15 GPU_AUTO=1 PANFROST_ARGS='' AUDIO_AUTO=1)
+12,622,1471435,-;rp4pro-init: ==================================================
+12,623,1474438,-;rp4pro-init:  Retroid Pocket 4 Pro - mainline first boot
+4,624,1476453,-;mmc0: host does not support reading read-only switch, assuming write-enable
+6,625,1479819,-;mmc0: Host Software Queue enabled
+6,626,1479839,-;mmc0: new high speed SDXC card at address aaaa
+6,627,1482285,-;mmcblk0: mmc0:aaaa SD128 119 GiB
+12,628,1487142,-;rp4pro-init: ==================================================
+6,629,1489493,-; mmcblk0: p1
+12,630,1493404,-;rp4pro-init: Linux (none) 7.3.4-rp4pro-gc1d17ddc0eef #16 SMP PREEMPT Sat Dec  5 11:27:56 EST 2026 aarch64 GNU/Linux
+12,631,1507532,-;rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot29i mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+12,632,1520081,-;rp4pro-init: fb: 0 mediatekdrmfb 
+12,633,1524908,-;rp4pro-init: mem: MemTotal:        8042664 kB
+12,634,1528269,-;rp4pro-init: charger: i2c-2 0x34 reg13=0x72 (0x72 AICR 1500 mA) reg17=0x38 (0x38 ICHG 1500 mA)
+12,635,1532518,-;rp4pro-init: cpus online: 0-7
+12,636,1537231,-;rp4pro-init: pstore (previous boot): console-ramoops-0 pmsg-ramoops-0  (summary: cat /tmp/pstore-summary.txt)
+12,637,1555921,-;rp4pro-init: cpuidle cpu0: WFI=dis0 cpuoff_l=dis1 clusteroff_l=dis1 mcusysoff=dis1 s2idle=dis1 
+12,638,1563969,-;rp4pro-init: watchdog0: inactive timeout 31 toprgu mode 0x00000035
+12,639,1578503,-;rp4pro-init: --- key dmesg lines ---
+12,640,1581105,-;rp4pro-init: [    0.900083] mt6360-adc: Failed to locate of_node [id: -2]
+12,641,1583621,-;rp4pro-init: [    0.902041] platform mt6360-chg.2.auto: DMA mask not set
+12,642,1586022,-;rp4pro-init: [    0.903974] mt6360-led: Failed to locate of_node [id: -2]
+12,643,1588395,-;rp4pro-init: [    0.906278] platform mt6360-tcpc.5.auto: DMA mask not set
+12,644,1590704,-;rp4pro-init: [    1.111984] mtk-msdc 11240000.msdc: Got CD GPIO
+12,645,1592878,-;rp4pro-init: [    1.146688] mtk-msdc 11240000.msdc: msdc probed
+12,646,1595179,-;rp4pro-init: [    1.219527] panel-retroid-rp4pro 1400e000.dsi.0: panel left on by the bootloader, adopted
+12,647,1599678,-;rp4pro-init: [    1.245615] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:37:plane-0] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,648,1604379,-;rp4pro-init: [    1.245694] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:49:plane-1] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,649,1609197,-;rp4pro-init: [    1.245752] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:51:plane-2] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,650,1613632,-;rp4pro-init: [    1.245833] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:53:plane-3] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,651,1617531,-;rp4pro-init: [    1.245890] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:55:plane-4] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,652,1621612,-;rp4pro-init: [    1.245945] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:57:plane-5] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,653,1625822,-;rp4pro-init: [    1.245999] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:59:plane-6] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,654,1630131,-;rp4pro-init: [    1.246053] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:61:plane-7] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,655,1633853,-;rp4pro-init: [    1.246108] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:63:plane-8] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,656,1637495,-;rp4pro-init: [    1.246164] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:65:plane-9] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,657,1641044,-;rp4pro-init: [    1.246220] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:67:plane-10] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,658,1644335,-;rp4pro-init: [    1.246304] mediatek-drm mediatek-drm.7.auto: [drm] [PLANE:69:plane-11] pixel format with alpha exposed but blend mode not setup. Please fix.
+12,659,1646750,-;rp4pro-init: [    1.246889] [drm] Initialized mediatek 0.0.0 for mediatek-drm.7.auto on minor 1
+12,660,1648362,-;rp4pro-init: [    1.258227] panel-retroid-rp4pro 1400e000.dsi.0: Skipping prepare of already prepared panel
+12,661,1650620,-;rp4pro-init: [    1.258239] panel-retroid-rp4pro 1400e000.dsi.0: Skipping enable of already enabled panel
+12,662,1652753,-;rp4pro-init: [    1.266379] mediatek-drm mediatek-drm.7.auto: [drm] fb0: mediatekdrmfb frame buffer device
+12,663,1654871,-;rp4pro-init: [    1.476453] mmc0: host does not support reading read-only switch, assuming write-enable
+12,664,1656897,-;rp4pro-init: [    1.479819] mmc0: Host Software Queue enabled
+12,665,1658264,-;rp4pro-init: [    1.479839] mmc0: new high speed SDXC card at address aaaa
+12,666,1659490,-;rp4pro-init: [    1.482285] mmcblk0: mmc0:aaaa SD128 119 GiB
+12,667,1660653,-;rp4pro-init: [    1.489493]  mmcblk0: p1
+12,668,1665425,-;rp4pro-init: [    1.507532] rp4pro-init: cmdline: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot29i mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+12,669,1670337,-;rp4pro-init: [    1.537231] rp4pro-init: pstore (previous boot): console-ramoops-0 pmsg-ramoops-0  (summary: cat /tmp/pstore-summary.txt)
+12,670,1671933,-;rp4pro-init: --- /proc/bus/input/devices ---
+12,671,1677169,-;rp4pro-init: N: Name="mtk-pmic-keys"
+12,672,1678191,-;rp4pro-init: H: Handlers=kbd event0
+12,673,1679183,-;rp4pro-init: N: Name="mtk-kpd"
+12,674,1680188,-;rp4pro-init: H: Handlers=kbd event1
+12,675,1681177,-;rp4pro-init: N: Name="Retroid Pocket Controller"
+12,676,1682168,-;rp4pro-init: H: Handlers=kbd event2
+12,677,1685381,-;rp4pro-init: [1.67] gamepad dump
+12,678,1686722,-;rp4pro-init: gamepad on /dev/input/event2 - press buttons / move sticks (5 s)
+6,679,2181661,-;rp4pro-mcupm: MCUPM ready: TASK_STA 0x3, 1 s after the handshake
+6,680,2280277,-;mtk-logstore: [mtk-fb] cleared LK overlay buffer 0x7e7a0000 (4002000 bytes)
+6,681,3887597,-;retroid-pocket-gamepad serial0-0: right stick center (0,0) -> (-6,-10)
+ SUBSYSTEM=serial
+ DEVICE=+serial:serial0-0
+6,682,3903596,-;retroid-pocket-gamepad serial0-0: left stick center (0,0) -> (10,-36)
+ SUBSYSTEM=serial
+ DEVICE=+serial:serial0-0
+12,683,6724380,-;rp4pro-init: gamepad: 0 bytes of events (0 input_event records)
+12,684,6727274,-;rp4pro-init: [6.72] usb gadget setup
+6,685,6734040,-;mtu3 11201000.usb: gadget (high-speed) pullup D+
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+12,686,6736590,-;rp4pro-init: usb: ACM gadget bound to 11201000.usb (host: /dev/ttyACM0 or cu.usbmodem*)
+12,687,6739592,-;rp4pro-init: shell: tty1 (no keyboard on the device) and ttyGS0 over USB
+12,688,6742180,-;rp4pro-init: back to Android: 'reboot' in a shell, or hold power ~10 s
+12,689,6744771,-;rp4pro-init: ==================================================
+12,690,6746965,-;rp4pro-init: [6.74] sd mount
+12,691,6775193,-;rp4pro-init: sd: /dev/mmcblk0p1 mounted read-only on /mnt/sd (/dev/mmcblk0p1          119.1G     16.6G    102.5G  14% /mnt/sd)
+12,692,6779298,-;rp4pro-init: reboot to LK fastboot: reboot-bootloader   recovery: reboot-recovery
+12,693,6783631,-;rp4pro-init: USB network (opt-in, auto-reverts to ACM-only): usbnet [ecm|ncm|ecmlog]  (ecmlog: + 2nd ACM port with the live kernel log)
+12,694,6789854,-;rp4pro-init: pstore live check: rp4-pstore-check [mark]  (zone headers from DRAM; 'mark' writes a marker to find after the next reset)
+12,695,6794785,-;rp4pro-init: rootfs over USB: netroot [url]  (default http://10.55.0.2:8000/rootfs.squashfs; runs usbnet first)
+12,696,6803020,-;rp4pro-init: v6: modules load 15 s after the console is up IF rp4pro-mods-7.3.4-rp4pro-gc1d17ddc0eef.tar.gz can be fetched (SD or http after usbnet); 'touch /tmp/hold' to skip, 'rp4-modules' to fetch + load by hand
+12,697,6809152,-;rp4pro-init: v6: previous boot's pstore summary: cat /tmp/pstore-summary.txt (copy in /tmp/pstore-prev)
+12,698,6813447,-;rp4pro-init: console rotation: echo N > /sys/class/graphics/fbcon/rotate_all (0-3)
+12,699,6849068,-;rp4pro-init: [6.84] diag init written to pmsg
+12,700,6867373,-;rp4pro-init: [6.86] starting the module stage in 15 s (background), exec busybox init
+5,701,7330535,-;random: crng init done
+6,702,16870144,-;mtk-power-controller 10006000.syscon:power-controller: sync_state() pending due to 11210000.syscon:audio-controller
+ SUBSYSTEM=platform
+ DEVICE=+platform:10006000.syscon:power-controller
+12,703,21876056,-;rp4pro-init: [21.86] modules: none for 7.3.4-rp4pro-gc1d17ddc0eef in the initramfs (option B), rp4-fetch-mods
+12,704,21887332,-;rp4-fetch-mods: [21.88] USB network down (run usbnet first): skip http://10.55.0.2:8000/
+12,705,21890159,-;rp4-fetch-mods: [21.88] FAILED: no rp4pro-mods-7.3.4-rp4pro-gc1d17ddc0eef.tar.gz (serve it next to rootfs.squashfs, or put it in /mnt/sd/rp4pro/)
+12,706,21896690,-;rp4pro-init: [21.89] modules: tarball not available; usbnet + serve rp4pro-mods-7.3.4-rp4pro-gc1d17ddc0eef.tar.gz (or put it in /mnt/sd/rp4pro/), then rp4-modules
+4,707,31717691,-;regulator: Not disabling unused regulators
+6,708,61573662,-;rp4pro-mcupm: gate: AP_READY 0x1 PWR_CTRL_EN 0x7 BUCK_MODE 0x2 ARMPLL_MODE 0x2 TASK_STA 0x3
+6,709,61585701,-;rp4pro-mcupm: cpuidle: enabled cpuoff/clusteroff/mcusysoff: 24 states on 8 CPUs (s2idle state left as it was)
+6,710,89008158,-;mtu3 11201000.usb: gadget (high-speed) pullup D-
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+6,711,89020090,-;configfs-gadget.rp4 gadget.0: HOST MAC 02:52:50:34:00:02
+ SUBSYSTEM=gadget
+ DEVICE=+gadget:gadget.0
+6,712,89021255,-;configfs-gadget.rp4 gadget.0: MAC 02:52:50:34:00:01
+ SUBSYSTEM=gadget
+ DEVICE=+gadget:gadget.0
+6,713,89022336,-;mtu3 11201000.usb: gadget (high-speed) pullup D+
+ SUBSYSTEM=platform
+ DEVICE=+platform:11201000.usb
+12,714,90053785,-;usbnet: ACM+ecm configured by host; usb0 10.55.0.1/24, udhcpd -> 10.55.0.2
+12,715,90056218,-;usbnet: kernel log streaming on ttyGS1 (second ACM port)
+12,716,100204163,-;rp4pro-init: [100.19] modules: none for 7.3.4-rp4pro-gc1d17ddc0eef in the initramfs (option B), rp4-fetch-mods
+12,717,100213563,-;rp4-fetch-mods: [100.20] wget http://10.55.0.2:8000/rp4pro-mods-7.3.4-rp4pro-gc1d17ddc0eef.tar.gz
+12,718,100420733,-;rp4-fetch-mods: [100.41] sha256 ok b155828f113fa92233a053fc313e7b2bce5ca6e4527af5eb6578b9ab8e4dc87a
+12,719,100807223,-;rp4-fetch-mods: [100.80] installed rp4pro-mods-7.3.4-rp4pro-gc1d17ddc0eef.tar.gz from http: 38 modules, 12 firmware files, ufs-ro 4
+12,720,100815586,-;rp4pro-init: [100.80] gpu: modprobe gpu-sched
+12,721,100823074,-;rp4pro-init: [100.81] gpu: modprobe panfrost  (BEGIN)
+6,722,100832131,-;panfrost 13000000.mali: GPU rails before: vgpu on 750000 uV, vsram on 750000 uV
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,723,100833808,-;panfrost 13000000.mali: GPU rails on: vgpu 750000 uV, vsram 750000 uV
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,724,101256023,-;panfrost 13000000.mali: using only 1st core group (0 cores from 0)
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,725,101256483,-;panfrost 13000000.mali: clock rate = 349999848
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,726,101256965,-;panfrost 13000000.mali: bus_clock rate = 349999848
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,727,101257453,-;panfrost 13000000.mali: chopin MFG AXI/CG configured
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,728,101258406,-;panfrost 13000000.mali: GPU DVFS: vgpu 600000 uV, vsram 750000 uV
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,729,101260255,-;panfrost 13000000.mali: mali-g77 id 0x9080 major 0x0 minor 0x1 status 0x1
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,730,101260654,-;panfrost 13000000.mali: features: 00000000,000019f7, issues: 00000003,80000400
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,731,101261020,-;panfrost 13000000.mali: Features: L2:0x07120206 Shader:0x00000000 Tiler:0x00000809 Mem:0x301 MMU:0x00002830 AS:0xff JS:0x7
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,732,101261735,-;panfrost 13000000.mali: shader_present=0x660067 l2_present=0x1
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,733,101263366,-;panfrost 13000000.mali: [drm] Using Transparent Hugepage
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,734,101264045,-;[drm] Initialized panfrost 1.6.0 for 13000000.mali on minor 0
+12,735,101267491,-;rp4pro-init: [101.26] gpu: modprobe panfrost rc=0 (END) dri: card0 card1 renderD128 
+12,736,101272709,-;rp4pro-init: [101.26] gpu: params l2_slow_pwr=N legacy_pgtable=N
+12,737,103283080,-;rp4pro-init: [103.27] gpu: +2 s after probe, rpm active
+12,738,103288282,-;rp4pro-init: [103.28] audio: modprobe snd-soc-mt8192-afe (BEGIN)
+6,739,103321152,-;mt8192-audio 11210000.syscon:audio-controller: no reserved memory found, pre-allocating buffers instead
+ SUBSYSTEM=platform
+ DEVICE=+platform:11210000.syscon:audio-controller
+6,740,103325722,-;mt8192-audio 11210000.syscon:audio-controller: mt8192_dai_pcm_register()
+ SUBSYSTEM=platform
+ DEVICE=+platform:11210000.syscon:audio-controller
+6,741,103326656,-;mt8192-audio 11210000.syscon:audio-controller: mtk_afe_combine_sub_dai(), num of dai 39
+ SUBSYSTEM=platform
+ DEVICE=+platform:11210000.syscon:audio-controller
+12,742,104329765,-;rp4pro-init: [104.32] audio: modprobe snd-soc-mt6359 (BEGIN)
+6,743,104337095,-;mt6359-sound mt6359-sound: mt6359_parse_dt() failed to read dmic-mode, use default (0)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6359-sound
+12,744,104339582,-;rp4pro-init: [104.33] audio: modprobe mt6359-accdet (BEGIN)
+4,745,104346208,-;pmic-codec-accdet mt6359-accdet: accdet caps=125
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6359-accdet
+12,746,104352539,-;rp4pro-init: [104.34] audio: modprobe snd-soc-aw87390 (BEGIN)
+12,747,104361629,-;rp4pro-init: [104.35] audio: modprobe mt6893-rp4pro (BEGIN)
+6,748,105329419,-;mt8192-audio 11210000.syscon:audio-controller: mtkaif calibration done: chosen phase 1/0/1, cycle 3/3/3 (swept 0..2, last monitor 0xf1555444)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11210000.syscon:audio-controller
+6,749,105338243,-;input: rp4pro Headset Jack as /devices/platform/sound/sound/card0/input3
+12,750,105348462,-;rp4pro-init: [105.34] audio: card up:  0 [rp4pro         ]: rp4pro - rp4pro
+12,751,105350851,-;rp4pro-init: [105.34] modules: done
+12,752,212158252,-;rp4pro-init: [212.15] modules: already started once (rm -r /tmp/modules.started to force)
+12,754,450666361,-;netroot: got 481280000 bytes
+6,755,450671999,-;loop0: detected capacity change from 0 to 940000
+12,756,450716693,-;netroot: copied /lib/modules/7.3.4-rp4pro-gc1d17ddc0eef
+12,757,450736276,-;netroot: copied /lib/firmware (BT_FW.cfg WIFI_RAM_CODE_soc3_0_1a_1.bin aw87390_acf.bin bt.cfg mediatek soc3_0_patch_wmmcu_1a_1_hdr.bin soc3_0_ram_bt_1_1_hdr.bin soc3_0_ram_bt_1a_1_hdr.bin soc3_0_ram_mcu_1a_1_hdr.bin soc3_0_ram_wifi_1a_1_hdr.bin soc3_0_ram_wmmcu_1a_1_hdr.bin )
+12,758,450742883,-;netroot: rootfs ready on /newroot
+12,759,450746094,-;netroot: switching root (busybox init restart -> netroot-switch)
