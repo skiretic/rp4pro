@@ -2014,6 +2014,108 @@ Test plan on the handheld (owner go; read only):
    polarity as above. If CHRG_STAT = 01/10 and VREG = 4.40 V (0x88): S2 confirmed = keep the owner's rule (do not leave it on the
    charger unattended) until the SGM-off image exists.
 
+### Image 30 (2026-12-05, image-30 agent; built + checked, NOT flashed, nothing pushed)
+30 = image 29i + the second charger SGM41513 (i2c3 0x1a) put into a fixed SAFE state at every boot; the MT6360 does all
+charging (as on 29i after the owner's 12:14 hand write REG01 0x9b -> 0x8b). Branch rp4pro-boot30 (LOCAL ONLY, own tree
+/Volumes/rp4build/wt-chg, obj dir out-rp4pro/obj-chg; series kernel/rp4pro-boot/patches-run23/30/0001-0003) = rp4pro-boot29i
+(c1d17ddc0) + 3 commits:
+- ac72d4aca new drivers/power/supply/rp4pro-sgm41513.c (181 lines, copy kernel/rp4pro-boot/rp4pro-sgm41513.c) + Kconfig symbol
+  CHARGER_RP4PRO_SGM41513 + 1 Makefile line. Probe only, in this order, read-modify-write, every other bit kept: REG05 WATCHDOG
+  -> 00 (off: an expired watchdog restores the power-on defaults, CHG_CONFIG 1 included), REG01 CHG_CONFIG -> 0 (charging off by
+  register), REG04 VREG -> code 11 = 4208 mV (the chip's own POR value: second limit if anyone re-enables charging by hand).
+  Read back + verified, up to 3 tries. Acts only if REG0B PN = 0000 (SGM41513) or 0001 (SGM41513A/D); another part or no ACK =
+  NOTHING written, dev_crit "NOT made safe", -ENODEV. Never reads REG09 / REG0E (clear-on-read fault history stays for you).
+  No power_supply, no IRQ, no GPIO, no run-time or suspend/resume access, no module parameters, no per-unit values. Logs:
+  "rp4pro-sgm41513 before: 00=.. 01=.. ... 0b=.." / "after: ..." / "rp4pro-sgm41513: charging off (CHG_CONFIG 0), watchdog off,
+  VREG 4208 mV; REG08 0x.. CHRG_STAT n".
+- 707f78100 rp4pro.dts: child `charger@1a { compatible = "retroid,rp4pro-sgm41513"; reg = <0x1a>; }` under &i2c3 + the i2c3
+  comment block updated. No interrupts, no gpios: GPIO127 (nCE) and GPIO5 stay as the boot loaders left them (the evidence:
+  GPIO127 output low + CHG_CONFIG 1 = charging (12:07 + 12:14), so nCE low = enabled, INF wired direct; register-only off needs
+  no pin change, so the pins are left alone).
+- a07b446cc rp4pro_30.config = 29i's CONFIG lines with the marker firstboot30 + CONFIG_CHARGER_RP4PRO_SGM41513=y (built in: acts
+  in the busybox stage, before and without the modules tarball).
+
+Why this and not an upstream driver (OBS from the tree, 7.3.4): no SGM41513 driver exists (none on the lists either, web search
+2026-12-05). bq256xx_charger.c and sgm41542_charger.c both encode ICHG as 60 mA x code (SGM41513's table is nonlinear: code 48 =
+1500 mA; they would program the wrong current), ITERM / IPRECHG tables differ, both take the IRQ and register an OTG regulator.
+The full dual-charging design (SGM bulk + MT6360 finish, VREG <= 4.35 V, watchdog fail-safe, handover, JEITA on the board NTC,
+PD budget, suspend, the missing data and the test for each): research/dual-charging-design.md.
+Why safe at every boot: the writes persist while the SGM has power (watchdog off), so a reboot into 29i or older keeps the SGM off
+until the battery is disconnected; after a power-on reset (POR: CHG_CONFIG 1, VREG 4.208 V, ICHG 1.98 A, watchdog 160 s) the SGM
+charges to at most 4.208 V until this kernel boots and switches it off. In no state can it charge above 4.35 V under image 30.
+
+Build (build30.sh = build28e.sh's pattern: own tree + obj dir, same-tree baseline first): run29is.sh = build30.sh 29is
+(rp4pro-boot29i built in wt-chg/obj-chg, embeds initramfs-29i.cpio itself, tarball to mods-29is/ 216ef0fb, release
+gc1d17ddc0eef = 29i's); save-ctl-29is.sh -> ctl-29is-* (4639 members, 4641 builtin files, 1646 modules); then run30.sh =
+build30.sh 30 + pack16.sh 30 obj-chg initramfs-tiny.cpio + check30.sh 30. The first run30 check stopped in the emulation harness
+(gcc -Werror on the stub file; build untouched); harness fixed, memset added to the symbol whitelist (stack-init of the log
+buffer), CHARGER_BQ25890 (=m already in 29i, not shipped) dropped from the "not set" list; check rerun alone: PASS. No compiler
+warning for the new file (build30.log: only the old dtc warnings). obj-23z / wt-boot23z / obj-23u / obj-svs untouched (obj-23z
+only read by the check).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-30.img sha256 e8f60180a951c23f562ef8753c2f94791912f03a711ee9467be807bf6256d434
+  (18102272 B, rel 7.3.4-rp4pro-ga07b446cce8d); kernel 0x110e8bb + ramdisk 0x5a = 17885461 B = 17.057 MiB (8328939 B under 25 MiB).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-ga07b446cce8d.tar.gz (4068168 B) sha256
+  e7fef9c1586a64e563031f252f5641086c6c9f5f196fc2552d46ff86df95347d, copied with its .sha256 to /Volumes/rp4build/rootfs/v11/
+  (vendor firmware inside: never in git).
+Check PASS (out-rp4pro/check30.log, copy research/captures/run29/check30.log, "== 30 checks PASS"): all common check23z2.sh checks
+(SLEEP=1, USB=1) plus the 30 block (kernel/rp4pro-boot/check30-block.sh), each new test with a control that must fail:
+- release = HEAD a07b446cce8d, tree clean, differs from 26..29i; branch = 29i + exactly the 3 commits with their files (control:
+  base rp4pro-boot29 fails); Makefile +1 line, Kconfig +10 lines, nothing removed; dts: removed lines are comments only, added code
+  = exactly the 4 lines of charger@1a (control: + an interrupts-extended <&pio 5> line fails); fragment = 29i's + marker + the
+  symbol (control: =m fails); exported series = the commits by patch-id; repo copy of the driver = committed file.
+- driver behaviour: the committed .c compiled (gcc) against an emulated SGM41513 register file (kernel/rp4pro-boot/sgm-emu/), 9
+  scenarios with the exact write sequence and final registers: stock state 9b/88/87 -> writes 01:8b 04:58; owner's hand state ->
+  04:58 only; POR state (05 bf) -> 05:8f FIRST, then 01:0a; SGM41513A/D PN -> as stock; foreign PN, NACK -> no write, -ENODEV,
+  crit; write errors / a chip ignoring writes -> -EIO after 3 tries, crit; OTG bit and REG04 low bits kept; REG09/0E never read.
+  Controls: 4 one-line mutants (CHG_CONFIG bit 5, VREG code 15, watchdog step removed, REG09 in the log list) each fail.
+- driver linkage: undefined symbols = i2c_smbus_read/write_byte_data, _dev_info, _dev_crit, scnprintf, i2c_(un)register_driver,
+  memset, __stack_chk_fail: no GPIO / IRQ / regulator / power_supply / regmap (control: + gpiod_get fails); its strings in vmlinux,
+  absent from 29is's.
+- controls: boot-rp4pro-29i.img 02a728dc, ctl-29is sums, 29i tarball verify; 29is = image 29i's build (obj-23z, read only) in
+  release, dtb, builtin modinfo, .config, member list, and every built-in object after strip-debug except vdso-wrap.o (build-id)
+  and version-timestamp.o (control: changed sys.o fails); 30's modules = 29i's tarball modules (release / build-id aside).
+- .config = ctl-29is.config + CHARGER_RP4PRO_SGM41513=y except CMDLINE (marker) and INITRAMFS_SOURCE; no SGM41542 / BQ256XX /
+  BQ24190 / BQ2515X; MT6360 charger / TCPC =m, TCPM, I2C_MT65XX, pwm-fan, NTC unchanged (control: ctl-29.config fails); Image
+  cmdline = 29i's with the marker; cpio = 29i's except VARIANT.
+- dtb (structured vs ctl-29is-board.dtb): 1164 -> 1165 nodes, added exactly /i2c3@11CB0000/charger@1a {compatible, reg 0x1a},
+  i2c3 and everything else equal; no pinmux of GPIO5/127, no <&pio 5|127> anywhere (controls: 29is's dtb as new fails; reg 0x1b
+  fails; one i2c3 clock-frequency byte fails). Raw dtc diff research/captures/run29/dt30-raw.diff (4 lines).
+- objects: vmlinux.a = 29is's 4639 + rp4pro-sgm41513.o; 4629 members byte-identical WITH debug info, 11 differ, each explained
+  (chopin-dtb.o = the new dtb; .vmlinux.export.o = + 2 rp4pro_sgm41513 of: aliases; payload / release / marker objects)
+  (controls: flipped sys.o .text fails, 29is's dtb named as 30's fails, flipped __ksymtab_strings fails). Byte-identical by name:
+  i2c-mt65xx.o, i2c-core-base/of/smbus.o, i2c-dev.o, power_supply_core.o, tcpm.o, tcpci.o, pwm-fan.o, mt6577_auxadc.o,
+  ntc_thermistor.o, thermal_core.o, mtk-mcupm-lp.o, cpuidle-psci.o, timer-mediatek.o, mtk_wdt.o, mtk_drm_crtc.o, mtk_dsi.o,
+  mediatek-cpufreq-mcupm.o, pinctrl-paris.o, pinctrl-mt6893.o. The MT6360 charger / TCPC are modules: identical to 29i's.
+- FP/SIMD: rp4pro-sgm41513.o 0 of 227 instructions; every changed object with code = 29is's (0), encodings + simdscan.py;
+  positive controls aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131 (control: equality test aes vs pwm-fan fails).
+- vmlinux symbols = 29is's + 8 defined in the new object (control: without them fails); modules: same 42, every section = 29is's
+  except release / build-id (control: flipped panfrost.ko fails); modules.dep/alias/symbols/softdep/order = 29is's; modules.builtin
+  + rp4pro-sgm41513; builtin modinfo + 5 rp4pro_sgm41513.* lines; no sgm*/bq2* alias in the tarball.
+Not shown: anything at run time (that the writes ACK on this bus at boot, the real CHRG_STAT afterwards, other units' parts).
+
+Test plan on the handheld (owner go to flash; every SGM command below is READ ONLY):
+1. Flash 30 (owner go), install the ga07b446cce8d tarball. `uname -r` = 7.3.4-rp4pro-ga07b446cce8d, cmdline rp4pro=firstboot30.
+   Boot otherwise like 29i (fan pwm1 77, board-thermal ~38 C idle, 0 underflow, rp4pro-mcupm lines).
+2. `dmesg | grep -i 'sgm41513\|11cb0000'`: expect the "before:" line (01=8b if the 12:14 hand write survived, 9b after a POR),
+   the "after:" line with 01=8b (bit 4 clear), 04=58, 05=87 (bits 5:4 = 00), and "charging off (CHG_CONFIG 0), watchdog off, VREG
+   4208 mV". FAIL = any "NOT made safe" / "safe state NOT reached" crit line, or no line at all (then the i2c3 bus or the bind
+   failed: `ls /sys/bus/i2c/devices/` should show 1-001a with driver rp4pro-sgm41513).
+3. The driver now OWNS 0x1a, so reads need -f (still read-only; NEVER i2cset): `B=$(basename $(dirname $(ls -d
+   /sys/devices/platform/11cb0000.i2c3/i2c-*/name)) | cut -d- -f2); for r in 0 1 2 3 4 5 6 7 8 a b; do echo REG0$r $(i2cget -f -y
+   $B 0x1a 0x0$r b); done` (REG09/0E only if you want the fault history: read twice, record both).
+   Pass: REG01 & 0x10 = 0; REG04 >> 3 = 11 (0x58 with stock's low bits 000); (REG05 >> 4) & 3 = 0; cable IN: REG08 bits 4:3 = 00
+   (not charging) with PG (bit 2) = 1, REG0A bit 7 = 1.
+4. MT6360 still charges: `cat /sys/class/power_supply/*/status` Charging with the cable in (rp4pro battery), chgro.sh MT6360 0x4a
+   bits 7:6 = 01/10 while charging (the SGM no longer adds current: expect the slower MT6360-only rate, LK's 500 mA unless set).
+5. Unchanged pieces: TCPM/PD (plug the usual charger + the Mac, `dmesg | grep -i tcpm`, power_supply tcpm-source-psy-* online),
+   fan (pwm1 writes hold as on 29), board-thermal, s2idle (ztest state 3 + state 4, cable out): after each resume repeat step 3:
+   REG01/04/05 unchanged.
+6. Charge to Full with the cable in, then `cat /sys/class/power_supply/battery/voltage_now` every 10 s for 10 min: <= ~4.36 V (the
+   MT6360's 4.35 V CV); clearly above = stop and report.
+7. Cold path (optional, needs nothing written by hand): a full power-off with the cable out, boot again: step 2 shows the same
+   "after" state.
+Fallback: 29i (02a728dc). Falling back keeps the SGM off (the state persists while it has power) until the battery is disconnected.
+
 ### Image 28e (2026-12-05, SVS build agent; built + checked, NOT flashed, nothing pushed)
 28e = image 28 + the SVS/EEM INIT02 calculation inside our MCUPM cpufreq driver, COMPUTE AND LOG ONLY (research/svs-eem.md v1,
 image A part A1; the run-time `eem_apply` path of A3 is not in it) + marker firstboot28e. The table MCUPM gets is 28's nominal

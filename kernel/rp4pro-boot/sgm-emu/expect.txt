@@ -1,0 +1,9 @@
+stock ret=0 writes=[01:8b 04:58 ] final=04 8b b0 fd 58 87 e0 4c 34 00 a0 00 75 01 80 00 rd09_0e=0 crit=0
+handoff ret=0 writes=[04:58 ] final=04 8b b0 fd 58 87 e0 4c 24 00 a0 00 75 01 80 00 rd09_0e=0 crit=0
+por ret=0 writes=[05:8f 01:0a ] final=17 0a b4 aa 58 8f 66 4c 34 80 a0 00 75 01 80 00 rd09_0e=0 crit=0
+sgm41513ad ret=0 writes=[01:8b 04:58 ] final=04 8b b0 fd 58 87 e0 4c 34 00 a0 08 75 01 80 00 rd09_0e=0 crit=0
+foreignpn ret=-19 writes=[] final=04 9b b0 fd 88 87 e0 4c 34 00 a0 10 75 01 80 00 rd09_0e=0 crit=1
+nack ret=-19 writes=[] final=04 9b b0 fd 88 87 e0 4c 34 00 a0 00 75 01 80 00 rd09_0e=0 crit=1
+wrfail ret=-5 writes=[] final=04 9b b0 fd 88 87 e0 4c 34 00 a0 00 75 01 80 00 rd09_0e=0 crit=1
+stuck ret=-5 writes=[01:8b 04:58 01:8b 04:58 01:8b 04:58 ] final=04 9b b0 fd 88 87 e0 4c 34 00 a0 00 75 01 80 00 rd09_0e=0 crit=1
+otgon ret=0 writes=[05:87 01:ab 04:5f ] final=04 ab b0 fd 5f 87 e0 4c 34 00 a0 00 75 01 80 00 rd09_0e=0 crit=0

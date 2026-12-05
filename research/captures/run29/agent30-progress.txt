@@ -1,0 +1,6 @@
+2026-12-05 12:16:54 agent30 start: reading done; plan = local SGM41513 guard driver (charging off), baseline 29is in wt-chg/obj-chg then 30
+2026-12-05 12:17:50 wt-chg created (rp4pro-boot30 = 29i c1d17ddc0); build30.sh written; baseline 29is build started
+2026-12-05 12:19:20 scope addition received: research/dual-charging-design.md after image 30; decision = rp4pro-local guard driver (no SGM41513 driver in tree 7.3.4 or on lists; sgm41542/bq256xx use a linear 60 mA ICHG table, SGM41513's is nonlinear)
+2026-12-05 12:23:05 driver written + emulation test (9 scenarios) passes on the host; research/dual-charging-design.md drafted; waiting for 29is baseline
+2026-12-05 12:32:23 29is baseline built (rel gc1d17ddc0eef, mods-29is 216ef0fb), ctl-29is saved; rp4pro-boot30 = 29i + ac72d4aca (driver) + 707f78100 (DT) + a07b446cc (marker); check30.sh/check30-block.sh written; image 30 build started
+2026-12-05 12:37:23 image 30 built + checked PASS: boot-rp4pro-30.img e8f60180, rel ga07b446cce8d, tarball e7fef9c1 served in rootfs/v11; handoff 'Image 30' + research/dual-charging-design.md written

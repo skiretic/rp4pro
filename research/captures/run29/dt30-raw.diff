@@ -1,0 +1,14 @@
+--- /tmp/tmp.HBUYbfEjLO/d29i.dts	2026-12-05 12:35:40.662589425 -0500
++++ /tmp/tmp.HBUYbfEjLO/d30.dts	2026-12-05 12:35:40.669589460 -0500
+@@ -6359,6 +6359,11 @@
+ 		status = "okay";
+ 		pinctrl-names = "default";
+ 		pinctrl-0 = <0x24>;
++
++		charger@1a {
++			compatible = "retroid,rp4pro-sgm41513";
++			reg = <0x1a>;
++		};
+ 	};
+ 
+ 	i2c4@11D02000 {
