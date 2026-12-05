@@ -1,0 +1,1305 @@
+== T2 421.60
+[  417.569519] load-step:0x0 load-char:0x0 compl:0x0 op-pdp:0x0 max-pdp:0xf
+[  417.569522] Unable to find pd-revision property or incorrect array size
+[  417.573414] Setting usb_comm capable false
+[  417.573758] Setting voltage/current limit 0 mV 0 mA
+[  417.573763] polarity 0
+[  417.573953] Requesting mux state 0, usb-role 0, orientation 0
+[  417.574142] state change INVALID_STATE -> SNK_UNATTACHED [rev1 NONE_AMS]
+[  417.574225] CC1: 0 -> 5, CC2: 0 -> 0 [state SNK_UNATTACHED, polarity 0, connected]
+[  417.574227] state change SNK_UNATTACHED -> SNK_ATTACH_WAIT [rev1 NONE_AMS]
+[  417.574228] state change SNK_ATTACH_WAIT -> PORT_RESET [rev1 NONE_AMS]
+[  417.574229] mt6360-tcpc.5.auto: registered
+[  417.574236] Setting usb_comm capable false
+[  417.574417] Setting voltage/current limit 0 mV 0 mA
+[  417.574427] polarity 0
+[  417.574848] Requesting mux state 0, usb-role 0, orientation 0
+[  417.575017] cc:=2
+[  417.575104] pending state change PORT_RESET -> PORT_RESET_WAIT_OFF @ 100 ms [rev1 NONE_AMS]
+[  417.575112] state change PORT_RESET -> PORT_RESET_WAIT_OFF [delayed 100 ms]
+[  417.575115] pending state change PORT_RESET_WAIT_OFF -> SNK_UNATTACHED @ 920 ms [rev1 NONE_AMS]
+[  417.575226] CC1: 5 -> 5, CC2: 0 -> 0 [state PORT_RESET_WAIT_OFF, polarity 0, connected]
+[  418.495150] state change PORT_RESET_WAIT_OFF -> SNK_UNATTACHED [delayed 920 ms]
+[  418.495169] Start toggling
+[  418.495329] state change SNK_UNATTACHED -> TOGGLING [rev1 NONE_AMS]
+[  418.495749] CC1: 5 -> 5, CC2: 0 -> 0 [state TOGGLING, polarity 0, connected]
+[  418.495762] state change TOGGLING -> SNK_ATTACH_WAIT [rev1 NONE_AMS]
+[  418.495771] pending state change SNK_ATTACH_WAIT -> SNK_DEBOUNCED @ 200 ms [rev1 NONE_AMS]
+[  418.695823] state change SNK_ATTACH_WAIT -> SNK_DEBOUNCED [delayed 200 ms]
+[  418.695842] state change SNK_DEBOUNCED -> SNK_ATTACHED [rev1 NONE_AMS]
+[  418.695849] polarity 0
+[  418.696279] Requesting mux state 1, usb-role 2, orientation 1
+[  418.696477] state change SNK_ATTACHED -> SNK_STARTUP [rev1 NONE_AMS]
+[  418.696520] state change SNK_STARTUP -> SNK_DISCOVERY [rev3 NONE_AMS]
+[  418.696528] Setting voltage/current limit 5000 mV 3000 mA
+[  418.696540] vbus=0 charge:=1
+[  418.696671] state change SNK_DISCOVERY -> SNK_WAIT_CAPABILITIES [rev3 NONE_AMS]
+[  418.696748] pending state change SNK_WAIT_CAPABILITIES -> SNK_SOFT_RESET @ 310 ms [rev3 NONE_AMS]
+[  419.006789] state change SNK_WAIT_CAPABILITIES -> SNK_SOFT_RESET [delayed 310 ms]
+[  419.006807] AMS SOFT_RESET_AMS start
+[  419.006813] state change SNK_SOFT_RESET -> AMS_START [rev3 SOFT_RESET_AMS]
+[  419.006821] state change AMS_START -> SOFT_RESET_SEND [rev3 SOFT_RESET_AMS]
+[  419.006829] PD TX, header: 0x8d
+[  419.008280] PD TX complete, status: 0
+[  419.008297] pending state change SOFT_RESET_SEND -> HARD_RESET_SEND @ 60 ms [rev3 SOFT_RESET_AMS]
+[  419.009969] PD RX, header: 0x1a3 [1]
+[  419.009977] AMS SOFT_RESET_AMS finished
+[  419.009982] state change SOFT_RESET_SEND -> SNK_WAIT_CAPABILITIES [rev3 NONE_AMS]
+[  419.010072] pending state change SNK_WAIT_CAPABILITIES -> SNK_WAIT_CAPABILITIES_TIMEOUT @ 310 ms [rev3 NONE_AMS]
+[  419.011798] PD RX, header: 0x13a1 [1]
+[  419.011804]  PDO 0: type 0, 5000 mV, 1500 mA [RUDE]
+[  419.011935] state change SNK_WAIT_CAPABILITIES -> SNK_NEGOTIATE_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  419.011940] Setting usb_comm capable true
+[  419.011949] cc=2 cc1=5 cc2=0 vbus=0 vconn=sink polarity=0
+[  419.011952] Requesting PDO 0: 5000 mV, 1500 mA [mismatch]
+[  419.011954] PD TX, header: 0x1282
+[  419.013442] PD TX complete, status: 0
+[  419.013456] pending state change SNK_NEGOTIATE_CAPABILITIES -> HARD_RESET_SEND @ 60 ms [rev3 POWER_NEGOTIATION]
+[  419.018952] PD RX, header: 0x5a3 [1]
+[  419.018963] state change SNK_NEGOTIATE_CAPABILITIES -> SNK_TRANSITION_SINK [rev3 POWER_NEGOTIATION]
+[  419.074857] PD RX, header: 0x7a6 [1]
+[  419.074871] Setting voltage/current limit 5000 mV 1500 mA
+[  419.074894] state change SNK_TRANSITION_SINK -> SNK_READY [rev3 POWER_NEGOTIATION]
+[  419.075153] AMS POWER_NEGOTIATION finished
+[  419.075165] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  419.075175] AMS DISCOVER_IDENTITY start
+[  419.075182] PD TX, header: 0x148f
+[  419.076756] PD TX complete, status: 0
+[  419.077345] CC1: 5 -> 4, CC2: 0 -> 0 [state SNK_READY, polarity 0, connected]
+[  419.083437] PD RX, header: 0x79af [1]
+[  419.083440] Rx VDM cmd 0xff00a041 type 1 cmd 1 len 7
+[  419.083445] AMS DISCOVER_IDENTITY finished
+[  419.083449] vdm discovery state changed: VDM_DISCOVERY_UNKNOWN -> VDM_DISCOVERY_PARTNER_IDENT
+[  419.083479] Identity: 05ac:7424.3114
+[  419.083485] AMS DISCOVER_SVIDS start
+[  419.083487] Sink TX No Go
+[  419.101503] PD RX, header: 0xba8 [1]
+[  419.101508] PD TX, header: 0x1684
+[  419.103084] PD TX complete, status: 0
+[  419.103108] AMS GET_SINK_CAPABILITIES finished
+[  419.103131] AMS GET_SINK_CAPABILITIES start
+[  419.103137] Sink TX No Go
+[  419.103142] tcpm_vdm_discovery_work state [VDM_DISCOVERY_PARTNER_IDENT]
+[  419.103153] AMS DISCOVER_SVIDS start
+[  419.103157] Sink TX No Go
+[  419.104289] CC1: 4 -> 5, CC2: 0 -> 0 [state SNK_READY, polarity 0, connected]
+[  419.203168] AMS GET_SINK_CAPABILITIES start
+[  419.203177] state change SNK_READY -> AMS_START [rev3 GET_SINK_CAPABILITIES]
+[  419.203187] state change AMS_START -> GET_SINK_CAP [rev3 GET_SINK_CAPABILITIES]
+[  419.203194] PD TX, header: 0x888
+[  419.204572] PD TX complete, status: 0
+[  419.204581] pending state change GET_SINK_CAP -> GET_SINK_CAP_TIMEOUT @ 60 ms [rev3 GET_SINK_CAPABILITIES]
+[  419.210262] PD RX, header: 0x1da4 [1]
+[  419.210270] Port partner FRS capable partner_frs_current:0 port_frs_current:0 enable:n
+[  419.210446] state change GET_SINK_CAP -> SNK_READY [rev3 GET_SINK_CAPABILITIES]
+[  419.210459] AMS GET_SINK_CAPABILITIES finished
+[  419.210482] tcpm_vdm_discovery_work state [VDM_DISCOVERY_PARTNER_IDENT]
+[  419.210495] AMS DISCOVER_SVIDS start
+[  419.210502] PD TX, header: 0x1a8f
+[  419.212077] PD TX complete, status: 0
+[  419.218449] PD RX, header: 0x4faf [1]
+[  419.218459] Rx VDM cmd 0xff00a042 type 1 cmd 2 len 4
+[  419.218471] AMS DISCOVER_SVIDS finished
+[  419.218476] SVID 1: 0x8087
+[  419.218481] SVID 2: 0xff01
+[  419.218485] SVID 3: 0x451
+[  419.218490] SVID 4: 0x5ac
+[  419.218494] vdm discovery state changed: VDM_DISCOVERY_PARTNER_IDENT -> VDM_DISCOVERY_PARTNER_SVIDS
+[  419.218506] AMS DISCOVER_MODES start
+[  419.218512] PD TX, header: 0x1c8f
+[  419.220097] PD TX complete, status: 0
+[  419.225995] PD RX, header: 0x21af [1]
+[  419.226001] Rx VDM cmd 0x8087a043 type 1 cmd 3 len 2
+[  419.226009] AMS DISCOVER_MODES finished
+[  419.226013]  Alternate mode 0: SVID 0x8087, VDO 1: 0x00000001
+[  419.226020] vdm discovery state changed: VDM_DISCOVERY_PARTNER_SVIDS -> VDM_DISCOVERY_PARTNER_MODES
+[  419.226029] AMS DISCOVER_MODES start
+[  419.226034] PD TX, header: 0x1e8f
+[  419.227576] PD TX complete, status: 0
+[  419.233493] PD RX, header: 0x23af [1]
+[  419.233502] Rx VDM cmd 0xff01a043 type 1 cmd 3 len 2
+[  419.233510] AMS DISCOVER_MODES finished
+[  419.233515]  Alternate mode 1: SVID 0xff01, VDO 1: 0x00001c46
+[  419.233525] AMS DISCOVER_MODES start
+[  419.233530] PD TX, header: 0x108f
+[  419.235110] PD TX complete, status: 0
+[  419.240995] PD RX, header: 0x25af [1]
+[  419.241002] Rx VDM cmd 0x451a043 type 1 cmd 3 len 2
+[  419.241010] AMS DISCOVER_MODES finished
+[  419.241014]  Alternate mode 2: SVID 0x0451, VDO 1: 0x00000003
+[  419.241023] AMS DISCOVER_MODES start
+[  419.241028] PD TX, header: 0x128f
+[  419.242570] PD TX complete, status: 0
+[  419.248365] PD RX, header: 0x27af [1]
+[  419.248372] Rx VDM cmd 0x5aca043 type 1 cmd 3 len 2
+[  419.248379] AMS DISCOVER_MODES finished
+[  419.248383]  Alternate mode 3: SVID 0x05ac, VDO 1: 0x00000002
+[  419.248767] vdm discovery state changed: VDM_DISCOVERY_PARTNER_MODES -> VDM_DISCOVERY_COMPLETE
+== T3 447.89
+[  435.977134] CC1: 5 -> 0, CC2: 0 -> 0 [state SNK_READY, polarity 0, disconnected]
+[  435.977154] state change SNK_READY -> SNK_UNATTACHED [rev3 NONE_AMS]
+[  435.977242] vdm discovery state changed: VDM_DISCOVERY_COMPLETE -> VDM_DISCOVERY_UNKNOWN
+[  435.978644] Start toggling
+[  435.984982] VBUS off
+[  435.984992] VBUS VSAFE0V
+[  440.314591] CC1: 0 -> 0, CC2: 0 -> 2 [state TOGGLING, polarity 0, connected]
+[  440.314610] state change TOGGLING -> SRC_ATTACH_WAIT [rev3 NONE_AMS]
+[  440.314621] pending state change SRC_ATTACH_WAIT -> SNK_TRY @ 200 ms [rev3 NONE_AMS]
+[  440.514655] state change SRC_ATTACH_WAIT -> SNK_TRY [delayed 200 ms]
+[  440.514667] cc:=2
+[  440.514821] pending state change SNK_TRY -> SNK_TRY_WAIT @ 100 ms [rev3 NONE_AMS]
+[  440.515118] CC1: 0 -> 0, CC2: 2 -> 0 [state SNK_TRY, polarity 0, disconnected]
+[  440.614865] state change SNK_TRY -> SNK_TRY_WAIT [delayed 100 ms]
+[  440.614881] state change SNK_TRY_WAIT -> SRC_TRYWAIT [rev3 NONE_AMS]
+[  440.614889] cc:=3
+[  440.615073] pending state change SRC_TRYWAIT -> SRC_TRYWAIT_UNATTACHED @ 100 ms [rev3 NONE_AMS]
+[  440.615824] CC1: 0 -> 0, CC2: 0 -> 2 [state SRC_TRYWAIT, polarity 0, connected]
+[  440.615828] state change SRC_TRYWAIT -> SRC_TRYWAIT_DEBOUNCE [rev3 NONE_AMS]
+[  440.615831] pending state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED @ 200 ms [rev3 NONE_AMS]
+[  440.815867] state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED [delayed 200 ms]
+[  440.815880] polarity 1
+[  440.816282] vbus:=1 charge=0
+[  440.816804] Requesting mux state 1, usb-role 1, orientation 2
+[  440.817091] pending state change SRC_ATTACHED -> SRC_UNATTACHED @ 480 ms [rev3 NONE_AMS]
+[  440.817797] VBUS on
+[  440.817803] state change SRC_ATTACHED -> SRC_STARTUP [rev3 NONE_AMS]
+[  440.817853] AMS POWER_NEGOTIATION start
+[  440.817856] cc:=4
+[  440.817959] state change SRC_STARTUP -> AMS_START [rev3 POWER_NEGOTIATION]
+[  440.817964] state change AMS_START -> SRC_SEND_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  440.817968] PD TX, header: 0x11a1
+[  440.823130] PD TX complete, status: 2
+[  440.823173] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  440.973218] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  440.973232] PD TX, header: 0x11a1
+[  440.978441] PD TX complete, status: 2
+[  440.978450] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  441.128483] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  441.128495] PD TX, header: 0x11a1
+[  441.133712] PD TX complete, status: 2
+[  441.133741] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  441.283779] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  441.283796] PD TX, header: 0x11a1
+[  441.288975] PD TX complete, status: 2
+[  441.289013] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  441.439043] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  441.439054] PD TX, header: 0x11a1
+[  441.444177] PD TX complete, status: 2
+[  441.444204] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  441.594253] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  441.594271] PD TX, header: 0x11a1
+[  441.599506] PD TX complete, status: 2
+[  441.599520] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  441.749565] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  441.749583] PD TX, header: 0x11a1
+[  441.754804] PD TX complete, status: 2
+[  441.754820] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  441.904836] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  441.904841] PD TX, header: 0x11a1
+[  441.910022] PD TX complete, status: 2
+[  441.910055] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  442.060095] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  442.060108] PD TX, header: 0x11a1
+[  442.065375] PD TX complete, status: 2
+[  442.065394] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  442.215415] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  442.215419] PD TX, header: 0x11a1
+[  442.220605] PD TX complete, status: 2
+[  442.220645] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  442.370690] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  442.370702] PD TX, header: 0x11a1
+[  442.375963] PD TX complete, status: 2
+[  442.375997] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  442.526039] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  442.526058] PD TX, header: 0x11a1
+[  442.531284] PD TX complete, status: 2
+[  442.531308] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  442.681332] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  442.681342] PD TX, header: 0x11a1
+[  442.686501] PD TX complete, status: 2
+[  442.686518] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  442.836538] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  442.836549] PD TX, header: 0x11a1
+[  442.841761] PD TX complete, status: 2
+[  442.841788] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  442.991818] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  442.991829] PD TX, header: 0x11a1
+[  442.997015] PD TX complete, status: 2
+[  442.997032] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  443.147068] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  443.147082] PD TX, header: 0x11a1
+[  443.152357] PD TX complete, status: 2
+[  443.152389] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  443.302413] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  443.302421] PD TX, header: 0x11a1
+[  443.307553] PD TX complete, status: 2
+[  443.307575] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  443.457617] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  443.457634] PD TX, header: 0x11a1
+[  443.462824] PD TX complete, status: 2
+[  443.462851] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  443.612891] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  443.612908] PD TX, header: 0x11a1
+[  443.618164] PD TX complete, status: 2
+[  443.618180] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  443.768198] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  443.768203] PD TX, header: 0x11a1
+[  443.773373] PD TX complete, status: 2
+[  443.773410] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  443.923451] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  443.923466] PD TX, header: 0x11a1
+[  443.928685] PD TX complete, status: 2
+[  443.928708] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  444.078758] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  444.078775] PD TX, header: 0x11a1
+[  444.084041] PD TX complete, status: 2
+[  444.084065] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  444.234104] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  444.234120] PD TX, header: 0x11a1
+[  444.239336] PD TX complete, status: 2
+[  444.239360] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  444.389400] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  444.389413] PD TX, header: 0x11a1
+[  444.394642] PD TX complete, status: 2
+[  444.394668] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  444.544715] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  444.544729] PD TX, header: 0x11a1
+[  444.549980] PD TX complete, status: 2
+[  444.550009] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  444.700045] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  444.700056] PD TX, header: 0x11a1
+[  444.705262] PD TX complete, status: 2
+[  444.705284] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  444.855331] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  444.855335] PD TX, header: 0x11a1
+[  444.860475] PD TX complete, status: 2
+[  444.860488] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  445.010523] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  445.010541] PD TX, header: 0x11a1
+[  445.015802] PD TX complete, status: 2
+[  445.015833] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  445.165875] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  445.165890] PD TX, header: 0x11a1
+[  445.171089] PD TX complete, status: 2
+[  445.171098] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  445.321124] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  445.321137] PD TX, header: 0x11a1
+[  445.326360] PD TX complete, status: 2
+[  445.326387] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  445.476435] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  445.476450] PD TX, header: 0x11a1
+[  445.481709] PD TX complete, status: 2
+[  445.481739] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  445.631782] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  445.631798] PD TX, header: 0x11a1
+[  445.637043] PD TX complete, status: 2
+[  445.637058] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  445.787101] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  445.787121] PD TX, header: 0x11a1
+[  445.792380] PD TX complete, status: 2
+[  445.792393] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  445.942425] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  445.942441] state change SRC_SEND_CAPABILITIES -> SRC_READY [rev3 POWER_NEGOTIATION]
+[  445.942647] AMS POWER_NEGOTIATION finished
+[  445.942653] cc:=3
+[  445.942818] vdm discovery state changed: VDM_DISCOVERY_UNKNOWN -> VDM_DISCOVERY_COMPLETE
+== T4 489.79
+[  479.035338] CC1: 0 -> 0, CC2: 2 -> 0 [state SRC_READY, polarity 1, disconnected]
+[  479.035346] state change SRC_READY -> SNK_UNATTACHED [rev3 NONE_AMS]
+[  479.035400] vdm discovery state changed: VDM_DISCOVERY_COMPLETE -> VDM_DISCOVERY_UNKNOWN
+[  479.037291] Start toggling
+[  479.037506] VBUS off
+[  479.037512] VBUS VSAFE0V
+== T5 526.91
+[  519.896143] CC1: 0 -> 0, CC2: 0 -> 2 [state TOGGLING, polarity 0, connected]
+[  519.896160] state change TOGGLING -> SRC_ATTACH_WAIT [rev3 NONE_AMS]
+[  519.896172] pending state change SRC_ATTACH_WAIT -> SNK_TRY @ 200 ms [rev3 NONE_AMS]
+[  520.096218] state change SRC_ATTACH_WAIT -> SNK_TRY [delayed 200 ms]
+[  520.096232] cc:=2
+[  520.096410] pending state change SNK_TRY -> SNK_TRY_WAIT @ 100 ms [rev3 NONE_AMS]
+[  520.096730] CC1: 0 -> 0, CC2: 2 -> 0 [state SNK_TRY, polarity 0, disconnected]
+[  520.196453] state change SNK_TRY -> SNK_TRY_WAIT [delayed 100 ms]
+[  520.196462] state change SNK_TRY_WAIT -> SRC_TRYWAIT [rev3 NONE_AMS]
+[  520.196469] cc:=3
+[  520.196619] pending state change SRC_TRYWAIT -> SRC_TRYWAIT_UNATTACHED @ 100 ms [rev3 NONE_AMS]
+[  520.197309] CC1: 0 -> 0, CC2: 0 -> 2 [state SRC_TRYWAIT, polarity 0, connected]
+[  520.197312] state change SRC_TRYWAIT -> SRC_TRYWAIT_DEBOUNCE [rev3 NONE_AMS]
+[  520.197315] pending state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED @ 200 ms [rev3 NONE_AMS]
+[  520.397348] state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED [delayed 200 ms]
+[  520.397365] polarity 1
+[  520.397761] vbus:=1 charge=0
+[  520.398110] Requesting mux state 1, usb-role 1, orientation 2
+[  520.398364] pending state change SRC_ATTACHED -> SRC_UNATTACHED @ 480 ms [rev3 NONE_AMS]
+[  520.399131] VBUS on
+[  520.399135] state change SRC_ATTACHED -> SRC_STARTUP [rev3 NONE_AMS]
+[  520.399141] AMS POWER_NEGOTIATION start
+[  520.399143] cc:=4
+[  520.399228] state change SRC_STARTUP -> AMS_START [rev3 POWER_NEGOTIATION]
+[  520.399232] state change AMS_START -> SRC_SEND_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  520.399235] PD TX, header: 0x11a1
+[  520.406820] PD TX complete, status: 2
+[  520.406836] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  520.556853] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  520.556862] PD TX, header: 0x11a1
+[  520.562027] PD TX complete, status: 2
+[  520.562056] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  520.712105] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  520.712118] PD TX, header: 0x11a1
+[  520.717349] PD TX complete, status: 2
+[  520.717373] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  520.867410] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  520.867423] PD TX, header: 0x11a1
+[  520.872643] PD TX complete, status: 2
+[  520.872657] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  521.022685] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  521.022702] PD TX, header: 0x11a1
+[  521.027896] PD TX complete, status: 2
+[  521.027928] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  521.177967] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  521.177982] PD TX, header: 0x11a1
+[  521.183168] PD TX complete, status: 2
+[  521.183189] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  521.333227] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  521.333241] PD TX, header: 0x11a1
+[  521.338462] PD TX complete, status: 2
+[  521.338501] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  521.488537] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  521.488552] PD TX, header: 0x11a1
+[  521.493794] PD TX complete, status: 2
+[  521.493819] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  521.643870] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  521.643885] PD TX, header: 0x11a1
+[  521.649092] PD TX complete, status: 2
+[  521.649107] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  521.799147] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  521.799160] PD TX, header: 0x11a1
+[  521.804410] PD TX complete, status: 2
+[  521.804440] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  521.954460] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  521.954464] PD TX, header: 0x11a1
+[  521.959611] PD TX complete, status: 2
+[  521.959632] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  522.109668] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  522.109682] PD TX, header: 0x11a1
+[  522.114923] PD TX complete, status: 2
+[  522.114937] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  522.264969] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  522.264983] PD TX, header: 0x11a1
+[  522.270240] PD TX complete, status: 2
+[  522.270268] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  522.420290] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  522.420300] PD TX, header: 0x11a1
+[  522.425461] PD TX complete, status: 2
+[  522.425487] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  522.575512] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  522.575520] PD TX, header: 0x11a1
+[  522.580725] PD TX complete, status: 2
+[  522.580761] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  522.730805] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  522.730821] PD TX, header: 0x11a1
+[  522.736075] PD TX complete, status: 2
+[  522.736108] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  522.886132] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  522.886141] PD TX, header: 0x11a1
+[  522.891289] PD TX complete, status: 2
+[  522.891303] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  523.041325] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  523.041331] PD TX, header: 0x11a1
+[  523.046496] PD TX complete, status: 2
+[  523.046527] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  523.196573] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  523.196582] PD TX, header: 0x11a1
+[  523.201826] PD TX complete, status: 2
+[  523.201858] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  523.351893] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  523.351908] PD TX, header: 0x11a1
+[  523.357136] PD TX complete, status: 2
+[  523.357148] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  523.507176] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  523.507185] PD TX, header: 0x11a1
+[  523.512357] PD TX complete, status: 2
+[  523.512386] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  523.662411] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  523.662417] PD TX, header: 0x11a1
+[  523.667595] PD TX complete, status: 2
+[  523.667627] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  523.817674] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  523.817684] PD TX, header: 0x11a1
+[  523.822922] PD TX complete, status: 2
+[  523.822937] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  523.972975] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  523.972987] PD TX, header: 0x11a1
+[  523.978228] PD TX complete, status: 2
+[  523.978242] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  524.128278] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  524.128289] PD TX, header: 0x11a1
+[  524.133526] PD TX complete, status: 2
+[  524.133551] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  524.283597] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  524.283609] PD TX, header: 0x11a1
+[  524.288833] PD TX complete, status: 2
+[  524.288872] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  524.438914] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  524.438928] PD TX, header: 0x11a1
+[  524.444172] PD TX complete, status: 2
+[  524.444184] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  524.594226] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  524.594239] PD TX, header: 0x11a1
+[  524.599503] PD TX complete, status: 2
+[  524.599534] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  524.749577] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  524.749588] PD TX, header: 0x11a1
+[  524.754825] PD TX complete, status: 2
+[  524.754856] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  524.904904] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  524.904919] PD TX, header: 0x11a1
+[  524.910137] PD TX complete, status: 2
+[  524.910165] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  525.060187] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  525.060199] PD TX, header: 0x11a1
+[  525.065353] PD TX complete, status: 2
+[  525.065379] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  525.215423] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  525.215436] PD TX, header: 0x11a1
+[  525.220614] PD TX complete, status: 2
+[  525.220643] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  525.370667] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  525.370674] PD TX, header: 0x11a1
+[  525.375816] PD TX complete, status: 2
+[  525.375842] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  525.525865] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  525.525872] state change SRC_SEND_CAPABILITIES -> SRC_READY [rev3 POWER_NEGOTIATION]
+[  525.525995] AMS POWER_NEGOTIATION finished
+[  525.525997] cc:=3
+[  525.526100] vdm discovery state changed: VDM_DISCOVERY_UNKNOWN -> VDM_DISCOVERY_COMPLETE
+== T5b 558.01
+[  543.932513] CC1: 0 -> 0, CC2: 2 -> 0 [state SRC_READY, polarity 1, disconnected]
+[  543.932528] state change SRC_READY -> SNK_UNATTACHED [rev3 NONE_AMS]
+[  543.932615] vdm discovery state changed: VDM_DISCOVERY_COMPLETE -> VDM_DISCOVERY_UNKNOWN
+[  543.933616] Start toggling
+[  543.934016] VBUS off
+[  543.934019] VBUS VSAFE0V
+[  550.918415] CC1: 0 -> 0, CC2: 0 -> 2 [state TOGGLING, polarity 0, connected]
+[  550.918436] state change TOGGLING -> SRC_ATTACH_WAIT [rev3 NONE_AMS]
+[  550.918447] pending state change SRC_ATTACH_WAIT -> SNK_TRY @ 200 ms [rev3 NONE_AMS]
+[  551.118486] state change SRC_ATTACH_WAIT -> SNK_TRY [delayed 200 ms]
+[  551.118503] cc:=2
+[  551.118689] pending state change SNK_TRY -> SNK_TRY_WAIT @ 100 ms [rev3 NONE_AMS]
+[  551.119053] CC1: 0 -> 0, CC2: 2 -> 0 [state SNK_TRY, polarity 0, disconnected]
+[  551.218726] state change SNK_TRY -> SNK_TRY_WAIT [delayed 100 ms]
+[  551.218743] state change SNK_TRY_WAIT -> SRC_TRYWAIT [rev3 NONE_AMS]
+[  551.218751] cc:=3
+[  551.218890] pending state change SRC_TRYWAIT -> SRC_TRYWAIT_UNATTACHED @ 100 ms [rev3 NONE_AMS]
+[  551.219603] CC1: 0 -> 0, CC2: 0 -> 2 [state SRC_TRYWAIT, polarity 0, connected]
+[  551.219607] state change SRC_TRYWAIT -> SRC_TRYWAIT_DEBOUNCE [rev3 NONE_AMS]
+[  551.219610] pending state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED @ 200 ms [rev3 NONE_AMS]
+[  551.419639] state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED [delayed 200 ms]
+[  551.419657] polarity 1
+[  551.419959] vbus:=1 charge=0
+[  551.420305] Requesting mux state 1, usb-role 1, orientation 2
+[  551.420568] pending state change SRC_ATTACHED -> SRC_UNATTACHED @ 480 ms [rev3 NONE_AMS]
+[  551.421490] VBUS on
+[  551.421498] state change SRC_ATTACHED -> SRC_STARTUP [rev3 NONE_AMS]
+[  551.421510] AMS POWER_NEGOTIATION start
+[  551.421516] cc:=4
+[  551.421655] state change SRC_STARTUP -> AMS_START [rev3 POWER_NEGOTIATION]
+[  551.421664] state change AMS_START -> SRC_SEND_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  551.421671] PD TX, header: 0x11a1
+[  551.426874] PD TX complete, status: 2
+[  551.426892] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  551.576929] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  551.576946] PD TX, header: 0x11a1
+[  551.582245] PD TX complete, status: 2
+[  551.582277] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  551.732325] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  551.732341] PD TX, header: 0x11a1
+[  551.737580] PD TX complete, status: 2
+[  551.737605] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  551.887644] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  551.887658] PD TX, header: 0x11a1
+[  551.892937] PD TX complete, status: 2
+[  551.892971] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  552.043017] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  552.043034] PD TX, header: 0x11a1
+[  552.048336] PD TX complete, status: 2
+[  552.048352] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  552.198388] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  552.198405] PD TX, header: 0x11a1
+[  552.203685] PD TX complete, status: 2
+[  552.203705] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  552.353734] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  552.353742] PD TX, header: 0x11a1
+[  552.358947] PD TX complete, status: 2
+[  552.358980] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  552.509021] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  552.509033] PD TX, header: 0x11a1
+[  552.514324] PD TX complete, status: 2
+[  552.514361] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  552.664400] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  552.664413] PD TX, header: 0x11a1
+[  552.669726] PD TX complete, status: 2
+[  552.669762] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  552.819802] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  552.819811] PD TX, header: 0x11a1
+[  552.825000] PD TX complete, status: 2
+[  552.825017] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  552.975055] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  552.975071] PD TX, header: 0x11a1
+[  552.980365] PD TX complete, status: 2
+[  552.980398] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  553.130443] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  553.130461] PD TX, header: 0x11a1
+[  553.135772] PD TX complete, status: 2
+[  553.135802] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  553.285829] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  553.285839] PD TX, header: 0x11a1
+[  553.291038] PD TX complete, status: 2
+[  553.291076] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  553.441110] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  553.441124] PD TX, header: 0x11a1
+[  553.446382] PD TX complete, status: 2
+[  553.446415] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  553.596453] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  553.596465] PD TX, header: 0x11a1
+[  553.601741] PD TX complete, status: 2
+[  553.601772] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  553.751814] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  553.751831] PD TX, header: 0x11a1
+[  553.757050] PD TX complete, status: 2
+[  553.757061] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  553.907095] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  553.907109] PD TX, header: 0x11a1
+[  553.912316] PD TX complete, status: 2
+[  553.912339] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  554.062384] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  554.062400] PD TX, header: 0x11a1
+[  554.067690] PD TX complete, status: 2
+[  554.067721] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  554.217765] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  554.217781] PD TX, header: 0x11a1
+[  554.222997] PD TX complete, status: 2
+[  554.223007] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  554.373026] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  554.373033] PD TX, header: 0x11a1
+[  554.378233] PD TX complete, status: 2
+[  554.378271] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  554.528318] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  554.528328] PD TX, header: 0x11a1
+[  554.533602] PD TX complete, status: 2
+[  554.533632] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  554.683674] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  554.683691] PD TX, header: 0x11a1
+[  554.688940] PD TX complete, status: 2
+[  554.688953] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  554.838972] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  554.838981] PD TX, header: 0x11a1
+[  554.844177] PD TX complete, status: 2
+[  554.844214] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  554.994257] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  554.994273] PD TX, header: 0x11a1
+[  554.999548] PD TX complete, status: 2
+[  554.999581] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  555.149626] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  555.149643] PD TX, header: 0x11a1
+[  555.154868] PD TX complete, status: 2
+[  555.154882] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  555.304912] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  555.304948] PD TX, header: 0x11a1
+[  555.310196] PD TX complete, status: 2
+[  555.310223] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  555.460260] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  555.460278] PD TX, header: 0x11a1
+[  555.465547] PD TX complete, status: 2
+[  555.465565] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  555.615601] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  555.615618] PD TX, header: 0x11a1
+[  555.620882] PD TX complete, status: 2
+[  555.620913] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  555.770939] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  555.770947] PD TX, header: 0x11a1
+[  555.776098] PD TX complete, status: 2
+[  555.776111] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  555.926154] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  555.926166] PD TX, header: 0x11a1
+[  555.931465] PD TX complete, status: 2
+[  555.931501] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  556.081548] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  556.081559] PD TX, header: 0x11a1
+[  556.086859] PD TX complete, status: 2
+[  556.086881] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  556.236900] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  556.236904] PD TX, header: 0x11a1
+[  556.242101] PD TX complete, status: 2
+[  556.242138] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  556.392184] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  556.392221] PD TX, header: 0x11a1
+[  556.397486] PD TX complete, status: 2
+[  556.397503] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  556.547544] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  556.547557] state change SRC_SEND_CAPABILITIES -> SRC_READY [rev3 POWER_NEGOTIATION]
+[  556.547778] AMS POWER_NEGOTIATION finished
+[  556.547785] cc:=3
+[  556.547914] vdm discovery state changed: VDM_DISCOVERY_UNKNOWN -> VDM_DISCOVERY_COMPLETE
+== T7 578.44
+[  573.419893] CC1: 0 -> 0, CC2: 2 -> 0 [state SRC_READY, polarity 1, disconnected]
+[  573.419905] state change SRC_READY -> SNK_UNATTACHED [rev3 NONE_AMS]
+[  573.419960] vdm discovery state changed: VDM_DISCOVERY_COMPLETE -> VDM_DISCOVERY_UNKNOWN
+[  573.421113] Start toggling
+[  573.421248] VBUS off
+[  573.421250] VBUS VSAFE0V
+== T8 764.50
+[  609.294136] CC1: 0 -> 0, CC2: 0 -> 2 [state TOGGLING, polarity 0, connected]
+[  609.294157] state change TOGGLING -> SRC_ATTACH_WAIT [rev3 NONE_AMS]
+[  609.294168] pending state change SRC_ATTACH_WAIT -> SNK_TRY @ 200 ms [rev3 NONE_AMS]
+[  609.494209] state change SRC_ATTACH_WAIT -> SNK_TRY [delayed 200 ms]
+[  609.494226] cc:=2
+[  609.494413] pending state change SNK_TRY -> SNK_TRY_WAIT @ 100 ms [rev3 NONE_AMS]
+[  609.494835] CC1: 0 -> 0, CC2: 2 -> 0 [state SNK_TRY, polarity 0, disconnected]
+[  609.594451] state change SNK_TRY -> SNK_TRY_WAIT [delayed 100 ms]
+[  609.594463] state change SNK_TRY_WAIT -> SRC_TRYWAIT [rev3 NONE_AMS]
+[  609.594471] cc:=3
+[  609.594636] pending state change SRC_TRYWAIT -> SRC_TRYWAIT_UNATTACHED @ 100 ms [rev3 NONE_AMS]
+[  609.595271] CC1: 0 -> 0, CC2: 0 -> 2 [state SRC_TRYWAIT, polarity 0, connected]
+[  609.595274] state change SRC_TRYWAIT -> SRC_TRYWAIT_DEBOUNCE [rev3 NONE_AMS]
+[  609.595278] pending state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED @ 200 ms [rev3 NONE_AMS]
+[  609.795307] state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED [delayed 200 ms]
+[  609.795319] polarity 1
+[  609.795722] vbus:=1 charge=0
+[  609.796090] Requesting mux state 1, usb-role 1, orientation 2
+[  609.796375] pending state change SRC_ATTACHED -> SRC_UNATTACHED @ 480 ms [rev3 NONE_AMS]
+[  609.797219] VBUS on
+[  609.797222] state change SRC_ATTACHED -> SRC_STARTUP [rev3 NONE_AMS]
+[  609.797228] AMS POWER_NEGOTIATION start
+[  609.797230] cc:=4
+[  609.797322] state change SRC_STARTUP -> AMS_START [rev3 POWER_NEGOTIATION]
+[  609.797325] state change AMS_START -> SRC_SEND_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  609.797328] PD TX, header: 0x11a1
+[  609.802481] PD TX complete, status: 2
+[  609.802510] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  609.952557] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  609.952574] PD TX, header: 0x11a1
+[  609.957810] PD TX complete, status: 2
+[  609.957825] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  610.107861] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  610.107874] PD TX, header: 0x11a1
+[  610.113130] PD TX complete, status: 2
+[  610.113148] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  610.263186] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  610.263199] PD TX, header: 0x11a1
+[  610.268474] PD TX complete, status: 2
+[  610.268491] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  610.418534] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  610.418551] PD TX, header: 0x11a1
+[  610.423769] PD TX complete, status: 2
+[  610.423783] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  610.573800] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  610.573809] PD TX, header: 0x11a1
+[  610.578982] PD TX complete, status: 2
+[  610.579013] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  610.729062] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  610.729081] PD TX, header: 0x11a1
+[  610.734387] PD TX complete, status: 2
+[  610.734426] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  610.884477] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  610.884495] PD TX, header: 0x11a1
+[  610.889740] PD TX complete, status: 2
+[  610.889759] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  611.039795] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  611.039809] PD TX, header: 0x11a1
+[  611.045042] PD TX complete, status: 2
+[  611.045072] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  611.195115] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  611.195132] PD TX, header: 0x11a1
+[  611.200405] PD TX complete, status: 2
+[  611.200421] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  611.350458] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  611.350475] PD TX, header: 0x11a1
+[  611.355708] PD TX complete, status: 2
+[  611.355724] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  611.505761] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  611.505779] PD TX, header: 0x11a1
+[  611.511085] PD TX complete, status: 2
+[  611.511119] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  611.661164] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  611.661181] PD TX, header: 0x11a1
+[  611.666475] PD TX complete, status: 2
+[  611.666508] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  611.816550] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  611.816566] PD TX, header: 0x11a1
+[  611.821845] PD TX complete, status: 2
+[  611.821864] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  611.971896] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  611.971912] PD TX, header: 0x11a1
+[  611.977154] PD TX complete, status: 2
+[  611.977176] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  612.127220] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  612.127237] PD TX, header: 0x11a1
+[  612.132514] PD TX complete, status: 2
+[  612.132544] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  612.282594] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  612.282610] PD TX, header: 0x11a1
+[  612.287840] PD TX complete, status: 2
+[  612.287864] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  612.437893] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  612.437905] PD TX, header: 0x11a1
+[  612.443068] PD TX complete, status: 2
+[  612.443096] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  612.593141] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  612.593157] PD TX, header: 0x11a1
+[  612.598386] PD TX complete, status: 2
+[  612.598396] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  612.748431] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  612.748448] PD TX, header: 0x11a1
+[  612.753655] PD TX complete, status: 2
+[  612.753677] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  612.903714] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  612.903730] PD TX, header: 0x11a1
+[  612.908922] PD TX complete, status: 2
+[  612.908950] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  613.058975] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  613.058982] PD TX, header: 0x11a1
+[  613.064105] PD TX complete, status: 2
+[  613.064127] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  613.214166] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  613.214180] PD TX, header: 0x11a1
+[  613.219401] PD TX complete, status: 2
+[  613.219433] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  613.369478] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  613.369491] PD TX, header: 0x11a1
+[  613.374699] PD TX complete, status: 2
+[  613.374708] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  613.524723] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  613.524729] PD TX, header: 0x11a1
+[  613.529861] PD TX complete, status: 2
+[  613.529888] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  613.679927] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  613.679940] PD TX, header: 0x11a1
+[  613.685158] PD TX complete, status: 2
+[  613.685177] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  613.835221] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  613.835237] PD TX, header: 0x11a1
+[  613.840433] PD TX complete, status: 2
+[  613.840442] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  613.990478] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  613.990493] PD TX, header: 0x11a1
+[  613.995709] PD TX complete, status: 2
+[  613.995734] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  614.145777] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  614.145791] PD TX, header: 0x11a1
+[  614.151052] PD TX complete, status: 2
+[  614.151081] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  614.301125] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  614.301142] PD TX, header: 0x11a1
+[  614.306354] PD TX complete, status: 2
+[  614.306362] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  614.456393] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  614.456413] PD TX, header: 0x11a1
+[  614.461656] PD TX complete, status: 2
+[  614.461683] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  614.611728] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  614.611741] PD TX, header: 0x11a1
+[  614.616967] PD TX complete, status: 2
+[  614.616982] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  614.767021] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  614.767039] PD TX, header: 0x11a1
+[  614.772294] PD TX complete, status: 2
+[  614.772316] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  614.922351] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  614.922367] state change SRC_SEND_CAPABILITIES -> SRC_READY [rev3 POWER_NEGOTIATION]
+[  614.922576] AMS POWER_NEGOTIATION finished
+[  614.922583] cc:=3
+[  614.922751] vdm discovery state changed: VDM_DISCOVERY_UNKNOWN -> VDM_DISCOVERY_COMPLETE
+[  726.744967] CC1: 0 -> 0, CC2: 2 -> 0 [state SRC_READY, polarity 1, disconnected]
+[  726.744984] state change SRC_READY -> SNK_UNATTACHED [rev3 NONE_AMS]
+[  726.745076] vdm discovery state changed: VDM_DISCOVERY_COMPLETE -> VDM_DISCOVERY_UNKNOWN
+[  726.746550] Start toggling
+[  726.746906] VBUS off
+[  726.746908] VBUS VSAFE0V
+[  728.591428] CC1: 0 -> 0, CC2: 0 -> 2 [state TOGGLING, polarity 0, connected]
+[  728.591439] state change TOGGLING -> SRC_ATTACH_WAIT [rev3 NONE_AMS]
+[  728.591444] pending state change SRC_ATTACH_WAIT -> SNK_TRY @ 200 ms [rev3 NONE_AMS]
+[  728.791465] state change SRC_ATTACH_WAIT -> SNK_TRY [delayed 200 ms]
+[  728.791471] cc:=2
+[  728.791594] pending state change SNK_TRY -> SNK_TRY_WAIT @ 100 ms [rev3 NONE_AMS]
+[  728.792031] CC1: 0 -> 0, CC2: 2 -> 0 [state SNK_TRY, polarity 0, disconnected]
+[  728.891615] state change SNK_TRY -> SNK_TRY_WAIT [delayed 100 ms]
+[  728.891621] state change SNK_TRY_WAIT -> SRC_TRYWAIT [rev3 NONE_AMS]
+[  728.891624] cc:=3
+[  728.891745] pending state change SRC_TRYWAIT -> SRC_TRYWAIT_UNATTACHED @ 100 ms [rev3 NONE_AMS]
+[  728.892459] CC1: 0 -> 0, CC2: 0 -> 2 [state SRC_TRYWAIT, polarity 0, connected]
+[  728.892465] state change SRC_TRYWAIT -> SRC_TRYWAIT_DEBOUNCE [rev3 NONE_AMS]
+[  728.892468] pending state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED @ 200 ms [rev3 NONE_AMS]
+[  729.092482] state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED [delayed 200 ms]
+[  729.092488] polarity 1
+[  729.092763] vbus:=1 charge=0
+[  729.093381] Requesting mux state 1, usb-role 1, orientation 2
+[  729.093635] pending state change SRC_ATTACHED -> SRC_UNATTACHED @ 480 ms [rev3 NONE_AMS]
+[  729.094309] VBUS on
+[  729.094316] state change SRC_ATTACHED -> SRC_STARTUP [rev3 NONE_AMS]
+[  729.094327] AMS POWER_NEGOTIATION start
+[  729.094332] cc:=4
+[  729.094480] state change SRC_STARTUP -> AMS_START [rev3 POWER_NEGOTIATION]
+[  729.094489] state change AMS_START -> SRC_SEND_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  729.094497] PD TX, header: 0x11a1
+[  729.101789] PD TX complete, status: 2
+[  729.101830] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  729.251876] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  729.251891] PD TX, header: 0x11a1
+[  729.257185] PD TX complete, status: 2
+[  729.257222] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  729.407254] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  729.407260] PD TX, header: 0x11a1
+[  729.412431] PD TX complete, status: 2
+[  729.412466] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  729.562492] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  729.562497] PD TX, header: 0x11a1
+[  729.567655] PD TX complete, status: 2
+[  729.567682] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  729.717726] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  729.717741] PD TX, header: 0x11a1
+[  729.722983] PD TX complete, status: 2
+[  729.723001] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  729.873021] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  729.873027] PD TX, header: 0x11a1
+[  729.878201] PD TX complete, status: 2
+[  729.878238] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  729.925377] CC1: 0 -> 0, CC2: 2 -> 0 [state SRC_SEND_CAPABILITIES, polarity 1, disconnected]
+[  729.925391] state change SRC_SEND_CAPABILITIES -> SNK_UNATTACHED [rev3 POWER_NEGOTIATION]
+[  729.926829] Start toggling
+[  729.926968] VBUS off
+[  729.926971] VBUS VSAFE0V
+[  733.718468] CC1: 0 -> 0, CC2: 0 -> 2 [state TOGGLING, polarity 0, connected]
+[  733.718488] state change TOGGLING -> SRC_ATTACH_WAIT [rev3 NONE_AMS]
+[  733.718500] pending state change SRC_ATTACH_WAIT -> SNK_TRY @ 200 ms [rev3 NONE_AMS]
+[  733.918550] state change SRC_ATTACH_WAIT -> SNK_TRY [delayed 200 ms]
+[  733.918564] cc:=2
+[  733.918739] pending state change SNK_TRY -> SNK_TRY_WAIT @ 100 ms [rev3 NONE_AMS]
+[  733.919061] CC1: 0 -> 0, CC2: 2 -> 0 [state SNK_TRY, polarity 0, disconnected]
+[  734.018778] state change SNK_TRY -> SNK_TRY_WAIT [delayed 100 ms]
+[  734.018791] state change SNK_TRY_WAIT -> SRC_TRYWAIT [rev3 NONE_AMS]
+[  734.018799] cc:=3
+[  734.018965] pending state change SRC_TRYWAIT -> SRC_TRYWAIT_UNATTACHED @ 100 ms [rev3 NONE_AMS]
+[  734.019724] CC1: 0 -> 0, CC2: 0 -> 2 [state SRC_TRYWAIT, polarity 0, connected]
+[  734.019735] state change SRC_TRYWAIT -> SRC_TRYWAIT_DEBOUNCE [rev3 NONE_AMS]
+[  734.019745] pending state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED @ 200 ms [rev3 NONE_AMS]
+[  734.219782] state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED [delayed 200 ms]
+[  734.219798] polarity 1
+[  734.220174] vbus:=1 charge=0
+[  734.220718] Requesting mux state 1, usb-role 1, orientation 2
+[  734.220965] pending state change SRC_ATTACHED -> SRC_UNATTACHED @ 480 ms [rev3 NONE_AMS]
+[  734.221696] VBUS on
+[  734.221703] state change SRC_ATTACHED -> SRC_STARTUP [rev3 NONE_AMS]
+[  734.221715] AMS POWER_NEGOTIATION start
+[  734.221722] cc:=4
+[  734.221862] state change SRC_STARTUP -> AMS_START [rev3 POWER_NEGOTIATION]
+[  734.221871] state change AMS_START -> SRC_SEND_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  734.221879] PD TX, header: 0x11a1
+[  734.228945] PD TX complete, status: 2
+[  734.228972] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  734.379029] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  734.379048] PD TX, header: 0x11a1
+[  734.384362] PD TX complete, status: 2
+[  734.384400] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  734.534441] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  734.534454] PD TX, header: 0x11a1
+[  734.539716] PD TX complete, status: 2
+[  734.539740] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  734.689764] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  734.689771] PD TX, header: 0x11a1
+[  734.694929] PD TX complete, status: 2
+[  734.694946] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  734.844994] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  734.845011] PD TX, header: 0x11a1
+[  734.850273] PD TX complete, status: 2
+[  734.850303] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  735.000357] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  735.000374] PD TX, header: 0x11a1
+[  735.005650] PD TX complete, status: 2
+[  735.005684] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  735.155734] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  735.155750] PD TX, header: 0x11a1
+[  735.161047] PD TX complete, status: 2
+[  735.161087] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  735.195679] CC1: 0 -> 0, CC2: 2 -> 0 [state SRC_SEND_CAPABILITIES, polarity 1, disconnected]
+[  735.195695] state change SRC_SEND_CAPABILITIES -> SNK_UNATTACHED [rev3 POWER_NEGOTIATION]
+[  735.196590] Start toggling
+[  735.198342] VBUS off
+[  735.198346] VBUS VSAFE0V
+[  736.496055] CC1: 0 -> 0, CC2: 0 -> 2 [state TOGGLING, polarity 0, connected]
+[  736.496067] state change TOGGLING -> SRC_ATTACH_WAIT [rev3 NONE_AMS]
+[  736.496072] pending state change SRC_ATTACH_WAIT -> SNK_TRY @ 200 ms [rev3 NONE_AMS]
+[  736.696086] state change SRC_ATTACH_WAIT -> SNK_TRY [delayed 200 ms]
+[  736.696096] cc:=2
+[  736.696216] pending state change SNK_TRY -> SNK_TRY_WAIT @ 100 ms [rev3 NONE_AMS]
+[  736.696552] CC1: 0 -> 0, CC2: 2 -> 0 [state SNK_TRY, polarity 0, disconnected]
+[  736.796246] state change SNK_TRY -> SNK_TRY_WAIT [delayed 100 ms]
+[  736.796263] state change SNK_TRY_WAIT -> SRC_TRYWAIT [rev3 NONE_AMS]
+[  736.796270] cc:=3
+[  736.796457] pending state change SRC_TRYWAIT -> SRC_TRYWAIT_UNATTACHED @ 100 ms [rev3 NONE_AMS]
+[  736.797243] CC1: 0 -> 0, CC2: 0 -> 2 [state SRC_TRYWAIT, polarity 0, connected]
+[  736.797255] state change SRC_TRYWAIT -> SRC_TRYWAIT_DEBOUNCE [rev3 NONE_AMS]
+[  736.797265] pending state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED @ 200 ms [rev3 NONE_AMS]
+[  736.997304] state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED [delayed 200 ms]
+[  736.997319] polarity 1
+[  736.997710] vbus:=1 charge=0
+[  736.998079] Requesting mux state 1, usb-role 1, orientation 2
+[  736.998337] pending state change SRC_ATTACHED -> SRC_UNATTACHED @ 480 ms [rev3 NONE_AMS]
+[  736.999125] VBUS on
+[  736.999129] state change SRC_ATTACHED -> SRC_STARTUP [rev3 NONE_AMS]
+[  736.999134] AMS POWER_NEGOTIATION start
+[  736.999136] cc:=4
+[  736.999224] state change SRC_STARTUP -> AMS_START [rev3 POWER_NEGOTIATION]
+[  736.999228] state change AMS_START -> SRC_SEND_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  736.999231] PD TX, header: 0x11a1
+[  737.004387] PD TX complete, status: 2
+[  737.004416] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  737.154458] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  737.154473] PD TX, header: 0x11a1
+[  737.159747] PD TX complete, status: 2
+[  737.159783] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  737.309828] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  737.309841] PD TX, header: 0x11a1
+[  737.315101] PD TX complete, status: 2
+[  737.315125] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  737.465148] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  737.465154] PD TX, header: 0x11a1
+[  737.470317] PD TX complete, status: 2
+[  737.470349] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  737.620382] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  737.620395] PD TX, header: 0x11a1
+[  737.625634] PD TX complete, status: 2
+[  737.625665] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  737.775703] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  737.775717] PD TX, header: 0x11a1
+[  737.780962] PD TX complete, status: 2
+[  737.780975] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  737.931011] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  737.931025] PD TX, header: 0x11a1
+[  737.936271] PD TX complete, status: 2
+[  737.936298] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  738.086341] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  738.086355] PD TX, header: 0x11a1
+[  738.091602] PD TX complete, status: 2
+[  738.091635] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  738.167904] CC1: 0 -> 0, CC2: 2 -> 0 [state SRC_SEND_CAPABILITIES, polarity 1, disconnected]
+[  738.167920] state change SRC_SEND_CAPABILITIES -> SNK_UNATTACHED [rev3 POWER_NEGOTIATION]
+[  738.169223] Start toggling
+[  738.169363] VBUS off
+[  738.169366] VBUS VSAFE0V
+[  739.391041] CC1: 0 -> 0, CC2: 0 -> 2 [state TOGGLING, polarity 0, connected]
+[  739.391052] state change TOGGLING -> SRC_ATTACH_WAIT [rev3 NONE_AMS]
+[  739.391057] pending state change SRC_ATTACH_WAIT -> SNK_TRY @ 200 ms [rev3 NONE_AMS]
+[  739.591071] state change SRC_ATTACH_WAIT -> SNK_TRY [delayed 200 ms]
+[  739.591080] cc:=2
+[  739.591188] pending state change SNK_TRY -> SNK_TRY_WAIT @ 100 ms [rev3 NONE_AMS]
+[  739.591506] CC1: 0 -> 0, CC2: 2 -> 0 [state SNK_TRY, polarity 0, disconnected]
+[  739.691202] state change SNK_TRY -> SNK_TRY_WAIT [delayed 100 ms]
+[  739.691211] state change SNK_TRY_WAIT -> SRC_TRYWAIT [rev3 NONE_AMS]
+[  739.691214] cc:=3
+[  739.691324] pending state change SRC_TRYWAIT -> SRC_TRYWAIT_UNATTACHED @ 100 ms [rev3 NONE_AMS]
+[  739.692128] CC1: 0 -> 0, CC2: 0 -> 2 [state SRC_TRYWAIT, polarity 0, connected]
+[  739.692140] state change SRC_TRYWAIT -> SRC_TRYWAIT_DEBOUNCE [rev3 NONE_AMS]
+[  739.692153] pending state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED @ 200 ms [rev3 NONE_AMS]
+[  739.892172] state change SRC_TRYWAIT_DEBOUNCE -> SRC_ATTACHED [delayed 200 ms]
+[  739.892179] polarity 1
+[  739.892432] vbus:=1 charge=0
+[  739.892784] Requesting mux state 1, usb-role 1, orientation 2
+[  739.893066] pending state change SRC_ATTACHED -> SRC_UNATTACHED @ 480 ms [rev3 NONE_AMS]
+[  739.893926] VBUS on
+[  739.893932] state change SRC_ATTACHED -> SRC_STARTUP [rev3 NONE_AMS]
+[  739.893944] AMS POWER_NEGOTIATION start
+[  739.893949] cc:=4
+[  739.894084] state change SRC_STARTUP -> AMS_START [rev3 POWER_NEGOTIATION]
+[  739.894093] state change AMS_START -> SRC_SEND_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  739.894100] PD TX, header: 0x11a1
+[  739.899366] PD TX complete, status: 2
+[  739.899394] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  740.049438] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  740.049453] PD TX, header: 0x11a1
+[  740.054724] PD TX complete, status: 2
+[  740.054740] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  740.204769] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  740.204783] PD TX, header: 0x11a1
+[  740.209970] PD TX complete, status: 2
+[  740.210010] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  740.360070] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  740.360085] PD TX, header: 0x11a1
+[  740.365387] PD TX complete, status: 2
+[  740.365422] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  740.515449] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  740.515457] PD TX, header: 0x11a1
+[  740.520657] PD TX complete, status: 2
+[  740.520683] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  740.670702] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  740.670708] PD TX, header: 0x11a1
+[  740.675880] PD TX complete, status: 2
+[  740.675916] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  740.825972] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  740.825984] PD TX, header: 0x11a1
+[  740.831229] PD TX complete, status: 2
+[  740.831264] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  740.981302] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  740.981316] PD TX, header: 0x11a1
+[  740.986543] PD TX complete, status: 2
+[  740.986555] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  741.136569] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  741.136574] PD TX, header: 0x11a1
+[  741.141756] PD TX complete, status: 2
+[  741.141772] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  741.291790] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  741.291795] PD TX, header: 0x11a1
+[  741.296955] PD TX complete, status: 2
+[  741.296986] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  741.447031] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  741.447044] PD TX, header: 0x11a1
+[  741.452296] PD TX complete, status: 2
+[  741.452322] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  741.602345] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  741.602354] PD TX, header: 0x11a1
+[  741.607532] PD TX complete, status: 2
+[  741.607564] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  741.757592] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  741.757598] PD TX, header: 0x11a1
+[  741.762772] PD TX complete, status: 2
+[  741.762808] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  741.912846] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  741.912859] PD TX, header: 0x11a1
+[  741.918150] PD TX complete, status: 2
+[  741.918178] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  742.068222] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  742.068235] PD TX, header: 0x11a1
+[  742.073477] PD TX complete, status: 2
+[  742.073505] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  742.223556] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  742.223573] PD TX, header: 0x11a1
+[  742.228862] PD TX complete, status: 2
+[  742.228895] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  742.378940] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  742.378953] PD TX, header: 0x11a1
+[  742.384172] PD TX complete, status: 2
+[  742.384185] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  742.534220] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  742.534232] PD TX, header: 0x11a1
+[  742.539467] PD TX complete, status: 2
+[  742.539496] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  742.689551] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  742.689564] PD TX, header: 0x11a1
+[  742.694815] PD TX complete, status: 2
+[  742.694847] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  742.844883] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  742.844897] PD TX, header: 0x11a1
+[  742.850142] PD TX complete, status: 2
+[  742.850171] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  743.000220] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  743.000233] PD TX, header: 0x11a1
+[  743.005468] PD TX complete, status: 2
+[  743.005493] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  743.155535] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  743.155547] PD TX, header: 0x11a1
+[  743.160801] PD TX complete, status: 2
+[  743.160816] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  743.310835] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  743.310841] PD TX, header: 0x11a1
+[  743.315993] PD TX complete, status: 2
+[  743.316022] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  743.466065] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  743.466079] PD TX, header: 0x11a1
+[  743.471321] PD TX complete, status: 2
+[  743.471347] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  743.621389] state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES [delayed 150 ms]
+[  743.621403] PD TX, header: 0x11a1
+[  743.626650] PD TX complete, status: 2
+[  743.626681] pending state change SRC_SEND_CAPABILITIES -> SRC_SEND_CAPABILITIES @ 150 ms [rev3 POWER_NEGOTIATION]
+[  743.697958] CC1: 0 -> 0, CC2: 2 -> 0 [state SRC_SEND_CAPABILITIES, polarity 1, disconnected]
+[  743.697974] state change SRC_SEND_CAPABILITIES -> SNK_UNATTACHED [rev3 POWER_NEGOTIATION]
+[  743.699243] Start toggling
+[  743.699379] VBUS off
+[  743.699381] VBUS VSAFE0V
+[  746.424217] CC1: 0 -> 2, CC2: 0 -> 0 [state TOGGLING, polarity 0, connected]
+[  746.424226] state change TOGGLING -> SRC_ATTACH_WAIT [rev3 NONE_AMS]
+[  746.424231] pending state change SRC_ATTACH_WAIT -> SNK_TRY @ 200 ms [rev3 NONE_AMS]
+[  746.624244] state change SRC_ATTACH_WAIT -> SNK_TRY [delayed 200 ms]
+[  746.624251] cc:=2
+[  746.624366] pending state change SNK_TRY -> SNK_TRY_WAIT @ 100 ms [rev3 NONE_AMS]
+[  746.624757] CC1: 2 -> 0, CC2: 0 -> 0 [state SNK_TRY, polarity 0, disconnected]
+[  746.638619] CC1: 0 -> 4, CC2: 0 -> 0 [state SNK_TRY, polarity 0, connected]
+[  746.724380] state change SNK_TRY -> SNK_TRY_WAIT [delayed 100 ms]
+[  746.724387] state change SNK_TRY_WAIT -> SNK_TRY_WAIT_DEBOUNCE [rev3 NONE_AMS]
+[  746.724390] pending state change SNK_TRY_WAIT_DEBOUNCE -> SNK_TRY_WAIT_DEBOUNCE_CHECK_VBUS @ 15 ms [rev3 NONE_AMS]
+[  746.739415] state change SNK_TRY_WAIT_DEBOUNCE -> SNK_TRY_WAIT_DEBOUNCE_CHECK_VBUS [delayed 15 ms]
+[  746.935036] VBUS on
+[  746.935047] state change SNK_TRY_WAIT_DEBOUNCE_CHECK_VBUS -> SNK_ATTACHED [rev3 NONE_AMS]
+[  746.935058] polarity 0
+[  746.935411] Requesting mux state 1, usb-role 2, orientation 1
+[  746.935658] state change SNK_ATTACHED -> SNK_STARTUP [rev3 NONE_AMS]
+[  746.935687] state change SNK_STARTUP -> SNK_DISCOVERY [rev3 NONE_AMS]
+[  746.935694] Setting voltage/current limit 5000 mV 1500 mA
+[  746.935705] vbus=0 charge:=1
+[  746.935825] state change SNK_DISCOVERY -> SNK_WAIT_CAPABILITIES [rev3 NONE_AMS]
+[  746.935867] pending state change SNK_WAIT_CAPABILITIES -> SNK_WAIT_CAPABILITIES_TIMEOUT @ 310 ms [rev3 NONE_AMS]
+[  747.040139] PD RX, header: 0x11a1 [1]
+[  747.040150]  PDO 0: type 0, 5000 mV, 1500 mA [RSHUDE]
+[  747.040302] state change SNK_WAIT_CAPABILITIES -> SNK_NEGOTIATE_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  747.040308] Setting usb_comm capable true
+[  747.040319] cc=2 cc1=4 cc2=0 vbus=0 vconn=sink polarity=0
+[  747.040322] Requesting PDO 0: 5000 mV, 1500 mA [mismatch]
+[  747.040325] PD TX, header: 0x1082
+[  747.041858] PD TX complete, status: 0
+[  747.041885] pending state change SNK_NEGOTIATE_CAPABILITIES -> HARD_RESET_SEND @ 60 ms [rev3 POWER_NEGOTIATION]
+[  747.047453] PD RX, header: 0x3a3 [1]
+[  747.047458] state change SNK_NEGOTIATE_CAPABILITIES -> SNK_TRANSITION_SINK [rev3 POWER_NEGOTIATION]
+[  747.103378] PD RX, header: 0x5a6 [1]
+[  747.103389] Setting voltage/current limit 5000 mV 1500 mA
+[  747.103405] state change SNK_TRANSITION_SINK -> SNK_READY [rev3 POWER_NEGOTIATION]
+[  747.103644] AMS POWER_NEGOTIATION finished
+[  747.103654] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.103663] AMS DISCOVER_IDENTITY start
+[  747.103668] Sink TX No Go
+[  747.104210] CC1: 4 -> 5, CC2: 0 -> 0 [state SNK_READY, polarity 0, connected]
+[  747.165660] CC1: 5 -> 4, CC2: 0 -> 0 [state SNK_READY, polarity 0, connected]
+[  747.203677] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.203685] AMS DISCOVER_IDENTITY start
+[  747.203687] Sink TX No Go
+[  747.204969] PD RX, header: 0x7a8 [1]
+[  747.204982] PD TX, header: 0x1284
+[  747.206608] PD TX complete, status: 0
+[  747.206616] AMS GET_SINK_CAPABILITIES finished
+[  747.206630] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.206636] AMS DISCOVER_IDENTITY start
+[  747.206638] Sink TX No Go
+[  747.225299] PD RX, header: 0x9b1 [1]
+[  747.225306] PD TX, header: 0x490
+[  747.226665] PD TX complete, status: 0
+[  747.226704] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.226719] AMS DISCOVER_IDENTITY start
+[  747.226724] Sink TX No Go
+[  747.278826] PD RX, header: 0xbb6 [1]
+[  747.278844] PD TX, header: 0xf68f
+[  747.281698] PD TX complete, status: 0
+[  747.281725] AMS GETTING_SINK_EXTENDED_CAPABILITIES finished
+[  747.281755] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.281769] AMS DISCOVER_IDENTITY start
+[  747.281774] Sink TX No Go
+[  747.300265] PD RX, header: 0xdb8 [1]
+[  747.300273] PD TX, header: 0x890
+[  747.301628] PD TX complete, status: 0
+[  747.301658] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.301671] AMS DISCOVER_IDENTITY start
+[  747.301675] Sink TX No Go
+[  747.352608] PD RX, header: 0xfb7 [1]
+[  747.352624] Unrecognized ctrl message type 0x17
+[  747.352632] PD TX, header: 0xa90
+[  747.354010] PD TX complete, status: 0
+[  747.354028] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.354036] AMS DISCOVER_IDENTITY start
+[  747.354038] Sink TX No Go
+[  747.372878] PD RX, header: 0x11af [1]
+[  747.372895] PD TX, header: 0xc90
+[  747.374306] PD TX complete, status: 0
+[  747.374343] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.374358] AMS DISCOVER_IDENTITY start
+[  747.374363] Sink TX No Go
+[  747.426945] PD RX, header: 0x3b2 [1]
+[  747.426962] PD TX, header: 0xe90
+[  747.428375] PD TX complete, status: 0
+[  747.428412] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.428426] AMS DISCOVER_IDENTITY start
+[  747.428431] Sink TX No Go
+[  747.447177] PD RX, header: 0x95a6 [1]
+[  747.447184] PD TX, header: 0x90
+[  747.448542] PD TX complete, status: 0
+[  747.448578] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.448592] AMS DISCOVER_IDENTITY start
+[  747.448597] Sink TX No Go
+[  747.449694] CC1: 4 -> 5, CC2: 0 -> 0 [state SNK_READY, polarity 0, connected]
+[  747.461847] CC1: 5 -> 4, CC2: 0 -> 0 [state SNK_READY, polarity 0, connected]
+[  747.501439] PD RX, header: 0x17a1 [1]
+[  747.501453]  PDO 0: type 0, 5000 mV, 1500 mA [RUDE]
+[  747.501782] state change SNK_READY -> SNK_NEGOTIATE_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  747.501788] Setting usb_comm capable true
+[  747.501803] cc=2 cc1=4 cc2=0 vbus=0 vconn=sink polarity=0
+[  747.501806] Requesting PDO 0: 5000 mV, 1500 mA [mismatch]
+[  747.501808] PD TX, header: 0x1282
+[  747.503293] PD TX complete, status: 0
+[  747.503304] pending state change SNK_NEGOTIATE_CAPABILITIES -> HARD_RESET_SEND @ 60 ms [rev3 POWER_NEGOTIATION]
+[  747.508780] PD RX, header: 0x9a3 [1]
+[  747.508790] state change SNK_NEGOTIATE_CAPABILITIES -> SNK_TRANSITION_SINK [rev3 POWER_NEGOTIATION]
+[  747.548622] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.564715] PD RX, header: 0xba6 [1]
+[  747.564727] Setting voltage/current limit 5000 mV 1500 mA
+[  747.564749] state change SNK_TRANSITION_SINK -> SNK_READY [rev3 POWER_NEGOTIATION]
+[  747.564763] AMS POWER_NEGOTIATION finished
+[  747.564773] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.564786] AMS DISCOVER_IDENTITY start
+[  747.564791] Sink TX No Go
+[  747.565595] CC1: 4 -> 5, CC2: 0 -> 0 [state SNK_READY, polarity 0, connected]
+[  747.565939] CC1: 5 -> 4, CC2: 0 -> 0 [state SNK_READY, polarity 0, connected]
+[  747.583267] PD RX, header: 0xda8 [1]
+[  747.583279] PD TX, header: 0x1484
+[  747.584881] PD TX complete, status: 0
+[  747.584889] AMS GET_SINK_CAPABILITIES finished
+[  747.584900] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.584907] AMS DISCOVER_IDENTITY start
+[  747.584908] Sink TX No Go
+[  747.586166] CC1: 4 -> 5, CC2: 0 -> 0 [state SNK_READY, polarity 0, connected]
+[  747.684917] tcpm_vdm_discovery_work state [VDM_DISCOVERY_UNKNOWN]
+[  747.684925] AMS DISCOVER_IDENTITY start
+[  747.684928] PD TX, header: 0x168f
+[  747.686496] PD TX complete, status: 0
+[  747.693279] PD RX, header: 0x7faf [1]
+[  747.693284] Rx VDM cmd 0xff00a041 type 1 cmd 1 len 7
+[  747.693291] AMS DISCOVER_IDENTITY finished
+[  747.693293] vdm discovery state changed: VDM_DISCOVERY_UNKNOWN -> VDM_DISCOVERY_PARTNER_IDENT
+[  747.693363] Identity: 05ac:7424.3114
+[  747.693368] AMS DISCOVER_SVIDS start
+[  747.693371] PD TX, header: 0x188f
+[  747.694856] PD TX complete, status: 0
+[  747.701316] PD RX, header: 0x41af [1]
+[  747.701326] Rx VDM cmd 0xff00a042 type 1 cmd 2 len 4
+[  747.701335] AMS DISCOVER_SVIDS finished
+[  747.701339] SVID 1: 0x8087
+[  747.701343] SVID 2: 0xff01
+[  747.701347] SVID 3: 0x451
+[  747.701350] SVID 4: 0x5ac
+[  747.701354] vdm discovery state changed: VDM_DISCOVERY_PARTNER_IDENT -> VDM_DISCOVERY_PARTNER_SVIDS
+[  747.701363] AMS DISCOVER_MODES start
+[  747.701368] PD TX, header: 0x1a8f
+[  747.702930] PD TX complete, status: 0
+[  747.708825] PD RX, header: 0x23af [1]
+[  747.708833] Rx VDM cmd 0x8087a043 type 1 cmd 3 len 2
+[  747.708842] AMS DISCOVER_MODES finished
+[  747.708846]  Alternate mode 0: SVID 0x8087, VDO 1: 0x00000001
+[  747.708853] vdm discovery state changed: VDM_DISCOVERY_PARTNER_SVIDS -> VDM_DISCOVERY_PARTNER_MODES
+[  747.708861] AMS DISCOVER_MODES start
+[  747.708866] PD TX, header: 0x1c8f
+[  747.710467] PD TX complete, status: 0
+[  747.716348] PD RX, header: 0x25af [1]
+[  747.716355] Rx VDM cmd 0xff01a043 type 1 cmd 3 len 2
+[  747.716362] AMS DISCOVER_MODES finished
+[  747.716366]  Alternate mode 1: SVID 0xff01, VDO 1: 0x00001c46
+[  747.716375] AMS DISCOVER_MODES start
+[  747.716380] PD TX, header: 0x1e8f
+[  747.717937] PD TX complete, status: 0
+[  747.723789] PD RX, header: 0x27af [1]
+[  747.723792] Rx VDM cmd 0x451a043 type 1 cmd 3 len 2
+[  747.723795] AMS DISCOVER_MODES finished
+[  747.723796]  Alternate mode 2: SVID 0x0451, VDO 1: 0x00000003
+[  747.723800] AMS DISCOVER_MODES start
+[  747.723801] PD TX, header: 0x108f
+[  747.725330] PD TX complete, status: 0
+[  747.731240] PD RX, header: 0x29af [1]
+[  747.731248] Rx VDM cmd 0x5aca043 type 1 cmd 3 len 2
+[  747.731255] AMS DISCOVER_MODES finished
+[  747.731259]  Alternate mode 3: SVID 0x05ac, VDO 1: 0x00000002
+[  747.731786] vdm discovery state changed: VDM_DISCOVERY_PARTNER_MODES -> VDM_DISCOVERY_COMPLETE
+[  747.784949] AMS GET_SINK_CAPABILITIES start
+[  747.784961] state change SNK_READY -> AMS_START [rev3 GET_SINK_CAPABILITIES]
+[  747.784970] state change AMS_START -> GET_SINK_CAP [rev3 GET_SINK_CAPABILITIES]
+[  747.784977] PD TX, header: 0x288
+[  747.786411] PD TX complete, status: 0
+[  747.786423] pending state change GET_SINK_CAP -> GET_SINK_CAP_TIMEOUT @ 60 ms [rev3 GET_SINK_CAPABILITIES]
+[  747.792010] PD RX, header: 0x1ba4 [1]
+[  747.792018] Port partner FRS capable partner_frs_current:0 port_frs_current:0 enable:n
+[  747.792170] state change GET_SINK_CAP -> SNK_READY [rev3 GET_SINK_CAPABILITIES]
+[  747.792182] AMS GET_SINK_CAPABILITIES finished
+[  747.792234] tcpm_vdm_discovery_work state [VDM_DISCOVERY_COMPLETE]

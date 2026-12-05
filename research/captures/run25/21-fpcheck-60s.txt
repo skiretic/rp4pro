@@ -1,0 +1,12 @@
+START fpcheck 60 s, 1000000 spins per window, syscall 0
+DONE w0 cpu0: 118106 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w1 cpu1: 119772 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w2 cpu2: 119779 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w3 cpu3: 115906 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w4 cpu4: 123864 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w7 cpu7: 123595 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w5 cpu5: 123883 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w6 cpu6: 123347 windows of 1000000 spins in 60 s, EVENTS 0
+HC died 0 / cmd errors 0 / CMDQ timeouts 0 / registered 8 unregistered 9
+configured
+1305

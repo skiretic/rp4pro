@@ -1,0 +1,110 @@
+From 18193b9e1d5083c9018979d988e6838fc3df375c Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 22:21:42 -0500
+Subject: [PATCH 3/4] ASoC: mediatek: mt6893-rp4pro: add the Capture_1 front
+ end
+
+The handheld has one analog mic (MT6359 AIN0) and a headset mic (AIN1),
+both on the MT6359 left ADC and sent to the AFE over MTKAIF MISO0/1
+(stock audio_device.xml builtin_Mic_SingleMic, Mic1_ADDA_TO_CAPTURE1).
+
+- FE Capture_1: UL1 memif, dynamic, capture only, common capture ops
+  (as mt8192-mt6359-rt1015-rt5682.c capture1).  48 kHz, 1 or 2 channels
+  (2 = the mono mic on both, UL1_CH1/CH2 <- ADDA_UL_CH1).
+- ADDA_BE is no longer playback only: it carries MT6359 AIF1 Capture
+  into the AFE ADDA UL as well.  ADDA_CH34_BE stays playback only (the
+  third ADC / MISO2 is not used).
+
+Routing (PGA_L_Mux, ADC_L_Mux, UL_SRC_MUX, MISO0/1_MUX, UL1_CHn
+ADDA_UL_CH1) is left to user space, like the playback path.
+---
+ sound/soc/mediatek/mt8192/mt6893-rp4pro.c | 41 +++++++++++++++++++++--
+ 1 file changed, 39 insertions(+), 2 deletions(-)
+
+diff --git a/sound/soc/mediatek/mt8192/mt6893-rp4pro.c b/sound/soc/mediatek/mt8192/mt6893-rp4pro.c
+index bd88d89a0..cad6ab491 100644
+--- a/sound/soc/mediatek/mt8192/mt6893-rp4pro.c
++++ b/sound/soc/mediatek/mt8192/mt6893-rp4pro.c
+@@ -18,6 +18,11 @@
+  * tree.  The ADDA_CH34 link (MTKAIF ch3 -> DAC_3RD -> LINEOUT L) is kept
+  * for completeness but drives nothing on this board.
+  *
++ * Capture (one analog mic, stock "builtin_Mic_SingleMic"; headset mic on AIN1):
++ *
++ *   AIN0 (MICBIAS0) / AIN1 (MICBIAS1) -> PGA_L -> ADC_L -> UL_SRC -> MISO0/1
++ *     -> MTKAIF -> AFE ADDA UL -> UL1 memif -> Capture_1
++ *
+  * Headset detection is the MT6359 ACCDET block (mediatek,accdet).
+  *
+  * The AFE connection matrix (e.g. "ADDA_DL_CH1 DL1_CH1") and the codec muxes
+@@ -163,6 +168,11 @@ SND_SOC_DAILINK_DEFS(playback1,
+ 		     DAILINK_COMP_ARRAY(COMP_DUMMY()),
+ 		     DAILINK_COMP_ARRAY(COMP_EMPTY()));
+ 
++SND_SOC_DAILINK_DEFS(capture1,
++		     DAILINK_COMP_ARRAY(COMP_CPU("UL1")),
++		     DAILINK_COMP_ARRAY(COMP_DUMMY()),
++		     DAILINK_COMP_ARRAY(COMP_EMPTY()));
++
+ /* BE: codecs come from the device tree (link-name + codec { sound-dai }) */
+ SND_SOC_DAILINK_DEFS(adda,
+ 		     DAILINK_COMP_ARRAY(COMP_CPU("ADDA")),
+@@ -186,12 +196,26 @@ static struct snd_soc_dai_link rp4pro_dai_links[] = {
+ 		.ops = &mtk_soundcard_common_playback_ops,
+ 		SND_SOC_DAILINK_REG(playback1),
+ 	},
++	{
++		/* UL1 memif <- ADDA UL (MTKAIF MISO0/1 <- MT6359 ADC_L) */
++		.name = "Capture_1",
++		.stream_name = "Capture_1",
++		.trigger = { SND_SOC_DPCM_TRIGGER_PRE,
++			     SND_SOC_DPCM_TRIGGER_PRE },
++		.dynamic = 1,
++		.capture_only = 1,
++		.ops = &mtk_soundcard_common_capture_ops,
++		SND_SOC_DAILINK_REG(capture1),
++	},
+ 	/* Back ends */
+ 	{
+-		/* MTKAIF ch1/2 -> AIF1 -> DACL/DACR -> HPL/HPR (jack + amps) */
++		/*
++		 * Playback: MTKAIF ch1/2 -> AIF1 -> DACL/DACR -> HPL/HPR
++		 * (jack + amps).  Capture: MT6359 AIF1 Capture (ADC_L via
++		 * MISO0/1) -> MTKAIF -> ADDA UL.
++		 */
+ 		.name = "ADDA_BE",
+ 		.no_pcm = 1,
+-		.playback_only = 1,
+ 		.ignore_suspend = 1,
+ 		.init = rp4pro_mt6359_init,
+ 		.ops = &rp4pro_adda_ops,
+@@ -301,6 +325,9 @@ static int rp4pro_soc_card_probe(struct mtk_soc_card_data *soc_card_data,
+ 
+ static const unsigned int rp4pro_pcm_playback_channels[] = { 1, 2 };
+ static const unsigned int rp4pro_pcm_playback_rates[] = { 44100, 48000 };
++/* One mic; 2 channels = the same mic twice (UL1_CH1/CH2 <- ADDA_UL_CH1). */
++static const unsigned int rp4pro_pcm_capture_channels[] = { 1, 2 };
++static const unsigned int rp4pro_pcm_capture_rates[] = { 48000 };
+ 
+ static const struct mtk_pcm_constraints_data rp4pro_pcm_constraints[] = {
+ 	[MTK_CONSTRAINT_PLAYBACK] = {
+@@ -313,6 +340,16 @@ static const struct mtk_pcm_constraints_data rp4pro_pcm_constraints[] = {
+ 			.count = ARRAY_SIZE(rp4pro_pcm_playback_rates),
+ 		},
+ 	},
++	[MTK_CONSTRAINT_CAPTURE] = {
++		.channels = &(const struct snd_pcm_hw_constraint_list) {
++			.list = rp4pro_pcm_capture_channels,
++			.count = ARRAY_SIZE(rp4pro_pcm_capture_channels),
++		},
++		.rates = &(const struct snd_pcm_hw_constraint_list) {
++			.list = rp4pro_pcm_capture_rates,
++			.count = ARRAY_SIZE(rp4pro_pcm_capture_rates),
++		},
++	},
+ };
+ 
+ static const struct mtk_soundcard_pdata rp4pro_pdata = {
+-- 
+2.56.1
+

@@ -39,7 +39,9 @@
   shows v31 zeroed at 60 Hz; 23f: 0 events on two boots, 3600 logins 0 failures.
 - Image 24: capacities live (174/876/1024); fpcheck 0 events; USB-C host: attach without manual mask, read 300 MiB,
   detach, gadget back to the Mac all PASS (U15, U16). FAIL: second host session in one boot, xHCI HC dies 13 s after
-  the first unplug (U17) -> image 25 (832198a4) built + checked, NOT yet flashed (U18, U19; test usb-host-dp.md s9.5).
+  the first unplug (U17) -> FIXED by image 25 (832198a4, U18-U20): 9 reader sessions in one boot, 0 controller errors.
+- Image 25 = boot_a now (flashed 22:24). Also on that boot: clean 'systemctl reboot' out of the desktop -> panel fine
+  (P34 data point); second read-only internal-storage pass PASS (12 hashes: 11 equal to UFS2, boot_a = image 25).
 - Emulation drops: schedutil lets the big clusters idle at their lowest OPPs; stock-like floors fix most of it (P35, P36).
 - Blank-panel storm (P34): follows a sysrq-b out of the running Debian desktop; reboots from the busybox stage are fine.
 

@@ -4,19 +4,14 @@ Goal: finish the kernel, then ROCKNIX with all hardware. Internal storage: shown
 wiped or used; ROCKNIX boots from the SD card (owner 12-04 night). This file is the order of work;
 STATUS.md has the live state, FINDINGS.md the evidence, the research/ files the details. Tags as in FINDINGS.
 
-## 0. Gate: image 25 (second USB host session, U17)
+## 0. Gate: image 25 (second USB host session, U17) - PASSED 12-04 night
 
-Built and checked 12-04 night, NOT yet run on hardware: boot-rp4pro-25.img 832198a4, release
-7.3.4-rp4pro-ga1a8f38115a8, branch rp4pro-boot25 = rp4pro-boot24 + 25d6cb8d5 (the xHCI host is unregistered before
-port0 leaves the host role and registered again for every host session, as the stock kernel does; run-time switch
-/sys/module/mtu3/parameters/host_unregister, N = old behavior) + marker. Cause and fix: research/usb-host-dp.md s9
-(U18, U19).
-- Flash 25 (owner go), run T0-T10 of usb-host-dp.md s9.5 with the USB-C reader over Wi-Fi ssh.
-- Pass = attach, read, detach, attach again, read again, then the Mac gadget (ACM + ECM) back, no "HC died", and
-  fpcheck 0 events. Not proven until then: that a re-registered xHCI enumerates, and that the gadget returns.
-- If 25 fails: image 24 stays the base and U17 becomes a carry-over in 5 (one host session per boot works on 24).
+boot_a = boot-rp4pro-25.img 832198a4, release 7.3.4-rp4pro-ga1a8f38115a8, branch rp4pro-boot25 = rp4pro-boot24 +
+25d6cb8d5 (the xHCI host is unregistered before port0 leaves the host role and registered again per host session).
+On hardware: 9 reader sessions in one boot, unplug under I/O, software role switch, quick replugs, Mac gadget back,
+0 controller errors, fpcheck 0 events (U20). rp4pro-boot25 is the base for everything below.
 
-**Base rule:** every new image is built on the newest passing branch (rp4pro-boot25, else rp4pro-boot24). Nothing older:
+**Base rule:** every new image is built on rp4pro-boot25 or later. Nothing older:
 all earlier images carry the display-driver SIMD bug (P32). Quick check on any image: `fpcheck -t 60` = 0 events.
 One untested hardware piece per image (bisect before combining); kernel + ramdisk <= 25 MiB (M18).
 

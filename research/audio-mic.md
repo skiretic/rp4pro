@@ -63,3 +63,96 @@ next to the D-pad (it was taken for an LED). Tags as in FINDINGS (OBS/DER/INF/UN
 UNK: the PGA gain stock uses (stock audio_param Record/VoIP XMLs carry it; RecordVol_AudioParam.xml extracted to
 /Volumes/rp4build/audio-vendor/xp/, vendor data, not in git); whether the pinhole capsule needs a different MICBIAS
 voltage than the 1.9 V that mainline mt6359 sets.
+
+## 5. Kernel work done (2026-12-04, agent, no device access)
+
+Tags here: BUILT = compiled/linked in obj-mic, VERIFIED = checked at object/DTB level,
+ASSUMED = needs the handheld.
+
+Branch `rp4pro-mic` (local only, never pushed) in worktree /Volumes/rp4build/wt-mic, on rp4pro-boot24
+(2903472ba). Tip 23be596c2. Patches: kernel/rp4pro-boot/patches-run23/mic/0001-0004.
+
+| # | Commit | File | What |
+|---|---|---|---|
+| 1 | bc1b626b0 | mt6893-retroid-rp4pro-audio.dtsi | `mediatek,mic-type-0/1/2 = <3>` (DCC) in the MT6359 audio-codec node (s3 item 1) |
+| 2 | ebae54930 | mt6893-retroid-rp4pro-audio.dtsi | MTKAIF *_off states: plain `bias-pull-down;` instead of `<MTK_PUPD_SET_R1R0_01>` (s3 item 4) |
+| 3 | 18193b9e1 | sound/soc/mediatek/mt8192/mt6893-rp4pro.c | FE "Capture_1" (UL1, dynamic, capture_only, common capture ops, 48 kHz, 1-2 ch); ADDA_BE no longer playback_only; ADDA_CH34_BE unchanged |
+| 4 | 23be596c2 | same | MTKAIF calibration port in the ADDA_BE init (rp4pro_mtkaif_calibration), result always logged with dev_info |
+
+Notes on the changes:
+- Commit 2 cause (VERIFIED in source): GPIO196-199 and 214-219 are MTK_PULL_PU_PD_TYPE in
+  drivers/pinctrl/mediatek/pinctrl-mt6893.c (mt6893_pull_type, lines 795-806), not R1R0 pins (unlike msdc1).
+  mtk_pinconf_bias_set_pu_pd() (pinctrl-mtk-common-v2.c:603) only accepts 0/1, so the argument 101 gave the
+  run-21v "Invalid pull argument / group 216 / 218". Stock live.dts uses plain `bias-pull-down;` for the same
+  states. Optional for capture (the *_on states always applied); drop it if it causes any playback change.
+- Commit 4 port check (VERIFIED by reading): the vendor mt6885-mt6359.c calibration (MiCode
+  Xiaomi_Kernel_OpenSource cezanne-r-oss, public) is the same sequence as mt8192: AFE_AUD_PAD_TOP 0x38/0x39,
+  CKSYS_AUD_TOP_CFG 0x032c / CKSYS_AUD_TOP_MON 0x0330 (vendor mt6885-afe-clk.h = mt8192-afe-clk.h), phases
+  0..42, done bits 28-30, cycle nibbles 0-11. The AFE private fields (mtkaif_chosen_phase[4],
+  mtkaif_phase_cycle[4], mtkaif_calibration_num_phase, topckgen) exist in mt8192-afe-common.h:144-146 and the
+  topckgen regmap is the AFE's `mediatek,topckgen` = topckgen@10000000 (mt6893.dtsi:285, size 0x1000). No
+  register-layout difference found, so the port is 1:1. Only changes: pm_runtime_resume_and_get is checked,
+  the 3 lanes are a loop, and the result line is dev_info instead of dev_dbg.
+- The calibration runs once when the card binds (module load of mt6893-rp4pro). It switches the MOSI/MISO
+  pins (both ADDA and ADDA_CH34) on for the sweep and back off after, like mt8192.
+- Card build type (VERIFIED in obj-mic/.config): CONFIG_SND_SOC_MT6893_RP4PRO=m, SND_SOC_MT8192=m,
+  SND_SOC_MT6359=m, SND_SOC_MT6359_ACCDET=m: the card is a MODULE (mt6893-rp4pro.ko), as in build23.sh WANT.
+  The DTB is NOT a module: CONFIG_MT6893_EMBEDDED_DTB_RP4PRO_DRM_GPU_AUDIO=y embeds
+  arch/arm64/kernel/rp4pro-drm-gpu-audio-board.dtb in the Image, so commits 1-2 need a new Image, while
+  commits 3-4 alone could be tested by swapping mt6893-rp4pro.ko (same kernel release only).
+
+### 5.1 What was built and verified (BUILT / VERIFIED)
+- Config = image 24 fragments (rp4pro_defconfig rp4pro_drm_gpu_audio rp4pro_wifi rp4pro_misc rp4pro_usb
+  rp4pro_24 rp4pro_ufs_mod), INITRAMFS_SOURCE emptied (no cpio needed for a compile check). Obj dir
+  /Volumes/rp4build/obj-mic. `make Image modules mediatek/mt6893-retroid-rp4pro-drm-gpu-audio.dtb` rc 0,
+  release 7.3.4-rp4pro-g23be596c2556 (not dirty). This Image is NOT packed and not meant to be booted as is
+  (empty initramfs); build image 24+mic with the normal flow instead.
+- mt6893-rp4pro.o rebuilt with W=1: no warnings. No CFLAGS changed.
+- mt6893-rp4pro.ko: strings "Capture_1", "Playback_1", "ADDA_BE", the three "mtkaif calibration ..." messages;
+  undefined symbols mt6359_mtkaif_calibration_enable/_disable, mt6359_set_mtkaif_calibration_phase,
+  mt8192_afe_gpio_request, mtk_soundcard_common_capture_ops (all exported by the existing modules; modpost
+  passed). The calibration function is inlined into rp4pro_mt6359_init (no separate symbol).
+- objdump of mt6893-rp4pro.ko: no FP/SIMD register use (0 matches for v/q/d registers, fmov, movi).
+- dtc of both mt6893-retroid-rp4pro-drm-gpu-audio.dtb and the embedded rp4pro-drm-gpu-audio-board.dtb:
+  audio-codec has mediatek,mic-type-0/1/2 = <0x03>; the six off-state pin groups (0xd600/0xd700, 0xd800/0xd900,
+  0xc400, 0xda00, 0xc700) carry `bias-pull-down;` with no argument. The only dtc warning is the old
+  audio-controller interrupts one from mt6893-retroid-rp4pro.dts:247 (not from these commits).
+- Control names in tools/audio/mic-test.sh checked against the source: mt6359.c widgets PGA_L_Mux (AIN0/AIN1),
+  ADC_L_Mux ("Left Preamplifier"), UL_SRC_MUX (AMIC), MISO0_MUX / MISO1_MUX (UL1_CH1), AIF Out Mux
+  ("Normal Path"), kcontrol "PGA1 Volume" (0..4 = 0..24 dB, 6 dB steps); AFE "ADDA_UL_Mux" (MTKAIF) and mixers
+  "UL1_CH1 ADDA_UL_CH1", "UL1_CH2 ADDA_UL_CH1". DAPM names a mux control after its widget and a mixer
+  switch "<widget> <switch>" (soc-dapm.c dapm_create_or_share_kcontrol). The level analysis part of the
+  script was run in the Debian VM on synthetic WAVs (sine, all-zero, clipping) and gives the right verdicts.
+
+### 5.2 Not verified (ASSUMED, needs the handheld)
+- That the calibration finds phases on MT6893 + MT6359 (the test pulse loop could time out: "FAILED" line).
+- That the MTKAIF MISO lanes carry data, that the capsule needs MICBIAS0 = 1.9 V (mainline default), and the
+  right PGA gain (stock value still UNK).
+- That DCC (type 3) is right for the headset mic (MIC8 is INF), and that ACCDET and the AIN1/MICBIAS1 capture
+  path do not fight over MICBIAS1 while a headset is in.
+- That the new off-state pulls do not change playback (stock behaviour, but never applied on our kernel).
+- Card device number of Capture_1 (expected 1; the script reads it from `arecord -l`).
+
+### 5.3 Test steps
+1. Build image 24 + these 4 commits with the normal flow (a new Image is required for the DT commits),
+   boot, load the modules as usual.
+2. `dmesg | grep -iE 'mic-type|mtkaif'`: expect NO "failed to read mic-type" and one line
+   `mtkaif calibration done: chosen phase a/b/c, cycle x/y/z ...` with a, b, c >= 0. No "Invalid pull
+   argument" / "pin_config_group_set op failed" lines from the card.
+3. Copy tools/audio/mic-test.sh to the handheld, run `sh mic-test.sh` and speak at the pinhole next to the
+   D-pad for 5 s. It prints the routing, records /tmp/m.wav (hw:rp4pro,<Capture_1>, S16_LE 48 kHz 2 ch) and
+   per channel peak / RMS / DC with a verdict. Then plug headphones and `aplay -D hw:rp4pro,0 /tmp/m.wav`.
+4. `PGA=2 sh mic-test.sh` (or 0) to adjust. Headset: plug a 4-pole headset, `sh mic-test.sh headset`.
+
+### 5.4 What each failure would mean
+| Symptom | Likely cause | Next check |
+|---|---|---|
+| no Capture_1 in `arecord -l` | old mt6893-rp4pro.ko loaded, or card bind failed | `modinfo mt6893-rp4pro` vermagic, dmesg rp4pro |
+| "mtkaif calibration FAILED ... no test done" | topckgen test pulse not running on MT6893 (clock to CKSYS_AUD_TOP, MTKAIF clk pin) | last monitor value in the line; capture may still work uncalibrated |
+| chosen phase -1 on a lane | that lane never changed cycle across 0..42 (no loopback data) | MISO pin states (debugfs pinctrl GPIO218/219 mode 1 during capture) |
+| arecord error / I/O error | DPCM route not complete (ADDA BE not started) or AFE UL1 IRQ | dmesg, `cat /sys/kernel/debug/asoc/rp4pro/dapm/*` |
+| "DEAD: every sample is 0" | no data over MTKAIF: UL path not powered (PGA/ADC/UL_SRC), MISO pins, AFE ADDA UL | PMIC MTKAIF_MON / AFE ADDA_UL_SRC_CON0 via audio-diag.sh dump while recording |
+| "near silence" with moving samples | ADC runs but no mic signal: MICBIAS0 off/wrong, wrong AIN, wrong mic type | PMIC AUDENC_ANA_CON15/16 (MICBIAS), try PGA=4, try `headset` |
+| loud periodic noise / garbage | MTKAIF phase wrong (calibration result bad) | compare chosen phases between boots |
+| clipping at PGA 0 | gain far too high (unlikely) or DC stuck at rail | DC value printed by the script |
+| headset: silence, built-in works | ACCDET holds MICBIAS1 / wrong type for AIN1 | ACCDET state, MIC_BIAS_1 event |

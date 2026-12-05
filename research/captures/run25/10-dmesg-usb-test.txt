@@ -1,0 +1,861 @@
+[  113.543987] rp4-ufs-ro: insmod ufshcd-core
+[  113.549573] ufshcd_core: rp4pro ro lock: write guard locked on, no write window
+[  113.550320] rp4-ufs-ro: insmod ufshcd-pltfrm
+[  113.553201] rp4-ufs-ro: insmod phy-mtk-ufs
+[  113.555499] ufs_mtk_phy 11fa0000.ufs_mphy: MTK-UFSPHY: mmio ok
+[  113.556443] ufs_mtk_phy 11fa0000.ufs_mphy: MTK-UFSPHY: clocks ok (unipro, mp)
+[  113.557812] ufs_mtk_phy 11fa0000.ufs_mphy: MTK-UFSPHY: phy_create ok
+[  113.559061] ufs_mtk_phy 11fa0000.ufs_mphy: MTK-UFSPHY: provider registered, probe done
+[  113.569332] rp4-ufs-ro: lock OK: wp_guard=Y conservative_pm=Y wp_lun=-1 window 0..0
+[  113.570906] rp4-ufs-ro: insmod ufs-mediatek
+[  113.575278] ufshcd-mtk 11270000.ufshci: find ti,syscon-reset fail
+[  113.576343] ufshcd-mtk 11270000.ufshci: phys node found
+[  113.577539] ufshcd-mtk 11270000.ufshci: ufshcd_populate_vreg: Unable to find vdd-hba-supply regulator, assuming enabled
+[  113.579187] ufshcd-mtk 11270000.ufshci: ufshcd_populate_vreg: unable to find vcc-max-microamp
+[  113.580082] ufshcd-mtk 11270000.ufshci: ufshcd_populate_vreg: Unable to find vccq-supply regulator, assuming enabled
+[  113.581915] ufshcd-mtk 11270000.ufshci: ufshcd_populate_vreg: Unable to find vccq2-supply regulator, assuming enabled
+[  113.583854] ufshcd-mtk 11270000.ufshci: caps: 0x10c
+[  113.584880] ufshcd-mtk 11270000.ufshci: clk "ufs" present
+[  113.585840] ufshcd-mtk 11270000.ufshci: clk "ufs_sel" present
+[  113.586782] ufshcd-mtk 11270000.ufshci: ufs_mtk_init_clocks: Clk-scaling not ready. Feature disabled.
+[  113.587761] ufshcd-mtk 11270000.ufshci: legacy IP version - 0x20160706, is legacy : 1
+[  113.588817] ufshcd-mtk 11270000.ufshci: write guard on LOCKED (lun -1 lba 0..0), conservative pm on, caps 0x0
+[  113.604207] ufshcd-mtk 11270000.ufshci: device reset done
+[  113.606260] scsi host0: ufshcd
+[  113.681058] ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x03
+[  113.682374] ufshcd-mtk 11270000.ufshci: ufshcd_query_attr: opcode 0x04 for idn 3 failed, index 0, err = -1
+[  113.683630] ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x03
+[  113.684848] ufshcd-mtk 11270000.ufshci: ufshcd_query_attr: opcode 0x04 for idn 3 failed, index 0, err = -1
+[  113.686083] ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x03
+[  113.687325] ufshcd-mtk 11270000.ufshci: ufshcd_query_attr: opcode 0x04 for idn 3 failed, index 0, err = -1
+[  113.688598] ufshcd-mtk 11270000.ufshci: ufshcd_query_attr_retry: query attribute, idn 3, failed with error -1 after 3 retries
+[  113.691018] ufshcd-mtk 11270000.ufshci: ufshcd_set_active_icc_lvl: Failed configuring bActiveICCLevel = 0 ret = -1
+[  113.693821] scsi 0:0:0:49488: Well-known LUN    SKhynix  HN8T05DEHKX073   G002 PQ: 0 ANSI: 6
+[  113.696131] scsi 0:0:0:49476: Well-known LUN    SKhynix  HN8T05DEHKX073   G002 PQ: 0 ANSI: 6
+[  113.697652] scsi 0:0:0:49456: Well-known LUN    SKhynix  HN8T05DEHKX073   G002 PQ: 0 ANSI: 6
+[  113.698705] ufshcd-mtk 11270000.ufshci: LU 0: enable 1 boot_lun_id 1 write_protect 0
+[  113.699140] scsi 0:0:0:0: Direct-Access     SKhynix  HN8T05DEHKX073   G002 PQ: 0 ANSI: 6
+[  113.699933] ufshcd-mtk 11270000.ufshci: LU 1: enable 1 boot_lun_id 2 write_protect 0
+[  113.699985] sd 0:0:0:0: [sda] 1024 4096-byte logical blocks: (4.19 MB/4.00 MiB)
+[  113.700296] scsi 0:0:0:1: Direct-Access     SKhynix  HN8T05DEHKX073   G002 PQ: 0 ANSI: 6
+[  113.700611] sd 0:0:0:0: [sda] Write Protect is on
+[  113.701387] ufshcd-mtk 11270000.ufshci: LU 2: enable 2 boot_lun_id 0 write_protect 0
+[  113.701424] sd 0:0:0:0: [sda] Mode Sense: 00 32 00 90
+[  113.701526] sd 0:0:0:1: [sdb] 1024 4096-byte logical blocks: (4.19 MB/4.00 MiB)
+[  113.701567] sd 0:0:0:1: [sdb] Write Protect is on
+[  113.701573] sd 0:0:0:1: [sdb] Mode Sense: 00 32 00 90
+[  113.701639] sd 0:0:0:1: [sdb] Write cache: disabled, read cache: enabled, supports DPO and FUA
+[  113.701674] sd 0:0:0:1: [sdb] Preferred minimum I/O size 4096 bytes
+[  113.701680] sd 0:0:0:1: [sdb] Optimal transfer size 524288 bytes
+[  113.701853] scsi 0:0:0:2: Direct-Access     SKhynix  HN8T05DEHKX073   G002 PQ: 0 ANSI: 6
+[  113.702226] sd 0:0:0:0: [sda] Write cache: disabled, read cache: enabled, supports DPO and FUA
+[  113.703303] sd 0:0:0:2: [sdc] 31240192 4096-byte logical blocks: (128 GB/119 GiB)
+[  113.706059] sd 0:0:0:0: [sda] Preferred minimum I/O size 4096 bytes
+[  113.706063] sd 0:0:0:0: [sda] Optimal transfer size 524288 bytes
+[  113.713435] sd 0:0:0:2: [sdc] Write Protect is on
+[  113.715224] sd 0:0:0:2: [sdc] Mode Sense: 00 32 00 90
+[  113.717231] sd 0:0:0:2: [sdc] Write cache: disabled, read cache: enabled, supports DPO and FUA
+[  113.718739] sd 0:0:0:2: [sdc] Preferred minimum I/O size 4096 bytes
+[  113.720175] sd 0:0:0:2: [sdc] Optimal transfer size 524288 bytes
+[  113.780715] sd 0:0:0:0: [sda] Attached SCSI disk
+[  113.784563] sd 0:0:0:1: [sdb] Attached SCSI disk
+[  113.798397]  sdc: sdc1 sdc2 sdc3 sdc4 sdc5 sdc6 sdc7 sdc8 sdc9 sdc10 sdc11 sdc12 sdc13 sdc14 sdc15 sdc16 sdc17 sdc18 sdc19 sdc20 sdc21 sdc22 sdc23 sdc24 sdc25 sdc26 sdc27 sdc28 sdc29 sdc30 sdc31 sdc32 sdc33 sdc34 sdc35 sdc36 sdc37 sdc38 sdc39 sdc40 sdc41 sdc42 sdc43 sdc44 sdc45 sdc46 sdc47 sdc48 sdc49 sdc50 sdc51 sdc52 sdc53 sdc54 sdc55 sdc56 sdc57 sdc58 sdc59 sdc60
+[  113.816483] sd 0:0:0:2: [sdc] Attached SCSI disk
+[  115.822140] rp4-ufs-ro: disks:
+[  123.872263] ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x0f
+[  123.873599] ufshcd-mtk 11270000.ufshci: ufshcd_query_attr: opcode 0x04 for idn 15 failed, index 0, err = -1
+[  123.874847] ufshcd-mtk 11270000.ufshci: ufshcd_update_rtc: Failed to update rtc -1
+[  265.903325] netroot: wget http://10.55.0.2:8000/rootfs.squashfs
+[  281.889598] netroot: got 481271808 bytes
+[  281.894177] loop0: detected capacity change from 0 to 939984
+[  281.948271] netroot: copied /lib/modules/7.3.4-rp4pro-ga1a8f38115a8
+[  281.966990] netroot: copied /lib/firmware (BT_FW.cfg WIFI_RAM_CODE_soc3_0_1a_1.bin aw87390_acf.bin bt.cfg mediatek soc3_0_patch_wmmcu_1a_1_hdr.bin soc3_0_ram_bt_1_1_hdr.bin soc3_0_ram_bt_1a_1_hdr.bin soc3_0_ram_mcu_1a_1_hdr.bin soc3_0_ram_wifi_1a_1_hdr.bin soc3_0_ram_wmmcu_1a_1_hdr.bin )
+[  281.972332] netroot: rootfs ready on /newroot
+[  281.975166] netroot: switching root (busybox init restart -> netroot-switch)
+[  283.622351] systemd[1]: System time was further ahead than 15y after built-in epoch, clock reset to Mon 2026-04-13 19:38:05 UTC
+[  283.722641] systemd[1]: systemd 257.13-1~deb13u1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+[  283.724416] systemd[1]: Detected architecture arm64.
+[  283.755527] systemd[1]: Hostname set to <rp4pro>.
+[  283.756552] systemd[1]: Initializing machine ID from random generator.
+[  283.848479] systemd[1]: bpf-restrict-fs: BPF LSM hook not enabled in the kernel, BPF LSM not supported.
+[  283.849988] systemd[1]: Using hardware watchdog 'mtk-wdt', version 0, device /dev/watchdog0
+[  283.850382] systemd[1]: Watchdog running with a hardware timeout of 30s.
+[  284.060181] systemd[1]: Queued start job for default target multi-user.target.
+[  284.081311] systemd[1]: Created slice system-getty.slice - Slice /system/getty.
+[  284.082506] systemd[1]: Created slice system-modprobe.slice - Slice /system/modprobe.
+[  284.083541] systemd[1]: Created slice system-serial\x2dgetty.slice - Slice /system/serial-getty.
+[  284.084564] systemd[1]: Created slice user.slice - User and Session Slice.
+[  284.085363] systemd[1]: Started systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch.
+[  284.086540] systemd[1]: Started systemd-ask-password-wall.path - Forward Password Requests to Wall Directory Watch.
+[  284.087785] systemd[1]: proc-sys-fs-binfmt_misc.automount - Arbitrary Executable File Formats File System Automount Point skipped, unmet condition check ConditionPathExists=/proc/sys/fs/binfmt_misc
+[  284.088658] systemd[1]: Expecting device dev-rp4sd.device - /dev/rp4sd...
+[  284.089470] systemd[1]: Expecting device dev-ttyGS0.device - /dev/ttyGS0...
+[  284.090287] systemd[1]: Expecting device dev-ttyS0.device - /dev/ttyS0...
+[  284.091137] systemd[1]: Reached target paths.target - Path Units.
+[  284.091968] systemd[1]: Reached target remote-fs.target - Remote File Systems.
+[  284.092840] systemd[1]: Reached target slices.target - Slice Units.
+[  284.093676] systemd[1]: Reached target swap.target - Swaps.
+[  284.095404] systemd[1]: Listening on systemd-creds.socket - Credential Encryption/Decryption.
+[  284.096368] systemd[1]: Listening on systemd-initctl.socket - initctl Compatibility Named Pipe.
+[  284.097321] systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+[  284.098296] systemd[1]: Listening on systemd-journald.socket - Journal Sockets.
+[  284.099292] systemd[1]: Listening on systemd-networkd.socket - Network Service Netlink Socket.
+[  284.100170] systemd[1]: systemd-pcrextend.socket - TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-uki
+[  284.101044] systemd[1]: systemd-pcrlock.socket - Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+[  284.101961] systemd[1]: Listening on systemd-udevd-control.socket - udev Control Socket.
+[  284.102867] systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+[  284.127326] systemd[1]: Mounting dev-hugepages.mount - Huge Pages File System...
+[  284.129166] systemd[1]: Mounting dev-mqueue.mount - POSIX Message Queue File System...
+[  284.131137] systemd[1]: Mounting run-lock.mount - Legacy Locks Directory /run/lock...
+[  284.133039] systemd[1]: Mounting sys-kernel-debug.mount - Kernel Debug File System...
+[  284.134136] systemd[1]: sys-kernel-tracing.mount - Kernel Trace File System skipped, unmet condition check ConditionPathExists=/sys/kernel/tracing
+[  284.136116] systemd[1]: Mounting tmp.mount - Temporary Directory /tmp...
+[  284.138299] systemd[1]: Starting kmod-static-nodes.service - Create List of Static Device Nodes...
+[  284.144427] systemd[1]: Starting modprobe@configfs.service - Load Kernel Module configfs...
+[  284.146848] systemd[1]: Starting modprobe@drm.service - Load Kernel Module drm...
+[  284.150493] systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+[  284.152756] systemd[1]: Starting modprobe@fuse.service - Load Kernel Module fuse...
+[  284.153869] systemd[1]: systemd-hibernate-clear.service - Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+[  284.158358] systemd[1]: Starting systemd-journald.service - Journal Service...
+[  284.172741] systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+[  284.174930] systemd[1]: Starting systemd-network-generator.service - Generate Network Units from Kernel Command Line...
+[  284.176452] systemd[1]: systemd-pcrmachine.service - TPM PCR Machine ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[  284.178544] systemd[1]: Starting systemd-remount-fs.service - Remount Root and Kernel File Systems...
+[  284.179673] systemd[1]: systemd-tpm2-setup-early.service - Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[  284.183340] systemd[1]: Starting systemd-udev-load-credentials.service - Load udev Rules from Credentials...
+[  284.188417] systemd[1]: Starting systemd-udev-trigger.service - Coldplug All udev Devices...
+[  284.191111] systemd[1]: Mounted dev-hugepages.mount - Huge Pages File System.
+[  284.192482] systemd[1]: Mounted dev-mqueue.mount - POSIX Message Queue File System.
+[  284.193668] systemd[1]: Mounted run-lock.mount - Legacy Locks Directory /run/lock.
+[  284.194983] systemd[1]: Mounted sys-kernel-debug.mount - Kernel Debug File System.
+[  284.196288] systemd[1]: Mounted tmp.mount - Temporary Directory /tmp.
+[  284.197669] systemd[1]: Finished kmod-static-nodes.service - Create List of Static Device Nodes.
+[  284.199033] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+[  284.199734] systemd[1]: Finished modprobe@configfs.service - Load Kernel Module configfs.
+[  284.201102] systemd[1]: modprobe@drm.service: Deactivated successfully.
+[  284.201777] systemd[1]: Finished modprobe@drm.service - Load Kernel Module drm.
+[  284.203048] systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+[  284.203678] systemd[1]: Finished modprobe@efi_pstore.service - Load Kernel Module efi_pstore.
+[  284.204894] systemd[1]: modprobe@fuse.service: Deactivated successfully.
+[  284.205517] systemd[1]: Finished modprobe@fuse.service - Load Kernel Module fuse.
+[  284.206707] systemd[1]: sys-fs-fuse-connections.mount - FUSE Control File System skipped, unmet condition check ConditionPathExists=/sys/fs/fuse/connections
+[  284.208496] systemd[1]: Mounting sys-kernel-config.mount - Kernel Configuration File System...
+[  284.210270] systemd[1]: Starting systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully...
+[  284.232177] systemd[1]: Finished systemd-remount-fs.service - Remount Root and Kernel File Systems.
+[  284.242215] systemd[1]: Starting rp4-growfs.service - Grow ext4 root to the partition size (first boot from userdata)...
+[  284.276989] systemd[1]: systemd-hwdb-update.service - Rebuild Hardware Database skipped, no trigger condition checks were met.
+[  284.282735] systemd[1]: Starting systemd-pstore.service - Platform Persistent Storage Archival...
+[  284.284787] systemd[1]: Starting systemd-random-seed.service - Load/Save OS Random Seed...
+[  284.285916] systemd[1]: systemd-tpm2-setup.service - TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[  284.287933] systemd[1]: Finished systemd-network-generator.service - Generate Network Units from Kernel Command Line.
+[  284.290258] systemd[1]: Finished systemd-udev-load-credentials.service - Load udev Rules from Credentials.
+[  284.291640] systemd[1]: Mounted sys-kernel-config.mount - Kernel Configuration File System.
+[  284.292927] systemd[1]: Reached target network-pre.target - Preparation for Network.
+[  284.302826] systemd-journald[12807]: Collecting audit messages is disabled.
+[  284.331853] systemd[1]: Started systemd-journald.service - Journal Service.
+[  284.374788] Hynitron-TS 0-001a: cst3xx firmware version 0x01000003
+[  284.381516] input: Hynitron cst3xx Touchscreen as /devices/platform/11015000.i2c0/i2c-0/0-001a/input/input4
+[  284.460631] systemd-journald[12807]: Received client request to flush runtime journal.
+[  285.630096] input: regulator-haptic as /devices/platform/vibrator/input/input5
+[  285.641244] rp4pro-adc-battery battery-monitor: 4307 mV avg, estimate 98%, external power, charger MT6360 (read only)
+[  289.281446] rp4-gpu-cap: no cap (GPU_MAX_FREQ=0): max_freq 836000000, min_freq 350000000 (OPPs 350000000..836000000), cur_freq 350000000
+[  289.306895] rp4-charge: MT6360 on i2c-1 (DEV_INFO 0x53)
+[  289.425658] rp4-charge: AICR 1500 mA reg 0x13: 0x72 -> 0x72
+[  289.433852] rp4-charge: ICHG 1500 mA reg 0x17: 0x38 -> 0x38
+[  289.664061] rp4-wireless: regulatory.db reloaded
+[  289.664529] rp4-wireless: modprobe conninfra
+[  289.793755] (NULL device *): Direct firmware load for conninfra.cfg failed with error -2
+[  289.794863] conninfra@(platform_request_firmware:538) failed to open or read!(conninfra.cfg)
+[  289.795925] conninfra@(conninfra_conf_init:592) read conninfra.cfg file fails
+[  289.797033] init conf fail
+[  289.799177] pmic_mng_register_device mt6363 ok.
+[  289.800958] pmic_mng_register_device mt6373 ok.
+[  289.802522] pmic_mng_register_device mt6368 ok.
+[  289.803989] clock_mng_register_device mt6685 ok.
+[  289.805898] mtk_conninfra 18000000.consys: CHOPIN-CONSYS: probe enter
+[  289.806873] mtk_conninfra 18000000.consys: CHOPIN-CONSYS: platform ops ok
+[  289.807791] [consys_reg_init] node=[00000000534b0025]
+[  289.808787] Get Index(0-CONN_INFRA_RGU_BASE) phy(0x18000000) baseAddr=(0xffff800083b45000) size=(0x1000)
+[  289.808807] Get Index(1-CONN_INFRA_CFG_BASE) phy(0x18001000) baseAddr=(0xffff800083b4d000) size=(0x1000)
+[  289.809799] Get Index(2-CONN_HOST_CSR_TOP_BASE) phy(0x18060000) baseAddr=(0xffff800083ed0000) size=(0x10000)
+[  289.810721] Get Index(3-INFRACFG_AO_BASE) phy(0x10001000) baseAddr=(0xffff800083e8d000) size=(0x1000)
+[  289.811712] Get Index(4-TOPRGU_BASE) phy(0x10007000) baseAddr=(0xffff800083b35000) size=(0x1000)
+[  289.812105] Get Index(5-SPM_BASE) phy(0x10006000) baseAddr=(0xffff800083b25000) size=(0x1000)
+[  289.812469] Get Index(6-INFRACFG_BASE) phy(0x1020e000) baseAddr=(0xffff80008399d000) size=(0x1000)
+[  289.812827] Get Index(7-CONN_WT_SLP_CTL_REG) phy(0x18005000) baseAddr=(0xffff800083e8f000) size=(0x1000)
+[  289.813159] Get Index(8-CONN_AFE_CTL_REG) phy(0x18003000) baseAddr=(0xffff800083e9d000) size=(0x1000)
+[  289.813518] Get Index(9-CONN_INFRA_SYSRAM) phy(0x18050000) baseAddr=(0xffff800084cc0000) size=(0x10000)
+[  289.813868] Get Index(10-GPIO) phy(0x10005000) baseAddr=(0xffff800083e9f000) size=(0x1000)
+[  289.814213] Get Index(11-CONN_RF_SPI_MST_REG) phy(0x18004000) baseAddr=(0xffff800083ea1000) size=(0x1000)
+[  289.814560] Get Index(12-CONN_SEMAPHORE) phy(0x18070000) baseAddr=(0xffff800084cf0000) size=(0x10000)
+[  289.814887] Get Index(13-CONN_TOP_THERM_CTL) phy(0x18002000) baseAddr=(0xffff800083ea3000) size=(0x1000)
+[  289.815240] Get Index(14-IOCFG_RT) phy(0x11ea0000) baseAddr=(0xffff800083ec5000) size=(0x1000)
+[  289.815603] Get Index(15-(null)) phy(0x1800f000) baseAddr=(0xffff800083ec7000) size=(0x1000)
+[  289.815960] mtk_conninfra 18000000.consys: CHOPIN-CONSYS: reg mng ok
+[  289.816644] mtk_conninfra 18000000.consys: CHOPIN-CONSYS: clk ok
+[  289.816991] [emi_mng_init] gConEmiPhyBase = [0x8fb00000] size = [450000] ops=[00000000cc982e2a]
+[  289.816994] conninfra@(consys_emi_get_md_shared_emi_mt6893:118) [consys_emi_get_md_shared_emi_mt6893] ECCCI Driver is not supported.
+[  289.818002] conninfra@(consys_emi_get_md_shared_emi_mt6893:126) MCIF is not supported
+[  289.818071] emi_mng_get_gps_emi: unable to get emi_addr
+[  289.818777] mtk_conninfra 18000000.consys: CHOPIN-CONSYS: emi ok
+[  289.819413] mtk_conninfra 18000000.consys: CHOPIN-CONSYS: pmic ok
+[  289.824974] [fw_log_mcu_init] conn_type=[2] major=[504] init done
+[  289.825468] [fw_log_mcu_init] conn_type=[3] major=[503] init done
+[  289.825857] Get tcxo property fail: -22
+[  289.825862] Fail to get conninfra pinctrl
+[  289.826227] [consys_hw_tcxo_parser] tcxo=0 pintctrl=ffffffffffffffed
+[  289.826606] mtk_conninfra 18000000.consys: CHOPIN-CONSYS: probe done
+[  289.827444] CHOPIN-CONSYS: platform_driver_register iRet=0
+[  289.827801] [connectivity_export_conap_scp_init] [6893][8fb00000] [0][0]
+[  289.827804] [consys_hw_init] result [0]
+[  289.828550] conninfra@(conninfra_core_init:2236) [conninfra_core_init] [pre_cal] Init g_pre_cal_mode = 0
+[  289.829016] [I]wmt_export_platform_bridge_register:
+[  289.829749] [DISP][mtk_disp_notifier_register line:17]:conninfra_driver
+[  289.829750] register fb_notifier success
+[  289.830266] Failed to register thermal zone device -19
+[  289.830960] A-die chipid detection done, found chipid=[6635]
+[  289.831286] conn_pwr_init
+[  289.831603] conn_pwr_core_init
+[  289.832010] ConnInfra Dev: init (0)
+[  289.833092] rp4-wireless: modprobe connfem
+[  289.844953] [connfem]Internal load: 0
+[  289.846337] [connfem]ConnFem DevID major 502
+[  289.847367] [connfem]connfem_mod_init, ret: 0
+[  289.849496] rp4-wireless: modprobe wmt_chrdev_wifi
+[  289.859860] [WIFI-FW] wifi_pwr_on_init[I]: Do wifi_pwr_on_init.
+[  289.861820] [MTK-WIFI] WIFI_init[I]: mtk_wmt_wifi_chrdev driver(major 0 501) installed.
+[  289.862757] [WIFI-FW] fw_log_wifi_init[I]: alloc_chrdev_region result 0, major 500
+[  289.863771] wifi_fw init. Base=8fd4f000 size=196608
+[  289.864736] [construct_emi_offset_table] emi_offset_table[0]: emi_base=[0x40], emi_size=[0x20000], emi_read=[0x40], emi_write=[0x44], emi_buf=[0x60], emi_guard=[0x20060], emi_idx=[0]
+[  289.866559] [construct_emi_offset_table] emi_offset_table[2]: emi_base=[0x0], emi_size=[0x0], emi_read=[0x0], emi_write=[0x0], emi_buf=[0x0], emi_guard=[0x0], emi_idx=[0]
+[  289.868603] [wifi_fw] EMI mapping OK virtual(0x00000000c45a33f5) physical(0x8fd4f000) size=196608
+[  289.870089] write(00000000382bb4a8) as 0, read(000000001398ac2f) as 0
+[  289.870094] base: 00000000a0ffc408, read: 000000001398ac2f, write: 00000000382bb4a8, max_size: 131072
+[  289.872144] [ICS-FW] fw_log_ics_init[I]: alloc_chrdev_region result 0, major 499
+[  289.898293] CHOPIN-NVRAM: loaded 'mediatek/mt6893/WIFI', size=6146, state=READY
+[  289.905916] conninfra@(conninfra_sub_drv_ops_register:228) [conninfra_sub_drv_ops_register] ----
+[  289.905927] conninfra@(conninfra_core_subsys_ops_reg:1909) [conninfra_core_subsys_ops_reg] [pre_cal] type=[WIFI] cb rst=[000000006612b4d6][000000008fdc9852] pre_cal=[000000006b5de6e2][00000000e7b55f2a], therm=[0000000000000000]
+[  289.906513] conninfra@(conninfra_core_subsys_ops_reg:1914) [conninfra_core_subsys_ops_reg] [pre_cal] type=[3] bt=[0000000000000000] wf=[000000006b5de6e2]
+[  289.907806] conninfra@(conninfra_core_subsys_ops_reg:1930) [conninfra_core_subsys_ops_reg] [pre_cal] trigger pre-cal; WiFi registered, BT optional
+[  289.908766] conninfra@(opfunc_pre_cal_prepare:1059) [opfunc_pre_cal_prepare] [pre_cal] BT callback absent, use WiFi-only mode
+[  289.909728] conninfra@(opfunc_pre_cal_prepare:1099) [pre_cal] BT&WIFI is off, schedule pre-cal from status=[0] to new status[2]
+[  289.911822] conn_type=0 Get emi_base=0x8fb00000 emi_size=4521984
+[  289.912374] Clear 0000000018470fe9 size=98304 as zero
+[  289.913071] [MTK-WIFI] update_driver_reset_status[I]: update_driver_reset_status: 0
+[  289.913602] conninfra@(conninfra_core_pre_cal_start:1397) [conninfra_core_pre_cal_start] [pre_cal] Begin pre-cal, g_pre_cal_mode: 0, caller = 1
+[  289.913624] conninfra@(opfunc_pre_cal:598) [pre_cal] BT callbacks absent; run WiFi-only calibration
+[  289.915904] conninfra@(conninfra_core_wake_lock_get:2208) [conninfra_core_wake_lock_get] after wake_lock(1)
+[  289.917532] conninfra@(consys_co_clock_type_mt6893:278) [consys_co_clock_type_mt6893] Get conf fail
+[  289.917625] [WIFI-FW] wifi_fwlog_event_func_register[I]: wifi_fwlog_event_func_register 000000004a448734
+[  289.917680] Turn on conn_infra power by POS steps
+[  289.918101] [WIFI-FW] wifi_fwlog_get_fw_ver_register[I]: wifi_fwlog_get_fw_ver_register 00000000ee385d78
+[  289.919701] [ICS-FW] wifi_ics_event_func_register[I]: ics_fwlog_event_func_register 00000000f9c8ec3b
+[  289.919703] CHOPIN-NVRAM: autopower=0, NVRAM ready; waiting for /dev/wmtWifi
+[  289.920537] rp4-wireless: power on: echo 1 > /dev/wmtWifi
+[  289.925040] Consys HW version id(0x20010101) cfg_id=(0x3)
+[  289.925533] connsys_emi_base=[0x8fb00000] mcif_emi_base=[0x0] remap cr: connsys=[0x00008fb0] mcif=[0x00004000]
+[  289.926471] Write CONN_INFRA_SYSRAM_SW_CR_BUILD_MODE to 0x00000003
+[  289.927010] conninfra@(consys_co_clock_type_mt6893:278) [consys_co_clock_type_mt6893] Get conf fail
+[  289.927442] A-die CHIP_ID=0x66358a11 rc=1
+[  289.929471] [consys_spi_write_offset_range_nolock][SYS_SPI_TOP] addr=0x0034 value=0x00ab00c4 reg_offset=12 value_offset=3 size=4
+[  289.929684] [consys_spi_write_offset_range_nolock][SYS_SPI_TOP] Write CR:0x00000034 from 0x03078000 to 0x03078000
+[  289.930563] [consys_spi_write_offset_range_nolock][SYS_SPI_TOP] addr=0x0038 value=0x00ab00c4 reg_offset=23 value_offset=0 size=3
+[  289.931652] [consys_spi_write_offset_range_nolock][SYS_SPI_TOP] Write CR:0x00000038 from 0x4a46a300 to 0x4a46a300
+[  289.932537] thermal_b =[43]
+[  289.933645] efuse = [0xa8000000, 0x00ab00c4, 0x0000d8f0, 0x6d6d7b7b]
+[  289.935942] conninfra@(consys_plt_pmic_raise_voltage:632) [consys_plt_pmic_raise_voltage] [drv_type(3) raise(1) onoff(1)][bt_raise(0)]
+[  289.937286] [connsys_low_power_setting_mt6893] current_status=0 bt_only = 0
+[  289.938284] conninfra@(opfunc_power_on_internal:323) [Conninfra Pwr On] BT=[0] FM=[0] GPS=[0] WF=[1]
+[  289.938313] conninfra@(opfunc_subdrv_cal_pwr_on:1267) [opfunc_subdrv_cal_pwr_on] drv=[sub_wifi_thrd]
+[  289.939587] [MTK-WIFI] update_wr_mtx_down_up_status[I]: Try to down wr_mtx
+[  289.942001] [MTK-WIFI] get_wifi_powered_status[I]: wifi power status : 0
+[  289.943195] [MTK-WIFI] update_pre_cal_status[I]: update_pre_cal_status: 1
+[  289.943868] [MTK-WIFI] WIFI_open[I]: major 501 minor 0 (pid 13033)
+[  289.944591] [MTK-WIFI] get_pre_cal_status[I]: pre cal status: 1
+[  289.948884] conninfra@(consys_bus_clock_ctrl:490) drv=[3] conninfra_bus_clock_wpll=[0]->[8] enable conninfra_bus_clock_bpll=[0]->[8] enable
+[  289.950340] CHOPIN-FW: request 'soc3_0_ram_wmmcu_1a_1_hdr.bin' ret=0
+[  289.954468] CHOPIN-FW: request 'soc3_0_ram_wifi_1a_1_hdr.bin' ret=0
+[  289.998852] conninfra@(consys_bus_clock_ctrl:525) drv=[3] conninfra_bus_clock_wpll=[8]->[0] disable conninfra_bus_clock_bpll=[8]->[0] disable
+[  290.010777] CHOPIN-FW: request 'soc3_0_patch_wmmcu_1a_1_hdr.bin' ret=0
+[  290.015870] [connfem][API][WARN] connfem_epaelna_get_fem_info, No ConnFem context
+[  290.015875] [connfem][API][WARN] connfem_epaelna_get_pin_info, No ConnFem context
+[  290.016448] [connfem][API][WARN] connfem_epaelna_laa_get_pin_info, No ConnFem context
+[  290.072216] conninfra@(opfunc_subdrv_cal_pwr_on:1281) [pre_cal][opfunc_subdrv_cal_pwr_on] [sub_wifi_thrd] DONE
+[  290.072218] conninfra@(opfunc_pre_cal:679) [pre_cal] >>>>>>> power on DONE!!
+[  290.073519] conninfra@(opfunc_subdrv_cal_do_cal:1291) [opfunc_subdrv_cal_do_cal] drv=[sub_wifi_thrd]
+[  290.073957] [MTK-WIFI] get_pre_cal_status[I]: pre cal status: 1
+[  290.074813] [connfem][API][WARN] connfem_epaelna_get_fem_info, No ConnFem context
+[  290.074815] [connfem][API][WARN] connfem_epaelna_get_pin_info, No ConnFem context
+[  290.075261] [connfem][API][WARN] connfem_epaelna_laa_get_pin_info, No ConnFem context
+[  290.993299] rp4-kiosk: starting sway (gles2 on /dev/dri/card1, transform 90, backends drm,libinput, retroarch input wayland)
+[  291.170414] conninfra@(consys_bus_clock_ctrl:525) drv=[3] conninfra_bus_clock_wpll=[0]->[0] disable conninfra_bus_clock_bpll=[0]->[0] disable
+[  291.170995] [MTK-WIFI] update_pre_cal_status[I]: update_pre_cal_status: 0
+[  291.172541] [MTK-WIFI] update_wr_mtx_down_up_status[I]: Up wr_mtx
+[  291.172558] [MTK-WIFI] WIFI_write[I]: WIFI_write 1
+               , length 2, copy_size 2
+[  291.172970] conninfra@(opfunc_subdrv_cal_do_cal:1301) [pre_cal][opfunc_subdrv_cal_do_cal] [sub_wifi_thrd] DONE
+[  291.174794] conninfra@(conninfra_core_pre_cal_blocking:2053) [conninfra_core_pre_cal_blocking] [pre_cal] ret=[0] status=[3]
+[  291.174873] conninfra@(opfunc_pre_cal:702) [pre_cal] driver [WIFI] calibration success, ret=[0]
+[  291.178934] conninfra@(conninfra_core_wake_lock_get:2208) [conninfra_core_wake_lock_get] after wake_lock(1)
+[  291.179483] Last power off: 3, Power off CONNSYS PART 1
+[  291.182972] [consys_conninfra_wakeup_mt6893] Polling chip id success (0x20010101)
+[  291.183468] conninfra@(consys_plt_pmic_raise_voltage:632) [consys_plt_pmic_raise_voltage] [drv_type(3) raise(0) onoff(1)][bt_raise(0)]
+[  291.195410] Polling AXI RX bus sleep protect turn on fail.
+[  291.195909] Power off CONNSYS PART 2
+[  291.196423] conninfra@(consys_co_clock_type_mt6893:278) [consys_co_clock_type_mt6893] Get conf fail
+[  291.196478] conninfra@(opfunc_power_off_internal:431) [Conninfra Pwr Off] Conninfra=[0] BT=[0] FM=[0] GPS=[0] WF=[0]
+[  291.196990] conninfra@(opfunc_pre_cal:711) >>>>>>>> WF do cal done
+[  291.200629] conninfra@(opfunc_subdrv_get_cal_result:774) [opfunc_subdrv_get_cal_result] drv=[sub_wifi_thrd]
+[  291.201205] conninfra@(opfunc_subdrv_get_cal_result:783) [pre_cal][opfunc_subdrv_get_cal_result] [sub_wifi_thrd] DONE
+[  291.201781] conninfra@(opfunc_pre_cal:734) [pre_cal] summary mode=WiFi-only pwr=[133] bt_cal=[0][0] wf_cal=[0][1128] backup=[1]
+[  291.205057] conninfra@(conninfra_core_pre_cal_work_handler:2097) [conninfra_core_pre_cal_work_handler] [pre_cal][ret=0] -----------
+[  291.276212] conninfra@(conninfra_core_pre_cal_blocking:2062) blocking spent [101]
+[  291.276286] [MTK-WIFI] get_pre_cal_status[I]: pre cal status: 0
+[  291.276385] [MTK-WIFI] get_pre_cal_status[I]: pre cal status: 0
+[  291.276421] conninfra@(conninfra_pwr_on:140) [conninfra_pwr_on] drv=[3]
+[  291.276443] conninfra@(conninfra_core_wake_lock_get:2208) [conninfra_core_wake_lock_get] after wake_lock(1)
+[  291.277345] conninfra@(consys_co_clock_type_mt6893:278) [consys_co_clock_type_mt6893] Get conf fail
+[  291.277350] Turn on conn_infra power by POS steps
+[  291.283958] Consys HW version id(0x20010101) cfg_id=(0x3)
+[  291.284028] connsys_emi_base=[0x8fb00000] mcif_emi_base=[0x0] remap cr: connsys=[0x00008fb0] mcif=[0x00004000]
+[  291.284068] Write CONN_INFRA_SYSRAM_SW_CR_BUILD_MODE to 0x00000003
+[  291.284177] conninfra@(consys_co_clock_type_mt6893:278) [consys_co_clock_type_mt6893] Get conf fail
+[  291.284616] A-die CHIP_ID=0x66358a11 rc=1
+[  291.285786] [consys_spi_write_offset_range_nolock][SYS_SPI_TOP] addr=0x0034 value=0x00ab00c4 reg_offset=12 value_offset=3 size=4
+[  291.286001] [consys_spi_write_offset_range_nolock][SYS_SPI_TOP] Write CR:0x00000034 from 0x03078000 to 0x03078000
+[  291.286066] [consys_spi_write_offset_range_nolock][SYS_SPI_TOP] addr=0x0038 value=0x00ab00c4 reg_offset=23 value_offset=0 size=3
+[  291.286338] [consys_spi_write_offset_range_nolock][SYS_SPI_TOP] Write CR:0x00000038 from 0x4a46a300 to 0x4a46a300
+[  291.286399] thermal_b =[43]
+[  291.286674] efuse = [0xa8000000, 0x00ab00c4, 0x0000d8f0, 0x6d6d7b7b]
+[  291.288563] conninfra@(consys_plt_pmic_raise_voltage:632) [consys_plt_pmic_raise_voltage] [drv_type(3) raise(1) onoff(1)][bt_raise(0)]
+[  291.288686] [connsys_low_power_setting_mt6893] current_status=0 bt_only = 0
+[  291.289278] conninfra@(opfunc_power_on_internal:323) [Conninfra Pwr On] BT=[0] FM=[0] GPS=[0] WF=[1]
+[  291.291524] conninfra@(consys_bus_clock_ctrl:490) drv=[3] conninfra_bus_clock_wpll=[0]->[8] enable conninfra_bus_clock_bpll=[0]->[8] enable
+[  291.293466] CHOPIN-FW: request 'soc3_0_ram_wmmcu_1a_1_hdr.bin' ret=0
+[  291.294742] CHOPIN-FW: request 'soc3_0_ram_wifi_1a_1_hdr.bin' ret=0
+[  291.339059] conninfra@(consys_bus_clock_ctrl:525) drv=[3] conninfra_bus_clock_wpll=[8]->[0] disable conninfra_bus_clock_bpll=[8]->[0] disable
+[  291.339102] [MTK-WIFI] update_driver_reset_status[I]: update_driver_reset_status: 0
+[  291.340523] [MTK-WIFI] update_driver_loaded_status[I]: update_driver_loaded_status: 0
+[  291.417591] CHOPIN-FW: request 'soc3_0_patch_wmmcu_1a_1_hdr.bin' ret=0
+[  291.421660] [connfem][API][WARN] connfem_epaelna_get_fem_info, No ConnFem context
+[  291.421682] [connfem][API][WARN] connfem_epaelna_get_pin_info, No ConnFem context
+[  291.421855] [connfem][API][WARN] connfem_epaelna_laa_get_pin_info, No ConnFem context
+[  291.476305] CHOPIN-FWDL: calling downloadFirmware N9
+[  291.476601] CHOPIN-FWDL: ConnacFormatDownload eDlIdx=0 enter
+[  291.477914] CHOPIN-FW: request 'WIFI_RAM_CODE_soc3_0_1a_1.bin' ret=0
+[  291.478481] CHOPIN-FWDL: ConnacFormatDownload eDlIdx=0 buf=ffff800086116000
+[  291.499875] [connlog] wifi_fw irq counter = 1
+[  291.500018] CHOPIN-FWDL: downloadFirmware N9 ret=0
+[  291.500709] [connlog] wifi_fw emi ring is empty!
+[  291.500796] [connlog] wifi_fw irq counter = 2
+[  291.508041] RP4-REG: no Country in wifi.cfg, u2CountryCode 0x0000
+[  291.508108] [MTK-WIFI] update_driver_loaded_status[I]: update_driver_loaded_status: 1
+[  291.510338] [WIFI-FW] fw_log_bug_hang_register[I]: fw_log_bug_hang_register: 0000000034e00cab
+[  291.510405] [MTK-WIFI] register_set_p2p_mode_handler[I]: (pid 13025) register set p2p mode handler 00000000b3247730
+[  291.511061] [MTK-WIFI] WIFI_write[I]: WMT turn on WIFI success!
+[  291.511138] [MTK-WIFI] WIFI_close[I]: major 501 minor 0 (pid 13033)
+[  291.636403] rp4-wireless: driver: Current Country Code: NULL Regulatory mode: legacy domain table (fw single SKU off) 
+[  291.636848] RP4-REG: set country US (legacy domain table)
+[  291.640874] rp4-wireless: driver country now '21333'
+[  291.652579] rp4-wireless: 2.4 GHz ch13: * 2472.0 MHz [13] (disabled) (US: disabled)
+[  291.655137] rp4-wireless: modprobe btif_drv
+[  291.664344] MTK-BTIF[I]mtk_btif_probe:DO BTIF PROBE
+[  291.664419] MTK-BTIF[E]hal_btif_clk_get_and_prepare(286):[CCF]clk_btif=00000000c156d530
+[  291.664502] MTK-BTIF[E]hal_btif_clk_get_and_prepare(292):[CCF]clk_btif_apdma=00000000d75ad896
+[  291.665455] MTK-BTIF[I]BTIF_init:p_btif_buffer get memory 0x0000000062e4c2af
+[  291.665512] MTK-BTIF[I]BTIF_init:p_tx_queue get memory 0x00000000d154da78
+[  291.665592] MTK-BTIF[I]BTIF_init:p_rx_queue get memory 0x000000004bf96f22
+[  291.665638] MTK-BTIF[I]hal_btif_info_get:_btif_tx_fifo_init succeed
+[  291.665802] MTK-BTIF[I]_btif_set_default_setting:get btif irq(323),register base(0xffff800084df7000)
+[  291.665882] MTK-BTIF[I]_btif_set_default_setting:get interrupt flag(0x4)
+[  291.665927] MTK-BTIF[I]_btif_set_default_setting:get register phy base(0x1100c000)
+[  291.666048] MTK-BTIF-DMA[I]hal_dma_set_default_setting:tx_dma irq(324),register base(0xffff800084df5d80)
+[  291.666127] MTK-BTIF-DMA[I]hal_dma_set_default_setting:get interrupt flag(0x4)
+[  291.666173] MTK-BTIF-DMA[I]hal_dma_set_default_setting:get phy base dma_dir(1)(0x11000d80)
+[  291.666259] MTK-BTIF[I]_btif_vfifo_init:alloc vFIFO succeed in arch64,vir addr:0x00000000160fbd9f,phy addr:0xeff00000
+[  291.666373] MTK-BTIF-DMA[I]hal_dma_set_default_setting:rx_dma irq(325),register base(0xffff800084df3e00)
+[  291.666454] MTK-BTIF-DMA[I]hal_dma_set_default_setting:get interrupt flag(0x4)
+[  291.666534] MTK-BTIF-DMA[I]hal_dma_set_default_setting:get phy base dma_dir(0)(0x11000e00)
+[  291.666581] MTK-BTIF[I]_btif_vfifo_init:alloc vFIFO succeed in arch64,vir addr:0x000000006fdca4a6,phy addr:0xeff02000
+[  291.666731] MTK-BTIF[I]_btif_rx_btm_init:set btif_rxd to real time priority.
+[  291.666818] MTK-BTIF[I]_btif_rx_btm_init:btif_rxd start to work!
+[  291.666864] MTK-BTIF[I]_btif_rx_btm_init:rx_spin_lock init succeed
+[  291.666945] MTK-BTIF[I]_btif_tx_ctx_init:nothing is done when btif tx in user's thread
+[  291.667023] MTK-BTIF[I]_btif_tx_ctx_init:succeed
+[  291.668080] rp4-wireless: modprobe bt_drv_6893
+[  291.692214] Bluetooth: Core ver 2.22
+[  291.692341] NET: Registered PF_BLUETOOTH protocol family
+[  291.692388] Bluetooth: HCI device and connection manager initialized
+[  291.692474] Bluetooth: HCI socket layer initialized
+[  291.692519] Bluetooth: L2CAP socket layer initialized
+[  291.692602] Bluetooth: SCO socket layer initialized
+[  291.695417] [btmtk_info] main_driver_init: MTK BT Driver Version : 7.0.2020121701
+[  291.695522] [btmtk_info] main_init
+[  291.695567] [btmtk_info] main_init supported intf count <4>
+[  291.695646] [btmtk_info] main_init: Register reboot_notifier callback success.
+[  291.695692] [btmtk_info] btmtk_allocate_dev_memory
+[  291.695775] [btmtk_info] btmtk_set_chip_state: UNKNOWN(0) -> INIT(1)
+[  291.695822] [btmtk_info] btmtk_fops_set_state: FOPS_UNKNOWN(0) -> FOPS_INIT(1)
+[  291.695901] [btmtk_info] btmtk_allocate_dev_memory
+[  291.695949] [btmtk_info] btmtk_set_chip_state: UNKNOWN(0) -> INIT(1)
+[  291.696028] [btmtk_info] btmtk_fops_set_state: FOPS_UNKNOWN(0) -> FOPS_INIT(1)
+[  291.696108] [btmtk_info] btmtk_allocate_dev_memory
+[  291.696155] [btmtk_info] btmtk_set_chip_state: UNKNOWN(0) -> INIT(1)
+[  291.696475] [btmtk_info] btmtk_fops_set_state: FOPS_UNKNOWN(0) -> FOPS_INIT(1)
+[  291.696513] [btmtk_info] btmtk_allocate_dev_memory
+[  291.696573] [btmtk_info] btmtk_set_chip_state: UNKNOWN(0) -> INIT(1)
+[  291.696605] [btmtk_info] btmtk_fops_set_state: FOPS_UNKNOWN(0) -> FOPS_INIT(1)
+[  291.696733] [btmtk_info] btmtk_set_chip_state: INIT(1) -> DISCONNECT(2)
+[  291.696763] [btmtk_info] btmtk_set_chip_state: INIT(1) -> DISCONNECT(2)
+[  291.696812] [btmtk_info] btmtk_set_chip_state: INIT(1) -> DISCONNECT(2)
+[  291.696863] [btmtk_info] btmtk_set_chip_state: INIT(1) -> DISCONNECT(2)
+[  291.697066] [btmtk_info] platform_driver_register ret = 0
+[  291.697511] [btmtk_info] btmtk_allocate_hci_device
+[  291.697661] [btmtk_info] btmtk_allocate_hci_device done
+[  291.697774] [btmtk_info] btmtk_register_hci_device, the bit value returned is 1
+[  291.697846] conn_type=1 Get emi_base=0x8fb00000 emi_size=4521984
+[  291.697901] Clear 000000002b318394 size=98304 as zero
+[  291.698111] [DISP][mtk_disp_notifier_register line:17]:btmtk_disp_notifier
+[  291.698117] conninfra@(conninfra_sub_drv_ops_register:228) [conninfra_sub_drv_ops_register] ----
+[  291.698170] conninfra@(conninfra_core_subsys_ops_reg:1909) [conninfra_core_subsys_ops_reg] [pre_cal] type=[BT] cb rst=[00000000d76af0d4][00000000c0acdfbb] pre_cal=[000000007521b9ad][000000000aade2e2], therm=[0000000028b5fab7]
+[  291.698202] conninfra@(conninfra_core_subsys_ops_reg:1914) [conninfra_core_subsys_ops_reg] [pre_cal] type=[0] bt=[000000007521b9ad] wf=[000000006b5de6e2]
+[  291.698281] conninfra@(conninfra_core_subsys_ops_reg:1930) [conninfra_core_subsys_ops_reg] [pre_cal] trigger pre-cal; WiFi registered, BT optional
+[  291.698363] [btmtk_info] bt_pwrctrl_register_evt
+[  291.698439] conn_pwr_register_event_cb, type = 0, cb = 000000004608b599
+[  291.698560] [btmtk_info] fwp_get_flavor_bin: get flavor_bin: a
+[  291.698590] [btmtk_info] btmtk_set_chip_state: DISCONNECT(2) -> WORKING(4)
+[  291.698642] [btmtk_info] btmtk_cif_probe: Done
+[  291.698686] [btmtk_info] btmtk_cif_register: Done
+[  291.698741] [btmtk_info] BT_init: not device node, return
+[  291.698770] [btmtk_info] main_driver_init: Done
+[  291.699713] rp4-wireless: hci0 present; starting bluetooth.service
+[  291.700201] conninfra@(opfunc_pre_cal_prepare:1103) [opfunc_pre_cal_prepare] [pre_cal] bt=[0] wf=[1] status=[4]
+[  291.721205] panfrost 13000000.mali: new contexts use AArch64 4K page tables, table walks write-back
+[  291.968222] [btmtk_info] btmtk_fops_initfwlog: Start
+[  291.968276] bt_fw init. Base=8fb4b000 size=65536
+[  291.968341] [construct_emi_offset_table] emi_offset_table[1]: emi_base=[0x40], emi_size=[0x8000], emi_read=[0x40], emi_write=[0x44], emi_buf=[0x60], emi_guard=[0x8060], emi_idx=[0]
+[  291.968403] [construct_emi_offset_table] emi_offset_table[3]: emi_base=[0x0], emi_size=[0x0], emi_read=[0x0], emi_write=[0x0], emi_buf=[0x0], emi_guard=[0x0], emi_idx=[0]
+[  291.968478] [bt_fw] EMI mapping OK virtual(0x000000006b36931d) physical(0x8fb4b000) size=65536
+[  291.968661] write(000000007c5bd1ca) as 0, read(000000007b644e87) as 0
+[  291.968717] base: 00000000b6bb17a4, read: 000000007b644e87, write: 000000007c5bd1ca, max_size: 32768
+[  291.969000] [btmtk_info] btmtk_fops_initfwlog: BT_majorfwlog 498, devIDfwlog 522190848
+[  291.969056] [btmtk_info] btmtk_fops_initfwlog: End
+[  292.136808] Bluetooth: MGMT ver 1.23
+[  292.162893] [btmtk_info] bt_open: MTK BT Driver Version : 7.0.2020121701
+[  292.162937] [btmtk_info] bt_open
+[  292.162968] [btmtk_info] btmtk_fops_set_state: FOPS_INIT(1) -> FOPS_OPENING(2)
+[  292.163024] conn_pwr_set_drv_status, type = 0, status = 1
+[  292.163081] conn_pwr_arbitrate no support 0x6635
+[  292.163083] conn_pwr_drv_pre_on, ret = 0, type = 0, level = 0
+[  292.163142] [btmtk_info] bt_pwrctrl_pre_on: lp_cur_bat_lv = 0
+[  292.163198] conninfra@(conninfra_pwr_on:140) [conninfra_pwr_on] drv=[0]
+[  292.163215] conninfra@(conninfra_core_wake_lock_get:2208) [conninfra_core_wake_lock_get] after wake_lock(1)
+[  292.166316] [consys_conninfra_wakeup_mt6893] Polling chip id success (0x20010101)
+[  292.166423] conninfra@(consys_plt_pmic_raise_voltage:632) [consys_plt_pmic_raise_voltage] [drv_type(0) raise(1) onoff(1)][bt_raise(0)]
+[  292.166480] conninfra@(consys_raise_vcn13_vs2_voltage:521) [consys_raise_vcn13_vs2_voltage] curr_vcn13_state=0 next_state=2
+[  292.166535] conninfra@(consys_raise_vcn13_vs2_voltage:524) [consys_raise_vcn13_vs2_voltage] check down
+[  292.166711] [connsys_low_power_setting_mt6893] current_status=8 bt_only = 0
+[  292.167311] conninfra@(opfunc_power_on_internal:323) [Conninfra Pwr On] BT=[1] FM=[0] GPS=[0] WF=[1]
+[  292.167329] [btmtk_info] btmtk_set_power_on: CONNAC20_CHIPID[6893], bdev[0x00000000387965f9], bt_state[0]!
+[  292.167493] [connsys_coredump_clean] Clear 000000002b318394 size=98304 as zero
+[  292.171109] [btmtk_info] __download_patch_to_emi: load binary [soc3_0_ram_mcu_1a_1_hdr.bin]
+[  292.171817] [btmtk_info] [Patch]BTime=23072019290100,HVer=0x8a10,SVer=0x8a10,Plat=ALPS,Addr=0xf0000000,Type=4000000
+[  292.172018] [btmtk_info] [Patch] emi_ap_phy_base[0x00000000e442d59d], remap_addr[0x00000060]
+[  292.172120] [btmtk_info] [Patch] patch_emi_offset[0x00000000], patch_size[0x000285d0]
+[  292.172831] [btmtk_info] __download_patch_to_emi: load binary [soc3_0_ram_bt_1a_1_hdr.bin]
+[  292.173577] [btmtk_info] [Patch]BTime=20230720193143,HVer=0x8a00,SVer=0x8a00,Plat=ALPS,Addr=0xf0100011,Type=0
+[  292.173673] [btmtk_info] [Patch] emi_ap_phy_base[0x00000000e442d59d], remap_addr[0x00000040]
+[  292.173720] [btmtk_info] [Patch] patch_emi_offset[0x00100000], patch_size[0x000a4018]
+[  292.175241] [btmtk_info] remap addr = 0x00008FB0
+[  292.175307] [btmtk_info] 0x18060128 = [0x00020002]
+[  292.175404] [btmtk_info] 0x18001A00 = [0x1a00003f]
+[  292.175464] [btmtk_info] 0x1800C00C = [0x0000001f]
+[  292.175670] conninfra@(consys_bus_clock_ctrl:490) drv=[0] conninfra_bus_clock_wpll=[0]->[1] enable conninfra_bus_clock_bpll=[0]->[1] enable
+[  292.180599] [btmtk_info] bgfsys fw version id = 0x00008a00
+[  292.180772] [btmtk_info] bgfsys hw code = 0x00000000
+[  292.180878] [btmtk_info] bgfsys version id = 0x20010000
+[  292.180954] conninfra@(consys_bus_clock_ctrl:525) drv=[0] conninfra_bus_clock_wpll=[1]->[0] disable conninfra_bus_clock_bpll=[1]->[0] disable
+[  292.180974] [btmtk_info] 0x18060128 = [0x00020002]
+[  292.181180] [btmtk_info] 0x18001A00 = [0x1a00003f]
+[  292.181259] [btmtk_info] 0x1800C00C = [0x0000001f]
+[  292.181374] [btmtk_info] MCU pc = 0xf0001d76
+[  292.192245] [btmtk_info] MCU pc = 0xf0002bda
+[  292.204241] [btmtk_info] MCU pc = 0xf000541c
+[  292.216291] [btmtk_info] MCU pc = 0x001005f2
+[  292.216435] [btmtk_info] MCU sw_dbg_ctl = 0x00001d1e
+[  292.217453] [btmtk_info] Request BTIF_WAKEUP_IRQ (326) succeed, pirq = 0000000062ae89e4, flag = 0x00000084
+[  292.218204] [btmtk_info] Request BGF_SW_IRQ (327) succeed, pirq = 000000007e80d7d3, flag = 0x00000084
+[  292.218601] MTK-BTIF-EXP[I]mtk_wcn_btif_open:btif_open succeed
+[  292.219046] MTK-BTIF-EXP[I]mtk_wcn_btif_dpidle_ctrl:enter deep idle
+[  292.219290] CR region=67. Memory region=3 total dump regions is 70.
+[  292.219307] [btmtk_info] btmtk_tx_thread start running...
+[  292.219497] [btmtk_info] init workqueue
+[  292.219814] [btmtk_info] init dumpqueue
+[  292.219877] [btmtk_info] [InternalCmd] btmtk_intcmd_send_connfem_cmd
+[  292.219977] [connfem][API][WARN] connfem_epaelna_get_fem_info, No ConnFem context
+[  292.219983] [connfem][API][WARN] connfem_epaelna_get_pin_info, No ConnFem context
+[  292.220041] [connfem][API][WARN] connfem_epaelna_get_flags, No ConnFem context
+[  292.220141] [btmtk_info] CONNFEM BTvid/pid == 0, ignore
+[  292.220438] [btmtk_warn] btmtk_intcmd_wmt_send_antenna_cmd: ptr is NULL, do not get corresponding tag. Ignore antenna setting
+[  292.220546] [btmtk_info] [InternalCmd] _send_wmt_power_cmd
+[  292.416005] [btmtk_info] btmtk_btif_send_and_recv, ret = 452
+[  292.416094] [btmtk_info] [InternalCmd] _send_wmt_power_cmd done, result = WMT_EVT_SUCCESS
+[  292.416228] [btmtk_info] [InternalCmd] btmtk_intcmd_wmt_utc_sync
+[  292.422894] [btmtk_info] btmtk_btif_send_and_recv, ret = 499
+[  292.422989] [btmtk_info] [InternalCmd] btmtk_intcmd_wmt_utc_sync done, result = WMT_EVT_SUCCESS
+[  292.423078] [btmtk_info] [InternalCmd] btmtk_intcmd_wmt_blank_status
+[  292.424496] [btmtk_info] btmtk_btif_send_and_recv, ret = 499
+[  292.424586] [btmtk_info] [InternalCmd] btmtk_intcmd_wmt_blank_status done, result = WMT_EVT_SUCCESS
+[  292.424641] [btmtk_info] btmtk_fops_set_state: FOPS_OPENING(2) -> FOPS_OPENED(3)
+[  292.460224] MTK-BTIF-EXP[I]mtk_wcn_btif_dpidle_ctrl:enter deep idle
+[  294.432233] [btmtk_info] btmtk_btif_send_and_recv, ret = 0
+[  294.523608] Bluetooth: hci0: Opcode 0x0c77 failed: -56
+[  294.576242] MTK-BTIF-EXP[I]mtk_wcn_btif_dpidle_ctrl:enter deep idle
+[  295.972259] MTK-BTIF-EXP[I]mtk_wcn_btif_dpidle_ctrl:enter deep idle
+[  297.952202] [btmtk_info] btmtk_btif_send_and_recv, ret = 0
+[  303.522450] mediatek-drm mediatek-drm.7.auto: PRIME import refused: buffer not contiguous or out of scanout reach (further refusals: drm.debug=0x8)
+[  370.093473] loop1: detected capacity change from 0 to 8388608
+[  370.214260] EXT4-fs (loop1): mounted filesystem f89b569e-f310-4cc4-a4ce-ecea990b0fd8 ro without journal. Quota mode: none.
+[  370.396476] EXT4-fs (loop1): unmounting filesystem f89b569e-f310-4cc4-a4ce-ecea990b0fd8.
+[  370.737429] CHOPIN-SCN: scan queued
+[  370.767656] CHOPIN-RX: scan frame len=152
+[  370.767789] CHOPIN-RX: rxdch=1 dsch=1 htch=0 hwband=1
+[  370.768016] CHOPIN-RPT: indicate ch=1 band=1 wiphy=ffff0000c73fd420 chan=ffff80007b3776a0 reg=1 len=152
+[  370.768279] CHOPIN-RPT: inform_bss ok
+[  370.768392] CHOPIN-RX: scan frame len=146
+[  370.768499] CHOPIN-RX: rxdch=1 dsch=1 htch=0 hwband=1
+[  370.768713] CHOPIN-RPT: indicate ch=1 band=1 wiphy=ffff0000c73fd420 chan=ffff80007b3776a0 reg=1 len=146
+[  370.768909] CHOPIN-RPT: inform_bss ok
+[  370.784254] CHOPIN-RX: scan frame len=146
+[  370.784386] CHOPIN-RX: rxdch=1 dsch=1 htch=0 hwband=1
+[  370.784599] CHOPIN-RPT: indicate ch=1 band=1 wiphy=ffff0000c73fd420 chan=ffff80007b3776a0 reg=1 len=146
+[  370.784804] CHOPIN-RPT: inform_bss ok
+[  370.886835] CHOPIN-RX: scan frame len=520
+[  370.886975] CHOPIN-RX: rxdch=44 dsch=44 htch=44 hwband=2
+[  370.887205] CHOPIN-RPT: indicate ch=44 band=2 wiphy=ffff0000c73fd420 chan=ffff80007b377ba0 reg=1 len=520
+[  370.887350] CHOPIN-RPT: inform_bss ok
+[  370.896738] CHOPIN-RX: scan frame len=361
+[  370.896871] CHOPIN-RX: rxdch=44 dsch=44 htch=44 hwband=2
+[  370.897098] CHOPIN-RPT: indicate ch=44 band=2 wiphy=ffff0000c73fd420 chan=ffff80007b377ba0 reg=1 len=361
+[  370.897232] CHOPIN-RPT: inform_bss ok
+[  370.971345] CHOPIN-RX: scan frame len=316
+[  370.971483] CHOPIN-RX: rxdch=52 dsch=0 htch=52 hwband=2
+[  370.971721] CHOPIN-RPT: indicate ch=52 band=2 wiphy=ffff0000c73fd420 chan=ffff80007b377c40 reg=1 len=316
+[  370.971792] CHOPIN-RPT: inform_bss ok
+[  370.982476] CHOPIN-RX: scan frame len=303
+[  370.982601] CHOPIN-RX: rxdch=52 dsch=0 htch=52 hwband=2
+[  370.982809] CHOPIN-RPT: indicate ch=52 band=2 wiphy=ffff0000c73fd420 chan=ffff80007b377c40 reg=1 len=303
+[  370.982861] CHOPIN-RPT: inform_bss ok
+[  371.211904] CHOPIN-RX: scan frame len=206
+[  371.212044] CHOPIN-RX: rxdch=11 dsch=11 htch=11 hwband=1
+[  371.212327] CHOPIN-RPT: indicate ch=11 band=1 wiphy=ffff0000c73fd420 chan=ffff80007b3779c0 reg=1 len=206
+[  371.212459] CHOPIN-RPT: inform_bss ok
+[  371.231702] CHOPIN-RX: scan frame len=206
+[  371.231831] CHOPIN-RX: rxdch=11 dsch=11 htch=11 hwband=1
+[  371.232047] CHOPIN-RPT: indicate ch=11 band=1 wiphy=ffff0000c73fd420 chan=ffff80007b3779c0 reg=1 len=206
+[  371.232177] CHOPIN-RPT: inform_bss ok
+[  371.859954] CHOPIN-RX: scan frame len=56
+[  371.860021] CHOPIN-RX: rxdch=157 dsch=0 htch=0 hwband=2
+[  371.860121] CHOPIN-RPT: indicate ch=157 band=2 wiphy=ffff0000c73fd420 chan=ffff80007b3781e0 reg=1 len=56
+[  371.860185] CHOPIN-RPT: inform_bss ok
+[  371.952304] CHOPIN-SCN: EVENT_ID_SCAN_DONE
+[  371.952695] CHOPIN-SCN: kalScanDone bss=0 status=0x0 aborted=0 list=6
+[  372.437294] CHOPIN-RX: data packet #1 len=0
+[  372.507604] CHOPIN-RX: data packet #2 len=0
+[  372.508847] CHOPIN-RX: data packet #3 len=0
+[  372.511386] [MTK-WIFI] get_low_latency_mode[I]: LLM : 0
+[  372.917123] CHOPIN-RX: data packet #4 len=0
+[  375.374409] CHOPIN-RX: data packet #5 len=0
+[  375.579263] CHOPIN-RX: data packet #6 len=0
+[  375.784094] CHOPIN-RX: data packet #7 len=0
+[  376.603209] CHOPIN-RX: data packet #8 len=0
+[  376.808077] CHOPIN-RX: data packet #9 len=0
+[  378.036733] CHOPIN-RX: data packet #10 len=0
+[  417.574466] mt6360-tcpc mt6360-tcpc.5.auto: alert mask 0x007f (power status on)
+[  426.982834] CHOPIN-RX: data packet #200 len=0
+[  440.816535] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  440.816898] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  440.817036] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  441.220282] usb 1-1: new high-speed USB device number 2 using xhci-mtk
+[  441.362202] usb-storage 1-1:1.0: USB Mass Storage device detected
+[  441.363058] scsi host1: usb-storage 1-1:1.0
+[  442.372675] scsi 1:0:0:0: Direct-Access     Mass     Storage Device   1.00 PQ: 0 ANSI: 0 CCS
+[  442.715342] sd 1:0:0:0: [sdd] 249737216 512-byte logical blocks: (128 GB/119 GiB)
+[  442.715506] sd 1:0:0:0: [sdd] Write Protect is off
+[  442.715561] sd 1:0:0:0: [sdd] Mode Sense: 03 00 00 00
+[  442.715726] sd 1:0:0:0: [sdd] No Caching mode page found
+[  442.715894] sd 1:0:0:0: [sdd] Assuming drive cache: write through
+[  442.781342] GPT:Primary header thinks Alt. header is not at the end of the disk.
+[  442.781420] GPT:4294655 != 249737215
+[  442.781456] GPT:Alternate GPT header not at the end of the disk.
+[  442.781518] GPT:4294655 != 249737215
+[  442.781552] GPT: Use GNU Parted to correct GPT errors.
+[  442.781594]  sdd: sdd1 sdd2
+[  442.781843] sd 1:0:0:0: [sdd] Attached SCSI removable disk
+[  468.351631] CHOPIN-RX: data packet #400 len=0
+[  479.035139] usb 1-1: USB disconnect, device number 2
+[  479.035728] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  479.036839] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  479.052405] xhci-mtk 11200000.usb: remove, state 1
+[  479.052497] usb usb1: USB disconnect, device number 1
+[  479.114253] xhci-mtk 11200000.usb: USB bus 1 deregistered
+[  479.115624] mtu3 11201000.usb: xHCI host unregistered
+[  479.115838] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  520.397935] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  520.398197] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  520.398280] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  520.401572] xhci-mtk 11200000.usb: supply vbus not found, using dummy regulator
+[  520.402931] xhci-mtk 11200000.usb: xHCI Host Controller
+[  520.403034] xhci-mtk 11200000.usb: new USB bus registered, assigned bus number 1
+[  520.403189] xhci-mtk 11200000.usb: USB0 root hub has no ports
+[  520.403246] xhci-mtk 11200000.usb: hcc params 0x01400f99 hci version 0x110 quirks 0x0000000000200010
+[  520.403351] xhci-mtk 11200000.usb: irq 252, io mem 0x11200000
+[  520.404105] hub 1-0:1.0: USB hub found
+[  520.404292] hub 1-0:1.0: 1 port detected
+[  520.404819] mtu3 11201000.usb: xHCI host registered
+[  520.800261] usb 1-1: new high-speed USB device number 2 using xhci-mtk
+[  520.938964] usb-storage 1-1:1.0: USB Mass Storage device detected
+[  520.939632] scsi host1: usb-storage 1-1:1.0
+[  521.954381] scsi 1:0:0:0: Direct-Access     Mass     Storage Device   1.00 PQ: 0 ANSI: 0 CCS
+[  522.297078] sd 1:0:0:0: [sdd] 249737216 512-byte logical blocks: (128 GB/119 GiB)
+[  522.297286] sd 1:0:0:0: [sdd] Write Protect is off
+[  522.297376] sd 1:0:0:0: [sdd] Mode Sense: 03 00 00 00
+[  522.297568] sd 1:0:0:0: [sdd] No Caching mode page found
+[  522.297651] sd 1:0:0:0: [sdd] Assuming drive cache: write through
+[  522.349333] GPT:Primary header thinks Alt. header is not at the end of the disk.
+[  522.349401] GPT:4294655 != 249737215
+[  522.349435] GPT:Alternate GPT header not at the end of the disk.
+[  522.349495] GPT:4294655 != 249737215
+[  522.349528] GPT: Use GNU Parted to correct GPT errors.
+[  522.349595]  sdd: sdd1 sdd2
+[  522.349906] sd 1:0:0:0: [sdd] Attached SCSI removable disk
+[  536.344229] CHOPIN-RX: data packet #600 len=0
+[  543.931650] usb 1-1: USB disconnect, device number 2
+[  543.932954] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  543.933452] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  543.934149] xhci-mtk 11200000.usb: remove, state 1
+[  543.934245] usb usb1: USB disconnect, device number 1
+[  544.074622] xhci-mtk 11200000.usb: USB bus 1 deregistered
+[  544.075303] mtu3 11201000.usb: xHCI host unregistered
+[  544.075530] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  551.420111] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  551.420393] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  551.420479] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  551.423768] xhci-mtk 11200000.usb: supply vbus not found, using dummy regulator
+[  551.424327] xhci-mtk 11200000.usb: xHCI Host Controller
+[  551.424401] xhci-mtk 11200000.usb: new USB bus registered, assigned bus number 1
+[  551.424561] xhci-mtk 11200000.usb: USB0 root hub has no ports
+[  551.424618] xhci-mtk 11200000.usb: hcc params 0x01400f99 hci version 0x110 quirks 0x0000000000200010
+[  551.424738] xhci-mtk 11200000.usb: irq 252, io mem 0x11200000
+[  551.425934] hub 1-0:1.0: USB hub found
+[  551.426041] hub 1-0:1.0: 1 port detected
+[  551.426453] mtu3 11201000.usb: xHCI host registered
+[  551.820227] usb 1-1: new high-speed USB device number 2 using xhci-mtk
+[  551.962291] usb-storage 1-1:1.0: USB Mass Storage device detected
+[  551.963041] scsi host1: usb-storage 1-1:1.0
+[  552.992912] scsi 1:0:0:0: Direct-Access     Mass     Storage Device   1.00 PQ: 0 ANSI: 0 CCS
+[  553.335774] sd 1:0:0:0: [sdd] 249737216 512-byte logical blocks: (128 GB/119 GiB)
+[  553.336015] sd 1:0:0:0: [sdd] Write Protect is off
+[  553.336065] sd 1:0:0:0: [sdd] Mode Sense: 03 00 00 00
+[  553.336236] sd 1:0:0:0: [sdd] No Caching mode page found
+[  553.336316] sd 1:0:0:0: [sdd] Assuming drive cache: write through
+[  553.393136] GPT:Primary header thinks Alt. header is not at the end of the disk.
+[  553.393235] GPT:4294655 != 249737215
+[  553.393282] GPT:Alternate GPT header not at the end of the disk.
+[  553.393363] GPT:4294655 != 249737215
+[  553.393409] GPT: Use GNU Parted to correct GPT errors.
+[  553.393501]  sdd: sdd1 sdd2
+[  553.393778] sd 1:0:0:0: [sdd] Attached SCSI removable disk
+[  573.420240] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  573.420747] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  573.424398] xhci-mtk 11200000.usb: remove, state 1
+[  573.424502] usb usb1: USB disconnect, device number 1
+[  573.424550] usb 1-1: USB disconnect, device number 2
+[  573.578551] xhci-mtk 11200000.usb: USB bus 1 deregistered
+[  573.578937] mtu3 11201000.usb: xHCI host unregistered
+[  573.579046] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  609.795913] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  609.796181] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  609.796286] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  609.799536] xhci-mtk 11200000.usb: supply vbus not found, using dummy regulator
+[  609.800515] xhci-mtk 11200000.usb: xHCI Host Controller
+[  609.800746] xhci-mtk 11200000.usb: new USB bus registered, assigned bus number 1
+[  609.800999] xhci-mtk 11200000.usb: USB0 root hub has no ports
+[  609.801211] xhci-mtk 11200000.usb: hcc params 0x01400f99 hci version 0x110 quirks 0x0000000000200010
+[  609.801447] xhci-mtk 11200000.usb: irq 252, io mem 0x11200000
+[  609.802815] hub 1-0:1.0: USB hub found
+[  609.803064] hub 1-0:1.0: 1 port detected
+[  609.803745] mtu3 11201000.usb: xHCI host registered
+[  610.208224] usb 1-1: new high-speed USB device number 2 using xhci-mtk
+[  610.350308] usb-storage 1-1:1.0: USB Mass Storage device detected
+[  610.351117] scsi host1: usb-storage 1-1:1.0
+[  611.364875] scsi 1:0:0:0: Direct-Access     Mass     Storage Device   1.00 PQ: 0 ANSI: 0 CCS
+[  611.707816] sd 1:0:0:0: [sdd] 249737216 512-byte logical blocks: (128 GB/119 GiB)
+[  611.708112] sd 1:0:0:0: [sdd] Write Protect is off
+[  611.708361] sd 1:0:0:0: [sdd] Mode Sense: 03 00 00 00
+[  611.708637] sd 1:0:0:0: [sdd] No Caching mode page found
+[  611.708814] sd 1:0:0:0: [sdd] Assuming drive cache: write through
+[  611.745137] GPT:Primary header thinks Alt. header is not at the end of the disk.
+[  611.745240] GPT:4294655 != 249737215
+[  611.745290] GPT:Alternate GPT header not at the end of the disk.
+[  611.745373] GPT:4294655 != 249737215
+[  611.745420] GPT: Use GNU Parted to correct GPT errors.
+[  611.745476]  sdd: sdd1 sdd2
+[  611.745818] sd 1:0:0:0: [sdd] Attached SCSI removable disk
+[  611.753323] CHOPIN-RX: data packet #800 len=0
+[  616.007615] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  616.009095] xhci-mtk 11200000.usb: remove, state 1
+[  616.009159] usb usb1: USB disconnect, device number 1
+[  616.009206] usb 1-1: USB disconnect, device number 2
+[  616.113893] xhci-mtk 11200000.usb: USB bus 1 deregistered
+[  616.114518] mtu3 11201000.usb: xHCI host unregistered
+[  616.114629] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  619.143685] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  619.143735] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  619.147000] xhci-mtk 11200000.usb: supply vbus not found, using dummy regulator
+[  619.147576] xhci-mtk 11200000.usb: xHCI Host Controller
+[  619.147726] xhci-mtk 11200000.usb: new USB bus registered, assigned bus number 1
+[  619.147934] xhci-mtk 11200000.usb: USB0 root hub has no ports
+[  619.148022] xhci-mtk 11200000.usb: hcc params 0x01400f99 hci version 0x110 quirks 0x0000000000200010
+[  619.148179] xhci-mtk 11200000.usb: irq 252, io mem 0x11200000
+[  619.149039] hub 1-0:1.0: USB hub found
+[  619.149203] hub 1-0:1.0: 1 port detected
+[  619.149714] mtu3 11201000.usb: xHCI host registered
+[  619.548282] usb 1-1: new high-speed USB device number 2 using xhci-mtk
+[  619.690364] usb-storage 1-1:1.0: USB Mass Storage device detected
+[  619.690921] scsi host1: usb-storage 1-1:1.0
+[  620.704684] scsi 1:0:0:0: Direct-Access     Mass     Storage Device   1.00 PQ: 0 ANSI: 0 CCS
+[  620.706184] sd 1:0:0:0: [sdd] 249737216 512-byte logical blocks: (128 GB/119 GiB)
+[  620.706441] sd 1:0:0:0: [sdd] Write Protect is off
+[  620.706536] sd 1:0:0:0: [sdd] Mode Sense: 03 00 00 00
+[  620.706904] sd 1:0:0:0: [sdd] No Caching mode page found
+[  620.707004] sd 1:0:0:0: [sdd] Assuming drive cache: write through
+[  620.757716] GPT:Primary header thinks Alt. header is not at the end of the disk.
+[  620.757922] GPT:4294655 != 249737215
+[  620.758023] GPT:Alternate GPT header not at the end of the disk.
+[  620.758191] GPT:4294655 != 249737215
+[  620.758292] GPT: Use GNU Parted to correct GPT errors.
+[  620.758492]  sdd: sdd1 sdd2
+[  620.759181] sd 1:0:0:0: [sdd] Attached SCSI removable disk
+[  726.744509] usb 1-1: USB disconnect, device number 2
+[  726.745630] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  726.746684] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  726.752949] xhci-mtk 11200000.usb: remove, state 1
+[  726.753015] usb usb1: USB disconnect, device number 1
+[  726.842800] xhci-mtk 11200000.usb: USB bus 1 deregistered
+[  726.843167] mtu3 11201000.usb: xHCI host unregistered
+[  726.843279] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  726.847424] CHOPIN-RX: data packet #1000 len=0
+[  729.093018] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  729.093605] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  729.093783] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  729.096623] xhci-mtk 11200000.usb: supply vbus not found, using dummy regulator
+[  729.097488] xhci-mtk 11200000.usb: xHCI Host Controller
+[  729.097620] xhci-mtk 11200000.usb: new USB bus registered, assigned bus number 1
+[  729.097889] xhci-mtk 11200000.usb: USB0 root hub has no ports
+[  729.098003] xhci-mtk 11200000.usb: hcc params 0x01400f99 hci version 0x110 quirks 0x0000000000200010
+[  729.098203] xhci-mtk 11200000.usb: irq 252, io mem 0x11200000
+[  729.099302] hub 1-0:1.0: USB hub found
+[  729.099453] hub 1-0:1.0: 1 port detected
+[  729.100069] mtu3 11201000.usb: xHCI host registered
+[  729.504281] usb 1-1: new high-speed USB device number 2 using xhci-mtk
+[  729.650432] usb-storage 1-1:1.0: USB Mass Storage device detected
+[  729.651359] scsi host1: usb-storage 1-1:1.0
+[  729.924481] usb 1-1: USB disconnect, device number 2
+[  729.925719] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  729.926687] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  729.927300] xhci-mtk 11200000.usb: remove, state 1
+[  729.927360] usb usb1: USB disconnect, device number 1
+[  729.998999] xhci-mtk 11200000.usb: USB bus 1 deregistered
+[  729.999796] mtu3 11201000.usb: xHCI host unregistered
+[  729.999952] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  734.220452] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  734.220850] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  734.220980] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  734.224219] xhci-mtk 11200000.usb: supply vbus not found, using dummy regulator
+[  734.224756] xhci-mtk 11200000.usb: xHCI Host Controller
+[  734.224854] xhci-mtk 11200000.usb: new USB bus registered, assigned bus number 1
+[  734.224964] xhci-mtk 11200000.usb: USB0 root hub has no ports
+[  734.225052] xhci-mtk 11200000.usb: hcc params 0x01400f99 hci version 0x110 quirks 0x0000000000200010
+[  734.225153] xhci-mtk 11200000.usb: irq 252, io mem 0x11200000
+[  734.225827] hub 1-0:1.0: USB hub found
+[  734.226002] hub 1-0:1.0: 1 port detected
+[  734.226906] mtu3 11201000.usb: xHCI host registered
+[  734.624229] usb 1-1: new high-speed USB device number 2 using xhci-mtk
+[  734.766198] usb-storage 1-1:1.0: USB Mass Storage device detected
+[  734.766909] scsi host1: usb-storage 1-1:1.0
+[  735.195504] usb 1-1: USB disconnect, device number 2
+[  735.195937] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  735.196440] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  735.196878] xhci-mtk 11200000.usb: remove, state 1
+[  735.196971] usb usb1: USB disconnect, device number 1
+[  735.274522] xhci-mtk 11200000.usb: USB bus 1 deregistered
+[  735.275179] mtu3 11201000.usb: xHCI host unregistered
+[  735.275393] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  736.997903] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  736.998168] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  736.998250] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  737.000797] xhci-mtk 11200000.usb: supply vbus not found, using dummy regulator
+[  737.001493] xhci-mtk 11200000.usb: xHCI Host Controller
+[  737.001580] xhci-mtk 11200000.usb: new USB bus registered, assigned bus number 1
+[  737.001779] xhci-mtk 11200000.usb: USB0 root hub has no ports
+[  737.001855] xhci-mtk 11200000.usb: hcc params 0x01400f99 hci version 0x110 quirks 0x0000000000200010
+[  737.001990] xhci-mtk 11200000.usb: irq 252, io mem 0x11200000
+[  737.002723] hub 1-0:1.0: USB hub found
+[  737.002866] hub 1-0:1.0: 1 port detected
+[  737.003275] mtu3 11201000.usb: xHCI host registered
+[  737.408224] usb 1-1: new high-speed USB device number 2 using xhci-mtk
+[  737.554193] usb-storage 1-1:1.0: USB Mass Storage device detected
+[  737.554986] scsi host1: usb-storage 1-1:1.0
+[  738.167220] usb 1-1: USB disconnect, device number 2
+[  738.168248] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  738.168884] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  738.169535] xhci-mtk 11200000.usb: remove, state 1
+[  738.169596] usb usb1: USB disconnect, device number 1
+[  738.219525] xhci-mtk 11200000.usb: USB bus 1 deregistered
+[  738.220460] mtu3 11201000.usb: xHCI host unregistered
+[  738.220607] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  739.892587] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source on
+[  739.893035] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  739.893287] mtu3 11201000.usb: gadget (high-speed) pullup D-
+[  739.896860] xhci-mtk 11200000.usb: supply vbus not found, using dummy regulator
+[  739.898175] xhci-mtk 11200000.usb: xHCI Host Controller
+[  739.898326] xhci-mtk 11200000.usb: new USB bus registered, assigned bus number 1
+[  739.898638] xhci-mtk 11200000.usb: USB0 root hub has no ports
+[  739.898845] xhci-mtk 11200000.usb: hcc params 0x01400f99 hci version 0x110 quirks 0x0000000000200010
+[  739.899001] xhci-mtk 11200000.usb: irq 252, io mem 0x11200000
+[  739.900619] hub 1-0:1.0: USB hub found
+[  739.900800] hub 1-0:1.0: 1 port detected
+[  739.902182] mtu3 11201000.usb: xHCI host registered
+[  740.300275] usb 1-1: new high-speed USB device number 2 using xhci-mtk
+[  740.438234] usb-storage 1-1:1.0: USB Mass Storage device detected
+[  740.438655] scsi host1: usb-storage 1-1:1.0
+[  741.444737] scsi 1:0:0:0: Direct-Access     Mass     Storage Device   1.00 PQ: 0 ANSI: 0 CCS
+[  741.787409] sd 1:0:0:0: [sdd] 249737216 512-byte logical blocks: (128 GB/119 GiB)
+[  741.787660] sd 1:0:0:0: [sdd] Write Protect is off
+[  741.787723] sd 1:0:0:0: [sdd] Mode Sense: 03 00 00 00
+[  741.787964] sd 1:0:0:0: [sdd] No Caching mode page found
+[  741.788013] sd 1:0:0:0: [sdd] Assuming drive cache: write through
+[  741.837195] GPT:Primary header thinks Alt. header is not at the end of the disk.
+[  741.837238] GPT:4294655 != 249737215
+[  741.837298] GPT:Alternate GPT header not at the end of the disk.
+[  741.837331] GPT:4294655 != 249737215
+[  741.837391] GPT: Use GNU Parted to correct GPT errors.
+[  741.837431]  sdd: sdd1 sdd2
+[  741.837703] sd 1:0:0:0: [sdd] Attached SCSI removable disk
+[  743.697601] usb 1-1: USB disconnect, device number 2
+[  743.698267] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[  743.699050] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  743.699658] xhci-mtk 11200000.usb: remove, state 1
+[  743.699865] usb usb1: USB disconnect, device number 1
+[  743.791394] xhci-mtk 11200000.usb: USB bus 1 deregistered
+[  743.792247] mtu3 11201000.usb: xHCI host unregistered
+[  743.792381] mtu3 11201000.usb: gadget (high-speed) pullup D+
+[  756.532628] rp4-charge: MT6360 on i2c-1 (DEV_INFO 0x53)
+[  756.538979] rp4-charge: AICR 1500 mA reg 0x13: 0x72 -> 0x72
+[  756.544593] rp4-charge: ICHG 1500 mA reg 0x17: 0x38 -> 0x38
+[  767.763107] CHOPIN-RX: data packet #1200 len=0
+[  771.149003] CHOPIN-RX: data packet #1400 len=0
+[  771.172649] CHOPIN-RX: data packet #1600 len=0
+[  771.184605] CHOPIN-RX: data packet #1800 len=0
+[  792.952844] CHOPIN-RX: data packet #2000 len=0

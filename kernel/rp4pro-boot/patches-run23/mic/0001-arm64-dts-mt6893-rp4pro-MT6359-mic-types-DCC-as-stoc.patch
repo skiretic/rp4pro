@@ -1,0 +1,43 @@
+From bc1b626b070eaec5ea8d2435e94e6cc64a98d356 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 22:20:45 -0500
+Subject: [PATCH 1/4] arm64: dts: mt6893: rp4pro: MT6359 mic types DCC (as
+ stock)
+
+The MT6359 audio-codec node had no mediatek,mic-type-N, so the codec
+logged "failed to read mic-type-0/1/2, use default (0)" and ran the
+preamplifiers as MIC_TYPE_MUX_IDLE: no DCC precharge, no DCCEN and no
+DCC clock (mt6359.c mt_pga_l_event, mt_dcc_clk_connect).
+
+Stock uses DCC for every mic (vendor default "DCC", runtime mic_type 3,
+device-snapshot dmesg).  Set mic-type-0/1/2 = 3 (MIC_TYPE_MUX_DCC):
+built-in mic on AIN0 + MICBIAS0, headset mic on AIN1 + MICBIAS1.  No
+digital mic on this board, so no dmic-mode.
+---
+ .../boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
+index d48145a93..64497e7ed 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
+@@ -49,6 +49,16 @@ &main_pmic {
+ 	/* MT6359 codec cell (mt6359-sound); stock: dmic 2-wire, mic DCC */
+ 	mt6359codec: audio-codec {
+ 		compatible = "mediatek,mt6359-codec";
++		/*
++		 * Analog mics in DCC mode, as stock (vendor default "DCC",
++		 * runtime mic_type 3): built-in mic on AIN0 (MICBIAS0), headset
++		 * mic on AIN1 (MICBIAS1).  No digital mic, so no dmic-mode.
++		 * Without these the driver uses IDLE (0): no DCC precharge and
++		 * no DCC clock for the preamplifiers.
++		 */
++		mediatek,mic-type-0 = <3>;	/* MIC_TYPE_MUX_DCC */
++		mediatek,mic-type-1 = <3>;
++		mediatek,mic-type-2 = <3>;
+ 	};
+ };
+ 
+-- 
+2.56.1
+
