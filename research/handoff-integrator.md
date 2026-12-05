@@ -1141,3 +1141,77 @@ it). s2idle not looked at (after the first host session there is no xhci-mtk dev
 Test: flash 25 instead of 24, rp4-modules with the ga1a8f38115a8 tarball, then usb-host-dp.md s9.5 (T0-T10).
 Fallback 24 (46bcc167). Two earlier 25 builds of this session (ga763bdf57dcd, gdbe39f2b56b9: first shape of the fix,
 superseded) were removed again; only ga1a8f38115a8 exists.
+
+### Image 26 (2026-12-04, build agent; built + checked, NOT flashed, nothing pushed)
+26 = 25 + the microphone capture series of rp4pro-mic (research/audio-mic.md s5). Branch rp4pro-boot26 (LOCAL ONLY,
+checked out in the SAME worktree /Volumes/rp4build/wt-boot23u; series kernel/rp4pro-boot/patches-run23/26/0001-0005)
+= rp4pro-boot25 (a1a8f3811) + 5 commits; the first four are clean cherry-picks of rp4pro-mic (no conflict):
+- 014012403 (= bc1b626b0) mt6893-retroid-rp4pro-audio.dtsi: mediatek,mic-type-0/1/2 = <3> (DCC) in the MT6359 codec.
+- f2e48f326 (= ebae54930) same file: plain bias-pull-down in the five MTKAIF *_off pin groups (was the R1R0
+  argument 101 that pinctrl rejected with "Invalid pull argument" on run 21v).
+- 22bf41a3f (= 18193b9e1) sound/soc/mediatek/mt8192/mt6893-rp4pro.c: FE Capture_1 (UL1, capture only, 48 kHz, 1-2 ch);
+  ADDA_BE no longer playback only.
+- bf235ab58 (= 23be596c2) same file: MTKAIF calibration at card init, result always logged ("mtkaif calibration ...").
+- 999c52ec4 rp4pro_26.config (= rp4pro_25.config with marker rp4pro=firstboot26).
+The card driver is a module (mt6893-rp4pro.ko); the DT commits change the board dtb embedded in the Image.
+Build (no new tree or obj dir): `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run26.sh'` = build23.sh 26
+(K=wt-boot23u, O=obj-23u rebuilt in place, incremental, about 1 min) + pack16.sh 26 obj-23u initramfs-tiny.cpio +
+check23x.sh 26; log run26.log from the first second, check26.log. build23.sh and check23x.sh got a 26 case (additive;
+the 25 branch checks in check23x.sh now name the tip of 25 as B25 = HEAD for 25 and rp4pro-boot25 for 26, the module
+comparison takes the previous image's tarball as its base: 24's for 25, 25's without mt6893-rp4pro.ko for 26).
+obj-23u now holds 26: check23x.sh 25 can no longer be rerun; boot-rp4pro-25.img, Image-25.gz, modstage-25 and 25's
+tarball are untouched. Controls saved from the 25 build before the rebuild (out-rp4pro, sums in ctl-25.sha256, which
+the check verifies): ctl-25.config, ctl-25-board.dtb, ctl-25-modules.builtin.modinfo, ctl-25-mt6893-rp4pro.o/.ko,
+ctl-25-mtu3_dr.o, ctl-25-mtu3_host.o, ctl-25-mtu3_core.o, ctl-25-mtk_drm_crtc.o, ctl-25-vmlinux, ctl-25-System.map,
+ctl-25-vmlinux.a.list, and ctl-25-builtin/ (every vmlinux.a member of the 25 build + version-timestamp.o +
+.vmlinux.export.o, 383 MB).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-26.img sha256 d0d3da8d17a3849eac33a07e3164368ce78b5973e39a7f318077973d18171eec
+  (18089984 B, rel 7.3.4-rp4pro-g999c52ec49ea); kernel 0x110bffa + ramdisk 0x5a = 17875028 B = 17.047 MiB
+  (8339372 B under 25 MiB, 9387948 B under the 26 MiB LK limit).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-g999c52ec49ea.tar.gz (4066200 B) sha256
+  1e50a397ffb48a102540d29d219de3df1b4997389a792073f1da642650db629e, also copied with its .sha256 to
+  /Volumes/rp4build/rootfs/v11/ (vendor firmware inside: never in git).
+Check PASS (out-rp4pro/check26.log): every 25 check (header vs fw167 boot_a, dtb section IDENTICAL, FLG 0, tiny ramdisk,
+size rule, minimal 16-file cpio, cmdline firstboot26 mode=1, 21v driver, tarball sha256, 38 + 4 modules all vermagic,
+depmod -e clean with and without UFS, firmware sums, no aliases, USB DT checks, ALERT_MASK 0x007f, mtu3_stop pullup
+fix, the 25 xHCI host register/unregister checks on the sources, objects and vmlinux disassembly, no SIMD in
+mtk_drm_crtc.o, capacities) plus the 26 checks:
+- release = HEAD 999c52ec49ea, not dirty; branch = 25 + 5 touching only the audio dtsi, mt6893-rp4pro.c and
+  rp4pro_26.config; each of the 4 mic commits = its rp4pro-mic commit by patch-id and message, and
+  `git diff rp4pro-boot25 HEAD~1` = `git diff rp4pro-boot24 rp4pro-mic` byte for byte; exported patches = the 5 commits.
+- fragment = 25's with the marker; .config = ctl-25.config except CONFIG_CMDLINE (marker) and INITRAMFS_SOURCE
+  (cpio name); Image cmdline = 25's with the marker; cpio = 25's except /init's two VARIANT lines.
+- board dtb (dtc of both, node by node): same 1183 nodes in the same order; only the MT6359 codec node gained
+  mic-type-0/1/2 = <0x03> and the five off-state groups changed bias-pull-down = <0x65> to bias-pull-down; nothing else.
+  The dtc diff is printed in the log. 25's dtb = 24's.
+- mt6893-rp4pro.ko (tarball = modstage): "Capture_1" and the three "mtkaif calibration" messages; it uses the MT6359
+  calibration exports, mt8192_afe_gpio_request and mtk_soundcard_common_capture_ops (25's module uses none of them and
+  has neither string); modules.dep has snd-soc-mt6359 / snd-soc-mt8192-afe / snd-soc-mtk-common for it.
+- the other 41 modules: every ELF section identical to 25's module except .modinfo (= 25's with the release replaced)
+  and the build-id note.
+- no FP/SIMD/SVE instruction in mt6893-rp4pro.o, mt6893-rp4pro.ko or mtk_drm_crtc.o (decoded from the instruction
+  encodings; controls: aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131).
+- built-in: mtu3_dr.o, mtu3_host.o, mtu3_core.o, mtk_drm_crtc.o and modules.builtin.modinfo byte-identical to the 25
+  build's; of the 4636 vmlinux.a members + version-timestamp.o + .vmlinux.export.o, exactly 10 differ and each is
+  explained: chopin-dtb.o (= the dtb), initramfs_data.o (= the cpio gz), configs.o (= the IKCONFIG gz) differ only in
+  the payload and its end symbol; version.o, idreg-override.pi.o, sys.o, module/main.o, firmware_loader/main.o, fdt.o
+  and version-timestamp.o are 25's after replacing the release, the marker and UTS_VERSION (same lengths).
+- vmlinux vs ctl-25-vmlinux (both shown to objcopy to the packed Images): code sections at the same addresses and
+  sizes; symbols move only behind the bigger dtb (+88/+64 B up to the next 4 KiB alignment in .rodata) and, when the
+  cpio gz grows, behind the initramfs (+8 B); every differing byte of every loaded section is explained (payloads, the
+  substituted strings, build-id, kallsyms tables decoded and equal up to the moved addresses, .relr.dyn places mapped,
+  pointers / prel32 words / adrp+add/ldr pairs whose target is the moved target). A control run with one changed .text
+  bit fails as it should.
+Fixed on the way: the "no SIMD in mtk_drm_crtc.o" check of 24/25 used a grep pattern that matches nothing ("\]" does
+not escape inside a bracket expression, so it wanted a literal "]"): it reported 0 even on image 23's object, which has
+131 FP/SIMD instructions. It is now made from the instruction encodings with that control; on the real objects the
+answer is unchanged (0 for 24/25/26's mtk_drm_crtc.o, which is byte-identical in 25 and 26).
+Not shown: the EFI stub objects (drivers/firmware/efi/libstub/lib.a members) of the 25 build were not saved, so they are
+compared only inside vmlinux; non-loaded vmlinux sections (.debug_*, .symtab) are not compared byte for byte (symbols via
+nm). The gen_init_cpio archive records file mtimes, so every build's cpio gz has a slightly different size (contents
+compared, not bytes).
+Not verified (needs the handheld): everything at run time (research/audio-mic.md s5.2): that the calibration finds
+phases, that MISO carries data, the right mic type / MICBIAS / PGA gain, that the new off-state pulls do not change
+playback, the Capture_1 device number. USB behaviour is assumed unchanged from 25 (same objects).
+Test: flash 26 instead of 25, install the g999c52ec49ea tarball (rp4-fetch-mods), then audio-mic.md s5.3. Fallback 25
+(832198a4). An earlier 26 build of this session (same release, other build stamp) was overwritten by the final run.

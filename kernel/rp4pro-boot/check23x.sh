@@ -37,6 +37,22 @@
 #         of_platform_depopulate() / of_platform_populate(), ssusb_host_init() is 24's (host registered at probe),
 #         mtu3.host_unregister exists and is 1 as built (controls: the mtu3_dr.o / mtu3_host.o / builtin modinfo of the
 #         24 build have none of it).  FINDINGS U17, research/usb-host-dp.md s9)
+#   26  = image 25 + the microphone capture series of rp4pro-mic (build23.sh 26; branch rp4pro-boot26 in wt-boot23u,
+#         obj-23u rebuilt in place, own release + tarball; all 25 checks (their branch checks name rp4pro-boot25, the
+#         module comparison is made against image 25's tarball without the machine driver, the board dtb is not 24's),
+#         and the 26 checks: branch = 25 + 5 commits touching only mt6893-retroid-rp4pro-audio.dtsi, mt6893-rp4pro.c and
+#         rp4pro_26.config, the 4 mic commits = rp4pro-mic's by patch-id and as one diff, exported patches = the 5
+#         commits, fragment = 25's with the marker, .config = the saved 25 one except CMDLINE + INITRAMFS_SOURCE, cmdline
+#         and cpio = 25's except marker / VARIANT, embedded board dtb: mic-type-0/1/2 = <3> and plain bias-pull-down in
+#         the MTKAIF off states, every other node and property = 25's (dtc), mt6893-rp4pro.ko has Capture_1 and the
+#         calibration messages (25's has neither), every other module's code = image 25's tarball, no FP/SIMD register
+#         in mt6893-rp4pro.o / .ko, builtin modinfo = 25's, every vmlinux.a member = the 25 build's (ctl-25-builtin/) or
+#         explained (board dtb, cpio, IKCONFIG, release / marker strings), and every difference between the loaded
+#         sections of vmlinux and the 25 build's (ctl-25-vmlinux) explained (payloads, strings, build-id, addresses into
+#         the regions the bigger dtb and cpio moved).  research/audio-mic.md s5)
+# The SIMD check of 24/25 (mtk_drm_crtc.o) is now made from the instruction encodings: its old grep pattern matched no
+# instruction at all (inside a bracket expression "\]" does not escape, the pattern wanted a literal "]"), so it could
+# not fail.  Control: image 23's mtk_drm_crtc.o (obj-23, built before the 23f fix) has FP/SIMD instructions.
 # Everything below is check23.sh's list:
 #   CPU DVFS mode=1, no governor/trace on the cmdline, schedutil default, the 21v driver strings, NO MT6360 led-controller.
 #   header vs stock (only kernel_size/ramdisk_size/id differ, dtb section IDENTICAL, kernel gzip FLG 0),
@@ -55,10 +71,32 @@ case "$V" in
 23f) USB=1; SD=0; SLEEP=0; FIX=1; NC=4; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=23f; OV=23u ;;
 24) USB=1; SD=0; SLEEP=0; FIX=1; ALERT=1; NC=8; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=24; OV=23u ;;
 25) USB=1; SD=0; SLEEP=0; FIX=1; ALERT=1; HOSTREG=1; NC=10; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=25; OV=23u ;;
-*) echo "variant must be 23s, 23z, 23u2, 23u3, 23v, 23f, 24 or 25"; exit 1 ;;
+26) USB=1; SD=0; SLEEP=0; FIX=1; ALERT=1; HOSTREG=1; MIC=1; NC=15; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=26; OV=23u ;;
+*) echo "variant must be 23s, 23z, 23u2, 23u3, 23v, 23f, 24, 25 or 26"; exit 1 ;;
 esac
-ALERT=${ALERT:-0}; NC=${NC:-2}; VM=${VM:-0}; HOSTREG=${HOSTREG:-0}
+ALERT=${ALERT:-0}; NC=${NC:-2}; VM=${VM:-0}; HOSTREG=${HOSTREG:-0}; MIC=${MIC:-0}
 cd $R
+# FP/SIMD/SVE register use of an object (prints the number of such instructions), decoded from the instruction
+# encodings that objdump prints (data words skipped): op0 = bits 28:25 x111 = scalar FP / Advanced SIMD data
+# processing, 0010 = SVE; loads/stores (op0 x1x0) with V (bit 26) = 1 move SIMD&FP registers.
+simd_count() {
+	python3 -I - "$1" <<'PYSIMD'
+import re, subprocess, sys
+out = subprocess.run(['objdump', '-d', sys.argv[1]], capture_output=True, text=True, check=True).stdout
+n = tot = 0
+for l in out.split('\n'):
+    m = re.match(r'\s*[0-9a-f]+:\t([0-9a-f]{8}) \t(\S+)', l)
+    if not m or m.group(2).startswith('.'):
+        continue
+    w = int(m.group(1), 16); tot += 1
+    op0 = (w >> 25) & 0xf
+    if op0 & 0x7 == 0x7 or op0 == 0x2 or (op0 & 0x5 == 0x4 and w >> 26 & 1):
+        n += 1
+if tot == 0:
+    sys.exit('FAIL: no instructions in %s' % sys.argv[1])
+print(n)
+PYSIMD
+}
 O=$R/obj-$OV
 REL=$(cat rel-$V.txt)
 test "$REL" = "$(cat $O/include/config/kernel.release)" || { echo "rel-$V.txt != obj release"; exit 1; }
@@ -102,28 +140,33 @@ if [ $ALERT = 1 ]; then
 			&& test "$(grep -c '^CONFIG_' $K/arch/arm64/configs/rp4pro_$V.config)" = 1 \
 			&& echo "rp4pro_$V.config: only CONFIG_CMDLINE, = 23u3's with the marker firstboot$V" || { echo "FAIL: rp4pro_$V.config differs from 23u3's by more than the marker"; exit 1; }
 		if [ $HOSTREG = 1 ]; then
-			# 25 = 24 + the xHCI host registered only for the host role (mtu3) + the marker
-			test "$(git -C $K rev-list --count rp4pro-boot24..HEAD)" = 2 && test "$(git -C $K merge-base rp4pro-boot24 HEAD)" = "$(git -C $K rev-parse rp4pro-boot24)" \
+			# 25 = 24 + the xHCI host registered only for the host role (mtu3) + the marker.  B25 = the tip of 25:
+			# HEAD when checking 25, the branch rp4pro-boot25 when checking an image built on top of it (26).
+			B25=HEAD; [ $MIC = 1 ] && B25=rp4pro-boot25
+			test "$(git -C $K rev-list --count rp4pro-boot24..$B25)" = 2 && test "$(git -C $K merge-base rp4pro-boot24 $B25)" = "$(git -C $K rev-parse rp4pro-boot24)" \
 				|| { echo "FAIL: branch is not 24 + 2"; exit 1; }
-			FL=$(git -C $K diff --name-only rp4pro-boot24 HEAD | LC_ALL=C sort | tr '\n' ' ')
-			test "$FL" = "arch/arm64/configs/rp4pro_$V.config drivers/usb/mtu3/mtu3.h drivers/usb/mtu3/mtu3_dr.c drivers/usb/mtu3/mtu3_dr.h drivers/usb/mtu3/mtu3_host.c " || { echo "FAIL: 24..$V touches: $FL"; exit 1; }
-			test "$(git -C $K diff --name-only rp4pro-boot24 HEAD~1 | LC_ALL=C sort | tr '\n' ' ')" = "drivers/usb/mtu3/mtu3.h drivers/usb/mtu3/mtu3_dr.c drivers/usb/mtu3/mtu3_dr.h drivers/usb/mtu3/mtu3_host.c " \
-				&& test "$(git -C $K diff --name-only HEAD~1 HEAD)" = "arch/arm64/configs/rp4pro_$V.config" || { echo "FAIL: the two commits are not fix + marker"; exit 1; }
-			echo "rp4pro-boot$V = rp4pro-boot24 ($(git -C $K rev-parse --short=9 rp4pro-boot24)) + 2 commits (mtu3 fix, marker), files: $FL($(git -C $K diff --stat rp4pro-boot24 HEAD | tail -1 | sed 's/^ *//'))"
-			test "$(git -C $K show rp4pro-boot24:arch/arm64/configs/rp4pro_24.config | grep '^CONFIG_CMDLINE=' | sed "s/rp4pro=firstboot24 /rp4pro=firstboot$V /")" = "$(grep '^CONFIG_CMDLINE=' $K/arch/arm64/configs/rp4pro_$V.config)" \
-				&& echo "rp4pro_$V.config: CONFIG_CMDLINE = 24's with the marker firstboot$V" || { echo "FAIL: rp4pro_$V.config differs from 24's by more than the marker"; exit 1; }
-			PD=$P/kernel/rp4pro-boot/patches-run23/$V
+			FL=$(git -C $K diff --name-only rp4pro-boot24 $B25 | LC_ALL=C sort | tr '\n' ' ')
+			test "$FL" = "arch/arm64/configs/rp4pro_25.config drivers/usb/mtu3/mtu3.h drivers/usb/mtu3/mtu3_dr.c drivers/usb/mtu3/mtu3_dr.h drivers/usb/mtu3/mtu3_host.c " || { echo "FAIL: 24..25 touches: $FL"; exit 1; }
+			test "$(git -C $K diff --name-only rp4pro-boot24 $B25~1 | LC_ALL=C sort | tr '\n' ' ')" = "drivers/usb/mtu3/mtu3.h drivers/usb/mtu3/mtu3_dr.c drivers/usb/mtu3/mtu3_dr.h drivers/usb/mtu3/mtu3_host.c " \
+				&& test "$(git -C $K diff --name-only $B25~1 $B25)" = "arch/arm64/configs/rp4pro_25.config" || { echo "FAIL: the two commits are not fix + marker"; exit 1; }
+			echo "rp4pro-boot25 = rp4pro-boot24 ($(git -C $K rev-parse --short=9 rp4pro-boot24)) + 2 commits (mtu3 fix, marker), files: $FL($(git -C $K diff --stat rp4pro-boot24 $B25 | tail -1 | sed 's/^ *//'))"
+			test "$(git -C $K show rp4pro-boot24:arch/arm64/configs/rp4pro_24.config | grep '^CONFIG_CMDLINE=' | sed "s/rp4pro=firstboot24 /rp4pro=firstboot25 /")" = "$(git -C $K show $B25:arch/arm64/configs/rp4pro_25.config | grep '^CONFIG_CMDLINE=')" \
+				&& echo "rp4pro_25.config: CONFIG_CMDLINE = 24's with the marker firstboot25" || { echo "FAIL: rp4pro_25.config differs from 24's by more than the marker"; exit 1; }
+			PD=$P/kernel/rp4pro-boot/patches-run23/25
 			test "$(ls $PD/*.patch | wc -l)" = 2 || { echo "FAIL: $PD does not hold 2 patches"; exit 1; }
 			i=0
-			for c in $(git -C $K rev-list --reverse rp4pro-boot24..HEAD); do
+			for c in $(git -C $K rev-list --reverse rp4pro-boot24..$B25); do
 				i=$((i + 1)); f=$(ls $PD/000$i-*.patch)
 				test "$(git -C $K show $c | git patch-id --stable | cut -d' ' -f1)" = "$(git patch-id --stable < $f | cut -d' ' -f1)" || { echo "FAIL: $f is not commit $c"; exit 1; }
 			done
 			echo "exported series $PD = the 2 commits (patch-id)"
 		fi
 		! grep -q "general-regs-only" $K/drivers/gpu/drm/mediatek/mediatek_v2/Makefile || { echo "FAIL: mediatek_v2/Makefile still removes -mgeneral-regs-only"; exit 1; }
-		NS=$(objdump -d --no-show-raw-insn $O/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o | grep -c -E "[[:space:],\[(]([vqd]([0-9]|[12][0-9]|3[01]))([ .,\])]|$)" || true)
-		test "$NS" = 0 && echo "mtk_drm_crtc.o: no instruction touches a SIMD/FP register" || { echo "FAIL: mtk_drm_crtc.o has $NS SIMD/FP register uses"; exit 1; }
+		NS=$(simd_count $O/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o)
+		NS23=$(simd_count $R/obj-23/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o)
+		test "$NS" = 0 && test "$NS23" -gt 0 \
+			&& echo "mtk_drm_crtc.o: no instruction touches a FP/SIMD/SVE register (decoded); control: image 23's object (obj-23, before the 23f fix) has $NS23" \
+			|| { echo "FAIL: mtk_drm_crtc.o has $NS FP/SIMD register uses (control obj-23: $NS23)"; exit 1; }
 		for n in 0:227 1:227 2:227 3:227 4:876 5:876 6:876 7:1024; do
 			grep -q "^&cpu${n%%:*} { capacity-dmips-mhz = <${n##*:}>; };$" $K/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-cpufreq.dtsi || { echo "FAIL: capacity of cpu${n%%:*}"; exit 1; }
 		done
@@ -368,7 +411,7 @@ if [ $ALERT = 1 ]; then
 	mkdir $X/cpio2 && (cd $X/cpio2 && cpio -id --quiet --nonmatching 'dev/*' < $R/initramfs-23u2.cpio)
 	DC=$(diff -rq $X/cpio2 $X/cpio | tr '\n' ';')
 	test "$DC" = "Files $X/cpio2/init and $X/cpio/init differ;" && test "$(diff $X/cpio2/init $X/cpio/init | grep -c '^[<>]')" = 4 \
-		&& ! diff $X/cpio2/init $X/cpio/init | grep '^[<>]' | grep -v -E 'VARIANT=(23u[23]|24|25)' \
+		&& ! diff $X/cpio2/init $X/cpio/init | grep '^[<>]' | grep -v -E 'VARIANT=(23u[23]|24|25|26)' \
 		&& echo "embedded cpio = image 23u2's except /init's two VARIANT lines (23u2 -> $V)" || { echo "FAIL: cpio differs from 23u2's: $DC"; exit 1; }
 	KO=$(find $X/t -name tcpci_mt6360.ko)
 	KO2=$R/modstage-23u2/lib/modules/$(cat rel-23u2.txt)/kernel/drivers/usb/typec/tcpm/tcpci_mt6360.ko
@@ -630,36 +673,707 @@ PYHOST
 	test "$D" = "$WANT" && test "$(diff $R/ctl-24.config $O/.config | grep -c '^[<>]')" = 4 \
 		&& echo ".config = the saved 24 build's (ctl-24.config) except CONFIG_CMDLINE (marker) + CONFIG_INITRAMFS_SOURCE (4 diff lines)" || { echo "FAIL: .config diff vs ctl-24.config: $D"; exit 1; }
 	B=$O/arch/arm64/kernel/rp4pro-drm-gpu-audio-board.dtb
-	cmp $B $R/ctl-24-board.dtb && echo "embedded board dtb byte-identical to the 24 build's (ctl-24-board.dtb, $(stat -c %s $B) B, sha256 $(sha256sum $B | cut -c1-16))" || { echo "FAIL: board dtb differs from 24's"; exit 1; }
+	if [ $MIC = 0 ]; then
+		cmp $B $R/ctl-24-board.dtb && echo "embedded board dtb byte-identical to the 24 build's (ctl-24-board.dtb, $(stat -c %s $B) B, sha256 $(sha256sum $B | cut -c1-16))" || { echo "FAIL: board dtb differs from 24's"; exit 1; }
+	else
+		cmp -s $B $R/ctl-24-board.dtb && { echo "FAIL: board dtb is still 24's ($V changes the audio DT)"; exit 1; }
+		echo "embedded board dtb: not 24's ($V changes the audio DT; compared node by node with 25's below)"
+	fi
 	mkdir $X/cpio24 && (cd $X/cpio24 && cpio -id --quiet --nonmatching 'dev/*' < $R/initramfs-24.cpio)
 	DC=$(diff -rq $X/cpio24 $X/cpio | tr '\n' ';')
 	test "$DC" = "Files $X/cpio24/init and $X/cpio/init differ;" && test "$(diff $X/cpio24/init $X/cpio/init | grep -c '^[<>]')" = 4 \
 		&& ! diff $X/cpio24/init $X/cpio/init | grep '^[<>]' | grep -v -E "VARIANT=(24|$V)" \
 		&& echo "embedded cpio = image 24's except /init's two VARIANT lines (24 -> $V)" || { echo "FAIL: cpio differs from 24's: $DC"; exit 1; }
-	# modules: same code as image 24's tarball (only the release in vermagic / the module directory changes)
-	R24=$(cat $R/rel-24.txt); TB24=$R/mods/rp4pro-mods-$R24.tar.gz
-	test -s $TB24 || { echo "FAIL: image 24's tarball missing"; exit 1; }
-	mkdir $X/t24 && tar xzf $TB24 -C $X/t24
-	test "$(cd $X/t && find lib -name '*.ko' | sed "s#lib/modules/$REL/#lib/modules/REL/#" | LC_ALL=C sort)" = "$(cd $X/t24 && find lib -name '*.ko' | sed "s#lib/modules/$R24/#lib/modules/REL/#" | LC_ALL=C sort)" \
-		|| { echo "FAIL: module list differs from 24's tarball"; exit 1; }
-	nm=0
+	# modules: same code as the previous image's tarball (only the release in vermagic / the module directory changes).
+	# 25: image 24's.  26: image 25's, except the machine driver mt6893-rp4pro.ko that 26 changes (checked further down).
+	MB=24; EXK=; [ $MIC = 1 ] && { MB=25; EXK=mt6893-rp4pro.ko; }
+	RP=$(cat $R/rel-$MB.txt); TBP=$R/mods/rp4pro-mods-$RP.tar.gz
+	test -s $TBP || { echo "FAIL: image $MB's tarball missing"; exit 1; }
+	mkdir $X/tp && tar xzf $TBP -C $X/tp
+	test "$(cd $X/t && find lib -name '*.ko' | sed "s#lib/modules/$REL/#lib/modules/REL/#" | LC_ALL=C sort)" = "$(cd $X/tp && find lib -name '*.ko' | sed "s#lib/modules/$RP/#lib/modules/REL/#" | LC_ALL=C sort)" \
+		|| { echo "FAIL: module list differs from $MB's tarball"; exit 1; }
+	nm=0; nx=0
 	for m in $(cd $X/t && find lib -name '*.ko'); do
-		m24=$(echo $m | sed "s#lib/modules/$REL/#lib/modules/$R24/#")
+		mp=$(echo $m | sed "s#lib/modules/$REL/#lib/modules/$RP/#")
+		if [ -n "$EXK" ] && [ "$(basename $m)" = "$EXK" ]; then nx=$((nx + 1)); continue; fi
 		for sec in .text .init.text .exit.text .text.unlikely .rodata; do
 			rm -f $X/a.bin $X/b.bin
-			objcopy -O binary --only-section=$sec $X/t/$m $X/a.bin 2>/dev/null; objcopy -O binary --only-section=$sec $X/t24/$m24 $X/b.bin 2>/dev/null
+			objcopy -O binary --only-section=$sec $X/t/$m $X/a.bin 2>/dev/null; objcopy -O binary --only-section=$sec $X/tp/$mp $X/b.bin 2>/dev/null
 			test -e $X/a.bin || : > $X/a.bin; test -e $X/b.bin || : > $X/b.bin
-			cmp -s $X/a.bin $X/b.bin || { echo "FAIL: $m section $sec differs from image 24's module"; exit 1; }
+			cmp -s $X/a.bin $X/b.bin || { echo "FAIL: $m section $sec differs from image $MB's module"; exit 1; }
 		done
 		nm=$((nm + 1))
 	done
+	[ -z "$EXK" ] || test $nx = 1 || { echo "FAIL: $EXK found $nx times in the tarball"; exit 1; }
 	objcopy -O binary --only-section=.text $(find $X/t -name tcpci_mt6360.ko) $X/a.bin && objcopy -O binary --only-section=.text $R/modstage-23u2/lib/modules/$(cat $R/rel-23u2.txt)/kernel/drivers/usb/typec/tcpm/tcpci_mt6360.ko $X/b.bin \
 		&& test -s $X/a.bin && ! cmp -s $X/a.bin $X/b.bin || { echo "FAIL: control: tcpci_mt6360.ko .text equals image 23u2's (the comparison cannot tell modules apart)"; exit 1; }
-	(cd $X/t && find lib/firmware lib/ufs-ro/order -type f | LC_ALL=C sort | xargs sha256sum) > $X/fw25.txt
-	(cd $X/t24 && find lib/firmware lib/ufs-ro/order -type f | LC_ALL=C sort | xargs sha256sum) > $X/fw24.txt
-	cmp $X/fw25.txt $X/fw24.txt || { echo "FAIL: firmware / ufs order differs from 24's tarball"; exit 1; }
-	echo "tarball vs image 24's: same $nm modules, .text/.init.text/.exit.text/.text.unlikely/.rodata byte-identical; firmware and ufs order identical ($(wc -l < $X/fw25.txt) files); control: tcpci_mt6360.ko .text differs from image 23u2's"
-	echo "fix: the xHCI host is unregistered before port0 leaves a host session and registered again for the next one; nothing else differs from image 24"
+	(cd $X/t && find lib/firmware lib/ufs-ro/order -type f | LC_ALL=C sort | xargs sha256sum) > $X/fwnew.txt
+	(cd $X/tp && find lib/firmware lib/ufs-ro/order -type f | LC_ALL=C sort | xargs sha256sum) > $X/fwprev.txt
+	cmp $X/fwnew.txt $X/fwprev.txt || { echo "FAIL: firmware / ufs order differs from $MB's tarball"; exit 1; }
+	echo "tarball vs image $MB's: same $((nm + nx)) modules, .text/.init.text/.exit.text/.text.unlikely/.rodata byte-identical for $nm${EXK:+ (all but $EXK)}; firmware and ufs order identical ($(wc -l < $X/fwnew.txt) files); control: tcpci_mt6360.ko .text differs from image 23u2's"
+	if [ $MIC = 0 ]; then
+		echo "fix: the xHCI host is unregistered before port0 leaves a host session and registered again for the next one; nothing else differs from image 24"
+	else
+		echo "fix of 25 (xHCI host unregistered before port0 leaves a host session) still in this build: all 25 object / vmlinux checks above passed"
+	fi
+fi
+if [ $MIC = 1 ]; then
+	# research/audio-mic.md s5: 26 = 25 + the four rp4pro-mic commits + the marker; nothing else may differ from 25
+	AD=arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi; MD=sound/soc/mediatek/mt8192/mt6893-rp4pro.c
+	test "$REL" != "$(cat rel-25.txt)" && test "$REL" != "$(cat rel-24.txt)" || { echo "FAIL: $V release equals image 24's or 25's"; exit 1; }
+	# --- branch: 25 + the mic commits (= rp4pro-mic's) + the marker
+	test "$(git -C $K rev-list --count rp4pro-boot25..HEAD)" = 5 && test "$(git -C $K merge-base rp4pro-boot25 HEAD)" = "$(git -C $K rev-parse rp4pro-boot25)" \
+		|| { echo "FAIL: branch is not 25 + 5"; exit 1; }
+	FL=$(git -C $K diff --name-only rp4pro-boot25 HEAD | LC_ALL=C sort | tr '\n' ' ')
+	test "$FL" = "$AD arch/arm64/configs/rp4pro_$V.config $MD " || { echo "FAIL: 25..$V touches: $FL"; exit 1; }
+	test "$(git -C $K rev-list --count rp4pro-boot24..rp4pro-mic)" = 4 && test "$(git -C $K merge-base rp4pro-boot24 rp4pro-mic)" = "$(git -C $K rev-parse rp4pro-boot24)" \
+		|| { echo "FAIL: rp4pro-mic is not rp4pro-boot24 + 4"; exit 1; }
+	set -- $(git -C $K rev-list --reverse rp4pro-boot24..rp4pro-mic)
+	i=0
+	for c in $(git -C $K rev-list --reverse rp4pro-boot25..HEAD~1); do
+		i=$((i + 1)); m=$1; shift
+		test "$(git -C $K show $c | git patch-id --stable | cut -d' ' -f1)" = "$(git -C $K show $m | git patch-id --stable | cut -d' ' -f1)" \
+			&& test "$(git -C $K log -1 --format=%B $c)" = "$(git -C $K log -1 --format=%B $m)" \
+			|| { echo "FAIL: commit $i of 25..$V ($c) is not rp4pro-mic's $m (patch-id / message)"; exit 1; }
+		echo "  mic commit $i: $(git -C $K rev-parse --short=9 $c) = rp4pro-mic $(git -C $K rev-parse --short=9 $m) (patch-id, message): $(git -C $K log -1 --format=%s $c)"
+	done
+	test $i = 4 || { echo "FAIL: $i mic commits"; exit 1; }
+	test "$(git -C $K diff rp4pro-boot25 HEAD~1)" = "$(git -C $K diff rp4pro-boot24 rp4pro-mic)" && git -C $K diff --quiet rp4pro-mic HEAD -- $AD $MD \
+		|| { echo "FAIL: the cherry-picks are not rp4pro-mic's diff, or the two files differ from rp4pro-mic's"; exit 1; }
+	test "$(git -C $K diff --name-only HEAD~1 HEAD)" = "arch/arm64/configs/rp4pro_$V.config" || { echo "FAIL: last commit is not the marker"; exit 1; }
+	echo "rp4pro-boot$V = rp4pro-boot25 ($(git -C $K rev-parse --short=9 rp4pro-boot25)) + 5 commits: the 4 rp4pro-mic commits (diff 25..HEAD~1 = rp4pro-boot24..rp4pro-mic byte for byte; $AD and $MD = rp4pro-mic's) + the marker; files: $FL($(git -C $K diff --stat rp4pro-boot25 HEAD | tail -1 | sed 's/^ *//'))"
+	test "$(git -C $K show rp4pro-boot25:arch/arm64/configs/rp4pro_25.config | grep -v '^#' | sed 's/rp4pro=firstboot25 /rp4pro=firstboot26 /')" = "$(grep -v '^#' $K/arch/arm64/configs/rp4pro_$V.config)" \
+		&& test "$(grep -c '^CONFIG_' $K/arch/arm64/configs/rp4pro_$V.config)" = 1 \
+		&& echo "rp4pro_$V.config: only CONFIG_CMDLINE, = rp4pro_25.config with the marker firstboot$V (comments aside)" || { echo "FAIL: rp4pro_$V.config differs from 25's by more than the marker"; exit 1; }
+	PD=$P/kernel/rp4pro-boot/patches-run23/$V
+	test "$(ls $PD/*.patch | wc -l)" = 5 || { echo "FAIL: $PD does not hold 5 patches"; exit 1; }
+	i=0
+	for c in $(git -C $K rev-list --reverse rp4pro-boot25..HEAD); do
+		i=$((i + 1)); f=$(ls $PD/000$i-*.patch)
+		test "$(git -C $K show $c | git patch-id --stable | cut -d' ' -f1)" = "$(git patch-id --stable < $f | cut -d' ' -f1)" || { echo "FAIL: $f is not commit $c"; exit 1; }
+	done
+	echo "exported series $PD = the 5 commits (patch-id)"
+	test "$(grep -c '^		mediatek,mic-type-[012] = <3>;' $K/$AD)" = 3 && ! grep -q 'bias-pull-down = <MTK_PUPD' $K/$AD \
+		&& grep -q '"Capture_1"' $K/$MD && grep -q 'rp4pro_mtkaif_calibration' $K/$MD \
+		&& echo "source: mic-type-0/1/2 = <3> in the codec node, no bias-pull-down with an R1R0 argument left in $AD; Capture_1 and the MTKAIF calibration in $MD" \
+		|| { echo "FAIL: sources do not carry the mic changes"; exit 1; }
+	# --- configuration, command line, cpio: 25's
+	for f in ctl-25.config ctl-25-board.dtb ctl-25-modules.builtin.modinfo ctl-25-mt6893-rp4pro.o ctl-25-mt6893-rp4pro.ko ctl-25-mtu3_dr.o ctl-25-mtu3_host.o ctl-25-mtu3_core.o \
+		ctl-25-mtk_drm_crtc.o ctl-25-vmlinux ctl-25-vmlinux.a.list Image-25.gz initramfs-25.cpio; do
+		test -s $R/$f || { echo "FAIL: control file $f missing"; exit 1; }
+	done
+	(cd $R && sha256sum -c --quiet ctl-25.sha256) || { echo "FAIL: control files changed since they were saved (ctl-25.sha256)"; exit 1; }
+	WANT=$(printf '< CONFIG_CMDLINE\n< CONFIG_INITRAMFS_SOURCE\n> CONFIG_CMDLINE\n> CONFIG_INITRAMFS_SOURCE\n' | sort -u)
+	D=$(diff $R/ctl-25.config $O/.config | grep '^[<>]' | sed 's/=.*//' | sort -u)
+	test "$D" = "$WANT" && test "$(diff $R/ctl-25.config $O/.config | grep -c '^[<>]')" = 4 \
+		&& test "$(diff $R/ctl-25.config $O/.config | grep '^[<>]' | sed -e 's/^[<>] //' -e 's/rp4pro=firstboot2[56] /rp4pro=firstbootX /' -e 's#/initramfs-2[56]\.cpio"#/initramfs-X.cpio"#' | sort -u | wc -l)" = 2 \
+		&& echo ".config = the saved 25 build's (ctl-25.config) except CONFIG_CMDLINE (marker only) + CONFIG_INITRAMFS_SOURCE (initramfs-25 -> -26.cpio)" || { echo "FAIL: .config diff vs ctl-25.config: $D"; exit 1; }
+	for o in SND_SOC_MT6893_RP4PRO SND_SOC_MT8192 SND_SOC_MT6359; do grep -q "^CONFIG_$o=m" $O/.config || { echo "FAIL: CONFIG_$o is not =m"; exit 1; }; done
+	grep -q '^CONFIG_MT6893_EMBEDDED_DTB_RP4PRO_DRM_GPU_AUDIO=y' $O/.config || { echo "FAIL: board dtb choice"; exit 1; }
+	test "$(echo "$CL" | sed "s/rp4pro=firstboot$V /rp4pro=firstboot25 /")" = "$(gzip -dc $R/Image-25.gz | strings | grep 'rp4pro=firstboot25 ' | head -1)" \
+		&& echo "Image cmdline = image 25's (from Image-25.gz) with only the marker changed" || { echo "FAIL: cmdline differs from 25's beyond the marker"; exit 1; }
+	mkdir $X/cpio25 && (cd $X/cpio25 && cpio -id --quiet --nonmatching 'dev/*' < $R/initramfs-25.cpio)
+	DC=$(diff -rq $X/cpio25 $X/cpio | tr '\n' ';')
+	test "$DC" = "Files $X/cpio25/init and $X/cpio/init differ;" && test "$(diff $X/cpio25/init $X/cpio/init | grep -c '^[<>]')" = 4 \
+		&& ! diff $X/cpio25/init $X/cpio/init | grep '^[<>]' | grep -v -E "VARIANT=(25|$V)" \
+		&& echo "embedded cpio = image 25's except /init's two VARIANT lines (25 -> $V)" || { echo "FAIL: cpio differs from 25's: $DC"; exit 1; }
+	# --- board DT: the two DT commits and nothing else
+	B=$O/arch/arm64/kernel/rp4pro-drm-gpu-audio-board.dtb
+	cmp $R/ctl-25-board.dtb $R/ctl-24-board.dtb && cmp $B $O/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-drm-gpu-audio.dtb \
+		|| { echo "FAIL: 25's dtb != 24's, or the embedded dtb != mt6893-retroid-rp4pro-drm-gpu-audio.dtb"; exit 1; }
+	$O/scripts/dtc/dtc -q -I dtb -O dts $R/ctl-25-board.dtb > $X/board25.dts
+	echo "board dtb: 25 ($(stat -c %s $R/ctl-25-board.dtb) B, = 24's) -> $V ($(stat -c %s $B) B, = mt6893-retroid-rp4pro-drm-gpu-audio.dtb); dtc diff:"
+	diff -u $X/board25.dts $DTS | tail -n +3 | sed 's/^/    /' || true
+	python3 -I - $X/board25.dts $DTS <<'PYDT'
+import re, sys
+# the 26 board dtb against 25's (both decompiled with dtc): only the MT6359 codec node and the five MTKAIF off-state
+# pin groups may differ, and only in the way the two DT commits say
+def parse(p):
+    nodes, path = {}, []
+    order = []
+    for line in open(p):
+        s = line.strip()
+        m = re.match(r'^(\S+)\s*\{$', s)
+        if m:
+            path.append(m.group(1)); k = '/'.join(path[1:]) or '/'
+            if k in nodes:
+                sys.exit('FAIL: dtb: duplicate node %s' % k)
+            nodes[k] = []; order.append(k); continue
+        if s == '};':
+            path.pop(); continue
+        if s and not s.startswith('/dts-v1/') and path:
+            nodes['/'.join(path[1:]) or '/'].append(s)
+    return nodes, order
+a, oa = parse(sys.argv[1])
+b, ob = parse(sys.argv[2])
+if oa != ob:
+    sys.exit('FAIL: dtb: node list or order differs: %r' % sorted(set(oa) ^ set(ob))[:10])
+changed = [k for k in oa if a[k] != b[k]]
+codec = [k for k in oa if k.endswith('/audio-codec') and 'compatible = "mediatek,mt6359-codec";' in a[k]]
+if len(codec) != 1:
+    sys.exit('FAIL: dtb: %d mt6359-codec nodes' % len(codec))
+codec = codec[0]
+MIC = ['mediatek,mic-type-0 = <0x03>;', 'mediatek,mic-type-1 = <0x03>;', 'mediatek,mic-type-2 = <0x03>;']
+if b[codec] != a[codec] + MIC:
+    sys.exit('FAIL: dtb: codec node %s: %r -> %r' % (codec, a[codec], b[codec]))
+offs = {'aud-clk-mosi-off/pins-mosi-clk': '<0xd600 0xd700>', 'aud-dat-mosi-off/pins-mosi-dat': '<0xd800 0xd900>',
+        'aud-dat-mosi-ch34-off/pins-mosi-ch34': '<0xc400>', 'aud-dat-miso-off/pins-miso-dat0': '<0xda00>',
+        'aud-dat-miso-ch34-off/pins-miso-ch34': '<0xc700>'}
+got = {}
+for k in oa:
+    for t in offs:
+        if k.endswith('/' + t):
+            got.setdefault(t, []).append(k)
+if sorted(got) != sorted(offs) or any(len(v) != 1 for v in got.values()):
+    sys.exit('FAIL: dtb: off-state groups found: %r' % got)
+pin = {t: v[0] for t, v in got.items()}
+for t, k in pin.items():
+    want = ['pinmux = %s;' % offs[t], 'input-enable;']
+    if a[k] != want + ['bias-pull-down = <0x65>;'] or b[k] != want + ['bias-pull-down;']:
+        sys.exit('FAIL: dtb: %s: %r -> %r' % (k, a[k], b[k]))
+if sorted(changed) != sorted([codec] + list(pin.values())):
+    sys.exit('FAIL: dtb: nodes changed beyond the codec and the five off states: %r' % changed)
+parent = pin['aud-clk-mosi-off/pins-mosi-clk'].rsplit('/', 2)[0]
+left = [k for k in ob if k.startswith(parent + '/aud-') and k.split('/')[-2].endswith('-off') and any(l.startswith('bias-pull-down =') for l in b[k])]
+if left:
+    sys.exit('FAIL: dtb: MTKAIF off states with a pull argument left: %r' % left)
+print('dtb: %d nodes, same names and order as 25; changed: %s (+ mic-type-0/1/2 = <0x03>), and %s (bias-pull-down = <0x65> -> bias-pull-down;); no MTKAIF off state keeps a pull argument; everything else identical'
+      % (len(ob), codec, ', '.join(sorted(pin[t].split('/', 1)[1] if '/' in pin[t] else pin[t] for t in pin))))
+PYDT
+	# --- the machine driver module
+	KO=$(find $X/t -name mt6893-rp4pro.ko); KO25=$(find $X/tp -name mt6893-rp4pro.ko)
+	test -n "$KO" && test -n "$KO25" && cmp $KO $R/modstage-$V/lib/modules/$REL/kernel/sound/soc/mediatek/mt8192/mt6893-rp4pro.ko || { echo "FAIL: mt6893-rp4pro.ko missing or != modstage-$V"; exit 1; }
+	for s in 'Capture_1' 'mtkaif calibration skipped: AFE resume failed (%d)' 'mtkaif calibration: no test done at phase %d, cycles %d/%d/%d, monitor %#x' \
+		'mtkaif calibration %s: chosen phase %d/%d/%d, cycle %d/%d/%d (swept 0..%d, last monitor %#x)'; do
+		strings -a $KO | grep -q -F "$s" || { echo "FAIL: mt6893-rp4pro.ko lacks '$s'"; exit 1; }
+		strings -a $KO25 | grep -q -F "$s" && { echo "FAIL: control: image 25's mt6893-rp4pro.ko has '$s'"; exit 1; }
+		strings -a $R/ctl-25-mt6893-rp4pro.o | grep -q -F "$s" && { echo "FAIL: control: the 25 build's mt6893-rp4pro.o has '$s'"; exit 1; }
+	done
+	strings -a $KO25 | grep -qx 'Playback_1' && strings -a $KO | grep -qx 'Playback_1' || { echo "FAIL: Playback_1 missing (control module is not the card driver)"; exit 1; }
+	for u in mt6359_mtkaif_calibration_enable mt6359_mtkaif_calibration_disable mt6359_set_mtkaif_calibration_phase mt8192_afe_gpio_request mtk_soundcard_common_capture_ops; do
+		nm -u $KO | grep -q " U $u$" || { echo "FAIL: mt6893-rp4pro.ko does not use $u"; exit 1; }
+		nm -u $KO25 | grep -q " U $u$" && { echo "FAIL: control: 25's module already uses $u"; exit 1; }
+	done
+	DEP=$(grep '^kernel/sound/soc/mediatek/mt8192/mt6893-rp4pro.ko:' $X/t/lib/modules/$REL/modules.dep)
+	for d in snd-soc-mt6359.ko snd-soc-mt8192-afe.ko snd-soc-mtk-common.ko; do echo "$DEP" | grep -q "/$d" || { echo "FAIL: modules.dep: mt6893-rp4pro does not depend on $d"; exit 1; }; done
+	echo "mt6893-rp4pro.ko (tarball = modstage): Capture_1 + the 3 mtkaif calibration messages; uses the MT6359 calibration exports, mt8192_afe_gpio_request, mtk_soundcard_common_capture_ops (25's module uses none of them; modules.dep: snd-soc-mt6359, snd-soc-mt8192-afe, snd-soc-mtk-common; depmod -e clean above); controls (image 25's module, the 25 build's object): no Capture_1, no calibration message, Playback_1 present"
+	NS=$(simd_count $O/sound/soc/mediatek/mt8192/mt6893-rp4pro.o); NK=$(simd_count $KO); NCT=$(simd_count $O/arch/arm64/crypto/aes-neonbs-core.o)
+	test "$NS" = 0 && test "$NK" = 0 && test "$NCT" -gt 0 \
+		&& echo "mt6893-rp4pro.o and mt6893-rp4pro.ko: no instruction touches a FP/SIMD/SVE register (decoded; control aes-neonbs-core.o: $NCT)" \
+		|| { echo "FAIL: mt6893-rp4pro FP/SIMD uses: .o $NS, .ko $NK (control $NCT)"; exit 1; }
+	cmp -s $O/sound/soc/mediatek/mt8192/mt6893-rp4pro.o $R/ctl-25-mt6893-rp4pro.o && { echo "FAIL: mt6893-rp4pro.o not rebuilt"; exit 1; }
+	# --- every other module: all sections but .modinfo (vermagic) and the build-id = image 25's
+	python3 -I - $X/t $X/tp $REL $(cat rel-25.txt) mt6893-rp4pro.ko <<'PYMOD'
+import os, struct, sys
+def elf(p):
+    d = open(p, 'rb').read()
+    shoff, = struct.unpack_from('<Q', d, 0x28)
+    es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+    sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]
+    so = sh[sx][4]
+    out = {}
+    for s in sh:
+        n = d[so + s[0]:d.index(b'\0', so + s[0])].decode()
+        out[n] = d[s[4]:s[4] + s[5]] if s[1] != 8 else ('nobits', s[5])
+    return out
+new, old, rn, ro, skip = sys.argv[1:6]
+n = 0
+for root, _, fs in os.walk(new):
+    for f in sorted(fs):
+        if not f.endswith('.ko') or f == skip:
+            continue
+        p = os.path.join(root, f)
+        q = old + p[len(new):].replace('/lib/modules/%s/' % rn, '/lib/modules/%s/' % ro)
+        a, b = elf(p), elf(q)
+        if list(a) != list(b):
+            sys.exit('FAIL: %s: section list differs from 25' % f)
+        bad = [s for s in a if a[s] != b[s] and s != '.note.gnu.build-id' and not (s == '.modinfo' and a[s] == b[s].replace(ro.encode(), rn.encode()))]
+        if bad:
+            sys.exit('FAIL: %s: sections %r differ from image 25\'s module' % (f, bad))
+        n += 1
+print('other modules: %d, every section identical to image 25\'s module except .modinfo (= 25\'s with the release replaced) and the build-id note' % n)
+PYMOD
+	# --- built-in: the 25 fix objects, modinfo, every vmlinux.a member
+	for f in mtu3_dr mtu3_host mtu3_core; do cmp $O/drivers/usb/mtu3/$f.o $R/ctl-25-$f.o || { echo "FAIL: $f.o differs from the 25 build's"; exit 1; }; done
+	cmp $O/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o $R/ctl-25-mtk_drm_crtc.o || { echo "FAIL: mtk_drm_crtc.o differs from the 25 build's"; exit 1; }
+	cmp $BI $R/ctl-25-modules.builtin.modinfo || { echo "FAIL: builtin modinfo differs from the 25 build's"; exit 1; }
+	echo "mtu3_dr.o, mtu3_host.o, mtu3_core.o, mtk_drm_crtc.o and modules.builtin.modinfo byte-identical to the 25 build's (ctl-25-*)"
+	(cd $O && ar t vmlinux.a) > $X/members.txt
+	cmp $X/members.txt $R/ctl-25-vmlinux.a.list || { echo "FAIL: vmlinux.a member list differs from the 25 build's"; exit 1; }
+	python3 -I - $R/ctl-25-builtin $O $X/members.txt $R/ctl-25-board.dtb $B $R/ctl-25.config $O/.config $R/initramfs-25.cpio $R/initramfs-$V.cpio <<'PYOBJ'
+import gzip, re, struct, sys
+# vmlinux.a members of this build vs the 25 build (ctl-25-builtin/): which differ, and why
+C, O, LIST, DTB25, DTB26, C25, C26, I25, I26 = sys.argv[1:10]
+def fail(m):
+    sys.exit('FAIL: objects: ' + m)
+def elf(p):
+    d = open(p, 'rb').read()
+    shoff, = struct.unpack_from('<Q', d, 0x28)
+    es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+    sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]
+    so = sh[sx][4]
+    out = {}
+    for s in sh:
+        n = d[so + s[0]:d.index(b'\0', so + s[0])].decode()
+        out[n] = d[s[4]:s[4] + s[5]] if s[1] != 8 else b''
+    return out
+def symvals(e):
+    st, ss = e['.symtab'], e['.strtab']
+    out = []
+    for i in range(0, len(st), 24):
+        nm, info, oth, shn, val, size = struct.unpack_from('<IBBHQQ', st, i)
+        out.append((ss[nm:ss.index(b'\0', nm)].decode(), info, oth, shn, val, size))
+    return out
+def payload_obj(m, sec, endsym, check):
+    a, b = elf(C + '/' + m), elf(O + '/' + m)
+    if list(a) != list(b):
+        fail('%s: section lists differ' % m)
+    other = [n for n in a if a[n] != b[n] and n not in sec + ['.symtab']]
+    if other:
+        fail('%s: sections %r differ beyond the payload' % (m, other))
+    check(a, 0); check(b, 1)
+    sa, sb = symvals(a), symvals(b)
+    ea = [x[4] for x in sa if x[0] == endsym]; eb = [x[4] for x in sb if x[0] == endsym]
+    # besides the end symbol only a mapping symbol ($d) at the payload end (or after the 8-byte IKCFG_ED marker)
+    # may move with it, by the same amount
+    dif = [x[0] for x, y in zip(sa, sb) if x != y and not (x[0] == '$d' and x[1:4] == y[1:4] and x[5] == y[5]
+           and len(ea) == 1 and len(eb) == 1 and x[4] - ea[0] in (0, 8) and y[4] - eb[0] == x[4] - ea[0])]
+    if len(sa) != len(sb) or dif != [endsym]:
+        fail('%s: symbols differ beyond %s: %r' % (m, endsym, dif))
+    return '%s (%s = the payload, only symbol %s differs)' % (m, '+'.join(sec), endsym)
+def ref(p25, p26, i):
+    return open((p25, p26)[i], 'rb').read()
+def chk_dtb(e, i):
+    if e['.rodata'] != ref(DTB25, DTB26, i):
+        fail('chopin-dtb.o .rodata is not the board dtb')
+def chk_cpio(e, i):
+    if gzip.decompress(e['.init.ramfs']) != ref(I25, I26, i):
+        fail('initramfs_data.o .init.ramfs does not gunzip to the cpio')
+    if struct.unpack('<Q', e['.init.ramfs.info'])[0] != len(e['.init.ramfs']):
+        fail('__initramfs_size is not the payload length')
+cfg = {}
+def chk_cfg(e, i):
+    r = e['.rodata']
+    st, ed = r.index(b'IKCFG_ST'), r.index(b'IKCFG_ED')
+    if gzip.decompress(r[st + 8:ed]) != ref(C25, C26, i):
+        fail('configs.o payload does not gunzip to the .config')
+    cfg[i] = (r[:st + 8], r[ed:ed + 8], r[ed + 8:])
+def cfg_rest():
+    (p0, e0, t0), (p1, e1, t1) = cfg[0], cfg[1]
+    k = len(t1) - len(t0)
+    if p0 != p1 or e0 != e1 or (k >= 0 and (t1[:k].strip(b'\0') or t1[k:] != t0)) or (k < 0 and (t0[:-k].strip(b'\0') or t0[-k:] != t1)):
+        fail('configs.o .rodata differs outside the payload')
+mem = open(LIST).read().split()
+same, diff = [], []
+for m in mem + ['init/version-timestamp.o', '.vmlinux.export.o']:
+    (same if open(C + '/' + m, 'rb').read() == open(O + '/' + m, 'rb').read() else diff).append(m)
+want = ['init/version.o', 'usr/initramfs_data.o', 'arch/arm64/kernel/pi/idreg-override.pi.o', 'arch/arm64/kernel/chopin-dtb.o',
+        'kernel/sys.o', 'kernel/module/main.o', 'kernel/configs.o', 'drivers/base/firmware_loader/main.o', 'drivers/of/fdt.o',
+        'init/version-timestamp.o']
+if sorted(diff) != sorted(want):
+    fail('differing members %r, expected %r' % (sorted(diff), sorted(want)))
+for m in ('drivers/usb/mtu3/mtu3_dr.o', 'drivers/usb/mtu3/mtu3_host.o', 'drivers/usb/mtu3/mtu3_core.o',
+          'drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o'):
+    if m not in same:
+        fail('%s differs from the 25 build' % m)
+print('objects: %d vmlinux.a members (same list as the 25 build) + version-timestamp.o + .vmlinux.export.o: %d byte-identical (mtu3_dr.o, mtu3_host.o, mtu3_core.o, mtk_drm_crtc.o among them), %d differ'
+      % (len(mem), len(same), len(diff)))
+r25 = re.search(rb'7\.3\.4-rp4pro-(g[0-9a-f]{12})', open(C + '/init/version.o', 'rb').read()).group(1)
+r26 = re.search(rb'7\.3\.4-rp4pro-(g[0-9a-f]{12})', open(O + '/init/version.o', 'rb').read()).group(1)
+uts = rb'#\d+ SMP PREEMPT [A-Z][a-z]{2} [A-Z][a-z]{2} [ 0-9]\d \d\d:\d\d:\d\d [A-Z]+ \d{4}'
+u25 = re.search(uts, open(C + '/init/version-timestamp.o', 'rb').read()).group(0)
+u26 = re.search(uts, open(O + '/init/version-timestamp.o', 'rb').read()).group(0)
+m25, m26 = b'rp4pro=firstboot25 ', b'rp4pro=firstboot26 '
+w25, w26 = m25.decode().encode('utf-16-le'), m26.decode().encode('utf-16-le')
+subs = [(r25, r26, 'release'), (m25, m26, 'marker'), (w25, w26, 'marker UTF-16'), (u25, u26, 'UTS_VERSION')]
+for o, n, k in subs:
+    if len(o) != len(n):
+        fail('%r / %r differ in length' % (o, n))
+expl = []
+for m in want:
+    if m == 'arch/arm64/kernel/chopin-dtb.o':
+        expl.append(payload_obj(m, ['.rodata'], '_binary_chopin_board_dtb_end', chk_dtb)); continue
+    if m == 'usr/initramfs_data.o':
+        expl.append(payload_obj(m, ['.init.ramfs', '.init.ramfs.info'], '__irf_end', chk_cpio)); continue
+    if m == 'kernel/configs.o':
+        expl.append(payload_obj(m, ['.rodata'], 'kernel_config_data_end', chk_cfg)); cfg_rest(); continue
+    a, b = open(C + '/' + m, 'rb').read(), open(O + '/' + m, 'rb').read()
+    used = []
+    for o, n, k in subs:
+        if a.count(o):
+            used.append('%s x%d' % (k, a.count(o)))
+            a = a.replace(o, n)
+    if a != b:
+        fail('%s differs beyond the release / marker / UTS_VERSION strings' % m)
+    expl.append('%s (%s)' % (m, ', '.join(used)))
+print('objects that differ, each explained:\n  ' + '\n  '.join(expl))
+print('objects: release %s -> %s, UTS_VERSION "%s" -> "%s"' % (r25.decode(), r26.decode(), u25.decode(), u26.decode()))
+PYOBJ
+	# --- vmlinux: the analysed vmlinux files are the packed kernels
+	objcopy -O binary -R .note -R .note.gnu.build-id -R .comment -S $O/vmlinux $X/img.bin && cmp $X/img.bin $O/arch/arm64/boot/Image \
+		&& objcopy -O binary -R .note -R .note.gnu.build-id -R .comment -S $R/ctl-25-vmlinux $X/img.bin && gzip -dc $R/Image-25.gz | cmp - $X/img.bin \
+		&& echo "vmlinux -> Image (objcopy as arch/arm64) = this Image; ctl-25-vmlinux -> Image = image 25's kernel (Image-25.gz)" || { echo "FAIL: vmlinux / Image mismatch"; exit 1; }
+	rm -f $X/img.bin
+	nm -n $R/ctl-25-vmlinux > $X/nm25.txt; nm -n $O/vmlinux > $X/nm26.txt
+	VX="$R/ctl-25-vmlinux $O/vmlinux $X/nm25.txt $X/nm26.txt $R/ctl-25-board.dtb $B $R/ctl-25.config $O/.config $R/initramfs-25.cpio $R/initramfs-$V.cpio"
+	cat > $X/vmx.py <<'PYVMX'
+import bisect, gzip, re, struct, sys
+# vmlinux 25 vs 26: every difference in the loaded (SHF_ALLOC, PROGBITS) sections must be explained by
+# the embedded payloads (board dtb, IKCONFIG gz, initramfs gz), the same-length release / marker / UTS_VERSION
+# strings, the build-id, or an address that points into a shifted region (symbol map 25 -> 26).
+V25, V26, N25, N26, DTB25, DTB26, C25, C26, I25, I26 = sys.argv[1:11]
+def fail(m):
+    sys.exit('FAIL: vmlinux: ' + m)
+def elf(p):
+    d = open(p, 'rb').read()
+    shoff, = struct.unpack_from('<Q', d, 0x28)
+    es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+    sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]
+    so = sh[sx][4]
+    out = []
+    for s in sh:
+        n = d[so + s[0]:d.index(b'\0', so + s[0])].decode()
+        out.append(dict(name=n, type=s[1], flags=s[2], addr=s[3], off=s[4], size=s[5]))
+    return d, out
+FN = []
+def syms(p, fn=None):
+    u, dup = {}, set()
+    for l in open(p):
+        f = l.split()
+        if fn is not None and len(f) == 3 and f[1] in 'tT' and '$' not in f[2]:
+            fn.append(int(f[0], 16))
+        if len(f) == 3:
+            if f[2] in u:
+                dup.add(f[2])
+            u[f[2]] = int(f[0], 16)
+    for n in dup:
+        del u[n]
+    return u
+a, sa = elf(V25)
+b, sb = elf(V26)
+CONTROL = len(sys.argv) > 11 and sys.argv[11] == 'control'
+if CONTROL:
+    # negative control: one bit of one instruction in the middle of .text changed in memory; must be reported
+    t = [s for s in sb if s['name'] == '.text'][0]
+    b = bytearray(b); b[t['off'] + (t['size'] // 2 & ~3) + 1] ^= 0x01; b = bytes(b)
+if [s['name'] for s in sa] != [s['name'] for s in sb]:
+    fail('section lists differ')
+ALLOC, EXEC, NOBITS = 2, 4, 8
+moved = []
+for x, y in zip(sa, sb):
+    if (x['type'], x['flags']) != (y['type'], y['flags']):
+        fail('section %s type/flags differ' % x['name'])
+    if (x['addr'], x['size']) != (y['addr'], y['size']):
+        moved.append('%s %+d B at %+d' % (x['name'], y['size'] - x['size'], y['addr'] - x['addr']))
+        if x['flags'] & EXEC:
+            fail('code section %s moved or changed size' % x['name'])
+print('vmlinux sections: %d, same names/types/flags; code sections (%s) same address and size; changed: %s'
+      % (len(sa), ' '.join(s['name'] for s in sa if s['flags'] & EXEC), '; '.join(moved) or 'none'))
+s25, s26 = syms(N25, FN), syms(N26)
+FN = sorted(set(FN))
+if set(s25) != set(s26):
+    fail('symbol names differ: %r' % sorted(set(s25) ^ set(s26))[:10])
+END = {'_binary_chopin_board_dtb_end', 'kernel_config_data_end', '__irf_end'}
+pts = {}
+for n, ad in s25.items():
+    pts.setdefault(ad, {})[n] = s26[n] - ad
+for x, y in zip(sa, sb):
+    if x['flags'] & ALLOC:
+        pts.setdefault(x['addr'], {})['[%s]' % x['name']] = y['addr'] - x['addr']
+P, D = [], []
+for ad in sorted(pts):
+    ds = set(pts[ad].values())
+    if len(ds) > 1:
+        ds = set(v for k, v in pts[ad].items() if k not in END)
+    if len(ds) != 1:
+        fail('symbols at 0x%x moved by different amounts: %r' % (ad, pts[ad]))
+    P.append(ad); D.append(ds.pop())
+def f(x):
+    i = bisect.bisect_right(P, x) - 1
+    return x + D[i] if i >= 0 else None
+ENDMAP = {}
+for n in END:
+    ENDMAP.setdefault(s25[n], set()).add(s26[n])
+def fok(x25, x26):
+    # x26 is where x25 went: through the symbol moves, or (an end marker of a payload) to that marker's new address
+    return f(x25) == x26 or x26 in ENDMAP.get(x25, ())
+runs = []
+for ad, d in zip(P, D):
+    if runs and runs[-1][2] == d:
+        runs[-1][1] = ad; runs[-1][3] += 1
+    else:
+        runs.append([ad, ad, d, 1])
+nz = [r for r in runs if r[2]]
+print('vmlinux symbols: %d unique names in both, %d address runs; moved: %s; everything else at the same address'
+      % (len(s25), len(runs), ', '.join('0x%x..0x%x %+d (%d)' % tuple(r) for r in nz)))
+code = [(s['addr'], s['addr'] + s['size']) for s in sa if s['flags'] & EXEC]
+for ad, d in zip(P, D):
+    if d and any(lo <= ad < hi for lo, hi in code):
+        fail('code symbol at 0x%x moved' % ad)
+def off(secs, va):
+    for s in secs:
+        if s['flags'] & ALLOC and s['type'] != NOBITS and s['addr'] <= va < s['addr'] + s['size']:
+            return s['off'] + va - s['addr']
+    fail('0x%x not in a loaded section' % va)
+# payloads
+pay25, pay26 = [], []
+def payload(name, lo, hi25, hi26, check):
+    for d, sy, hi, secs, out, ref in ((a, s25, hi25, sa, pay25, 0), (b, s26, hi26, sb, pay26, 1)):
+        o = off(secs, sy[lo])
+        blob = d[o:o + sy[hi] - sy[lo]]
+        check(blob, ref)
+        out.append((sy[lo], sy[hi], name))
+def eq_file(p25, p26, unz):
+    def c(blob, ref):
+        want = open((p25, p26)[ref], 'rb').read()
+        got = gzip.decompress(blob) if unz else blob
+        if got != want:
+            fail('payload is not %s' % (p25, p26)[ref])
+    return c
+payload('board dtb', '_binary_chopin_board_dtb_start', '_binary_chopin_board_dtb_end', '_binary_chopin_board_dtb_end', eq_file(DTB25, DTB26, False))
+payload('IKCONFIG', 'kernel_config_data', 'kernel_config_data_end', 'kernel_config_data_end', eq_file(C25, C26, True))
+payload('initramfs', '__initramfs_start', '__irf_end', '__irf_end', eq_file(I25, I26, True))
+for d, sy, secs, out in ((a, s25, sa, pay25), (b, s26, sb, pay26)):
+    n, = struct.unpack_from('<Q', d, off(secs, sy['__initramfs_size']))
+    if n != sy['__irf_end'] - sy['__initramfs_start']:
+        fail('__initramfs_size %d != payload length' % n)
+    out.append((sy['__initramfs_size'], sy['__initramfs_size'] + 8, '__initramfs_size'))
+print('vmlinux payloads: board dtb = %s / %s, IKCONFIG gunzips to the two .config files, initramfs gunzips to the two cpios, __initramfs_size = payload length (25: %d B, 26: %d B)'
+      % (DTB25.split('/')[-1], DTB26.split('/')[-1], s25['__irf_end'] - s25['__initramfs_start'], s26['__irf_end'] - s26['__initramfs_start']))
+def ksyms(d, secs, sy):
+    num, = struct.unpack_from('<I', d, off(secs, sy['kallsyms_num_syms']))
+    no, tt, ti = off(secs, sy['kallsyms_names']), off(secs, sy['kallsyms_token_table']), off(secs, sy['kallsyms_token_index'])
+    toks = []
+    for k in range(256):
+        t = tt + struct.unpack_from('<H', d, ti + 2 * k)[0]
+        toks.append(d[t:d.index(b'\0', t)])
+    names, starts, p = [], [], no
+    for i in range(num):
+        starts.append(p - no)
+        n = d[p]; p += 1
+        if n & 0x80:
+            n = (n & 0x7f) | (d[p] << 7); p += 1
+        names.append(b''.join(toks[t] for t in d[p:p + n])); p += n
+    mo = off(secs, sy['kallsyms_markers'])
+    for i in range(0, num, 256):
+        if struct.unpack_from('<I', d, mo + i // 64)[0] != starts[i]:
+            fail('kallsyms_markers[%d] does not point at entry %d' % (i // 256, i))
+    oo, ov = off(secs, sy['kallsyms_offsets']), sy['kallsyms_offsets']
+    addrs = [ov + 4 * i + struct.unpack_from('<i', d, oo + 4 * i)[0] for i in range(num)]
+    so = off(secs, sy['kallsyms_seqs_of_names'])
+    seqs = [d[so + 3 * i] << 16 | d[so + 3 * i + 1] << 8 | d[so + 3 * i + 2] for i in range(num)]
+    return names, addrs, seqs, (sy['kallsyms_num_syms'], sy['kallsyms_seqs_of_names'] + 3 * num)
+k25, k26 = ksyms(a, sa, s25), ksyms(b, sb, s26)
+if len(k25[0]) != len(k26[0]):
+    fail('kallsyms: %d symbols in 25, %d in 26' % (len(k25[0]), len(k26[0])))
+L25 = [(n, a5) for n, a5 in zip(k25[0], k25[1])]
+L26 = list(zip(k26[0], k26[1]))
+def kmap(n, x):
+    nm = n[1:].decode()
+    return s26[nm] if nm in END and x == s25[nm] else f(x)
+M = [(n, kmap(n, x)) for n, x in L25]
+if sorted(M) != sorted(L26):
+    fail('kallsyms: the 26 (name, address) set is not the 25 one mapped through the moves')
+if any(L26[i][1] > L26[i + 1][1] for i in range(len(L26) - 1)):
+    fail('kallsyms: 26 table not sorted by address')
+moved = [i for i in range(len(M)) if M[i] != L26[i]]
+same25 = all(any(L25[j][1] == L25[i][1] for j in (i - 1, i + 1) if 0 <= j < len(L25)) for i in moved)
+if not same25:
+    fail('kallsyms: entries reordered that did not share an address in 25')
+if [k25[0][j] for j in k25[2]] != [k26[0][j] for j in k26[2]]:
+    fail('kallsyms_seqs_of_names: name order differs')
+if k25[3] != k26[3]:
+    fail('kallsyms tables at different places')
+print('vmlinux kallsyms (decoded: names, offsets, markers, seqs_of_names): %d symbols, 26 = 25 with addresses mapped through the moves; %d entries swap places (%s: shared one address in 25, not in 26); name order identical'
+      % (len(L26), len(moved), ', '.join(sorted(set(L26[i][0][1:].decode() for i in moved)))))
+pay25.append(k25[3] + ('kallsyms',)); pay26.append(k26[3] + ('kallsyms',))
+def inpay(pl, x):
+    return any(lo <= x < hi for lo, hi, n in pl)
+# same-length strings: release, marker, UTS_VERSION
+def one(d, pat):
+    m = set(re.findall(pat, d))
+    if len(m) != 1:
+        fail('%r: %r' % (pat, m))
+    return m.pop()
+r25 = one(a, rb'Linux version 7\.3\.4-rp4pro-(g[0-9a-f]{12}) ')
+r26 = one(b, rb'Linux version 7\.3\.4-rp4pro-(g[0-9a-f]{12}) ')
+u25 = one(a, rb'\) (#\d+ SMP PREEMPT [A-Z][a-z]{2} [A-Z][a-z]{2} [ 0-9]\d \d\d:\d\d:\d\d [A-Z]+ \d{4})')
+u26 = one(b, rb'\) (#\d+ SMP PREEMPT [A-Z][a-z]{2} [A-Z][a-z]{2} [ 0-9]\d \d\d:\d\d:\d\d [A-Z]+ \d{4})')
+m25, m26 = b'rp4pro=firstboot25 ', b'rp4pro=firstboot26 '
+a2 = bytearray(a)
+subs = []
+M25, M26 = m25.decode().encode('utf-16-le'), m26.decode().encode('utf-16-le')
+SUBS = ((r25, r26), (m25, m26), (M25, M26), (u25, u26))
+for o, n in SUBS:
+    if len(o) != len(n):
+        fail('%r and %r differ in length' % (o, n))
+    c25, c26 = a.count(o), b.count(n)
+    if c25 == 0 or c25 != c26 or a.count(n) or b.count(o):
+        fail('string %r x%d in 25, %r x%d in 26' % (o, c25, n, c26))
+    subs.append('%s -> %s (x%d)' % (((o.decode(), n.decode()) if o[1] else ('UTF-16 ' + o.decode('utf-16-le'), n.decode('utf-16-le'))) + (c25,)))
+for o, n in SUBS:
+    a2 = bytearray(bytes(a2).replace(o, n))
+print('vmlinux strings substituted in 25 before the comparison: ' + '; '.join(subs))
+# decoders
+def sxt(v, bits):
+    return v - (1 << bits) if v & (1 << (bits - 1)) else v
+def dec(w, pc):
+    if w & 0x9f000000 == 0x90000000:
+        return 'adrp', w & 31, (pc & ~0xfff) + (sxt(((w >> 5) & 0x7ffff) << 2 | (w >> 29) & 3, 21) << 12), 0x60ffffe0
+    if w & 0x9f000000 == 0x10000000:
+        return 'adr', w & 31, pc + sxt(((w >> 5) & 0x7ffff) << 2 | (w >> 29) & 3, 21), 0x60ffffe0
+    if w & 0xffc00000 == 0x91000000:
+        return 'add', (w >> 5) & 31, (w >> 10) & 0xfff, 0x003ffc00
+    if w & 0x3b000000 == 0x39000000:
+        size, v, opc = w >> 30, (w >> 26) & 1, (w >> 22) & 3
+        sc = 4 if (v and size == 0 and opc & 2) else size
+        return 'ldst', (w >> 5) & 31, ((w >> 10) & 0xfff) << sc, 0x003ffc00
+    if w & 0x3b000000 == 0x18000000:
+        return 'lit', None, pc + (sxt((w >> 5) & 0x7ffff, 19) << 2), 0x00ffffe0
+    return None
+def word(d, o):
+    return struct.unpack_from('<I', d, o)[0]
+LO, HI = min(P), s25['_end']
+def kaddr(x):
+    return LO <= x <= HI
+def insn_ok(sec25, sec26, pc):
+    o25, o26 = sec25['off'] + pc - sec25['addr'], sec26['off'] + pc - sec26['addr']
+    w25, w26 = word(a2, o25), word(b, o26)
+    d25, d26 = dec(w25, pc), dec(w26, pc)
+    if not d25 or not d26 or d25[0] != d26[0] or (w25 ^ w26) & ~d25[3]:
+        return None
+    k = d25[0]
+    if k in ('adr', 'lit'):
+        t25, t26 = d25[2], d26[2]
+    else:
+        j = bisect.bisect_right(FN, pc) - 1
+        fs = max(FN[j] if j >= 0 else 0, sec25['addr'])
+        fe = min(FN[j + 1] if j + 1 < len(FN) else 1 << 64, sec25['addr'] + sec25['size'])
+        if k == 'adrp':
+            rng = range(4, min(fe - pc, 16384), 4)
+        else:
+            rng = range(-4, -min(pc - fs + 4, 16384), -4)
+        t25 = t26 = None
+        for step in rng:
+            q = pc + step
+            e25, e26 = dec(word(a2, o25 + step), q), dec(word(b, o26 + step), q)
+            if not e25 or not e26 or e25[0] != e26[0]:
+                continue
+            if k == 'adrp' and e25[0] in ('add', 'ldst') and e25[1] == d25[1] and e26[1] == d26[1]:
+                t25, t26 = d25[2] + e25[2], d26[2] + e26[2]; break
+            if k != 'adrp' and e25[0] == 'adrp' and e25[1] == d25[1] and e26[1] == d26[1]:
+                t25, t26 = e25[2] + d25[2], e26[2] + d26[2]; break
+        if t25 is None:
+            return None
+    if not kaddr(t25) or not fok(t25, t26):
+        return None
+    return k, t25, t26
+def relr(d, secs):
+    s = [x for x in secs if x['name'] == '.relr.dyn'][0]
+    out, base = [], 0
+    for i in range(0, s['size'], 8):
+        e, = struct.unpack_from('<Q', d, s['off'] + i)
+        if e & 1 == 0:
+            out.append(e); base = e + 8
+        else:
+            for bit in range(1, 64):
+                if e >> bit & 1:
+                    out.append(base + (bit - 1) * 8)
+            base += 63 * 8
+    return out
+rl25, rl26 = relr(a, sa), relr(b, sb)
+if sorted(f(x) for x in rl25) != sorted(rl26):
+    fail('.relr.dyn: the relocated places of 26 are not the moved places of 25')
+print('vmlinux .relr.dyn: %d relative-relocation places, 26 = 25 mapped through the symbol moves' % len(rl26))
+def buildid(d, sec):
+    o, e = sec['off'], sec['off'] + sec['size']
+    while o < e:
+        nsz, dsz, typ = struct.unpack_from('<III', d, o)
+        nm = d[o + 12:o + 12 + nsz]
+        do = o + 12 + (nsz + 3 & ~3)
+        if nm == b'GNU\0' and typ == 3:
+            return sec['addr'] + do - sec['off'], sec['addr'] + do - sec['off'] + dsz
+        o = do + (dsz + 3 & ~3)
+    return None
+stats = {}
+bad = []
+for x, y in zip(sa, sb):
+    if not x['flags'] & ALLOC or x['type'] == NOBITS or x['name'] == '.relr.dyn':
+        continue
+    bid = buildid(b, y) if x['name'] == '.notes' else None
+    lo25, hi25 = x['addr'], x['addr'] + x['size']
+    i0 = bisect.bisect_right(P, lo25) - 1
+    pieces = []
+    i = i0
+    while i < len(P) and P[i] < hi25:
+        s = max(P[i], lo25)
+        e = min(P[i + 1] if i + 1 < len(P) else hi25, hi25)
+        pieces.append((s, e, D[i]))
+        i += 1
+    for s, e, d in pieces:
+        s26 = s + d
+        e26 = (e + D[bisect.bisect_right(P, e) - 1]) if e < hi25 else y['addr'] + y['size']
+        o25, o26 = x['off'] + s - lo25, y['off'] + s26 - y['addr']
+        L25, L26 = e - s, e26 - s26
+        A, B = a2[o25:o25 + L25], b[o26:o26 + L26]
+        if A == B:
+            continue
+        m = min(L25, L26)
+        for t in range(m, max(L25, L26)):
+            q25, q26 = s + t, s26 + t
+            if t < L25 and A[t] and not inpay(pay25, q25):
+                bad.append((x['name'], q26, 'piece shrank, 25 byte not zero')); break
+            if t < L26 and B[t] and not inpay(pay26, q26):
+                bad.append((x['name'], q26, 'piece grew, 26 byte not zero')); break
+        if A[:m] == B[:m]:
+            continue
+        done = set()
+        for c in range(0, m, 4096):
+            if A[c:c + 4096] == B[c:c + 4096]:
+                continue
+            for t in range(c, min(c + 4096, m)):
+                if A[t] == B[t]:
+                    continue
+                q25, q26 = s + t, s26 + t
+                if inpay(pay25, q25) or inpay(pay26, q26):
+                    stats['payload'] = stats.get('payload', 0) + 1; continue
+                if bid and bid[0] <= q26 < bid[1]:
+                    stats['build-id'] = stats.get('build-id', 0) + 1; continue
+                if x['flags'] & EXEC:
+                    pc = q26 & ~3
+                    if pc in done:
+                        continue
+                    r = insn_ok(x, y, pc)
+                    if r:
+                        done.add(pc); stats['insn ' + r[0]] = stats.get('insn ' + r[0], 0) + 1; continue
+                    bad.append((x['name'], pc, 'instruction %08x -> %08x' % (word(a2, x['off'] + pc - lo25), word(b, y['off'] + pc - y['addr'])))); continue
+                p8, p4 = q26 & ~7, q26 & ~3
+                if p8 in done or p4 in done:
+                    continue
+                if p8 >= s26 and p8 + 8 <= s26 + m:
+                    v25, = struct.unpack_from('<Q', A, p8 - s26)
+                    v26, = struct.unpack_from('<Q', B, p8 - s26)
+                    if kaddr(v25) and fok(v25, v26):
+                        done.add(p8); stats['pointer'] = stats.get('pointer', 0) + 1; continue
+                if p4 >= s26 and p4 + 4 <= s26 + m:
+                    v25, = struct.unpack_from('<i', A, p4 - s26)
+                    v26, = struct.unpack_from('<i', B, p4 - s26)
+                    t25 = p4 - d + v25
+                    if kaddr(t25) and fok(t25, p4 + v26):
+                        done.add(p4); stats['prel32'] = stats.get('prel32', 0) + 1; continue
+                bad.append((x['name'], q26, 'data %s -> %s' % (A[t - t % 8:t - t % 8 + 8].hex(), B[t - t % 8:t - t % 8 + 8].hex())))
+                done.add(p4)
+if bad:
+    for r in bad[:40]:
+        print('  unexplained: %s 0x%x %s' % r)
+    fail('%d unexplained differences in the loaded sections' % len(bad))
+print('vmlinux loaded sections: every difference explained: ' + ', '.join('%s %d' % kv for kv in sorted(stats.items())))
+PYVMX
+	python3 -I $X/vmx.py $VX || exit 1
+	python3 -I $X/vmx.py $VX control > $X/vmx-control.txt 2>&1 && { echo "FAIL: control: a changed .text instruction was not reported"; exit 1; }
+	grep -q 'FAIL: vmlinux: 1 unexplained differences' $X/vmx-control.txt && echo "vmlinux control: one bit of one .text instruction changed in memory -> reported ($(grep unexplained: $X/vmx-control.txt | sed 's/^ *//'))" \
+		|| { cat $X/vmx-control.txt; echo "FAIL: control did not fail the expected way"; exit 1; }
+	echo "mic: DT mic types + plain off-state pulls, Capture_1 + MTKAIF calibration in mt6893-rp4pro.ko; nothing else differs from image 25 (release, marker, VARIANT, UTS_VERSION and what they move aside)"
 fi
 if [ $VM = 1 ]; then
 	# research/cpu-glitch.md s6: the diagnostic must be OFF as built, and nothing but the driver, the marker and the release may differ from 23u2

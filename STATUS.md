@@ -10,8 +10,9 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
   wlan0` on the console; config copied on the device from the card's persist.img), `rp4-perf normal` applied by
   hand (CPU minimums 1350000/1335000/1370000, GPU 492 MHz, fan steps 65/73/80 C). All of that is gone after a reboot;
   rootfs v12 applies it at boot.
-- NEXT image: **26 = 25 + microphone capture** (rp4pro-boot26), being built by an agent when this was written. See
-  "Built, checked, NOT yet run" below; first job of the next session is to flash it (owner go) and run the mic test.
+- NEXT image: **26 = 25 + microphone capture** (boot-rp4pro-26.img d0d3da8d, release 7.3.4-rp4pro-g999c52ec49ea,
+  branch rp4pro-boot26, tarball in rootfs/v11; built + checked 12-04 23:03, A20). First job of the next session: flash
+  it (owner go) and run the mic test. Fallback 25.
 - Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
   + persist.img (4 GiB) + boot.conf + bootstate.bin (the SD-boot system of image 23s, not used by 24/25); /Roms = the
   200-file sample plus Roms/PS2/ Gran Turismo 4 Spec II ISO (copied 12-04 night, sha256 verified). Wi-Fi config
@@ -66,7 +67,7 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
 ## Built, checked, NOT yet run on hardware
 | Image | sha256 | What | Test |
 |---|---|---|---|
-| **26** | see LOG (agent) | 25 + mic capture: DT mic types, Capture_1 front end, MTKAIF calibration (branch rp4pro-boot26; series = rp4pro-mic, patches-run23/mic) | research/audio-mic.md s5, tools/audio/mic-test.sh |
+| **26** | d0d3da8d | 25 + mic capture: DT mic types, Capture_1 front end, MTKAIF calibration (branch rp4pro-boot26; series = rp4pro-mic, patches-run23/mic) | research/audio-mic.md s5, tools/audio/mic-test.sh |
 | rootfs v12 | 7e716775 | v11 + rp4-perf at boot (default normal, fan steps 65/73/80) | `netroot http://10.55.0.2:8000/rootfs-v12.squashfs`, then `rp4-perf status` |
 | 23z2 | c918de66 | sleep test aids on the OLD base (has the glitch bug): rebuild on rp4pro-boot25+ before use | research/suspend.md s9.5 |
 | 23v | 2be8a7e3 | voltage-margin diagnostic, moot (the glitch was not voltage), has the glitch bug | - |

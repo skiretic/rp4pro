@@ -15,6 +15,20 @@ On hardware: 9 reader sessions in one boot, unplug under I/O, software role swit
 all earlier images carry the display-driver SIMD bug (P32). Quick check on any image: `fpcheck -t 60` = 0 events.
 One untested hardware piece per image (bisect before combining); kernel + ramdisk <= 25 MiB (M18).
 
+## 0b. FIRST JOB of the next session: image 26 (microphone)
+
+boot-rp4pro-26.img d0d3da8d, release 7.3.4-rp4pro-g999c52ec49ea (A20), fallback 25.
+1. Flash 26 (owner go). Bring-up as in STATUS.md; boot the test system with rootfs v12
+   (`netroot http://10.55.0.2:8000/rootfs-v12.squashfs`) so the rp4-perf boot service gets its first run too.
+2. `uname -r`, marker firstboot26, `fpcheck -t 60` = 0 events, `rp4-perf status` = normal + fan steps 65/73/80.
+3. `dmesg | grep -iE 'mic-type|mtkaif|Invalid pull'`: one "mtkaif calibration done: chosen phase a/b/c" line, no
+   "failed to read mic-type", no "Invalid pull argument".
+4. Playback still fine (speakers + headphones): the pull change in commit 2 is new behavior.
+5. `sh mic-test.sh` (tools/audio, copy over ssh) while the owner speaks at the pinhole next to the D-pad; verdict
+   line, then `aplay` over headphones. `PGA=0..4` for gain, `sh mic-test.sh headset` with a 4-pole headset.
+   Failure meanings: research/audio-mic.md s5.4.
+6. USB host quick re-check (one attach / detach / attach), since 26 becomes the new base if it passes.
+
 ## 0a. Testable on the running kernel, no new image
 
 - PS2: Gran Turismo 4 Spec II with the floors set (5).

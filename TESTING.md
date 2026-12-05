@@ -30,9 +30,13 @@ image unless:
 - the fix under test is present in the built objects (disassembly or strings, not just the source), and absent from
   the control objects saved from the previous build (ctl-NN-* files);
 - nothing else changed: device tree and the code of every untouched module are byte-identical to the base image;
-- no floating point / SIMD register use in mtk_drm_crtc.o (the glitch, P32). The scan disassembles the object and
-  looks for v/q/d register operands; the same scan over vmlinux found the bug.
-A failing check is investigated (is the check or the build wrong?), never deleted to get a PASS.
+- no floating point / SIMD instructions in mtk_drm_crtc.o (the glitch, P32) or in any object a new image changes.
+  The count works on instruction encodings and must show its positive controls in the same run (image 23's pre-fix
+  object: 131 instructions; a NEON crypto object). Lesson of P39: the first version of this check was a grep that
+  matched nothing and so could never fail; a check without a failing control proves nothing. tools/stress/simdscan.py
+  is an independent second scan (objdump operands).
+A failing check is investigated (is the check or the build wrong?), never deleted to get a PASS. Every new check is
+run once against something that must fail it.
 
 ## 3. Flash and bring-up
 

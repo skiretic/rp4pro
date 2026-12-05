@@ -1,0 +1,85 @@
+From f2e48f326c686285d10d89479940d89fbfa1f3fc Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 22:21:08 -0500
+Subject: [PATCH 2/5] arm64: dts: mt6893: rp4pro: plain pull-down for the
+ MTKAIF off states
+
+The MTKAIF pads (GPIO196/199, GPIO214-219) are MTK_PULL_PU_PD_TYPE pins
+in pinctrl-mt6893.c, not PUPD/R1R0 pins.  mtk_pinconf_bias_set_pu_pd()
+accepts only MTK_DISABLE/MTK_ENABLE, so the MTK_PUPD_SET_R1R0_01 argument
+of the *_off states failed with "Invalid pull argument" and
+"pin_config_group_set op failed for group 216 / 218" whenever the card
+selected aud_dat_mosi_off / aud_dat_miso_off (run 21v).
+
+Use a plain bias-pull-down, exactly as the stock pin states (live.dts),
+so the off states apply in full.  The *_on states are unchanged.
+---
+ .../mediatek/mt6893-retroid-rp4pro-audio.dtsi  | 18 ++++++++++--------
+ 1 file changed, 10 insertions(+), 8 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
+index 64497e7ed..7cb3b4d12 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-audio.dtsi
+@@ -114,16 +114,18 @@ spk_amp1: audio-codec@5a {
+ /*
+  * MTKAIF pads, identical to the stock states (live.dts): clk GPIO214/215,
+  * MOSI data GPIO216/217, MOSI ch34 GPIO196, MISO GPIO218/219, MISO ch34
+- * GPIO199, all mode 1 when on.  These pads are PUPD/R1R0 pins in the
+- * mainline mt6893 table, so a pull needs an explicit R1R0 argument (a plain
+- * bias-pull-down is rejected with "Invalid pull argument", cf. msdc1).
++ * GPIO199, all mode 1 when on.  Unlike msdc1, these pads are plain PU/PD
++ * pins in the mainline mt6893 table (mt6893_pull_type: MTK_PULL_PU_PD_TYPE
++ * for 196-199 and 214-219), so the off states use a plain bias-pull-down as
++ * stock does; an R1R0 argument (MTK_PUPD_SET_R1R0_01) is rejected there with
++ * "Invalid pull argument" (seen on run 21v for groups 216 and 218).
+  */
+ &pio {
+ 	aud_clk_mosi_off: aud-clk-mosi-off {
+ 		pins-mosi-clk {
+ 			pinmux = <0xd600>, <0xd700>;
+ 			input-enable;
+-			bias-pull-down = <MTK_PUPD_SET_R1R0_01>;
++			bias-pull-down;
+ 		};
+ 	};
+ 
+@@ -139,7 +141,7 @@ aud_dat_mosi_off: aud-dat-mosi-off {
+ 		pins-mosi-dat {
+ 			pinmux = <0xd800>, <0xd900>;
+ 			input-enable;
+-			bias-pull-down = <MTK_PUPD_SET_R1R0_01>;
++			bias-pull-down;
+ 		};
+ 	};
+ 
+@@ -155,7 +157,7 @@ aud_dat_mosi_ch34_off: aud-dat-mosi-ch34-off {
+ 		pins-mosi-ch34 {
+ 			pinmux = <0xc400>;
+ 			input-enable;
+-			bias-pull-down = <MTK_PUPD_SET_R1R0_01>;
++			bias-pull-down;
+ 		};
+ 	};
+ 
+@@ -171,7 +173,7 @@ aud_dat_miso_off: aud-dat-miso-off {
+ 		pins-miso-dat0 {
+ 			pinmux = <0xda00>;
+ 			input-enable;
+-			bias-pull-down = <MTK_PUPD_SET_R1R0_01>;
++			bias-pull-down;
+ 		};
+ 		pins-miso-dat1 {
+ 			pinmux = <0xdb00>;
+@@ -192,7 +194,7 @@ aud_dat_miso_ch34_off: aud-dat-miso-ch34-off {
+ 		pins-miso-ch34 {
+ 			pinmux = <0xc700>;
+ 			input-enable;
+-			bias-pull-down = <MTK_PUPD_SET_R1R0_01>;
++			bias-pull-down;
+ 		};
+ 	};
+ 
+-- 
+2.56.1
+
