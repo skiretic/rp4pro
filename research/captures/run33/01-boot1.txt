@@ -1,0 +1,11 @@
+uname -r; tr " " "\n" < /proc/cmdline | grep -E "rp4pro=|eem="; dmesg | 
+grep -E "eem: APPLIED|eem: .*FALLBACK|sgm41513: charging off|rp4pro-dpxbar.*read
+y|underflow" | cut -c1-150; cat /sys/class/hwmon/hwmon*/pwm1 2>/dev/null
+7.3.4-rp4pro-gc553a8a9010f
+rp4pro=firstboot33
+mediatek_cpufreq_mcupm.eem=2
+[    0.871886] rp4pro-dpxbar 3-0050: ready: orientation switch + mode switch; chip not addressed until a partner attaches (GPIO112 high)
+[    0.894656] rp4pro-sgm41513 1-001a: rp4pro-sgm41513: charging off (CHG_CONFIG 0), watchdog off, VREG 4208 mV; REG08 0x24 CHRG_STAT 0
+[    1.370856] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: APPLIED: calibrated table (4 domains, largest drop 168750 uV) handed to MCUPM at INIT_PTBL
+77
+rp4pro# [6n

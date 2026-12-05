@@ -1,0 +1,53 @@
+grep -E "PR_SWAP|SWAP|SNK_READY|SRC_READY|-> SNK_|ERROR_RECOVERY|Rejecte
+d|Accept" /tmp/dp32/tcpm.txt | sort -u | grep -vE "^\[ *(1[0-9]|[0-9])\." | head
+ -40; grep -E "power_role|data_role|dp conf" /tmp/dp32/state.txt | uniq | tail -
+8
+[  145.210075] state change INVALID_STATE -> SNK_UNATTACHED [rev1 NONE_AMS]
+[  145.211204] pending state change PORT_RESET_WAIT_OFF -> SNK_UNATTACHED @ 920 ms [rev1 NONE_AMS]
+[  146.131232] state change PORT_RESET_WAIT_OFF -> SNK_UNATTACHED [delayed 920 ms]
+[  146.132394] state change TOGGLING -> SNK_ATTACH_WAIT [rev1 NONE_AMS]
+[  146.132398] pending state change SNK_ATTACH_WAIT -> SNK_DEBOUNCED @ 200 ms [rev1 NONE_AMS]
+[  146.333429] state change SNK_ATTACH_WAIT -> SNK_DEBOUNCED [delayed 200 ms]
+[  146.333449] state change SNK_DEBOUNCED -> SNK_ATTACHED [rev1 NONE_AMS]
+[  146.337913] state change SNK_ATTACHED -> SNK_STARTUP [rev1 NONE_AMS]
+[  146.337926] state change SNK_STARTUP -> SNK_DISCOVERY [rev3 NONE_AMS]
+[  146.338080] state change SNK_DISCOVERY -> SNK_WAIT_CAPABILITIES [rev3 NONE_AMS]
+[  146.338153] pending state change SNK_WAIT_CAPABILITIES -> SNK_SOFT_RESET @ 310 ms [rev3 NONE_AMS]
+[  146.649186] state change SNK_WAIT_CAPABILITIES -> SNK_SOFT_RESET [delayed 310 ms]
+[  146.654300] state change SOFT_RESET_SEND -> SNK_WAIT_CAPABILITIES [rev3 NONE_AMS]
+[  146.654956] pending state change SNK_WAIT_CAPABILITIES -> SNK_WAIT_CAPABILITIES_TIMEOUT @ 310 ms [rev3 NONE_AMS]
+[  146.699939] state change SNK_WAIT_CAPABILITIES -> SNK_NEGOTIATE_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  146.739783] state change SNK_NEGOTIATE_CAPABILITIES -> SNK_UNATTACHED [rev3 NONE_AMS]
+[  146.739957] state change PORT_RESET -> SNK_WAIT_CAPABILITIES [rev3 NONE_AMS]
+[  146.740129] pending state change SNK_WAIT_CAPABILITIES -> SNK_WAIT_CAPABILITIES_TIMEOUT @ 310 ms [rev3 NONE_AMS]
+[  146.740349] state change HARD_RESET_START -> SNK_UNATTACHED [rev3 HARD_RESET]
+[  146.741232] state change TOGGLING -> SNK_ATTACH_WAIT [rev3 HARD_RESET]
+[  146.741234] pending state change SNK_ATTACH_WAIT -> SNK_DEBOUNCED @ 200 ms [rev3 HARD_RESET]
+[  146.747614] state change SNK_ATTACH_WAIT -> SNK_ATTACH_WAIT [rev3 HARD_RESET]
+[  146.747624] pending state change SNK_ATTACH_WAIT -> SNK_UNATTACHED @ 20 ms [rev3 HARD_RESET]
+[  146.767870] state change SNK_ATTACH_WAIT -> SNK_UNATTACHED [delayed 20 ms]
+[  146.812405] state change TOGGLING -> SNK_ATTACH_WAIT [rev3 HARD_RESET]
+[  146.812410] pending state change SNK_ATTACH_WAIT -> SNK_DEBOUNCED @ 200 ms [rev3 HARD_RESET]
+[  147.013443] state change SNK_ATTACH_WAIT -> SNK_DEBOUNCED [delayed 200 ms]
+[  147.034432] state change SNK_DEBOUNCED -> SNK_DEBOUNCED [rev3 HARD_RESET]
+[  147.091905] state change SNK_DEBOUNCED -> SNK_ATTACHED [rev3 HARD_RESET]
+[  147.095944] state change SNK_ATTACHED -> SNK_STARTUP [rev3 HARD_RESET]
+[  147.095947] state change SNK_STARTUP -> SNK_DISCOVERY [rev3 HARD_RESET]
+[  147.096103] state change SNK_DISCOVERY -> SNK_WAIT_CAPABILITIES [rev3 HARD_RESET]
+[  147.096175] pending state change SNK_WAIT_CAPABILITIES -> SNK_WAIT_CAPABILITIES_TIMEOUT @ 310 ms [rev3 HARD_RESET]
+[  147.197868] state change SNK_WAIT_CAPABILITIES -> SNK_NEGOTIATE_CAPABILITIES [rev3 POWER_NEGOTIATION]
+[  147.232148] state change SNK_NEGOTIATE_CAPABILITIES -> SNK_TRANSITION_SINK [rev3 POWER_NEGOTIATION]
+[  147.315986] state change SNK_TRANSITION_SINK -> SNK_READY [rev3 POWER_NEGOTIATION]
+[  147.392326] CC1: 0 -> 0, CC2: 5 -> 4 [state SNK_READY, polarity 1, connected]
+[  147.434305] state change SNK_READY -> SOFT_RESET [rev3 SOFT_RESET_AMS]
+[  147.475893] state change SOFT_RESET -> SNK_UNATTACHED [rev3 NONE_AMS]
+[  147.538778] state change PORT_RESET -> SNK_WAIT_CAPABILITIES [rev3 NONE_AMS]
+data_role: [host] device
+power_role: source [sink]
+  dp conf=[USB [sink]] pin=[[C]] hpd=1
+data_role: [host] device
+power_role: source [sink]
+  dp conf=[USB [sink]] pin=[[C]] hpd=1
+data_role: host [device]
+power_role: source [sink]
+rp4pro# [6n

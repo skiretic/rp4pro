@@ -1,0 +1,208 @@
+6,870,61886675,-;rp4pro-mcupm: gate: AP_READY 0x1 PWR_CTRL_EN 0x7 BUCK_MODE 0x2 ARMPLL_MODE 0x2 TASK_STA 0x3
+6,871,61898706,-;rp4pro-mcupm: cpuidle: enabled cpuoff/clusteroff/mcusysoff: 24 states on 8 CPUs (s2idle state left as it was)
+6,872,145211254,-;mt6360-tcpc mt6360-tcpc.5.auto: alert mask 0x007f (power status on)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6360-tcpc.5.auto
+000
+6,10,0,-;CHOPIN-LKDT: rm mblock-20-SPM-reserved [no-map] reg: 10000
+6,11,0,-;CHOPIN-LKDT: rm mblock-19-vpu_binary [no-map] reg: 00000000 be0b0000 00000000 01d50000
+6,12,0,-;CHOPIN-LKDT: rm mblock-18-framebuffer reg: 00000000 7e3b0000 00000000 00c4e000
+6,13,0,-;CHOPIN-LKDT: rm mblock-17-pl-boottag reg: 00000000 49000000 00000000 00100000
+6,14,0,-;CHOPIN-LKDT: rm mblock-16-pl-drambuf reg: 00000000 48f00000 00000000 00100000
+6,15,0,-;CHOPIN-LKDT: rm mblock-15-minirdump [no-map] reg: 00000000 48170000 00000000 00010000
+6,16,0,-;CHOPIN-LKDT: rm mblock-14-pstore [no-map] reg: 00000000 48090000 00000000 000e0000
+6,17,0,-;CHOPIN-LKDT: rm mblock-13-aee_debug_kinfo [no-map] reg: 00000000 48080000 00000000 00010000
+6,18,0,-;CHOPIN-LKDT: rm mblock-12-PICACHU [no-map] reg: 00000000 5ff00000 00000000 00080000
+6,19,0,-;CHOPIN-LKDT: rm mblock-11-MCUPM-reserved [no-map] reg: 00000000 7f500000 00000000 00100000
+6,20,0,-;CHOPIN-LKDT: rm mblock-10-SSPM-reserved [no-map] reg: 00000000 7feb0000 00000000 00100000
+6,21,0,-;CHOPIN-LKDT: rm mblock-9-tee-secmem [no-map] reg: 00000000 7f000000 00000000 00400000
+6,22,0,-;CHOPIN-LKDT: rm mblock-8-atf-log-reserved [no-map] reg: 00000000 bfe00000 00000000 00040000
+6,23,0,-;CHOPIN-LKDT: rm mblock-7-atf-ramdump-reserved [no-map] reg: 00000000 bff80000 00000000 00080000
+6,24,0,-;CHOPIN-LKDT: rm mblock-6-atf-reserved [no-map] reg: 00000000 48c00000 00000000 00200000
+6,25,0,-;CHOPIN-LKDT: rm mblock-5-log_store reg: 00000000 7ffbf000 00000000 00040000
+6,26,0,-;CHOPIN-LKDT: rm mblock-4-gz-log reg: 00000000 7f400000 00000000 00041000
+6,27,0,-;CHOPIN-LKDT: rm mblock-3-gz [no-map] reg: 00000000 7f600000 00000000 00800000
+6,28,0,-;CHOPIN-LKDT: rm mblock-2-emi_mbist_buf [no-map] reg: 00000000 7ffff000 00000000 00001000
+6,29,0,-;CHOPIN-LKDT: rm mblock-1-dramc-rk0 [no-map] reg: 00000001 3ffff000 00000000 00001000
+6,30,0,-;CHOPIN-LKDT: rm zone-movable-cma-memory reg:
+6,31,0,-;CHOPIN-LKDT: rm reserve-memory-dram_r1_dummy_read reg:
+6,32,0,-;CHOPIN-LKDT: rm reserve-memory-dram_r0_dummy_read reg:
+6,33,0,-;CHOPIN-LKDT: rm ion-carveout-heap [no-map] reg:
+6,34,0,-;CHOPIN-LKDT: rm consys-reserve-memory [no-map] reg:
+6,35,0,-;CHOPIN-LKDT: rm wifi-reserve-memory [no-map] reg:
+6,36,0,-;CHOPIN-LKDT: rm gps-reserve-memory [no-map] reg:
+6,37,0,-;CHOPIN-LKDT: rm reserve-memory-sspm_share [no-map] reg:
+6,38,0,-;CHOPIN-LKDT: rm reserve-memory-adsp_share [no-map] reg:
+6,39,0,-;CHOPIN-LKDT: rm reserve-memory-scp_share [no-map] reg:
+6,40,0,-;CHOPIN-LKDT: rm reserve-memory-mcupm_share [no-map] reg:
+6,41,0,-;CHOPIN-LKDT: rm ssmr-reserved-cma_memory reg:
+6,42,0,-;CHOPIN-DTB: captured LK /chosen/atag,devinfo (884 bytes)
+6,43,0,-;earlycon: mtk8250 MMIO32:0x0000000011002000 (options '')
+6,44,0,-;printk: legacy bootconsole [mtk8250] enabled
+6,45,0,-;efi: UEFI not found.
+4,46,0,-;[Firmware Bug]: Kernel image misaligned at boot, please fix your bootloader!
+6,47,0,-;OF: reserved mem: 0x000000013ffff000..0x000000013fffffff (4 KiB) nomap non-reusable mblock-1-dramc-rk0@13ffff000
+6,48,0,-;OF: reserved mem: 0x000000007ffff000..0x000000007fffffff (4 KiB) nomap non-reusable mblock-2-emi_mbist_buf@7ffff000
+6,49,0,-;OF: reserved mem: 0x000000007f600000..0x000000007fdfffff (8192 KiB) nomap non-reusable mblock-3-gz@7f600000
+6,50,0,-;OF: reserved mem: 0x000000007f400000..0x000000007f440fff (260 KiB) map non-reusable mblock-4-gz-log@7f400000
+6,51,0,-;OF: reserved mem: 0x000000007ffbf000..0x000000007fffefff (256 KiB) map non-reusable mblock-5-log_store@7ffbf000
+6,52,0,-;OF: reserved mem: 0x0000000048c00000..0x0000000048dfffff (2048 KiB) nomap non-reusable mblock-6-atf-reserved@48c00000
+6,53,0,-;OF: reserved mem: 0x00000000bff80000..0x00000000bfffffff (512 KiB) nomap non-reusable mblock-7-atf-ramdump-reserved@bff80000
+6,54,0,-;OF: reserved mem: 0x00000000bfe00000..0x00000000bfe3ffff (256 KiB) nomap non-reusable mblock-8-atf-log-reserved@bfe00000
+6,55,0,-;OF: reserved mem: 0x000000007f000000..0x000000007f3fffff (4096 KiB) nomap non-reusable mblock-9-tee-secmem@7f000000
+6,56,0,-;OF: reserved mem: 0x000000007feb0000..0x000000007ffaffff (1024 KiB) nomap non-reusable mblock-10-SSPM-reserved@7feb0000
+6,57,0,-;OF: reserved mem: 0x000000007f500000..0x000000007f5fffff (1024 KiB) nomap non-reusable mblock-11-MCUPM-reserved@7f500000
+6,58,0,-;OF: reserved mem: 0x000000005ff00000..0x000000005ff7ffff (512 KiB) nomap non-reusable mblock-12-PICACHU@5ff00000
+6,59,0,-;OF: reserved mem: 0x0000000048080000..0x000000004808ffff (64 KiB) nomap non-reusable mblock-13-aee_debug_kinfo@48080000
+6,60,0,-;OF: reserved mem: 0x0000000048090000..0x000000004816ffff (896 KiB) nomap non-reusable mblock-14-pstore@48090000
+6,61,0,-;OF: reserved mem: 0x0000000200000000..0x00000002000fffff (1024 KiB) nomap non-reusable rp4pro-ramoops@200000000
+6,62,0,-;OF: reserved mem: 0x0000000048170000..0x000000004817ffff (64 KiB) nomap non-reusable mblock-15-minirdump@48170000
+6,63,0,-;OF: reserved mem: 0x0000000048f00000..0x0000000048ffffff (1024 KiB) map non-reusable mblock-16-pl-drambuf@48f00000
+6,64,0,-;OF: reserved mem: 0x0000000049000000..0x00000000490fffff (1024 KiB) map non-reusable mblock-17-pl-boottag@49000000
+6,65,0,-;OF: reserved mem: 0x000000007e3b0000..0x000000007effdfff (12600 KiB) nomap non-reusable mblock-18-framebuffer@7e3b0000
+6,66,0,-;OF: reserved mem: 0x00000000be0b0000..0x00000000bfdfffff (30016 KiB) nomap non-reusable mblock-19-vpu_binary@be0b0000
+6,67,0,-;OF: reserved mem: 0x0000000077ff0000..0x0000000077ffffff (64 KiB) nomap non-reusable mblock-20-SPM-reserved@77ff0000
+6,68,0,-;OF: reserved mem: 0x000000009fb00000..0x000000009fefffff (4096 KiB) nomap non-reusable mblock-21-SCP-reserved@9fb00000
+6,69,0,-;OF: reserved mem: 0x00000000ffe60000..0x00000000fffeffff (1600 KiB) nomap non-reusable mblock-22-DPM-reserved@ffe60000
+6,70,0,-;OF: reserved mem: 0x0000000048200000..0x0000000048afffff (9216 KiB) nomap non-reusable mblock-23-lk_addr_mrdump@48200000
+6,71,0,-;OF: reserved mem: 0x0000000047c80000..0x0000000047cfffff (512 KiB) map non-reusable mblock-24-dtb_addr_mrdump@47c80000
+6,72,0,-;OF: reserved mem: 0x000000007d3b0000..0x000000007e3affff (16384 KiB) nomap non-reusable lk-logo-db@7d3b0000
+6,73,0,-;OF: reserved mem: 0x000000007cfc0000..0x000000007d3affff (4032 KiB) nomap non-reusable lk-display-others-logo-fb@7cfc0000
+6,74,0,-;OF: reserved mem: 0x000000008fb00000..0x000000008ff4ffff (4416 KiB) nomap non-reusable consys-reserve-memory@8fb00000
+6,75,0,-;Reserved memory: created DMA memory pool at 0x00000000bc000000, size 15488 KiB
+6,76,0,-;OF: reserved mem: initialized node wifi-reserve-memory@bc000000, compatible id shared-dma-pool
+6,77,0,-;OF: reserved mem: 0x00000000bc000000..0x00000000bcf1ffff (15488 KiB) nomap non-reusable wifi-reserve-memory@bc000000
+6,78,0,-;NUMA: Faking a node at [mem 0x0000000040000000-0x000000023fffffff]
+6,79,0,-;NODE_DATA(0) allocated [mem 0x23ef37400-0x23ef39aff]
+6,80,0,-;cma: Reserved 256 MiB at 0x00000000efe00000
+6,81,0,-;psci: probing for conduit method from DT.
+6,82,0,-;psci: PSCIv1.1 detected in firmware.
+6,83,0,-;psci: Using standard PSCI v0.2 function IDs
+6,84,0,-;psci: MIGRATE_INFO_TYPE not supported.
+6,85,0,-;psci: SMC Calling Convention v1.1
+6,86,0,-;Zone ranges:
+6,87,0,-;  DMA      [mem 0x0000000040000000-0x00000000ffffffff]
+6,88,0,-;  DMA32    empty
+6,89,0,-;  Normal   [mem 0x0000000100000000-0x000000023fffffff]
+6,90,0,-;Movable zone start for each node
+6,91,0,-;Early memory node ranges
+6,92,0,-;  node   0: [mem 0x0000000040000000-0x000000004807ffff]
+6,93,0,-;  node   0: [mem 0x0000000048080000-0x000000004817ffff]
+6,94,0,-;  node   0: [mem 0x0000000048180000-0x00000000481fffff]
+6,95,0,-;  node   0: [mem 0x0000000048200000-0x0000000048afffff]
+6,96,0,-;  node   0: [mem 0x0000000048b00000-0x0000000048bfffff]
+6,97,0,-;  node   0: [mem 0x0000000048c00000-0x0000000048dfffff]
+6,98,0,-;  node   0: [mem 0x0000000048e00000-0x000000005fefffff]
+6,99,0,-;  node   0: [mem 0x000000005ff00000-0x000000005ff7ffff]
+6,100,0,-;  node   0: [mem 0x000000005ff80000-0x0000000077feffff]
+6,101,0,-;  node   0: [mem 0x0000000077ff0000-0x0000000077ffffff]
+6,102,0,-;  node   0: [mem 0x0000000078000000-0x000000007cfbffff]
+6,103,0,-;  node   0: [mem 0x000000007cfc0000-0x000000007effdfff]
+6,104,0,-;  node   0: [mem 0x000000007effe000-0x000000007effffff]
+6,105,0,-;  node   0: [mem 0x000000007f000000-0x000000007f3fffff]
+6,106,0,-;  node   0: [mem 0x000000007f400000-0x000000007f4fffff]
+6,107,0,-;  node   0: [mem 0x000000007f500000-0x000000007fdfffff]
+6,108,0,-;  node   0: [mem 0x000000007fe00000-0x000000007feaffff]
+6,109,0,-;  node   0: [mem 0x000000007feb0000-0x000000007ffaffff]
+6,110,0,-;  node   0: [mem 0x000000007ffb0000-0x000000007fffefff]
+6,111,0,-;  node   0: [mem 0x000000007ffff000-0x000000007fffffff]
+6,112,0,-;  node   0: [mem 0x0000000080000000-0x000000008fafffff]
+6,113,0,-;  node   0: [mem 0x000000008fb00000-0x000000008ff4ffff]
+6,114,0,-;  node   0: [mem 0x000000008ff50000-0x000000009fafffff]
+6,115,0,-;  node   0: [mem 0x000000009fb00000-0x000000009fefffff]
+6,116,0,-;  node   0: [mem 0x000000009ff00000-0x00000000bbffffff]
+6,117,0,-;  node   0: [mem 0x00000000bc000000-0x00000000bcf1ffff]
+6,118,0,-;  node   0: [mem 0x00000000bcf20000-0x00000000be0affff]
+6,119,0,-;  node   0: [mem 0x00000000be0b0000-0x00000000bfe3ffff]
+6,120,0,-;  node   0: [mem 0x00000000bfe40000-0x00000000bff7ffff]
+6,121,0,-;  node   0: [mem 0x00000000bff80000-0x00000000bfffffff]
+6,122,0,-;  node   0: [mem 0x00000000c0000000-0x00000000ffe5ffff]
+6,123,0,-;  node   0: [mem 0x00000000ffe60000-0x00000000fffeffff]
+6,124,0,-;  node   0: [mem 0x00000000ffff0000-0x000000013fffefff]
+6,125,0,-;  node   0: [mem 0x000000013ffff000-0x000000013fffffff]
+6,126,0,-;  node   0: [mem 0x0000000140000000-0x00000001ffffffff]
+6,127,0,-;  node   0: [mem 0x0000000200000000-0x00000002000fffff]
+6,128,0,-;  node   0: [mem 0x0000000200100000-0x000000023fffffff]
+6,129,0,-;Initmem setup node 0 [mem 0x0000000040000000-0x000000023fffffff]
+6,130,0,-;percpu: Embedded 26 pages/cpu s68696 r8192 d29608 u106496
+7,131,0,-;pcpu-alloc: s68696 r8192 d29608 u106496 alloc=26*4096
+7,132,0,-;pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 [0] 4 [0] 5 [0] 6 [0] 7 
+6,133,0,-;Detected VIPT I-cache on CPU0
+6,134,0,-;CPU features: detected: GICv3 CPU interface
+6,135,0,-;CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+6,136,0,-;alternatives: applying boot alternatives
+5,137,0,-;Kernel command line: console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot33 mediatek_cpufreq_mcupm.mode=1 mediatek_cpufreq_mcupm.eem=2 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0
+5,138,0,-;Unknown kernel command line parameters "rp4pro=firstboot33", will be passed to user space.
+6,139,0,-;printk: log buffer data + meta data: 4194304 + 14680064 = 18874368 bytes
+6,140,0,-;printk: early log buf free: 118952(90%)
+6,141,0,-;Dentry cache hash table entries: 1048576 (order: 11, 8388608 bytes, linear)
+6,142,0,-;Inode-cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+6,143,0,-;software IO TLB: area num 8.
+6,144,0,-;software IO TLB: SWIOTLB bounce buffer size roundup to 2MB
+6,145,0,-;software IO TLB: mapped [mem 0x00000000efc00000-0x00000000efe00000] (2MB)
+6,146,0,-;Fallback order for Node 0: 0 
+6,147,0,-;Built 1 zonelists, mobility grouping on.  Total pages: 2097152
+6,148,0,-;Policy zone: Normal
+6,149,0,-;mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+6,150,0,-;SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=8, Nodes=1
+6,151,0,-;rcu: Preemptible hierarchical RCU implementation.
+6,152,0,-;rcu: \x09RCU event tracing is enabled.
+6,153,0,-;rcu: \x09RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=8.
+6,154,0,-;\x09Trampoline variant of Tasks RCU enabled.
+6,155,0,-;\x09Tracing variant of Tasks RCU enabled.
+6,156,0,-;rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+6,157,0,-;rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=8
+6,158,0,-;RCU Tasks: Setting shift to 3 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=8.
+6,159,0,-;NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+6,160,0,-;GICv3: 832 SPIs implemented
+6,161,0,-;GICv3: 0 Extended SPIs implemented
+6,162,0,-;Root IRQ handler: gic_handle_irq
+6,163,0,-;GICv3: GICv3 features: 16 PPIs
+6,164,0,-;GICv3: GICD_CTLR.DS=0, SCR_EL3.FIQ=1
+6,165,0,-;GICv3: CPU0: found redistributor 0 region 0:0x000000000c040000
+6,166,0,-;rcu: srcu_init: Setting srcu_struct sizes based on contention.
+6,167,0,-;clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+6,168,0,-;arch_timer: cp15 timer running at 13.00MHz (virt).
+6,169,0,-;clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycleDT: rm mblock-8-atf-log-reserved [no-map] reg: 00000000 bfe00000 00000000 00040000
+6,23,0,-;CHOPIN-LKDT: rm mblock-7-atf-ramdump-reserved [no-map] reg: 00000000 bff80000 00000000 00080000
+6,24,0,-;CHOPIN-LKDT: rm mblock-6-atf-reserved [no-map] reg: 00000000 48c00000 00000000 00200000
+6,25,0,-;CHOPIN-LKDT: rm mblock-5-log_store reg: 00000000 7ffbf000 00000000 00040000
+6,26,0,-;CHOPIN-LKDT: rm mblock-4-gz-log reg: 00000000 7f400000 00000000 00041000
+6,27,0,-;CHOPIN-LKDT: rm mblock-3-gz [no-map] reg: 00000000 7f600000 00000000 00800000
+6,28,0,-;CHOPIN-LKDT: rm mblock-2-emi_mbist_buf [no-map] reg: 00000000 7ffff000 00000000 00001000
+6,29,0,-;CHOPIN-LKDT: rm mblock-1-dramc-rk0 [no-map] reg: 00000001 3ffff000 00000000 00001000
+6,30,0,-;CHOPIN-LKDT: rm zone-movable-cma-memory reg:
+6,31,0,-;CHOPIN-LKDT: rm reserve-memory-dram_r1_dummy_read reg:
+6,32,0,-;CHOPIN-LKDT: rm reserve-memory-dram_r0_dummy_read reg:
+6,33,0,-;CHOPIN-LKDT: rm ion-carveout-heap [no-map] reg:
+6,34,0,-;CHOPIN-LKDT: rm consys-reserv00000007cfc0000..0x000000007d3affff (4032 KiB) nomap non-reusable lk-display-others-logo-fb@7cfc0000
+6,74,0,-;OF: reserved mem: 0x000000008fb00000..0x000000008ff4ffff (4416 KiB) nomap non-reusable consys-reserve-memory@8fb00000
+6,75,0,-;Reserved memory: created DMA memory pool at 0x00000000bc000000, size 15488 KiB
+6,76,0,-;OF: reserved mem: initialized node wifi-reserve-memory@bc000000, compatible id shared-dma-pool
+6,77,0,-;OF: reserved mem: 0x00000000bc000000..0x00000000bcf1ffff (15488 KiB) nomap non-reusable wifi-reserve-memory@bc000000
+6,78,0,-;NUMA: Faking a node at [mem 0x0000000040000000-0x000000023fffffff]
+6,79,0,-;NODE_DATA(0) allocated [mem 0x23ef37400-0x23ef39aff]
+6,80,0,-;cma: Reserved 256 MiB at 0x00000000efe00000
+6,81,0,-;psci: probing for conduit method from DT.
+6,82,0,-;psci: PSCIv1.1 detected in firmware.
+6,83,0,-;psci: Using standard PSCI v0.2 function IDs
+6,84,0,-;psci: MIGRATE_INFO_TYPE not supported.
+6,85,0,-;psci: SMC Calling Convention v1.1
+6,86,0,-;Zone ranges:
+6,87,0,-;  DMA      [mem 0x0000000040000000-0x00000000ffffffff]
+6,88,0,-;  DMA32    empty
+6,89,0,-;  Normal   [mem 0x0000000100000000-0x000000023fffffff]
+6,90,0,-;Movable zone start for each node
+6,91,0,-;Early memory node ranges
+6,92,0,-;  node   0: [mem 0x0000000040000000-0x000000004807ffff]
+6,93,0,-;  node   0: [mem 0x0000000048080000-0x000000004817ffff]
+6,94,0,-;  node   0: [mem 0x0000000048180000-0x00000000481fffff]
+6,95,0,-;  node   0: [mem 0x0000000048200000-0x0000000048afffff]
+6,96,0,-;  node   0: [mem 0x0000000048b00000-0x0000000048bfffff]
+6,97,0,-;  node   0: [mem 0x0000000048c00000-0x0000000048dfffff]
+6,98,0,-;  node   0: [mem 0x0000000048e00000-0x000000005fefffff]
+6,99,0,-;  node   0: [mem 0x000000005ff00000-0x000000005ff7ffff]
+6,100,0,-;  node   0: [mem 0x000000005ff80000-0x0000000077feffff]
+6,101,0,-;  node   0: [mem 0x0000000077ff0000-0x0000000077ffffff]
+6,102,0,-;  node   0: [mem 0x0000000078000000-0x000000007cfbffff]
+6,103,0,-;  node   0: [mem 0x000000007cfc0000-0x000000007effdf

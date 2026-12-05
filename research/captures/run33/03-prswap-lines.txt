@@ -1,0 +1,19 @@
+grep -E "PR_SWAP" /tmp/dp32/tcpm.txt | sort -u | head -12; grep -E "onli
+ne=1" /tmp/dp32/state.txt | sort | uniq -c
+[  262.013460] state change SRC_READY -> PR_SWAP_ACCEPT [rev3 POWER_ROLE_SWAP]
+[  262.015359] state change PR_SWAP_ACCEPT -> PR_SWAP_START [rev3 POWER_ROLE_SWAP]
+[  262.015365] pending state change PR_SWAP_START -> PR_SWAP_SRC_SNK_TRANSITION_OFF @ 35 ms [rev3 POWER_ROLE_SWAP]
+[  262.050435] state change PR_SWAP_START -> PR_SWAP_SRC_SNK_TRANSITION_OFF [delayed 35 ms]
+[  262.052764] pending state change PR_SWAP_SRC_SNK_TRANSITION_OFF -> PR_SWAP_SRC_SNK_SOURCE_OFF @ 625 ms [rev3 POWER_ROLE_SWAP
+[  262.071000] state change PR_SWAP_SRC_SNK_TRANSITION_OFF -> PR_SWAP_SRC_SNK_SOURCE_OFF [rev3 POWER_ROLE_SWAP]
+[  262.071675] pending state change PR_SWAP_SRC_SNK_SOURCE_OFF -> PR_SWAP_SRC_SNK_SOURCE_OFF_CC_DEBOUNCED @ 200 ms [rev3 POWER_
+[  262.073161] CC1: 2 -> 0, CC2: 0 -> 0 [state PR_SWAP_SRC_SNK_SOURCE_OFF, polarity 0, disconnected]
+[  262.272712] state change PR_SWAP_SRC_SNK_SOURCE_OFF -> PR_SWAP_SRC_SNK_SOURCE_OFF_CC_DEBOUNCED [delayed 200 ms]
+[  262.300004] pending state change PR_SWAP_SRC_SNK_SOURCE_OFF_CC_DEBOUNCED -> ERROR_RECOVERY @ 450 ms [rev3 POWER_ROLE_SWAP]
+[  262.300850] CC1: 0 -> 4, CC2: 0 -> 0 [state PR_SWAP_SRC_SNK_SOURCE_OFF_CC_DEBOUNCED, polarity 0, connected]
+[  262.356115] state change PR_SWAP_SRC_SNK_SOURCE_OFF_CC_DEBOUNCED -> PR_SWAP_SRC_SNK_SINK_ON [rev3 POWER_ROLE_SWAP]
+     23 /sys/class/power_supply/mt6360-chg.2.auto online=1 v= i=
+      1 /sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=1500000
+     11 /sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=3000000
+     11 /sys/class/power_supply/tcpm-source-psy-mt6360-tcpc.5.auto online=1 v=5000000 i=500000
+rp4pro# [6n
