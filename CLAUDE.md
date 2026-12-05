@@ -7,6 +7,11 @@
   Never present INF as OBS.
 - LOG.md: append-only action ledger, dated. Every action that changes device
   state or project files (flash, unlock, wipe, mode reboot, dumps, pulls).
+- PLAN.md: the ordered plan for the remaining work (what comes next and why). Update it when
+  the order or a decision changes; results go to FINDINGS/LOG, not here.
+- TESTING.md: how we test (methods, not results). Update it when a new test method or tool
+  is introduced.
+- RESUME.md: the prompt for a new thread; rewritten at the end of a session.
 - Commit to the local git repo after each meaningful step, files staged by name.
 - All bookkeeping is verified before it is written: re-read the source, never
   infer state from memory of the session.

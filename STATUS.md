@@ -1,24 +1,53 @@
-# STATUS (current state only) - 2026-12-04, session 3 (evening)
+# STATUS (current state only) - 2026-12-04 night, end of session 4
+
+Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test), RESUME.md (prompt for a new thread).
 
 ## Device now
-- boot_a = **boot-rp4pro-24.img** (46bcc167; 23u3 + display driver fix (the glitch fix) + CPU capacities from the stock
-  DT; release 7.3.4-rp4pro-g2903472bacbf, init v6 = netroot, no SD boot), flashed 12-04 21:38. Running netroot
-  Debian, Wi-Fi up (DHCP address: read it with `ip -4 addr show wlan0` on the console; config copied on the device from the card's persist.img), CPU floors set by hand
-  (1350000/1335000/1370000, gone after a reboot). boot_b = STOCK Android. Active slot a. Fallbacks: 23f 32470d91
-  (23u2 + glitch fix, verified), 23u2 cafe73bb (has the glitch).
-- Slot card = the owner's ROM card (label RP4SD, exFAT, WIPED and restaged 12-04 with the owner's go): /rp4pro/ =
-  rootfs-v11.squashfs + 23's modules tarball + persist.img (4 GiB, contiguous) + boot.conf + bootstate.bin; /Roms = the
-  200-file sample (8.9 GB). Wi-Fi config saved in
-  the card's persistent /etc/wpa_supplicant (SD-boot system; passphrase never in the repo).
-- Spare card = a second 128 GB microSD in the owner's USB-C reader: **ROCKNIX-MT6893 image written and verified**
-  (3aba6d06), debug console hook enabled (/post-flash.sh). Not booted yet. Both cards are the same size and model:
-  tell them apart by transport (slot = mmcblk0, reader = sda) or label (RP4SD vs ROCKNIX/STORAGE).
+- boot_a = **boot-rp4pro-25.img** (832198a4; image 24 + the USB host fix 25d6cb8d5; release
+  7.3.4-rp4pro-ga1a8f38115a8, init v6 = netroot, no SD boot), flashed 12-04 22:24, proven on hardware (U20).
+  boot_b = STOCK Android. Active slot a. Fallbacks: 24 46bcc167, 23f 32470d91 (both have the glitch fix).
+- Left running at the end of the session: netroot Debian (rootfs v11 in RAM), Wi-Fi up (address: `ip -4 addr show
+  wlan0` on the console; config copied on the device from the card's persist.img), `rp4-perf normal` applied by
+  hand (CPU minimums 1350000/1335000/1370000, GPU 492 MHz, fan steps 65/73/80 C). All of that is gone after a reboot;
+  rootfs v12 applies it at boot.
+- NEXT image: **26 = 25 + microphone capture** (rp4pro-boot26), being built by an agent when this was written. See
+  "Built, checked, NOT yet run" below; first job of the next session is to flash it (owner go) and run the mic test.
+- Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
+  + persist.img (4 GiB) + boot.conf + bootstate.bin (the SD-boot system of image 23s, not used by 24/25); /Roms = the
+  200-file sample plus Roms/PS2/ Gran Turismo 4 Spec II ISO (copied 12-04 night, sha256 verified). Wi-Fi config
+  saved in the card's persistent /etc/wpa_supplicant (passphrase never in the repo).
+- Spare card = a second 128 GB microSD in the owner's USB-C reader: ROCKNIX-MT6893 image written and verified
+  (3aba6d06), built on the OLD kernel (has the glitch bug): rebuild before its first boot. It is also the test
+  device for USB host. Tell the cards apart by transport (slot = mmcblk0, reader = usb) or label, never by size.
+- Internal drive (UFS): Android's data, untouched. OWNER RULING 12-04: do not wipe it; ROCKNIX boots from SD; the
+  kernel only has to prove read + write (PLAN.md 3).
 - expdb: stale kedump header still armed (every reboot ends in LK "full pmic reset", pstore gets bit errors; Z10).
-  Cleaning it is a device write: owner go. Dump of 12-04: /Volumes/rp4build/expdb-23z-sleep1.bin (+ .txt, not in git).
-- Fallbacks (all in /Volumes/rp4build/out-rp4pro): 23s 1bd5e2ff (SD boot, the daily image), 23 cd5ae8ad, 22 8e7f44b2,
-  21v 8fb27c23. DO NOT FLASH: 23u c35cad54, 22u, 19h (i2c5 never probes, U1/U2); 21, 21n, 21b-21g (size limit).
-- Served dir /Volumes/rp4build/rootfs/v11: rootfs v11 + tarballs for 22, 23, 23u, 23u2, 23u3, 23z, 23z2. http.server
-  on 10.55.0.2:8000 was running at 19:30 (check `lsof -iTCP:8000 -sTCP:LISTEN`).
+  Cleaning it is a device write: owner go.
+- Mac side: http.server on 10.55.0.2:8000 serves /Volumes/rp4build/rootfs/v11 (rootfs v11, rootfs-v12.squashfs
+  symlink, modules tarballs for every image up to 25; check `lsof -iTCP:8000 -sTCP:LISTEN`). After the gadget
+  re-enumerates in Debian the Mac's en9 loses 10.55.0.2 (DHCP comes only from the busybox stage): use Wi-Fi ssh.
+- DO NOT FLASH: 23u c35cad54, 22u, 19h (i2c5 never probes); 21, 21n, 21b-21g (size limit). Every image before 23f
+  has the glitch bug (P32).
+
+## Tested on hardware 12-04 night (session 4)
+- **Glitch: root cause + fix verified** (P30-P33, research/cpu-glitch.md s7): display driver file built with SIMD
+  allowed zeroed v31 of user tasks at 60 Hz. 23f / 24 / 25: fpcheck 0 events; 3600 logins 0 failures on 23f.
+- **Image 24 (46bcc167): PASS** capacities (cpu_capacity 174 / 876 / 1024), USB-C host attach, read, detach, gadget
+  back (U15, U16). FAIL: second host session, xHCI dies after the first unplug (U17).
+- **Image 25 (832198a4): PASS** all of 24 plus U17 fixed (U18-U20): 9 reader sessions in one boot, unplug during a
+  read, software role switch, quick replugs, Mac gadget back, 0 controller errors. T10 (A/B switch) not run.
+- **Internal storage, second read-only pass: PASS** on 25 (12 hashes: 11 equal to the first pass, boot_a = image 25).
+- **Blank-panel storm (P34):** follows a sysrq-b out of the running Debian desktop; a clean `systemctl reboot` out of
+  the desktop came up fine once (the 25 flash). Count not finished (PLAN.md 1).
+- **Emulation speed:** the drops came from clocks idling too low under schedutil (P35, P36). Stock Normal minimums
+  (1350/1335/1370 MHz + GPU 492) fix PSP and N64 (owner: "much better", "much more stable"). PS2 (GT4 Spec II,
+  ARMSX2 core) needs stock Performance minimums (1725/2507/2600 + GPU 675): "mostly full speed".
+- **Heat and fan:** at Performance clocks the die reads 73-81 C; with the fan held back it reaches 82-85 C and the
+  82 C passive trip cuts the clocks (captures/run25/31, 32). The kernel's fan steps (50/60/70 C) are too eager; 65/73/80
+  is the owner's current choice. Idle cores never power down on this kernel (cpuidle: only WFI used): a likely heat
+  source, tied to the sleep work.
+- **rp4-perf** (tools/rootfs-overlay): modes normal / performance / high / off + fan steps, default normal; all modes
+  tested live. Rootfs v12 (7e716775) carries it with the boot service; v12 not booted yet.
 
 ## Tested on hardware 12-04 (session 3)
 - **23 (cd5ae8ad): PASS** cpufreq (LL 2000, L/B 2600 MHz, bench 5.76 s), N64 demo, no LED nodes (P14).
@@ -34,31 +63,17 @@
   (sig-fail, evp-fail, ctx-bad; all transient), 20 on cpu2 and 2 on cpu5, none on the other six CPUs (all hardware
   IRQs and NET_RX are on cpu0, which had none). T1/T2/T4 running (which load part, fixed OPPs, THP off).
 
-## Tested on hardware 12-04 night (session 4)
-- Glitch: root cause + fix verified (FINDINGS P30-P33, research/cpu-glitch.md s7). Control image 22 fails too; fpcheck
-  shows v31 zeroed at 60 Hz; 23f: 0 events on two boots, 3600 logins 0 failures.
-- Image 24: capacities live (174/876/1024); fpcheck 0 events; USB-C host: attach without manual mask, read 300 MiB,
-  detach, gadget back to the Mac all PASS (U15, U16). FAIL: second host session in one boot, xHCI HC dies 13 s after
-  the first unplug (U17) -> FIXED by image 25 (832198a4, U18-U20): 9 reader sessions in one boot, 0 controller errors.
-- Image 25 = boot_a now (flashed 22:24). Also on that boot: clean 'systemctl reboot' out of the desktop -> panel fine
-  (P34 data point); second read-only internal-storage pass PASS (12 hashes: 11 equal to UFS2, boot_a = image 25).
-- Emulation drops: schedutil lets the big clusters idle at their lowest OPPs; stock-like floors fix most of it (P35, P36).
-  Default from rootfs v12 on (7e716775, not booted yet; `netroot http://10.55.0.2:8000/rootfs-v12.squashfs`): rp4-perf
-  mode normal (1350/1335/1370 MHz, GPU 492) + fan steps 65/73/80 C; `rp4-perf performance` for PS2 (GT4 mostly full
-  speed, die 73-81 C, fan loud).
-- Blank-panel storm (P34): follows a sysrq-b out of the running Debian desktop; reboots from the busybox stage are fine.
-
 ## Built, checked, NOT yet run on hardware
-| Image | sha256 | What | Modules tarball (out-rp4pro/mods/) | Test |
-|---|---|---|---|---|
-| **23u3** | 82ec942d | 23u2 + TCPC ALERT_MASK 0x007f + mtu3 keeps the gadget pullup request | rp4pro-mods-7.3.4-rp4pro-g27f391f8a060.tar.gz | research/usb-host-dp.md s8.5 |
-| **23z2** | c918de66 | 23z + two default-off test aids (cpuidle_psci.s2idle_trace, timer_mediatek.s2idle_wake_ms) | rp4pro-mods-7.3.4-rp4pro-g65266e09c5cc.tar.gz | research/suspend.md s9.5 (ladder R1a..S4; steps 0-S2 also run on 23z) |
-| **23v** | 2be8a7e3 | 23u2 + run-time voltage-margin diagnostic (debugfs mtk-mcupm-cpufreq/vmargin; off = stock table) | rp4pro-mods-7.3.4-rp4pro-gef8c92ad3486.tar.gz | research/cpu-glitch.md s6, tools/stress/t6v.sh |
-| ROCKNIX boot_a | ada5beaf | ROCKNIX-MT6893 on the plain 23 kernel (no USB host fixes), 19.01 MiB | in SYSTEM | research/rocknix.md s4.5 |
-All four rows above still carry the glitch bug (need e2c3a5ba4). Kernel branches (local only, never push):
-rp4pro-boot23, 23u, 23u2, 23u3, 23v, 23f, 24 (wt-boot23u on 24, or on 25 once the USB agent has built; obj-23u holds
-the last one built there),
-23z, 23z2 (wt-boot23z; obj-23z now holds 23z2). All images <= 25 MiB kernel+ramdisk.
+| Image | sha256 | What | Test |
+|---|---|---|---|
+| **26** | see LOG (agent) | 25 + mic capture: DT mic types, Capture_1 front end, MTKAIF calibration (branch rp4pro-boot26; series = rp4pro-mic, patches-run23/mic) | research/audio-mic.md s5, tools/audio/mic-test.sh |
+| rootfs v12 | 7e716775 | v11 + rp4-perf at boot (default normal, fan steps 65/73/80) | `netroot http://10.55.0.2:8000/rootfs-v12.squashfs`, then `rp4-perf status` |
+| 23z2 | c918de66 | sleep test aids on the OLD base (has the glitch bug): rebuild on rp4pro-boot25+ before use | research/suspend.md s9.5 |
+| 23v | 2be8a7e3 | voltage-margin diagnostic, moot (the glitch was not voltage), has the glitch bug | - |
+| ROCKNIX boot_a | ada5beaf | ROCKNIX-MT6893 on the plain 23 kernel: has the glitch bug, no USB host fixes: rebuild first | research/rocknix.md s4.5 |
+Kernel branches (local only, never push): rp4pro-boot23 ... 23u3, 23v, 23f, 24, 25, 26 in /Volumes/rp4build/wt-boot23u
+(the obj dir obj-23u holds the last image built there); 23z, 23z2 in wt-boot23z; rp4pro-mic in wt-mic (obj-mic).
+All images <= 25 MiB kernel+ramdisk.
 
 ## Solved
 - **Image 21 boot loop = LK size limit (FINDINGS M18):** kernel_size + ramdisk_size > 26 MiB -> LK assert. Keep <= 25
@@ -83,44 +98,43 @@ the last one built there),
   push-files.py, write-usb-image.py do); never run a long test inside one ssh session, use nohup on the handheld.
 - SD install: persist.img needs one extent; on a used card it fragments (SD1): stage on a fresh format. The
   initramfs /mnt/sd mount stays pinned after netroot (SD3): umount it in busybox before netroot to format.
-- Untested: deep sleep beyond the failed run, mic capture (research/audio-mic.md), boot logo, PipeWire, video out,
-  UFS writes (stage 2), ROCKNIX boot.
-- Emulation stutter (owner 12-04: audio drifts out of sync and the frame rate drops in emulation): suspects are the
-  missing capacity-dmips-mhz on every CPU (P22; scheduler treats A55 and A78 as equal; owner: "definitely needs to
-  be dealt with") and schedutil ramping where stock pins/floors (P1, P2). Test after the glitch: same game with all
-  clusters pinned at top (no flash). Fix = device tree capacity values + governor tuning.
+- Untested: deep sleep beyond the failed run, mic capture (image 26), boot logo, PipeWire, video out over USB-C,
+  internal storage writes, ROCKNIX boot, rootfs v12 at boot.
+- Fan: kernel default steps 50/60/70 C are too eager (owner); 65/73/80 only via rp4-perf so far. PS2 runs hot (see above).
+- The SD-boot system on the card is still rootfs v11 + image 23's modules (image 23s): rebuild on the current kernel.
 - An unexplained `git push` of this repo to origin (PUBLIC) happened at 19:15:53 on 12-04 (reflog "update by push",
   up to 87c54a7); not run by the main session and not found in any subagent transcript. Ask the owner.
 
-## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 high, no more Fable agents)
-The ordered plan for the remaining kernel work is PLAN.md (written 12-04 night); the list below is the short form.
-1. Glitch SOLVED (P30-P33): fix e2c3a5ba4 (23f) = 0d9a1a139 on rp4pro-boot24. Images WITHOUT it: 22, 23, 23s, 23u2, 23u3,
-   23z, 23z2, 23v, ROCKNIX boot_a ada5beaf. Build everything new on rp4pro-boot24 or later. Quick check on any image:
-   /Volumes/rp4build/out-rp4pro/glitch/fpcheck -t 60 = 0 events.
-1a. USB host second session (U17): image 25 (832198a4, rel ga1a8f38115a8, tarball in rootfs/v11) is ready: flash (owner
-   go), run T0-T10 of research/usb-host-dp.md s9.5 with the USB-C reader over Wi-Fi ssh.
-1b. CPU floors as the default with the screen on (P36): decide kernel default vs userspace policy (ROCKNIX has its own
-   performance modes), then test a GPU floor the same way (owner 12-04: 'probably worth setting a floor on the gpu too', after
-   compaction; devfreq min_freq, steps 350..836 MHz; tools/stress/gamesample.sh).
-1c. Blank-panel storm (P34): test a clean `reboot` out of Debian vs sysrq-b; if clean is fine, add a display shutdown
-   hook or stop using sysrq-b from the desktop.
-1d. Rebuild the daily SD-boot image (23s successor) and the sleep image (23z2) on top of rp4pro-boot24.
-3. Sleep ladder on 23z/23z2 (owner go for each flash, for the expdb header cleanup and for the MCUPM handshake write).
-4. Internal storage: second read-only pass, then a write proof that loses nothing (PLAN.md 3). Owner 12-04 night: no
-   wipe of the internal drive, ROCKNIX boots from SD; stage 2 (Linux on userdata) is shelved.
-5. ROCKNIX: rebuild its kernel package + image on rp4pro-boot24 or later FIRST (the prepared boot_a ada5beaf has the glitch
-   bug; about 45 min), then first boot: owner swaps the slot card for the spare, flash the new ROCKNIX boot_a (owner go).
+## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 high, no Fable agents)
+PLAN.md is the ordered plan; short form:
+1. Image 26: review the agent's report, flash (owner go), `fpcheck -t 60`, mic test (audio-mic.md s5), boot rootfs v12.
+2. Blank-screen count: clean reboot vs sysrq-b out of the desktop (PLAN 1).
+3. Sleep: rebuild the sleep image on rp4pro-boot25+, run the ladder; the runtime CPU-off / cluster-off steps come
+   first because they are also the heat fix (PLAN 2). Owner go for the flash, the expdb cleanup, the MCUPM write.
+4. Internal storage write proof without data loss (PLAN 3; owner go at that moment).
+5. Kernel defaults: fan steps in the device tree; U11; video out = owner decision (PLAN 4, 5).
+6. ROCKNIX: rebuild on the final kernel, performance profiles + fan profiles + power key, first boot from the spare
+   card (owner swaps cards, owner go for the flash).
 The Debian test userland is only a kernel test vehicle: do not polish it (owner, 12-04).
 
 ## Boot / netroot recipe
 - ACM helpers refuse unless the USB product is "RP4 Pro mainline console". `tools/acm/acm2.py '<cmd>' <secs>`.
-- Busybox: `usbnet ecmlog`; Mac: wait for en9 10.55.0.2, `python3 -m http.server 8000 --bind 10.55.0.2` in the
-  rootfs dir (never 0.0.0.0), `python3 tools/acm/acmklog.py research/captures/runNN/klog.txt`; then `rp4-modules`
-  and `netroot`; `tools/acm/acmlogin.py '<cmd>'` (root/rp4pro).
+- Busybox: `usbnet ecmlog` (the console re-enumerates; wait for it), Mac: en9 gets 10.55.0.2, http.server as above
+  (never bind 0.0.0.0), `python3 tools/acm/acmklog.py research/captures/runNN/klog.txt`; then `rp4-modules`, then
+  `netroot` (rootfs v11) or `netroot http://10.55.0.2:8000/rootfs-v12.squashfs` (v12). `tools/acm/acmlogin.py '<cmd>'`
+  (root/rp4pro). Optional before netroot: `rp4-ufs-ro` + the 12 hashes (TESTING.md 5).
 - Flash: `mtk w boot_a <img> --preloader ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img` (venv
-  /Volumes/rp4build/mtkvenv) in the background, then `sync; echo b > /proc/sysrq-trigger`; owner holds power 10-15 s.
+  /Volumes/rp4build/mtkvenv; the preloader file is gone from ~/Downloads, which is fine in preloader mode but a BROM
+  recovery would need it) in the background from the scratch dir, then reboot the handheld (`systemctl reboot` from
+  Debian, sysrq-b from busybox); the write starts as it passes the preloader; owner holds power 10-15 s to boot.
 - Power off for real: set a setsid'd sysrq-o timer, then unplug USB.
-- Wi-Fi: wpa_cli each boot (passphrase typed only into device RAM). SSH key ~/.ssh/rp4pro_ed25519.
+- Wi-Fi on netroot Debian (nothing is typed or read out): `mount -o loop,ro,noload /mnt/sd/rp4pro/persist.img /mnt/p`,
+  `install -m 600 /mnt/p/rp4debian/overlay/etc/wpa_supplicant/upper/wpa_supplicant-wlan0.conf /etc/wpa_supplicant/`,
+  `umount /mnt/p; systemctl restart wpa_supplicant@wlan0`. Then compare `ssh-keygen -lf
+  /etc/ssh/ssh_host_ed25519_key.pub` (console) with `ssh-keyscan` before trusting the host key. Key ~/.ssh/rp4pro_ed25519.
+- USB-C tests: `modprobe mt6360_charger; modprobe tcpci_mt6360` (nothing autoloads), helpers in usb-host-dp.md s9.5.
+- Clocks and fan: `rp4-perf status|normal|performance|high|off` (in rootfs v12; on v11 copy
+  tools/rootfs-overlay/usr/local/sbin/rp4-perf and etc/rp4pro/perf.conf over ssh).
 - CPU helper: `python3 tools/acm/acmpush.py tools/acm/rp4-cpufreq-test /tmp/cft`; `sh /tmp/cft
   status|guard|unguard|bench N|set P KHZ|down|load N S [CPUS]|save`.
 
@@ -143,8 +157,8 @@ The Debian test userland is only a kernel test vehicle: do not polish it (owner,
 - Follow-ups: voltage battery daemon still on, SM8250-copied emulator configs untested, no git hash in uname.
 
 ## Disk
-- /Volumes/rp4build + /Volumes/external2 share one 954 GB drive: 117 GB free at 19:30 on 12-04. obj trees kept: 23,
-  23s, 23u (= 23u3), 23z (= 23z2). Keep /Volumes/rp4build/rom-sample (the owner's ROM reload set). Deletable after
+- /Volumes/rp4build + /Volumes/external2 share one 954 GB drive: 169 GB free at 23:03 on 12-04. obj trees kept: 23,
+  23s, 23u (= the last image built in wt-boot23u), 23z (= 23z2), obj-mic (3.2 GB, deletable once 26 has passed). Keep /Volumes/rp4build/rom-sample (the owner's ROM reload set). Deletable after
   the ROCKNIX first boot: /Volumes/rp4build/rocknix-card/rocknix.img (2.2 GB; the glitch copy load uses it now) and
   /Volumes/rp4build/rocknix-mt6893-out (the provisional 21-kernel build).
 
