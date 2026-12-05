@@ -1,0 +1,38 @@
+uname -r; tr " " "\n" < /proc/cmdline | grep -E "rp4pro=|eem"; dmesg | g
+rep "eem:" | grep -vE "OPP[0-9]{2} |picachu RES" ; dmesg | grep -c "charging off
+"
+7.3.4-rp4pro-gf10bd2b44feb
+rp4pro=firstboot31
+mediatek_cpufreq_mcupm.eem=2
+[    1.030576] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: segment guard: devinfo segment 0x10 = FY_26G26G (cpu level 0)
+[    1.035904] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL before: SVSEN 0x00000000 INTEN 0x00000000 INTSTS 0x00000000
+[    1.038520] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L before: SVSEN 0x00000000 INTEN 0x00000000 INTSTS 0x00000000
+[    1.041127] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B before: SVSEN 0x00000000 INTEN 0x00000000 INTSTS 0x00000000
+[    1.043899] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI before: SVSEN 0x00000000 INTEN 0x00000000 INTSTS 0x00000000
+[    1.067222] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: INFO LL seg1 VDESIGN30 0x00001531 byte at/past LIMITVALS VMIN/VMAX (not a bound, no effect on apply)
+[    1.069884] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: INFO L seg2 VDESIGN30 0x00001230 byte at/past LIMITVALS VMIN/VMAX (not a bound, no effect on apply)
+[    1.073196] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: INFO CCI seg2 VDESIGN30 0x00001833 byte at/past LIMITVALS VMIN/VMAX (not a bound, no effect on apply)
+[    1.076250] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: mode eem=2 (compute, apply if every check passes), cpufreq mode=1
+[    1.078408] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: devinfo count 220 seg word 0x00000010 RES0-6 00150003 925e24e0 81a624fc 245e2584 22552491 efa624c5 00000000
+[    1.080642] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: devinfo RES7-13 c557248b cf502491 97a424c5 96a72497 c24f24e0 91a024fc a8fb1b03
+[    1.082800] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: efuse FT_PGM=3 FT_BIN=0 seg=0x10
+[    1.083903] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: svs CORESEL at start 0x00000100; picachu: signature 0xa5001100, 14 words, equal to devinfo
+[    1.086021] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: INIT02 of all detectors took 9050 us
+[    1.087077] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL: INIT02 ok; coldest cpu-little0..3 zone 45873 mC, guard +3 steps (18750 uV); effective = calibrated
+[    1.089276] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL seg1 fuse RES2 OPP4..15 (1525..500 MHz) FREQPCT30 0x3299 ran VDESIGN30 0x00001531 VOP30 0x18181b37 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 706250 uV v_lo 531250 uV
+[    1.091769] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL seg0 fuse RES1 OPP0..3 (2000..1625 MHz) FREQPCT30 0xa3c8 ran VDESIGN30 0x00003543 VOP30 0x18183b49 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 818750 uV v_lo 731250 uV
+[    1.151155] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L: INIT02 ok; coldest cpu-big0..3 zone 42606 mC, guard +3 steps (18750 uV); effective = calibrated
+[    1.154792] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L seg2 fuse RES5 OPP6..15 (1740..437 MHz) FREQPCT30 0x1143 ran VDESIGN30 0x00001230 VOP30 0x18181836 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 700000 uV v_lo 512500 uV
+[    1.158520] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L seg1 fuse RES4 OPP0..5 (2600..1855 MHz) FREQPCT30 0x4864 ran VDESIGN30 0x00003652 VOP30 0x18183c58 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 912500 uV v_lo 737500 uV
+[    1.220615] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B: INIT02 ok; coldest cpu-big0..3 zone 42637 mC, guard +3 steps (18750 uV); effective = calibrated
+[    1.224200] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B seg2 fuse RES9 OPP7..15 (1820..659 MHz) FREQPCT30 0x215b ran VDESIGN30 0x00001931 VOP30 0x18181f37 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 706250 uV v_lo 556250 uV
+[    1.227840] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B seg1 fuse RES8 OPP0..6 (2600..1938 MHz) FREQPCT30 0x6182 ran VDESIGN30 0x00003652 VOP30 0x18183c58 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 912500 uV v_lo 737500 uV
+[    1.290060] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI: INIT02 ok; coldest cpu-little0..3 zone 45981 mC, guard +3 steps (18750 uV); effective = calibrated
+[    1.293665] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI seg2 fuse RES12 OPP6..15 (1182..520 MHz) FREQPCT30 0x3477 ran VDESIGN30 0x00001833 VOP30 0x18181e39 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 718750 uV v_lo 550000 uV
+[    1.297328] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI seg1 fuse RES11 OPP2..5 (1400..1255 MHz) FREQPCT30 0x7e8c ran VDESIGN30 0x00003843 VOP30 0x18183e49 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 818750 uV v_lo 750000 uV
+[    1.301027] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI seg0 fuse RES10 OPP0..1 (1700..1540 MHz) FREQPCT30 0x9aaa ran VDESIGN30 0x0000484f VOP30 0x18184e55 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 893750 uV v_lo 850000 uV
+[    1.363640] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: result passes every check (eem=2): offered to the driver, which checks it again (its 'eem: APPLY' line)
+[    1.367239] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: APPLIED: calibrated table (4 domains, largest drop 168750 uV) handed to MCUPM at INIT_PTBL
+[    1.428326] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: firmware runs the CALIBRATED table (CSRAM equal to it after write, INIT_PTBL and DVFS_INIT); debugfs mtk-mcupm-cpufreq/eem_table
+1
+rp4pro# [6n

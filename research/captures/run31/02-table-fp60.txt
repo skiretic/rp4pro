@@ -1,0 +1,18 @@
+mount -t debugfs none /sys/kernel/debug 2>/dev/null; grep -iE "mismatch|
+flag|active" /sys/kernel/debug/mtk-mcupm-cpufreq/eem_table | head -8; chmod +x /
+tmp/fpcheck; /tmp/fpcheck -t 60 2>&1 | tail -2; for c in 0 4 7; do cat /sys/devi
+ces/system/cpu/cpu$c/cpufreq/scaling_cur_freq; done
+active table CALIBRATED; csram guards + OPP table == active table: yes (cpufreq registered)
+eem update flags +0x300 (never written by this driver): 0 0 0 0
+LL  OPP00 2000 MHz: nominal 1000000 uV active  837500 uV (-162500 uV) csram  837500 uV
+LL  OPP01 1800 MHz: nominal  950000 uV active  793750 uV (-156250 uV) csram  793750 uV
+LL  OPP02 1725 MHz: nominal  931250 uV active  775000 uV (-156250 uV) csram  775000 uV
+LL  OPP03 1625 MHz: nominal  906250 uV active  750000 uV (-156250 uV) csram  750000 uV
+LL  OPP04 1525 MHz: nominal  881250 uV active  725000 uV (-156250 uV) csram  725000 uV
+LL  OPP05 1450 MHz: nominal  862500 uV active  712500 uV (-150000 uV) csram  712500 uV
+DONE w6 cpu6: 155887 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w7 cpu7: 155728 windows of 1000000 spins in 60 s, EVENTS 0
+2000000
+2600000
+659000
+rp4pro# [6n
