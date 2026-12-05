@@ -10,35 +10,44 @@ This is the project's working repo: research notes, patches, build scripts and t
 published as-is while bring-up continues. Kernel sources, built images, root filesystems,
 vendor firmware and flash dumps are kept out of git.
 
-## Status (image 25 + rootfs v11/v12, 4 December 2026)
+## Status (image 33 + rootfs v11/v12, 5 December 2026)
 
 Working on hardware:
 - Boot from boot_a via the stock LK (boot image v2), USB serial console and USB networking
-- Display (mediatek-drm, DSI panel), GPU (panfrost on Mali-G77, full DVFS up to 836 MHz), sway + RetroArch kiosk
+- Display (mediatek-drm, DSI panel; clean handover from the boot loader's picture), GPU (panfrost on Mali-G77, full
+  DVFS up to 836 MHz), sway + RetroArch kiosk
 - CPU DVFS through the MCUPM firmware, all three clusters (2.0 / 2.6 / 2.6 GHz) under schedutil, with the CPU
   capacities from the stock device tree
-- Emulation: PSP and N64 run well with stock-like minimum clocks; PS2 (ARMSX2 core, Gran Turismo 4) runs mostly at
-  full speed in the Performance mode, hot and with a loud fan
-- Audio out (MT6359 codec, stereo speakers, headphone jack with detection and its own volume profile)
+- Per-chip CPU voltages (SVS/EEM): at every boot the chip's own calibration block measures this chip and the kernel
+  hands the result to the DVFS firmware. The values equal what stock Android applies (checked on 64 of 64 steps), plus
+  an 18.75 mV margin; up to 169 mV below the generic table. Cooler under full load (peak 79 instead of 84 C, under the
+  82 C throttle point), 0 errors in the corruption detector over 80+ runs
+- Sleep: the MCUPM handshake runs in the kernel, CPU-off idle states are on, suspend-to-idle with the deepest SPM
+  state wakes on the power key with display, Wi-Fi, audio, touch and controls back (about 0.5-1 % battery per hour)
+- Fan like stock: a quiet steady speed from boot, userspace owns the speed, a 90 C emergency trip takes over; board
+  temperature sensor (NTC) as a thermal zone
+- Emulation: PSP and N64 run well with stock-like minimum clocks; PS2 (ARMSX2 core, Gran Turismo 4) mostly full speed
+- Audio out (MT6359 codec, stereo speakers, headphone jack with detection) and the microphone
 - Gamepad (both sticks), buttons, analog triggers, power and volume keys, vibration, touchscreen (Hynitron cst3xx)
 - Wi-Fi 2.4 and 5 GHz (vendor MT6893 connsys driver as modules), Bluetooth up
-- Battery percentage, charging, fan and thermal zones, microSD
-- USB-C dual role: gadget (console + network) and host (USB storage), any number of host sessions per boot
-- Boot from the microSD card with a persistent store (image 23s; to be rebuilt on the current kernel)
-- Internal UFS storage, read-only, behind a write guard (hashes equal the flash dumps on two boots)
+- Battery percentage and charging through the MT6360; the second charger (SGM41513, which on stock charges to 4.40 V)
+  is held off at every boot by a small driver, so the battery never charges above the main charger's limit
+- USB-C: gadget (console + network), host (USB storage, any number of sessions), and the DisplayPort alt-mode side:
+  the handheld enters DP mode with a USB-C monitor (pin assignment C, both plug orientations, the video switch chip
+  programmed with stock's settings, hotplug state), swaps power roles like stock and charges from the monitor
+- microSD; boot from the microSD card with a persistent store (to be rebuilt on the current kernel)
+- Internal UFS storage: reads match the flash dumps; writes proven without data loss through a write guard that
+  allows only one unused partition (every write outside it was refused). The internal drive is not wiped
 - Hardware watchdog, panic auto-reboot, crash logs (pstore) that survive reboots, power-off
 
-Fixed in this round: a memory-corruption glitch that hit every earlier image (ssh "incorrect signature", OpenSSL
-errors, zeroed 16-byte chunks). One display driver file was built with SIMD allowed, and its interrupt code zeroed
-register v31 of whatever user program was running, 60 times a second (FINDINGS P32, research/cpu-glitch.md).
-
 Open:
-- Microphone (image 26, untested), suspend (plain s2idle with RTC or power-key wake worked on earlier images;
-  the first deeper SPM attempt never woke; plan in research/suspend.md),
-  idle cores do not power down yet (heat), internal storage writes (a no-data-loss proof is planned; the internal
-  drive will not be wiped), blank panel after some warm reboots, DisplayPort alt mode, ROCKNIX first boot
-- Clock minimums and fan steps are set by a userspace script (rp4-perf: normal / performance / high), not by kernel
-  defaults
+- A picture on the external monitor (DisplayPort transmitter + software hotplug: image 34dp is being built)
+- SVS margin by temperature while running, as stock does (three bands); required before the kernel is done
+- Faster charging: both chargers together (design in research/dual-charging-design.md) and more than 5 V from PD
+  chargers and monitors
+- Sleep: deepest state as default decision; deeper sleep with the 26 MHz clock off (only if drain needs it)
+- Final re-check of all hardware on the final kernel, then ROCKNIX on this kernel from the microSD card
+- Clock minimums and fan modes are userspace (ROCKNIX), not kernel defaults, as on stock
 
 Boot images must keep kernel_size + ramdisk_size under 26 MiB, or the stock LK panics before the
 kernel starts (FINDINGS M18). Our images pack a tiny ramdisk and fetch modules and firmware at boot.

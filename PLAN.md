@@ -170,6 +170,6 @@ State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal 
 - Every device write (flash, erase, mtkclient write, storage format) needs the owner's go at that moment.
 - Kernel tree and worktrees: never push. Project and memory repos: the two listed pairs in CLAUDE.md only.
 
-- **README.md refresh** (OWNER 12-05): once 28w/30/31/32dp are tested and folded into one new base image with everything that works, update README.md to match (hardware status, how to build/flash/boot, what works / what does not).
+- **README.md** (OWNER 12-05): update it with every meaningful change (a new tested base image, a feature working or failing on hardware, a changed open item), not only at the end. Done for image 33 (12-05).
 
 - **SVS run-time temperature bands = REQUIRED before the kernel is done** (OWNER 12-05): stock adjusts the applied EEM table by temperature in three bands (<= 18 C: +8 steps; 18-85 C: +0; >= 85 C: +3; P46 shows +0 at ~45 C and +3 at ~100 C on this unit). Image 31 applies a fixed +3 (+8 if cold at boot). Implement stock's run-time band switching (the vendor's table update path, CSRAM +0x300 flag sequence never exercised yet: research/svs-eem.md) so we match stock in all bands, incl. a warm boot that later goes below 18 C.
