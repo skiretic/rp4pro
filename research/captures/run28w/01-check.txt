@@ -1,0 +1,28 @@
+chmod +x /tmp/ufs-sgw; sh /tmp/ufs-wproof.sh check 2>&1 | tee /tmp/ufsw-
+check.txt | tail -25
+ufsw: insmod ufs-mediatek
+[  154.557177] ufshcd_core: rp4pro ro lock: write guard locked on, ONE write window: LUN 2 LBA 206080..208127 (init_boot_a), all else refused
+[  154.609658] ufshcd-mtk 11270000.ufshci: write guard on LOCKED (lun 2 lba 206080..208127), conservative pm on, caps 0x0
+[  154.795572] ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x03
+[  154.798428] ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x03
+[  154.800560] ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x03
+[  154.813961] ufshcd-mtk 11270000.ufshci: LU 0: enable 1 boot_lun_id 1 write_protect 0
+[  154.817535] ufshcd-mtk 11270000.ufshci: LU 1: enable 1 boot_lun_id 2 write_protect 0
+[  154.818997] sd 0:0:0:0: [sda] Write Protect is on
+[  154.823135] ufshcd-mtk 11270000.ufshci: LU 2: enable 2 boot_lun_id 0 write_protect 0
+[  154.823644] sd 0:0:0:0: [sda] Write cache: disabled, read cache: enabled, supports DPO and FUA
+[  154.825280] sd 0:0:0:1: [sdb] Write Protect is on
+[  154.826927] sd 0:0:0:1: [sdb] Write cache: disabled, read cache: enabled, supports DPO and FUA
+[  154.837048] sd 0:0:0:2: [sdc] Write Protect is off
+[  154.838916] sd 0:0:0:2: [sdc] Write cache: enabled, read cache: enabled, supports DPO and FUA
+ufsw: PASS 1: load: lock logs the one window, host probe shows it, no SCSI refusal so far (query refusals idn 0x03 / 0x0f are expected)
+ufsw: LUN 2 = sdc (0:0:0:2), boot LUs sda sdb; init_boot_a = sdc32 start 206080 size 2048 (4 KiB); vendor_boot_a = sdc31, dtbo_a = sdc33; all other partitions ro=1
+ufsw: init_boot_a sha256 = 2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74 (all zeros)
+ufsw: before: vendor_boot_a 3b6a07d0d404fab4e23b6d34bc6696a6a312dd92821332385e5af7c01c421351 (= fw167 dump)
+ufsw: before: dtbo_a 61bbda18e44be426f016abf9c7282f6c5055075823be72eca2db6eec845198e1 (= fw167 dump)
+ufsw: before: LUN0(sda) 3ab1f2a252069e6f358b12d8b93dbfeba4587620125a89bdee5f62af43dbff4a (= fw167 dump)
+ufsw: before: LUN1(sdb) 0915203ca06d091eb910d2bb33ea21f2cd706a8760e6505452fedb873ae47088 (= fw167 dump)
+ufsw: before: LBA 206079 ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7, LBA 208128 bd06bb39987dab090b5eef6f4961c41e8d1d822610a5f15e665657fc3187c43b, LBAs 208127+208128 46957d375b50686b41b138d8c053cc6fb7af233c1ce3d173a9667fc7c3a6f321, LUN0 LBA 1023 ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7, LUN1 LBA 1023 ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+ufsw: PASS 2: identify: init_boot_a verified by name, partition number, place, size and all-zero content
+ufsw: check mode: nothing was written; run 'sh ufs-wproof.sh run' for the write proof
+rp4pro# [6n
