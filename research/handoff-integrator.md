@@ -2342,3 +2342,107 @@ Fallback: 28e (721b2d38; same computation, log only), then 28 (43ebbbd4).
 Verified (OBS build/host): everything in the check list; the apply/refusal logic on synthetic and 28e-captured inputs. NOT
 shown (INF/UNK): that the firmware runs a lowered INIT_PTBL table exactly like the nominal one (only the nominal table has run
 on hardware); P20 interaction; anything at run time.
+
+### Image 31 (2026-12-05, image-31 agent; built + checked, NOT flashed, nothing pushed)
+31 = image 30 (29i + SGM41513 kept off) + the SVS/EEM per-chip CPU voltage calibration of 28e/28a, APPLIED at the DVFS start
+(`mediatek_cpufreq_mcupm.eem=2`) with the owner's vendor-like rules of 2026-12-05 (FINDINGS P46: stock applies exactly 28e's raw codes;
+details and the reasoning for the bound: research/svs-eem.md "Image 31 notes") + marker firstboot31. Branch rp4pro-boot31 (LOCAL ONLY,
+own worktree /Volumes/rp4build/wt-31, obj dir out-rp4pro/obj-31; series kernel/rp4pro-boot/patches-run23/31/0001-0004, file copies
+kernel/rp4pro-boot/31/) = rp4pro-boot30 (a07b446cc) + 4 commits:
+- 06082261e = cherry-pick of 28e cd61f702f (EEM INIT02 object + hook, patch-id equal), 1ce8f42e0 = cherry-pick of 28a 63dd92aaa (apply
+  at INIT_PTBL before mcupm_start, all or nothing, driver re-check, debugfs eem_table, no +0x300 flag writes; patch-id equal). The
+  marker/config commits of 28e/28a (731e9e3ec, dd9846c83) are NOT picked.
+- 9124ebe39 rule change (mediatek-cpufreq-mcupm-eem.c/.h, mediatek-cpufreq-mcupm.c): MAX_DROP_STEPS and the driver's
+  EEM_MAX_DROP_STEPS 16 -> 32 (100 mV rule -> 200 mV nonsense bound, in the clamp, the refusal and eem_tbl_check); the "VDESIGN30 at a
+  LIMITVALS bound" WARN becomes an INFO line (new eem_info(): "eem: INFO ...", kept in E.info, listed in debugfs eem, NOT counted in the
+  blocking notes). Code diff vs 28a = exactly those lines (check: src31.py).
+- f10bd2b44 rp4pro_31.config = rp4pro_30.config's CONFIG lines with firstboot31 and `mediatek_cpufreq_mcupm.eem=2` after the mode.
+Rules (EEM object and, independently, the driver): effective = min(nominal, max(raw + guard, 600 mV)), non-rising toward the faster
+OPPs; guard +3 steps (18.75 mV) always = stock's hot case, +8 (50 mV) when the coldest zone of the domain is <= 18 C or a zone is
+unreadable; floor 600 mV kept (vendor 550); never above nominal; a candidate > 200 mV under nominal = FALLBACK; all four domains or
+none (any FALLBACK / blocking WARN / INIT02 failure / global fallback = nominal FY_26G26G for all, "eem: APPLY REFUSED (...)"); eFuse
+(FT_PGM, RES1, segment 0x10), Picachu, SVS-block idle and lvts-mcu checks unchanged; driver eem_tbl_check (<= nominal, <= 200 mV
+under, >= 600 mV, vendor vproc range, non-rising) and table_sane() unchanged otherwise. No per-unit values: each handheld runs its
+own INIT02 at boot; the result is only the runtime one.
+Expected on this unit (host test apply-ut31 with research/captures/run28e/raw-boot1.txt, = boot 2 = cold boot 3): APPLIED, all four
+domains. Warm (+3): OPP0 LL 837.5 mV (nominal 1000), L 931.25 (1050), B 931.25 (1050), CCI 912.5 (1000); largest drop 168.75 mV (CCI);
+slowest OPPs held at the 600 mV floor (LL OPP12-15, L OPP14-15, B OPP15, CCI OPP15). Cold (+8, zone <= 18 C at probe): OPP0 868.75 /
+962.5 / 962.5 / 943.75 mV. Three "eem: INFO ... LIMITVALS ..." lines (LL seg1, L seg2, CCI seg2) are expected and do not block.
+Build: `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run30s.sh'` (baseline: rp4pro-boot30 built fresh in obj-31 by build31.sh 30s,
+release ga07b446cce8d = 30's; controls ctl-30s-* by save-ctl-30s.sh: 4640 members, 4642 builtin files, 1646 modules; 30s tarball in
+mods-30s/, not served), then the 31 commits, then `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run31.sh'` = build31.sh 31 +
+pack16.sh 31 obj-31 initramfs-tiny.cpio + check31.sh 31 (check30.sh copy + 31 case; block in check31-block.sh / check31-objs.sh /
+check31-fd.py). The first check run stopped in the check itself (objs28a.py extraction pattern, check31-fd.py not yet written); only
+check scripts changed afterwards, build and image are the 14:44 ones (rerun noted in run31.log). 28a's two cpufreq objects + .cmd were
+copied read-only from obj-svs (release gdd9846c833d1, Image = Image-28a.gz) to out-rp4pro/ctl-28a-cpufreq/ (ctl-28a-cpufreq.sha256).
+wt-boot23z/obj-23z, wt-boot23u/obj-23u, wt-svs/obj-svs, wt-chg/obj-chg not written (obj-chg / obj-svs read only). Scripts copied to
+kernel/rp4pro-boot/ (build31.sh, run30s.sh, run31.sh, save-ctl-30s.sh, check31.sh, check31-block.sh, check31-objs.sh, check31-fd.py);
+host tests kernel/rp4pro-boot/eem-ut/apply-ut31.sh/.c and eem-ut31.sh/ut31.c (28a's apply-ut and 28e's eem-ut left unchanged).
+No compiler warning in the two cpufreq objects (build31.log).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-31.img sha256 050c26a1806695f9909698e6021cee876e55d8a9ac76f5f8ef649dd2b4b5a90b
+  (18112512 B, rel 7.3.4-rp4pro-gf10bd2b44feb); kernel 0x111172d + ramdisk 0x5a = 17897351 B = 17.068 MiB (8317049 B under 25 MiB).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-gf10bd2b44feb.tar.gz (4068043 B) sha256
+  8cf32865626ac84cb81cf8e682c2ef5dafcb2d3544e090e349ac523d63492a0b, copied with its .sha256 to /Volumes/rp4build/rootfs/v11/ (vendor
+  firmware inside: never in git).
+Check PASS (out-rp4pro/check31.log, copy research/captures/run30/check31.log, "== 31 checks PASS"; every FAIL line in it is a control
+failing as it should): all common checks (header, FLG 0, tiny ramdisk, size, cmdline with eem=2, cpio, tarball / vermagic / depmod,
+firmware, DT items, sleep) plus the 31 block:
+- release = HEAD f10bd2b44feb, differs from 26..30, 28e, 28a, 28w; branch = 30 + the 4 commits, picks = cd61f702f / 63dd92aaa by
+  patch-id, each commit only its files (control: base 29i fails); Makefile +1 line; DT / power / soc / thermal sources unchanged;
+  exported series and repo copies = commits.
+- source vs 28a: code (comments stripped) differs by exactly the 25 listed lines in the EEM object, 0 in the header, the one #define in
+  the driver (controls: floor 550 mV, the unreadable-zone +8 removed, the driver's 200 mV bound removed: each fails).
+- fragment / .config / Image cmdline / cpio = 30's + marker + eem=2 (controls: eem=1, 29i's config); board dtb byte-identical to 30s's
+  and image 30's; svs@11278c00 disabled (control: okay copy fails).
+- controls: boot-rp4pro-30.img e8f60180, 30's tarball e7fef9c1, ctl-30s sums, 30s = image 30's build (obj-chg) in release, dtb,
+  builtin modinfo, config, member list and every built-in object after strip-debug (control: changed sys.o fails);
+  boot-rp4pro-28a.img cf56494d, ctl-28a-cpufreq sums.
+- objects vs 30s: vmlinux.a = 30s's 4640 + the EEM object; 4632 byte-identical WITH debug info, 10 differ, each explained (cpio,
+  configs.o, release / UTS / cmdline ones, the driver object, the new EEM object) (controls: flipped sys.o, eem=1 as the cmdline);
+  byte-identical by name: mtk-mcupm-lp, cpuidle-psci, dt_idle_states, timer-mediatek, mtk_wdt, mtk_drm_crtc, mtk_dsi, chopin-dtb,
+  mtk-svs, lvts_thermal, thermal_core, rp4pro-sgm41513, pwm-fan, mt6577_auxadc, ntc_thermistor, i2c-mt65xx, .vmlinux.export.o.
+- cpufreq objects vs 28a's (per function, normalized, cut at symbol size): driver.o 30 functions identical, only mcupm_eem_apply
+  differs by one instruction (add #0x10 -> #0x20 = the bound); EEM object 8 identical, new eem_info, eem_apply_refusal (one immediate
+  #0x10 -> #0x20 + the 200 mV text), eem_report (+1 eem_out call for the INFO lines), mcupm_eem_run (eem_note -> eem_info once; clamp
+  add #0x10/#0x50 -> #0x20/#0x60, FALLBACK text 100000 -> 200000 uV), same strings otherwise and same stores (controls: a store
+  changed in mcupm_ipi, 28a's driver object as the new one, the clamp bound back to #0x10: each fails). No store at +0x300..0x30c.
+  EEM object's 32 undefined symbols on 28e's whitelist (control: driver object fails).
+- FP/SIMD: -mgeneral-regs-only in both cpufreq .cmd files (control: image 23's pre-fix mtk_drm_crtc.o lacks it); 0 FP/SIMD in the EEM
+  object (2113 instructions) and the driver (3190), every changed object = 30s's count (0), simdscan 0; positive controls
+  aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131 (control: equality test aes vs pwm-fan fails).
+- new code 8 of 8 present (200 mV and INFO strings, apply / debugfs strings, no 28a rule strings left, modinfo eem int, probe ->
+  mcupm_eem_run / mcupm_eem_effective, vmlinux T symbols), 0 of 8 in 30s (controls: call renamed; 28a's EEM object lacks the 31 strings).
+- vmlinux symbols = 30s's + the two objects' names; modules = image 30's tarball in every section except release / build-id (control:
+  flipped panfrost byte); modules.* = 30's; builtin modinfo = 30s's + the eem parameter (description, int).
+- host tests: apply-ut31.sh 34 cases PASS: R0 the boot-1 VDESIGN30 bytes through the interpolation give exactly the captured 64 codes;
+  ACCEPT 28e's real values warm and cold, with 3 INFO lines, exactly-200-mV table, synthetic plausible; REFUSE eem=1, a domain FALLBACK
+  (> 200 mV), an INIT02 timeout, a domain not run, a global FALLBACK, a blocking WARN, rising, above nominal, under 600 mV, > 200 mV
+  under, guard < 3, under raw + guard, missing raw, eff == nominal (each refused by the EEM object itself); the driver's own check
+  catches above nominal, rising, > 200 mV, < 600 mV, accepts the real table. Controls: apply-ut31 fails with each of 6 mutants (EEM bound
+  16, driver bound 16, driver bound removed, WARN refusal removed, floor refusal removed, rising refusal removed); 28a's apply-ut fails
+  on 31's source. eem-ut31.sh PASS (control: fails on 28a's EEM source).
+Not shown (INF/UNK): anything at run time; that the firmware runs a lowered INIT_PTBL table like the nominal one (only the nominal table
+has ever run on hardware); the P20 firmware deviation stacking with ours; stability at these voltages under our kernel (stock runs the
+same codes 18.75 mV lower at normal temperature: INF strong support, not proof); other units' calibration.
+On-handheld checks (owner go to flash; all read-only):
+1. Flash 31, install tarball 8cf32865. `uname -r` = 7.3.4-rp4pro-gf10bd2b44feb, cmdline `rp4pro=firstboot31 mediatek_cpufreq_mcupm.mode=1
+   mediatek_cpufreq_mcupm.eem=2`; `cat /sys/module/mediatek_cpufreq_mcupm/parameters/eem` = 2.
+2. `dmesg | grep -E "eem:|CHOPIN-DTB|MCUPM CPU DVFS"`: the 28e block with 3 "eem: INFO ... LIMITVALS" lines, NO "FALLBACK", no "WARN";
+   per domain "INIT02 ok ... effective = calibrated"; per OPP "-> effective" = the expected values above (warm) or cold ones; then
+   "eem: result passes every check (eem=2)", "eem: APPLIED: calibrated table (4 domains, largest drop 168750 uV) handed to MCUPM at
+   INIT_PTBL", DVFS start lines as on 30 (cluster 0/1/2 "firmware at OPP 15", "MCUPM CPU DVFS running"), then "eem: firmware runs the
+   CALIBRATED table". "APPLY REFUSED" on this unit = stop and capture.
+3. `cat /sys/kernel/debug/mtk-mcupm-cpufreq/eem_table`: "active table CALIBRATED", "csram ... == active table: yes", flags 0 0 0 0, the
+   64 lines with active == csram, no MISMATCH, last line "N of 64 OPPs differ from nominal; 0 csram words differ". Script: every
+   eem_table "active" and "csram" value == the dmesg "-> effective" of that domain/OPP (0 mismatches). `cat .../eem` ends "apply:
+   APPLIED ..." and "csram ... (CALIBRATED): yes", INFO lines listed. Save dmesg lines, eem, eem_table, state to captures/run31/.
+4. Rails: `cat .../state` / railwatch.py at fixed OPPs: firmware vproc of each rail >= max(active) of its two domains (LL+CCI = vproc2,
+   L+B = vproc1); below = P20 stacking: stop.
+5. SGM state as image 30: "rp4pro-sgm41513 ... after: 01=8b 04=58", i2cget -f read-back equal. Fan as 30: pwm1 77 at boot,
+   board-thermal ~38 C idle.
+Tests (each with image 30 as the control on the same day): fpcheck all cores 60 s = 0 events at each step of a soak; an A/B of
+temperatures and clocks under fpcheck vs image 30 (ABBA 30, 31, 31, 30; fan fixed; hottest zone < 40 C at each start: time to the 82 C
+passive trip, peak zone at 60 s, mean L/B kHz, cpu4/cpu7 fpcheck windows, battery power); a 30 min game/desktop soak (sway + RetroArch,
+a PS2 title) with fpcheck / dmesg clean; sleep/resume cycles (state 3 and 4), after each resume eem_table still 0 mismatches and
+"active table CALIBRATED". Any event on 31 and none on 30 = stop, back to 30, report leg + OPP.
+Fallback: image 30 (e8f60180). eem=0/1 needs a rebuild (CONFIG_CMDLINE is forced).

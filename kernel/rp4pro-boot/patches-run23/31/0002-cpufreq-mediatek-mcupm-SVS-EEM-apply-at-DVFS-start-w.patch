@@ -1,0 +1,483 @@
+From 1ce8f42e0b81993a21b5f37a4498deaadfcc880b Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 12:30:00 -0500
+Subject: [PATCH 2/4] cpufreq: mediatek-mcupm: SVS/EEM apply at DVFS start with
+ eem=2 (rp4pro local)
+
+Image 28a (rp4pro research/svs-eem.md v1, image B).  eem=2 hands the
+calibrated table computed by the 28e INIT02 code to the MCUPM firmware;
+eem=0 and eem=1 behave exactly as in 28e (nominal FY_26G26G table).
+
+When: once in probe, after mcupm_eem_run() and before mcupm_start(), so
+the firmware takes the calibrated table at IPI_DVFS_INIT_PTBL, the same
+start path the nominal table uses and that is proven on hardware.  The
+vendor run-time path (cpuhvfs_update_volt: table voltage fields, then 1 to
+CSRAM +0x300 + 4 * domain) is NOT used: stock only ever uses it after the
+firmware has started, and what the firmware does with the flag is untested
+(svs-eem.md s2, s3.1.2, s5 #1).  The flags are shown in debugfs, never
+written.
+
+All or nothing: the EEM object offers its table (mcupm_eem_effective())
+only with eem=2, no FALLBACK and no WARN line, all four domains calibrated,
+guard >= 3 steps, and every OPP nominal - 100 mV <= eff <= nominal,
+eff >= 600 mV, eff >= min(nominal, raw + guard), non-rising, at least one
+OPP under nominal.  The driver checks the copy again against its own
+fy_26g26g (eem_tbl_check(): <= nominal, <= 100 mV under, >= 600 mV, vendor
+vproc range, non-rising) and with table_sane().  Any failure = the nominal
+table for all domains and one "eem: APPLY REFUSED (reason)" line.
+
+The active table is a pointer (opp_tbl) that dvfs_row() reads: fy_26g26g,
+or eem_tbl = a copy of it with only the vproc column replaced; set once
+before the start, never changed afterwards.  mcupm_write_tables(),
+csram_intact() and table_sane() therefore write and check the active
+table.  New debugfs mtk-mcupm-cpufreq/eem_table: per OPP nominal, active
+and the CSRAM word's voltage read back, the EEM flags, and counts; the eem
+file names the active table.
+---
+ drivers/cpufreq/mediatek-cpufreq-mcupm-eem.c | 107 ++++++++++--
+ drivers/cpufreq/mediatek-cpufreq-mcupm-eem.h |  22 ++-
+ drivers/cpufreq/mediatek-cpufreq-mcupm.c     | 163 ++++++++++++++++++-
+ 3 files changed, 264 insertions(+), 28 deletions(-)
+
+diff --git a/drivers/cpufreq/mediatek-cpufreq-mcupm-eem.c b/drivers/cpufreq/mediatek-cpufreq-mcupm-eem.c
+index f8500833a..92e62df1f 100644
+--- a/drivers/cpufreq/mediatek-cpufreq-mcupm-eem.c
++++ b/drivers/cpufreq/mediatek-cpufreq-mcupm-eem.c
+@@ -1,8 +1,9 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ /*
+  * MT6893 CPU SVS/EEM (per-chip voltage calibration) for the MCUPM cpufreq
+- * driver: the INIT02 calculation, COMPUTE AND LOG ONLY (rp4pro image 28e,
+- * research/svs-eem.md "v1", image A).
++ * driver: the INIT02 calculation (rp4pro image 28e: compute and log;
++ * image 28a: with eem=2 the driver may also apply it, research/svs-eem.md
++ * "v1", images A and B).
+  *
+  * Stock (vendor 4.19 eem_v2/mt6893) runs four EEM detectors, one per DVFS
+  * domain (LL, L, B, CCI), in the SVS block at 0x11278c00 (the "svs" node of
+@@ -11,10 +12,12 @@
+  * segment, interpolates the voltages per OPP of the FY_26G26G table the
+  * driver hands the firmware, applies the design's clamp, and LOGS nominal,
+  * raw and effective voltage per OPP (dmesg "eem:" lines and debugfs
+- * mtk-mcupm-cpufreq/eem).  It returns nothing to the driver: it has no
+- * pointer to the CSRAM and gets the nominal table as a const pointer to the
+- * driver's static const array, so the table the firmware gets is the nominal
+- * one whatever happens here.
++ * mtk-mcupm-cpufreq/eem).  It has no pointer to the CSRAM and gets the
++ * nominal table as a const pointer to the driver's static const array.  The
++ * only way out is mcupm_eem_effective() (28a): with eem=2 it copies the
++ * effective table into a buffer of the driver's, and only when every check
++ * of eem_apply_refusal() passes; the driver checks that copy again against
++ * its own nominal table before it hands it to the firmware.
+  *
+  * Register sequence and constants: the fork's mtk-svs.c MT6893 path
+  * (svs_mt6893_run_subbank, svs_mt6893_isr), which match the vendor's
+@@ -700,6 +703,75 @@ static void eem_hw(struct device *dev)
+ 	clk_put(clk);
+ }
+ 
++/* ------------------------------------------------------------ apply (28a) */
++
++/*
++ * Why the computed result must NOT be applied; NULL = every check passes.
++ * All or nothing (28a): one FALLBACK or WARN line anywhere, one domain not
++ * calibrated or one OPP outside the clamp rules = the nominal table for all
++ * four domains.  The rules are the ones eem_clamp() applies, checked again
++ * on the final numbers: guard >= GUARD_WARM steps, nominal - MAX_DROP <=
++ * effective <= nominal, effective >= 600 mV, effective >= min(nominal,
++ * raw + guard), non-rising toward the faster OPPs.
++ */
++static const char *eem_apply_refusal(void)
++{
++	bool lower = false;
++	int d, i;
++
++	if (!E.ran)
++		return "SVS not run";
++	if (E.eem != 2)
++		return "eem is not 2 (apply)";
++	if (!E.devinfo_ok || !E.hw_ok)
++		return "no eFuse words or no SVS block";
++	if (E.why[0])
++		return "a global FALLBACK (all domains nominal)";
++	if (E.nnotes)
++		return "a FALLBACK or WARN line";
++	for (d = 0; d < EEM_NR_DVFS; d++) {
++		const struct eem_dom *dm = &E.d[d];
++
++		if (!dm->tried || !dm->ok || dm->why[0])
++			return "a domain is not calibrated";
++		if (dm->guard < GUARD_WARM)
++			return "guard below 3 steps";
++		for (i = 0; i < EEM_NR_FREQ; i++) {
++			u32 cand = EEM_TO_STEPS(dm->raw[i]) + dm->guard;
++
++			if (!dm->raw[i])
++				return "an OPP without an INIT02 voltage";
++			if (dm->eff[i] > dm->nom[i])
++				return "an effective voltage above nominal";
++			if (dm->eff[i] + MAX_DROP_STEPS < dm->nom[i])
++				return "an effective voltage more than 100 mV under nominal";
++			if (dm->eff[i] < FLOOR_STEPS)
++				return "an effective voltage under 600 mV";
++			if (dm->eff[i] < min_t(u32, dm->nom[i], cand))
++				return "an effective voltage under raw + guard";
++			if (i && dm->eff[i] > dm->eff[i - 1])
++				return "an effective table rising toward the faster OPPs";
++			lower |= dm->eff[i] != dm->nom[i];
++		}
++	}
++	if (!lower)
++		return "the effective table equals the nominal one";
++	return NULL;
++}
++
++const char *mcupm_eem_effective(u16 *eff)
++{
++	const char *why = eem_apply_refusal();
++	int d, i;
++
++	if (why)
++		return why;
++	for (d = 0; d < EEM_NR_DVFS; d++)
++		for (i = 0; i < EEM_NR_FREQ; i++)
++			eff[d * EEM_NR_FREQ + i] = E.d[d].eff[i];
++	return NULL;
++}
++
+ /* ----------------------------------------------------------------- report */
+ 
+ static void __printf(3, 4) eem_out(struct seq_file *s, struct device *dev,
+@@ -724,7 +796,7 @@ static void eem_report(struct seq_file *s, struct device *dev, bool notes)
+ 	eem_out(s, dev, "mode eem=%d (%s), cpufreq mode=%d", E.eem,
+ 		E.eem == 0 ? "nominal, SVS not run" :
+ 		E.eem == 1 ? "compute and log" :
+-			     "apply requested, not built in 28e: compute and log",
++			     "compute, apply if every check passes",
+ 		E.dvfs_mode);
+ 	if (!E.eem)
+ 		return;
+@@ -786,8 +858,18 @@ static void eem_report(struct seq_file *s, struct device *dev, bool notes)
+ 				((int)dm->eff[i] - (int)dm->nom[i]) * STEP_UV);
+ 		}
+ 	}
+-	eem_out(s, dev, "result NOT applied (eem=%d, 28e computes and logs only): MCUPM gets the nominal FY_26G26G table",
+-		E.eem);
++	if (E.eem == 2) {
++		const char *why = eem_apply_refusal();
++
++		if (why)
++			eem_out(s, dev, "result NOT applied (eem=2): %s; MCUPM gets the nominal FY_26G26G table",
++				why);
++		else
++			eem_out(s, dev, "result passes every check (eem=2): offered to the driver, which checks it again (its 'eem: APPLY' line)");
++	} else {
++		eem_out(s, dev, "result NOT applied (eem=%d: compute and log only): MCUPM gets the nominal FY_26G26G table",
++			E.eem);
++	}
+ }
+ 
+ void mcupm_eem_show(struct seq_file *s)
+@@ -823,16 +905,13 @@ void mcupm_eem_run(struct device *dev, int eem, int dvfs_mode,
+ 		eem_report(NULL, dev, false);
+ 		return;
+ 	}
+-	if (eem == 2)
+-		eem_note(dev, false, "eem=2 (apply) is not built into this image: compute and log only");
+-
+ 	if (eem_read_devinfo(dev))
+ 		goto report;
+ 
+-	/* separate segment guard for the DVFS start (mode=1): only a warning in 28e */
++	/* separate segment guard for the DVFS start (mode=1): only a warning (28e, 28a) */
+ 	seg = E.segword & 0xff;
+ 	if (seg != EEM_SEG_FY)
+-		eem_note(dev, false, "segment guard: devinfo segment 0x%02x != 0x%02x: FY_26G26G is not this chip's table (cpufreq mode=%d continues; 28e only warns)",
++		eem_note(dev, false, "segment guard: devinfo segment 0x%02x != 0x%02x: FY_26G26G is not this chip's table (cpufreq mode=%d continues; only a warning)",
+ 			 seg, EEM_SEG_FY, dvfs_mode);
+ 	else
+ 		dev_info(dev, "eem: segment guard: devinfo segment 0x%02x = FY_26G26G (cpu level 0)\n",
+diff --git a/drivers/cpufreq/mediatek-cpufreq-mcupm-eem.h b/drivers/cpufreq/mediatek-cpufreq-mcupm-eem.h
+index dd35165ce..c86830c13 100644
+--- a/drivers/cpufreq/mediatek-cpufreq-mcupm-eem.h
++++ b/drivers/cpufreq/mediatek-cpufreq-mcupm-eem.h
+@@ -1,7 +1,7 @@
+ /* SPDX-License-Identifier: GPL-2.0-only */
+ /*
+  * MT6893 SVS/EEM INIT02 for the MCUPM cpufreq driver (rp4pro image 28e:
+- * compute and log only).  research/svs-eem.md.
++ * compute and log; image 28a: eem=2 may apply).  research/svs-eem.md.
+  */
+ #ifndef __MEDIATEK_CPUFREQ_MCUPM_EEM_H
+ #define __MEDIATEK_CPUFREQ_MCUPM_EEM_H
+@@ -12,15 +12,23 @@ struct device;
+ struct seq_file;
+ 
+ /*
+- * @eem: 0 nominal (nothing touched), 1 compute and log, 2 apply (not built
+- * in this image: treated as 1).  @dvfs_mode: the driver's mode parameter
+- * (only logged by the segment guard).  @nominal: the driver's FY_26G26G
+- * table, 4 domains (LL, L, B, CCI) x 16 rows of {MHz, vproc steps of
+- * 6.25 mV, post_div, clk_div}.  Read only: nothing here can write it or the
+- * CSRAM, and nothing here returns a table.
++ * @eem: 0 nominal (nothing touched), 1 compute and log, 2 compute and offer
++ * the result to the driver (mcupm_eem_effective()).  @dvfs_mode: the
++ * driver's mode parameter (only logged by the segment guard).  @nominal: the
++ * driver's FY_26G26G table, 4 domains (LL, L, B, CCI) x 16 rows of {MHz,
++ * vproc steps of 6.25 mV, post_div, clk_div}.  Read only: nothing here can
++ * write it or the CSRAM.
+  */
+ void mcupm_eem_run(struct device *dev, int eem, int dvfs_mode,
+ 		   const u16 (*nominal)[4]);
++/*
++ * 28a, after mcupm_eem_run(): NULL and @eff (64 vproc steps, domain-major,
++ * OPP index = row) filled only if eem was 2 and every check passed (no
++ * FALLBACK or WARN line, all four domains calibrated, every OPP inside the
++ * clamp rules, at least one OPP under nominal); otherwise the reason, @eff
++ * untouched.
++ */
++const char *mcupm_eem_effective(u16 *eff);
+ /* the same report as the boot log (debugfs mtk-mcupm-cpufreq/eem) */
+ void mcupm_eem_show(struct seq_file *s);
+ 
+diff --git a/drivers/cpufreq/mediatek-cpufreq-mcupm.c b/drivers/cpufreq/mediatek-cpufreq-mcupm.c
+index a89e905be..c90465107 100644
+--- a/drivers/cpufreq/mediatek-cpufreq-mcupm.c
++++ b/drivers/cpufreq/mediatek-cpufreq-mcupm.c
+@@ -75,12 +75,15 @@ MODULE_PARM_DESC(trace, "request/read-back lines the monitor may still log to dm
+ 
+ /*
+  * Per-chip voltage calibration (SVS/EEM INIT02, mediatek-cpufreq-mcupm-eem.c).
+- * Image 28e computes and logs only: nothing it computes reaches the table
+- * below or the CSRAM (eem=2 is not built in and behaves as 1).
++ * eem=1 computes and logs only (image 28e).  eem=2 (image 28a) also hands the
++ * calibrated table to the firmware, at INIT_PTBL, before DVFS starts, but
++ * only if the EEM object's checks and mcupm_eem_apply()'s own checks pass;
++ * anything else = the nominal FY_26G26G table, as eem=0/1.  Never stored: a
++ * boot without eem=2 is the nominal table.
+  */
+ static int eem;
+ module_param(eem, int, 0444);
+-MODULE_PARM_DESC(eem, "SVS/EEM: 0 nominal, not run (default), 1 compute and log, 2 apply (not in this image: as 1)");
++MODULE_PARM_DESC(eem, "SVS/EEM: 0 nominal, not run (default), 1 compute and log, 2 compute and apply at DVFS start if every check passes");
+ 
+ /* ------------------------------------------------------------ CSRAM layout */
+ #define CSRAM_SIZE		0x1400
+@@ -90,6 +93,8 @@ MODULE_PARM_DESC(eem, "SVS/EEM: 0 nominal, not run (default), 1 compute and log,
+ #define OFFS_TURBO_DIS		0x02b8
+ #define OFFS_SCHED_DIS		0x02bc
+ #define OFFS_STRESS_EN		0x02c0
++/* vendor "EEM Update Flag" per DVFS domain: read for debugfs only, never written */
++#define OFFS_EEM_S		0x0300
+ #define OFFS_PPM_LIMIT_S	0x0320	/* (max-perf idx << 16) | min-perf idx */
+ /* firmware's view of the rails, 10 uV: vproc2, vproc1, vsram2, vsram1 */
+ #define OFFS_CUR_VPROC_S	0x032c
+@@ -248,6 +253,20 @@ static const u16 fy_26g26g[NR_DVFS * NR_FREQ][4] = {
+ 		{ 520, 104, 4, 1 },
+ };
+ 
++/*
++ * The table handed to the firmware: fy_26g26g, or with eem=2 eem_tbl = a copy
++ * of it whose vproc column holds the calibrated voltages (frequencies and
++ * dividers unchanged), set once in probe before mcupm_start() and never
++ * changed afterwards (mcupm_eem_apply()).
++ */
++static u16 eem_tbl[NR_DVFS * NR_FREQ][4];
++static const u16 (*opp_tbl)[4] = fy_26g26g;
++static char eem_apply_state[128] = "not requested (eem != 2)";
++
++/* the driver's own limits for a calibrated table (svs-eem.md s3.1.2) */
++#define EEM_MAX_DROP_STEPS	16	/* 100 mV under nominal */
++#define EEM_FLOOR_VOLT		60000	/* 600 mV, 10 uV units */
++
+ /* CCI_26G26G: CCI OPP index for (LL/L/B max index, row), 2 modes x 16 rows */
+ static const u8 cci_26g26g[2 * NR_FREQ][NR_FREQ] = {
+ 	{  4,  5,  6,  6,  7,  8,  8,  8,  8,  8,  8,  8,  8,  8,  8,  8 },
+@@ -322,7 +341,7 @@ static struct mcupm_cpufreq *mcf;
+ 
+ static const u16 (*dvfs_row(int dvfs, int idx))[4]
+ {
+-	return &fy_26g26g[dvfs * NR_FREQ + idx];
++	return &opp_tbl[dvfs * NR_FREQ + idx];
+ }
+ 
+ static int cpu_to_cluster(unsigned int cpu)
+@@ -1128,19 +1147,63 @@ static int mcupm_fwlog_show(struct seq_file *s, void *unused)
+ }
+ DEFINE_SHOW_ATTRIBUTE(mcupm_fwlog);
+ 
+-/* the EEM report, then whether the CSRAM still holds the nominal table */
++/* the EEM report, then which table the firmware got and whether CSRAM holds it */
+ static int mcupm_eem_dbg_show(struct seq_file *s, void *unused)
+ {
+ 	struct mcupm_cpufreq *m = s->private;
+ 
+ 	mcupm_eem_show(s);
+-	seq_printf(s, "csram guards + OPP table == nominal FY_26G26G: %s (mode %d, cpufreq %s)\n",
++	seq_printf(s, "apply: %s\n", eem_apply_state);
++	seq_printf(s, "csram guards + OPP table == active table (%s): %s (mode %d, cpufreq %s)\n",
++		   opp_tbl == fy_26g26g ? "nominal FY_26G26G" : "CALIBRATED",
+ 		   csram_intact(m) ? "yes" : "NO", mode,
+ 		   mcf == m ? "registered" : "not registered");
+ 	return 0;
+ }
+ DEFINE_SHOW_ATTRIBUTE(mcupm_eem_dbg);
+ 
++/*
++ * 28a: per OPP the nominal voltage, the active one (what this driver handed
++ * the firmware) and the voltage field of the CSRAM table word read now; the
++ * EEM update flags are shown, never written.
++ */
++static int mcupm_eem_table_show(struct seq_file *s, void *unused)
++{
++	struct mcupm_cpufreq *m = s->private;
++	void __iomem *c = m->csram;
++	int d, i, lower = 0, bad = 0;
++
++	seq_printf(s, "eem=%d mode=%d apply: %s\n", eem, mode, eem_apply_state);
++	seq_printf(s, "active table %s; csram guards + OPP table == active table: %s (cpufreq %s)\n",
++		   opp_tbl == fy_26g26g ? "nominal FY_26G26G" : "CALIBRATED",
++		   csram_intact(m) ? "yes" : "NO",
++		   mcf == m ? "registered" : "not registered");
++	seq_printf(s, "eem update flags +0x300 (never written by this driver): %u %u %u %u\n",
++		   readl(c + OFFS_EEM_S), readl(c + OFFS_EEM_S + 4),
++		   readl(c + OFFS_EEM_S + 8), readl(c + OFFS_EEM_S + 12));
++	for (d = 0; d < NR_DVFS; d++) {
++		void __iomem *t = c + OFFS_TBL_S + 4 * TBL_WORDS_PER_DVFS * d;
++
++		for (i = 0; i < NR_FREQ; i++) {
++			const u16 *row = *dvfs_row(d, i);
++			u32 nom = fy_26g26g[d * NR_FREQ + i][1];
++			u32 w = readl(t + 4 * i), cv = (w >> 16) & 0xfff;
++			bool mis = cv != row[1] || (w & 0xffff) != row[0];
++
++			seq_printf(s, "%-3s OPP%02d %4u MHz: nominal %7u uV active %7u uV (%+d uV) csram %7u uV%s\n",
++				   dvfs_name[d], i, row[0], nom * 6250,
++				   row[1] * 6250, ((int)row[1] - (int)nom) * 6250,
++				   cv * 6250, mis ? " MISMATCH" : "");
++			lower += row[1] != nom;
++			bad += mis;
++		}
++	}
++	seq_printf(s, "%d of %d OPPs differ from nominal; %d csram words differ from the active table\n",
++		   lower, NR_DVFS * NR_FREQ, bad);
++	return 0;
++}
++DEFINE_SHOW_ATTRIBUTE(mcupm_eem_table);
++
+ static void mcupm_debugfs(struct mcupm_cpufreq *m)
+ {
+ 	int i, n = CSRAM_SIZE / 4;
+@@ -1161,6 +1224,88 @@ static void mcupm_debugfs(struct mcupm_cpufreq *m)
+ 	debugfs_create_file("state", 0400, m->dbg, m, &mcupm_state_fops);
+ 	debugfs_create_file("fwlog", 0400, m->dbg, m, &mcupm_fwlog_fops);
+ 	debugfs_create_file("eem", 0400, m->dbg, m, &mcupm_eem_dbg_fops);
++	debugfs_create_file("eem_table", 0400, m->dbg, m, &mcupm_eem_table_fops);
++}
++
++/* ------------------------------------------------------------ EEM apply (28a) */
++
++/*
++ * 28a: index (dvfs * NR_FREQ + opp) of the first calibrated vproc that breaks
++ * a rule against fy_26g26g, -1 when all 64 pass: <= nominal, at most
++ * EEM_MAX_DROP_STEPS under it, >= 600 mV, inside the vendor vproc range,
++ * non-rising toward the faster OPPs within the domain.
++ */
++static int eem_tbl_check(const u16 *v)
++{
++	int d, i;
++
++	for (d = 0; d < NR_DVFS; d++) {
++		for (i = 0; i < NR_FREQ; i++) {
++			int k = d * NR_FREQ + i;
++			u32 nom = fy_26g26g[k][1], uv = v[k] * 625;
++
++			if (v[k] > nom || v[k] + EEM_MAX_DROP_STEPS < nom ||
++			    uv < EEM_FLOOR_VOLT || uv < MIN_VPROC_VOLT ||
++			    uv > MAX_VPROC_VOLT || (i && v[k] > v[k - 1]))
++				return k;
++		}
++	}
++	return -1;
++}
++
++/*
++ * eem=2: hand the firmware the calibrated table instead of fy_26g26g.  Called
++ * once in probe, after mcupm_eem_run() and before mcupm_start(), so the
++ * firmware never runs the nominal table first: it takes this table at
++ * IPI_DVFS_INIT_PTBL like the nominal one (the start path proven on
++ * hardware).  The vendor's run-time path (table words, then 1 to OFFS_EEM_S)
++ * is not used: its firmware semantics are untested (svs-eem.md s2, s5 #1).
++ * Any failed check leaves opp_tbl = fy_26g26g, i.e. image 28e's behaviour.
++ */
++static void mcupm_eem_apply(struct mcupm_cpufreq *m)
++{
++	u16 v[NR_DVFS * NR_FREQ];
++	const char *why;
++	int k, drop = 0;
++
++	opp_tbl = fy_26g26g;
++	if (eem != 2)
++		return;
++	if (mode != 1 && mode != 2) {
++		why = "cpufreq mode is read-only: no table goes to the firmware";
++		goto refuse;
++	}
++	why = mcupm_eem_effective(v);
++	if (why)
++		goto refuse;
++	k = eem_tbl_check(v);
++	if (k >= 0) {
++		dev_err(m->dev, "eem: %s OPP%d calibrated %u uV vs nominal %u uV breaks the driver's rules\n",
++			dvfs_name[k / NR_FREQ], k % NR_FREQ, v[k] * 6250,
++			fy_26g26g[k][1] * 6250);
++		why = "the driver's check of the calibrated table failed";
++		goto refuse;
++	}
++	memcpy(eem_tbl, fy_26g26g, sizeof(eem_tbl));
++	for (k = 0; k < NR_DVFS * NR_FREQ; k++) {
++		eem_tbl[k][1] = v[k];
++		drop = max_t(int, drop, fy_26g26g[k][1] - v[k]);
++	}
++	opp_tbl = eem_tbl;
++	if (!table_sane(m)) {
++		opp_tbl = fy_26g26g;
++		why = "table_sane() refused the calibrated table";
++		goto refuse;
++	}
++	snprintf(eem_apply_state, sizeof(eem_apply_state),
++		 "APPLIED: calibrated table (4 domains, largest drop %d uV) handed to MCUPM at INIT_PTBL",
++		 drop * 6250);
++	dev_warn(m->dev, "eem: %s\n", eem_apply_state);
++	return;
++refuse:
++	snprintf(eem_apply_state, sizeof(eem_apply_state),
++		 "REFUSED (%s): nominal FY_26G26G table", why);
++	dev_warn(m->dev, "eem: APPLY %s\n", eem_apply_state);
+ }
+ 
+ static int mcupm_get_pmics(struct mcupm_cpufreq *m)
+@@ -1240,8 +1385,10 @@ static int mcupm_cpufreq_probe(struct platform_device *pdev)
+ 	if (ret)
+ 		return dev_err_probe(m->dev, ret, "reading rail voltages\n");
+ 
+-	/* compute and log only: reads fy_26g26g, writes neither it nor the CSRAM */
++	/* reads fy_26g26g, writes neither it nor the CSRAM */
+ 	mcupm_eem_run(m->dev, eem, mode, fy_26g26g);
++	/* eem=2: the table mcupm_start() hands over (else fy_26g26g, as 28e) */
++	mcupm_eem_apply(m);
+ 
+ 	if (mode != 1 && mode != 2) {
+ 		dev_info(m->dev, "read-only mode; mediatek_cpufreq_mcupm.mode=1 to start DVFS\n");
+@@ -1295,6 +1442,8 @@ static int mcupm_cpufreq_probe(struct platform_device *pdev)
+ 		return 0;
+ 	}
+ 	dev_info(m->dev, "MCUPM CPU DVFS running\n");
++	if (opp_tbl != fy_26g26g)
++		dev_warn(m->dev, "eem: firmware runs the CALIBRATED table (CSRAM equal to it after write, INIT_PTBL and DVFS_INIT); debugfs mtk-mcupm-cpufreq/eem_table\n");
+ 	if (trace > 0)
+ 		schedule_delayed_work(&m->mon, msecs_to_jiffies(MON_PERIOD_MS));
+ 	return 0;
+-- 
+2.56.1
+

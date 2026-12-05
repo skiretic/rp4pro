@@ -1,0 +1,6 @@
+2026-12-05 14:20:23 agent31 start: worktree /Volumes/rp4build/wt-31 branch rp4pro-boot31 off rp4pro-boot30 (a07b446cc)
+2026-12-05 14:21:01 build31.sh/run30s.sh/save-ctl-30s.sh written; starting 30s baseline build (rp4pro-boot30 in wt-31/obj-31)
+2026-12-05 14:27:44 ctl-28a-cpufreq/ = 28a's two cpufreq objects + .cmd copied read-only from obj-svs (release gdd9846c833d1, Image = Image-28a.gz)
+2026-12-05 14:39:35 30s built (rel ga07b446cce8d = 30's), ctl-30s saved (4640 members); rp4pro-boot31 commits made (2 picks + rule + marker)
+2026-12-05 14:39:52 starting 31 build (run31.sh); check31-fd.py still to be written after objects exist
+2026-12-05 14:51:06 31 built gf10bd2b44feb, boot-rp4pro-31.img 050c26a1, check31 PASS, tarball copied to rootfs/v11

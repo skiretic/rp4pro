@@ -445,3 +445,30 @@ the two points marked "re-read" were re-read by the 28a agent):
 - Cheap next checks (no rule change): log svs TEMP (+0x50), INIT2VALS/DCVALUES/AGEVALUES (+0x3c/+0x40/+0x44) read-only per
   segment; on stock Android read /proc/eem/eem_dump (per detector/phase register snapshots incl. VDESIGN30 and TEMP) and
   /proc/eem/EEM_DET_{L,BL,B,CCI}/eem_cur_volt (per OPP eem= raw, pmic=, volt=) to compare with 28e directly.
+
+## Image 31 notes (image-31 build agent, 2026-12-05; owner decision after P46)
+
+31 = image 30 + the 28e computation + the 28a apply step, with the apply rules changed (details: handoff-integrator.md "Image 31").
+- Why: P46 (OBS, rooted stock): stock's applied EEM codes = 28e's raw INIT02 codes, all 64, on 3 boots incl. cold; stock adds no guard at
+  44-48 C and +3 steps at ~100 C. So the computation is right and the two 28a blockers were our own: the 100 mV rule (s3.1.2 `max_drop`,
+  "INF; set it from image A's numbers": image A's numbers are 106-181 mV under nominal raw, up to 168.75 mV with the +3 guard) and the
+  LIMITVALS WARN (a false alarm, "Image 28a notes").
+- Rules in 31 (code, both layers): effective = min(nominal, max(raw + guard, 600 mV)), non-rising; guard +3 steps always (= stock's hot
+  case; 18.75 mV above what stock runs at 44-48 C), +8 when the coldest zone of the domain is <= 18 C or a zone is unreadable (unchanged
+  from 28e; the vendor's invalid-temperature case is not +8, ours stays more careful). Floor kept at 600 mV (the fork's VMIN; vendor
+  550 mV): on this unit it lifts the slowest OPPs (LL OPP12-15, L OPP14-15, B OPP15, CCI OPP15) by up to 50 mV over raw + guard, a
+  cost of nothing at those clocks. Never above nominal (stock may go nominal + 50 mV at <= 18 C: not done). All four domains or none.
+- The 100 mV rule is replaced by a 200 mV sanity bound (MAX_DROP_STEPS / EEM_MAX_DROP_STEPS 32): a candidate more than 200 mV under
+  nominal = that domain FALLBACK (= all nominal under all-or-nothing), and the offered table and the driver's own check refuse any OPP more
+  than 200 mV under. Why 200: it only has to catch nonsense (a wrong fuse decode, a detector returning its floor code, an interpolation bug),
+  not calibrate; this unit's largest real drop with the guard is 168.75 mV (CCI), stock has no such rule, and nonsense of the kinds above
+  lands far lower (a dead VDESIGN30 byte of 0x18 at the top OPP = 568.75 mV with the guard, 481 mV under L/B nominal). DER: it leaves
+  31.25 mV of headroom above this unit; a unit calibrated more aggressively than 200 mV would fall back to nominal (safe side), and the
+  log line names the OPP.
+- The "VDESIGN30 at a LIMITVALS bound" line is INFO (eem_info(): "eem: INFO ...", listed in debugfs eem) and never blocks. Every other
+  WARN (v_hi < v_lo, the segment guard) still blocks.
+- Expected on this unit (host test apply-ut31 with run28e/raw-boot1.txt; boots 2 and 3 identical): applied on all four domains, OPP0 LL
+  837.5, L 931.25, B 931.25, CCI 912.5 mV (nominal 1000 / 1050 / 1050 / 1000); cold (+8) 868.75 / 962.5 / 962.5 / 943.75 mV.
+- Unchanged and still UNK: the firmware running a lowered INIT_PTBL table exactly like the nominal one (never run on hardware); the P20
+  firmware deviation stacking with ours (railwatch check); no MON / no run-time temperature bands (the +3 guard always on replaces
+  stock's hot +3; stock at <= 18 C runs +8, ours too when the probe-time zone is cold).

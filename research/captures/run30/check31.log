@@ -1,0 +1,202 @@
+== 31 rel 7.3.4-rp4pro-gf10bd2b44feb
+kernel_size            DIFF  stock=0xb2652d new=0x111172d
+ramdisk_size           DIFF  stock=0xe98ec9 new=0x5a
+id                     DIFF  stock='39387eae47a64a68a98fe5c2f6de3d5c3cfe2594000000000000000000000000' new='91d7e7ea1b53ce021273a585fa4a21551d5e4138000000000000000000000000'
+dtb section bytes      IDENTICAL (sha256 7f17c472ed46b6cb)
+new kernel gzip FLG    0x00 (FNAME bit clear)
+new file size          18112512
+packed ramdisk MATCHES initramfs-tiny.cpio (512 B cpio, 90 B gz)
+kernel gz FLG 0x00 sha256 8422e6f9d583c9f0
+kernel_size 0x111172d + ramdisk_size 0x5a = 0x1111787 = 17897351 B = 17.068 MiB; LK limit 26 MiB (0x1a00000) margin 9365625 B; rule 25 MiB (0x1900000) margin 8317049 B
+packed kernel = obj-31 Image
+embedded cpio = initramfs-31.cpio (2623488 B raw, 1309529 B gz)
+embedded cpio minimal: 16 files, no modules/firmware: ./bin/batt ./bin/busybox ./bin/fan-status ./bin/fan-test ./bin/gpu-test ./bin/netroot ./bin/netroot-switch ./bin/reboot-mode ./bin/reboot-to ./bin/rp4-fetch-mods ./bin/rp4-pstore-check ./bin/rp4-shot ./bin/rp4-ufs-ro ./bin/ufs-ro.sh ./bin/usbnet ./init 
+/init = init.v6 + VARIANT=31; usbnet, netroot.v6, netroot-switch, rp4-fetch-mods, rp4-ufs-ro.v6, rp4-pstore-check, ufs-ro.sh byte-identical to the repo
+Image cmdline: rp4pro=firstboot31 mode=1 mediatek_cpufreq_mcupm.eem=2 + UFS blacklist
+cmdline: no governor/trace override; .config: schedutil default, MCUPM cpufreq built in
+MCUPM driver: 30's = 28's = 21v's; 31's changes (the 28e/28a picks + the rule lines) are checked in the 31 block
+rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot31
+Image has the cpufreq20 'not settled' check
+rp4pro-mods-7.3.4-rp4pro-gf10bd2b44feb.tar.gz: OK
+tarball: owners 0/0 , entries only lib/modules/7.3.4-rp4pro-gf10bd2b44feb, lib/firmware, lib/ufs-ro
+tarball: 38 modules in lib/modules + 4 in lib/ufs-ro, all vermagic 7.3.4-rp4pro-gf10bd2b44feb; ufs order ufshcd-core ufshcd-pltfrm phy-mtk-ufs ufs-mediatek 
+depmod -e clean; shipped modules.dep = regenerated
+depmod -e clean with the UFS stack too
+modules.alias lines: 76
+Wi-Fi/BT firmware in the tarball matches wifi-fw SHA256SUMS (11 files)
+aw87390_acf.bin sha256 d71e5941829e5551
+7 Wi-Fi/BT modules, no aliases
+wlan wifi19 RP4-REG strings present
+misc20 + touch + sound modules present
+usb-c modules tcpci_mt6360 + mt6360_charger present, no aliases
+panfrost params 0012-0016 + clk_switch/clk_trace/vgpu_boost_uv/vgpu_boost_min_mhz present
+built-in params present: clk_mt6893_topckgen.parm=mfg_park_parent clk_mt6893_apmixedsys.parm=mfgpll_vendor_postdiv retroid_pocket_gamepad.parm=invert_x retroid_pocket_gamepad.parm=invert_rx retroid_pocket_gamepad.parm=invert_y mtu3.parm=phy_host_mode
+embedded dtb: no MT6360 led-controller, no indicator LEDs (the handheld has none)
+embedded dtb: MT6360 TCPC + charger + usb-otg-vbus present
+embedded dtb: 800 mV GPU rail ceilings, ramoops@200000000, misc20 nodes, UFS host okay + ldo_vemc_1 (21n DT)
+embedded dtb: 6 idle states arm,idle-state + linux,cpuidle-default-off + linux,s2idle-state
+embedded dtb: sys_timer@10017000 = SYST broadcast (mt6765-timer compatible, 13 MHz rp4-clk13m)
+sleep: mtk_wdt.sleep_guard param, cpuidle-psci s2idle-state hook, MTK_TIMER/ARM_PSCI_CPUIDLE/PM_DEBUG/SUSPEND =y, mem_sleep_default=s2idle
+31 release = HEAD of rp4pro-boot31 (f10bd2b44feb), differs from 26..30's, 28e's, 28a's, 28w's
+branch: HEAD = rp4pro-boot30 (a07b446cc) + 06082261e (= 28e cd61f702f by patch-id) + 1ce8f42e0 (= 28a 63dd92aaa by patch-id) + 9124ebe39 (rule change) + f10bd2b44 (rp4pro_31.config); 5 files changed, 1217 insertions(+), 1 deletion(-)
+  control: the same branch check with base rp4pro-boot29i fails (HEAD is rp4pro-boot29i + 7 commits, not + 4)
+Makefile: one added line (+obj-$(CONFIG_ARM_MEDIATEK_CPUFREQ_MCUPM)	+= mediatek-cpufreq-mcupm-eem.o), nothing removed
+DT, power-supply, soc and thermal sources unchanged from 30
+source vs 28a: EEM object code = 28a's + exactly 25 code-line changes (MAX_DROP_STEPS 16 -> 32 = 200 mV; eem_info() INFO lines kept apart from the blocking notes; the LIMITVALS line through eem_info; the refusal text 100 -> 200 mV; INFO lines in the debugfs report); header: comments only; driver code = 28a's except EEM_MAX_DROP_STEPS 16 -> 32 (200 mV)
+  control: the same source check with FLOOR_STEPS 96 -> 88 (550 mV) in a copy fails (FAIL: source: EEM object code vs 28a: extra ['-#define FLOOR_STEPS 96', '+#define FLOOR_STEPS 88'], missing [])
+  control: the same source check with the 'zone unreadable = +8' term removed in a copy fails
+  control: the same source check with the driver's 200 mV bound removed in a copy fails
+rp4pro_31.config: rp4pro_30.config's CONFIG lines with the marker firstboot31 and mediatek_cpufreq_mcupm.eem=2 after the mode, nothing else
+  control: the same fragment check on a copy with eem=1 fails
+exported series /Volumes/external2/rp4pro/kernel/rp4pro-boot/patches-run23/31 = the 4 commits (patch-id)
+repo copies kernel/rp4pro-boot/31/{mediatek-cpufreq-mcupm-eem.c,mediatek-cpufreq-mcupm-eem.h,mediatek-cpufreq-mcupm.c} = the committed files
+note: 30s Image differs from Image-30.gz (build timestamp); objects compared below
+controls: boot-rp4pro-30.img e8f60180, 30's tarball e7fef9c1, ctl-30s.sha256, ctl-30s-builtin.sha256 (4642 files), ctl-30s-ko.sha256 (1646 modules) verify; 30s = image 30 (obj-chg, read only) in release, board dtb, builtin modinfo, .config (cpio path aside) and member list; boot-rp4pro-28a.img cf56494d; ctl-28a-cpufreq (28a's two cpufreq objects + .cmd, copied read-only from obj-svs at release 7.3.4-rp4pro-gdd9846c833d1) verify
+.config = ctl-30s.config (10046 symbols) except CONFIG_CMDLINE (firstboot30 -> firstboot31, + eem=2) and CONFIG_INITRAMFS_SOURCE (initramfs-30 -> -31.cpio); no symbol added or removed; MCUPM cpufreq, SGM41513 guard, MCUPM_LP, MTK_SVS =y as in 30
+  control: the same config check against ctl-29is.config (image 29i) fails (FAIL: config: removed [], added ['CONFIG_CHARGER_RP4PRO_SGM41513'], changed ['CONFIG_CMDLINE', 'CONFIG_INITRAMFS_SOURCE')
+Image cmdline = image 30's with only the marker changed and eem=2 added after the mode
+  control: the same eem test on the cmdline with eem=1 fails
+embedded cpio = image 30's except /init's two VARIANT lines (30 -> 31)
+board dtb byte-identical to 30s's and image 30's
+  control: ctl-29is-board.dtb differs (the compare can fail)
+embedded dtb: svs@11278c00 status disabled: mtk-svs does not bind
+  control: the same svs check on a copy of the dts with the node set okay fails
+vmlinux.a: 4641 members = 30s's 4640 + drivers/cpufreq/mediatek-cpufreq-mcupm-eem.o
+objects: 4640 members + version-timestamp.o + .vmlinux.export.o: 4632 byte-identical to the 30s build's (same tree and obj dir, debug info included), 10 differ
+objects that differ, each explained:
+  usr/initramfs_data.o (.init.ramfs+.init.ramfs.info = the payload; only __irf_end may move)
+  kernel/configs.o (.rodata = IKCFG_ST + gzip of each build's .config + IKCFG_ED; the proc_ops tail, the relocations into it and the symbols after the payload moved by +8: $d (end of IKCFG_ED), config_gz_proc_ops, kernel_config_data_end)
+  arch/arm64/kernel/pi/idreg-override.pi.o (.init.rodata cmdline x1; symbol __pi_cmdline.0 size 701 -> 730)
+  drivers/base/firmware_loader/main.o (.rodata.str1.8 release x2; .rodata.str1.8 (string section: the same strings in the same order after the substitutions, 422 bytes -> 422))
+  drivers/of/fdt.o (.rodata.str1.8 cmdline x1; .rodata.str1.8 (string section: the same strings in the same order after the substitutions, 1996 bytes -> 2028); .rela.init.text: 14 relocations moved with the strings; .rela.data..ro_after_init: 1 relocations moved with the strings)
+  init/version-timestamp.o (.data release x1; .data UTS_VERSION x1; .rodata release x1; .rodata UTS_VERSION x1)
+  init/version.o (.data release x1; .rodata release x1)
+  kernel/module/main.o (.rodata release x1)
+  kernel/sys.o (.rodata.str1.8 release x1; .rodata.str1.8 (string section: the same strings in the same order after the substitutions, 108 bytes -> 108))
+  drivers/cpufreq/mediatek-cpufreq-mcupm.o (the 28e hook + the 28a apply step + the 31 bound: see the function test against 28a)
+  drivers/cpufreq/mediatek-cpufreq-mcupm-eem.o (NEW: the EEM object, not in 30; see the function test against 28a and the symbol whitelist)
+objects: release 7.3.4-rp4pro-ga07b446cce8d -> 7.3.4-rp4pro-gf10bd2b44feb; UTS_VERSION "#1 SMP PREEMPT Sat Dec  5 14:34:38 EST 2026" -> "#2 SMP PREEMPT Sat Dec  5 14:42:23 EST 2026"; cmdline "rp4pro=firstboot30 mediatek_cpufreq_mcupm.mode=1 " -> "rp4pro=firstboot31 mediatek_cpufreq_mcupm.mode=1 mediatek_cpufreq_mcupm.eem=2 "
+  control: the same member test with one .text byte flipped in a copy of kernel/sys.o fails (FAIL: objects: kernel/sys.o: section .text differs beyond the release / UTS / cmdline strings)
+  control: the same member test told the new cmdline carries eem=1 fails (FAIL: objects: arch/arm64/kernel/pi/idreg-override.pi.o: section .init.rodata differs beyond the release / UTS / cmdline strings)
+unchanged and byte-identical to 30s's: mtk-mcupm-lp.o, cpuidle-psci.o, dt_idle_states.o, timer-mediatek.o, mtk_wdt.o (sleep), mtk_drm_crtc.o, mtk_dsi.o (display), chopin-dtb.o (board dtb), mtk-svs.o, lvts_thermal.o, thermal_core.o, rp4pro-sgm41513.o (SGM kept off), pwm-fan.o, mt6577_auxadc.o, ntc_thermistor.o (fan / board NTC), i2c-mt65xx.o, .vmlinux.export.o
+driver.o vs 28a: 30 functions identical (normalized; incl. mcupm_ipi, mcupm_dvfs_ipi, mcupm_write_tables paths, csram_intact, the probe); only mcupm_eem_apply (eem_tbl_check inlined) differs, by one instruction: "add	w5, w1, #0x10" -> "add	w5, w1, #0x20" (EEM_MAX_DROP_STEPS 16 -> 32)
+EEM object vs 28a: 8 functions identical (normalized, cut at symbol size); new: eem_info.constprop.0; changed with the evidence: eem_apply_refusal (same strings after the 100 -> 200 mV / LIMITVALS-INFO texts, same stores); eem_report (same strings after the 100 -> 200 mV / LIMITVALS-INFO texts, same stores); mcupm_eem_run (eem_note -> eem_info x1; same strings after the 100 -> 200 mV / LIMITVALS-INFO texts, same stores)
+  bound in the inlined clamp (mcupm_eem_run): add w1, w4, #0x10 -> #0x20 and add w1, w2, #0x50 -> #0x60 (64 + 16 -> 64 + 32 steps), FALLBACK text argument 100000 -> 200000 uV; eem_apply_refusal: one immediate #0x10 -> #0x20
+  control: the same driver function test with one store changed in mcupm_ipi fails (FAIL: functions (drv): gone [], new [], changed ['mcupm_eem_apply', 'mcupm_ipi'] (only mcupm_eem_apply may change))
+  control: the same driver function test with 28a's object as the new one fails (FAIL: functions (drv): gone [], new [], changed [] (only mcupm_eem_apply may change))
+  control: the same EEM function test with 'add w1, w4, #0x20' -> #0x10 in mcupm_eem_run (the inlined clamp) fails (FAIL: functions (eem): clamp bound instructions: lost ['add\tw1, w2, #0x50'], got ['add\tw1, w2, #0x60'])
+driver.o: no store instruction with offset #0x300/#0x304/#0x308/#0x30c (the EEM flags are only read, for debugfs); control: the pattern matches 'str w1, [x0, #0x300]'
+EEM object: 32 undefined symbols, all on 28e's whitelist (log, clock, ioremap, OF, thermal, time, sleep, string, seq_file): no CSRAM, driver table, regulator or mailbox
+  control: the same whitelist on the driver object fails (FAIL: whitelist: the object references ['__cpu_online_mask', '__cpu_possible_mask', '__of_parse_phandle_with_args', '__platform_driver_regis)
+-mgeneral-regs-only in the compile commands of drivers/cpufreq/mediatek-cpufreq-mcupm-eem.o and drivers/cpufreq/mediatek-cpufreq-mcupm.o (control: image 23's pre-fix mtk_drm_crtc.o command lacks it)
+drivers/cpufreq/mediatek-cpufreq-mcupm-eem.o: 0 FP/SIMD/SVE instructions (encodings, 2113 instructions)
+drivers/cpufreq/mediatek-cpufreq-mcupm.o: 0 FP/SIMD/SVE instructions (encodings, 3190 instructions)
+  init/version.o: FP/SIMD instructions 0 = 30s's 0 (encodings)
+  usr/initramfs_data.o: no code
+  arch/arm64/kernel/pi/idreg-override.pi.o: FP/SIMD instructions 0 = 30s's 0 (encodings)
+  kernel/sys.o: FP/SIMD instructions 0 = 30s's 0 (encodings)
+  kernel/module/main.o: FP/SIMD instructions 0 = 30s's 0 (encodings)
+  kernel/configs.o: FP/SIMD instructions 0 = 30s's 0 (encodings)
+  drivers/base/firmware_loader/main.o: FP/SIMD instructions 0 = 30s's 0 (encodings)
+  drivers/cpufreq/mediatek-cpufreq-mcupm.o: FP/SIMD instructions 0 = 30s's 0 (encodings)
+  drivers/of/fdt.o: FP/SIMD instructions 0 = 30s's 0 (encodings)
+  init/version-timestamp.o: no code
+  control: the same equality test on aes-neonbs-core.o (996) vs 30s's pwm-fan.o (0) fails; positive controls in the same run: aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131
+simdscan.py: mediatek-cpufreq-mcupm-eem.o 0, version.o 0, idreg-override.pi.o 0, sys.o 0, main.o 0, configs.o 0, main.o 0, mediatek-cpufreq-mcupm.o 0, fdt.o 0, positive controls aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131
+vmlinux symbol names: 30s's kept except 1 driver-object names; 31 new, each defined in the EEM object or the driver object (or a linker veneer)
+  control: the same symbol test without the two objects' names fails (FAIL: vmlinux symbols: gone [], unexpected new ['E', '__initcall__kmod_mediatek_cpufreq_mcupm__551_1)
+new code in this build (31):
+  present eem object: 31 / apply strings
+  present driver object: apply / debugfs strings
+  present vmlinux: both sets
+  present Image: both sets
+  present vmlinux / Image: no 28a rule strings ("more than 100 mV under nominal", "at a LIMITVALS bound")
+  present builtin modinfo: eem parameter "2 compute and apply ..." (int)
+  present driver.o: probe calls mcupm_eem_run and (directly or through mcupm_eem_apply) mcupm_eem_effective
+  present vmlinux: mcupm_eem_run, mcupm_eem_effective, mcupm_eem_show defined (T)
+PRESENT 8 OF 8
+the same test on the 30s build's files (ctl-30s-*; negative control, must find none):
+  ABSENT  eem object: 31 / apply strings
+  ABSENT  driver object: apply / debugfs strings
+  ABSENT  vmlinux: both sets
+  ABSENT  Image: both sets
+  ABSENT  vmlinux / Image: no 28a rule strings ("more than 100 mV under nominal", "at a LIMITVALS bound")
+  ABSENT  builtin modinfo: eem parameter "2 compute and apply ..." (int)
+  ABSENT  driver.o: probe calls mcupm_eem_run and (directly or through mcupm_eem_apply) mcupm_eem_effective
+  ABSENT  vmlinux: mcupm_eem_run, mcupm_eem_effective, mcupm_eem_show defined (T)
+PRESENT 0 OF 8
+  control: the call test on a disassembly with the call to mcupm_eem_effective renamed (relocation and bl) fails
+  control: the string test on 28a's EEM object fails (it still has the 100 mV / LIMITVALS-bound texts, not the 31 ones)
+  control: 28a's EEM object does carry 'at a LIMITVALS bound' and 'more than 100 mV under nominal' (the absence test can see them)
+modules: 42 (lib/modules + lib/ufs-ro), every section identical to image 30's module (mods/rp4pro-mods-7.3.4-rp4pro-ga07b446cce8d.tar.gz, e7fef9c1) except .modinfo (release) and the build-id note; same file list as image 30's tarball
+  control: the same module test with one .text byte flipped in a copy of panfrost.ko fails (FAIL: panfrost.ko: sections ['.text'] differ from image base's module)
+modules.dep / alias / symbols / softdep / order / builtin = 30's; modules.builtin.modinfo = 30s's + the eem parameter (description, int)
+baseline: the 30s build's 4642 built-in objects = image 30's (obj-chg) after objcopy --strip-debug (4634 differ only in debug info: tree / obj paths), except init/version-timestamp.o (build time) and vdso-wrap.o (its embedded vdso.so differs only in the 20-byte GNU build-id)
+  control: the same baseline test with a changed kernel/sys.o fails (FAIL: base: 30s vs 30 differ after strip-debug: ['arch/arm64/kernel/vdso-wrap.o', 'kernel/sys.o', 'init/version-timestam)
+host test apply-ut31.sh (28e boot-1 raw codes = boot 2 = cold boot 3): 34 cases pass, 0 FAIL, APPLY-UT31 PASS:
+  /tmp/tmp.CsTb96L3PZ/apply-ut31.c: In function ‘main’:
+  /tmp/tmp.CsTb96L3PZ/apply-ut31.c:193:11: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+    193 |           for (int k = 0; k < 64; k++) v[k] = fy_26g26g[k][1]; r = eem_tbl_check(v);
+        |           ^~~
+  /tmp/tmp.CsTb96L3PZ/apply-ut31.c:193:64: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+    193 |           for (int k = 0; k < 64; k++) v[k] = fy_26g26g[k][1]; r = eem_tbl_check(v);
+        |                                                                ^
+  In file included from /tmp/tmp.CsTb96L3PZ/apply-ut31.c:10:
+  /tmp/tmp.CsTb96L3PZ/stub.h: At top level:
+  /tmp/tmp.CsTb96L3PZ/stub.h:13:12: warning: ‘fails’ defined but not used [-Wunused-variable]
+     13 | static int fails;
+        |            ^~~~~
+  U1 setup: 0 domain FALLBACKs, 0 blocking notes
+  U1 28e boot-1 real values, guard +3                            ACCEPT expected: accepted
+      U1 LL  applied = logged effective, OPP0  837500 uV (nominal 1000000), largest drop 162500 uV
+      U1 L   applied = logged effective, OPP0  931250 uV (nominal 1050000), largest drop 150000 uV
+      U1 B   applied = logged effective, OPP0  931250 uV (nominal 1050000), largest drop 150000 uV
+      U1 CCI applied = logged effective, OPP0  912500 uV (nominal 1000000), largest drop 168750 uV
+      full table (uV, nominal -> applied):
+       LL  1000->837 950->793 931->775 906->750 881->725 862->712 837->700 812->681 768->650 750->637 731->625 712->612 687->600 668->600 650->600 650->600
+       L   1050->931 1031->912 1000->875 968->837 918->787 893->756 868->718 843->706 831->693 812->681 787->668 750->637 725->625 693->600 650->600 650->600
+       B   1050->931 1031->918 1006->887 981->856 943->812 925->787 900->756 875->725 856->718 831->706 800->687 775->668 750->656 725->637 693->612 650->600
+       CCI 1000->912 1000->868 1000->837 968->806 950->787 937->768 906->737 868->718 837->700 812->681 787->668 756->650 737->637 718->625 687->600 650->600
+  U2 real values + 3 LIMITVALS INFO lines                        ACCEPT expected: accepted
+  U3 real values, cold guard +8                                  ACCEPT expected: accepted
+      U3 LL  applied = logged effective, OPP0  868750 uV (nominal 1000000), largest drop 131250 uV
+      U3 L   applied = logged effective, OPP0  962500 uV (nominal 1050000), largest drop 118750 uV
+      U3 B   applied = logged effective, OPP0  962500 uV (nominal 1050000), largest drop 118750 uV
+      U3 CCI applied = logged effective, OPP0  943750 uV (nominal 1000000), largest drop 137500 uV
+      cold >= warm on every OPP: pass
+  U4 real values, eem=1 (log only)                               REFUSE expected: refused (eem is not 2 (apply))
+      (B ok=0 why "OPP0 raw+guard 718750 uV is more than 200000 uV under nominal 1050000 uV")
+  U5 B 331 mV under nominal -> FALLBACK                          REFUSE expected: refused (a FALLBACK or WARN line)
+  U6 L INIT02 timeout -> FALLBACK                                REFUSE expected: refused (a FALLBACK or WARN line)
+  U6b CCI not run (skipped after a timeout)                      REFUSE expected: refused (a domain is not calibrated)
+  U7 global FALLBACK                                             REFUSE expected: refused (a global FALLBACK (all domains nominal))
+  U8 one WARN line, numbers fine                                 REFUSE expected: refused (a FALLBACK or WARN line)
+      (CCI OPP0 eff 146, OPP1 set to 147, nominal 160)
+  U9a eff rising (CCI OPP1 over OPP0)                            REFUSE expected: refused (an effective table rising toward the faster OPPs)
+  U9b eff above nominal                                          REFUSE expected: refused (an effective voltage above nominal)
+  U9c eff under the 600 mV floor (593.75 mV)                     REFUSE expected: refused (an effective voltage under 600 mV)
+  U9d eff 206.25 mV under nominal (B OPP0)                       REFUSE expected: refused (an effective voltage more than 200 mV under nominal)
+  U9e eff exactly 200 mV under nominal (B OPP0): allowed         ACCEPT expected: accepted
+  U9f guard < 3 steps                                            REFUSE expected: refused (guard below 3 steps)
+  U9g eff under raw + guard                                      REFUSE expected: refused (an effective voltage under raw + guard)
+  U9h an OPP without raw                                         REFUSE expected: refused (an OPP without an INIT02 voltage)
+  U11 effective == nominal                                       REFUSE expected: refused (the effective table equals the nominal one)
+  U12 plausible synthetic (30-60 mV under)                       ACCEPT expected: accepted
+      U12 LL  applied = logged effective, OPP0  981250 uV (nominal 1000000), largest drop  18750 uV
+      U12 L   applied = logged effective, OPP0 1037500 uV (nominal 1050000), largest drop  12500 uV
+      U12 B   applied = logged effective, OPP0 1037500 uV (nominal 1050000), largest drop  50000 uV
+      U12 CCI applied = logged effective, OPP0  981250 uV (nominal 1000000), largest drop  50000 uV
+  APPLY-UT31 PASS
+  control: apply-ut31 fails with mutant eem100mV (12 FAIL cases, first: U1 28e boot-1 real values, guard +3 ACCEPT expected: refused (a FALLBACK or WARN line))
+  control: apply-ut31 fails with mutant drv100mV (13 FAIL cases, first: U1 28e boot-1 real values, guard +3 ACCEPT expected: refused (driver check))
+  control: apply-ut31 fails with mutant drvNoBound (1 FAIL cases, first: U13c driver: B OPP0 206.25 mV under nominal driver check returns 33 (expect 32) -> FAIL)
+  control: apply-ut31 fails with mutant noWarnBlock (1 FAIL cases, first: U8 one WARN line, numbers fine REFUSE expected: accepted)
+  control: apply-ut31 fails with mutant noFloor (1 FAIL cases, first: U9c eff under the 600 mV floor (593.75 mV) REFUSE expected: refused (driver check))
+  control: apply-ut31 fails with mutant rising (1 FAIL cases, first: U9a eff rising (CCI OPP1 over OPP0) REFUSE expected: refused (driver check))
+  control: 28a's apply-ut.sh (which expects the 100 mV rule) fails on 31's source (3 FAIL lines)
+host test eem-ut31.sh (28e computation: segments, interpolation, clamp with the 200 mV bound) on 31's source: UT PASS
+  control: eem-ut31.sh on 28a's EEM source (100 mV rule) fails (T2b B ok=0 (expect 1), invariants 0)
+31: image 30 + the SVS/EEM code of 28e/28a with the image-31 rules (the EEM object and the driver object); every other object, the dtb and the modules = 30's
+050c26a1806695f9909698e6021cee876e55d8a9ac76f5f8ef649dd2b4b5a90b  boot-rp4pro-31.img
+-rw-r--r-- 1 anthony anthony 18112512 Dec  5 14:44 boot-rp4pro-31.img
+== 31 checks PASS
