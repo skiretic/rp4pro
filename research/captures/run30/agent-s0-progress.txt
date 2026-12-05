@@ -1,2 +1,4 @@
 14:14:21 start: reading docs
 14:14:45 state.txt parsed: 5 attach windows, GPIO112 drops low while detached
+14:15:38 kmsg: monitor attaches 172.09 and 293.6 (Attached.SRC then PR swap to SNK), Mac at boot/261/327; DPTX trains HBR x2 twice
+14:17:07 usb_dp: 0x50 chip DOES answer when dp-en (GPIO112) is high; probe fails only because it runs before 'dp turn on'
