@@ -1,0 +1,7 @@
+00:46:11 boot 1: ok U=347.89 N=0 TOPSTATUS=0x6 R=7.3.4-rp4pro-gf8d5c3db2f1c
+00:47:07 boot 2: ok U=23.35 N=0 TOPSTATUS=0x6 R=7.3.4-rp4pro-gf8d5c3db2f1c
+00:48:03 boot 3: ok U=23.29 N=0 TOPSTATUS=0x6 R=7.3.4-rp4pro-gf8d5c3db2f1c
+00:48:59 boot 4: ok U=23.41 N=0 TOPSTATUS=0x6 R=7.3.4-rp4pro-gf8d5c3db2f1c
+00:49:56 boot 5: ok U=23.27 N=0 TOPSTATUS=0x6 R=7.3.4-rp4pro-gf8d5c3db2f1c
+00:50:52 boot 6: ok U=23.41 N=0 TOPSTATUS=0x6 R=7.3.4-rp4pro-gf8d5c3db2f1c
+00:50:54 DONE

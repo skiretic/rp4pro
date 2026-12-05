@@ -1,0 +1,9 @@
+cat /proc/uptime; echo N=$(dmesg | grep -c "frame underflow") $(dmesg | 
+grep -o "TOPSTATUS=0x[0-9a-f]*"); dmesg | grep "LK takeover"
+18.00 143.20
+N=0 TOPSTATUS=0x2
+[    1.182059] rp4pro: crtc0 LK takeover: found: DDP_COMPONENT_OVL0_2L EN 0x1 FLOW_CTRL_DBG 0x8041020 ADDCON_DBG 0x3074235 L0_RDMA_DBG 0x20000001; DDP_COMPONENT_OVL0 EN 0x1 FLOW_CTRL_DBG 0x80b1020 ADDCON_DBG 0x30782cb L0_RDMA_DBG 0x10000001; DDP_COMPONENT_RDMA0 GLOBAL_CON 0x101 INT_STATUS 0x66;
+[    1.189258] rp4pro: crtc0 LK takeover: stopped DSI0 START 0x1 MODE 0x3 CON 0x1000000 INTEN 0x0 INTSTA 0x80000080 DBG7 0x2020 WC 0x80000578 LC 0x3616, stopped after frame done, idle after stop, data_rate 624, clk_refcnt 2
+[    1.190370] rp4pro: crtc0 LK takeover: MMSYS reset SW0_RST_B mask 0x10004 SW1_RST_B mask 0x100: asserted 0xfffefffb 0xfffffeff, released 0xffffffff 0xffffffff; restored OVL0_2L EN 0x0 OVL0 EN 0x0 RDMA0 +0xbc 0x2
+[    1.190381] rp4pro: crtc0 LK takeover: path stopped and reset, now: DDP_COMPONENT_OVL0_2L EN 0x0 FLOW_CTRL_DBG 0xc8c01 ADDCON_DBG 0x0 L0_RDMA_DBG 0x1; DDP_COMPONENT_OVL0 EN 0x0 FLOW_CTRL_DBG 0xf8c01 ADDCON_DBG 0x0 L0_RDMA_DBG 0x1; DDP_COMPONENT_RDMA0 GLOBAL_CON 0x100 INT_STATUS 0x0;
+rp4pro# [6n
