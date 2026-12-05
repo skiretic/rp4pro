@@ -1,0 +1,4 @@
+2026-12-05 15:09:03 start: reading docs
+2026-12-05 15:12:03 mtkclient source read: xflash SHUTDOWN params; SP Flash Tool reboot_device = is_dev_reboot 1, timeout 3000, bootup 0
+2026-12-05 15:14:24 tools/flash-boot2.sh written; offline selftest MATCH/MISMATCH/missing OK, sh -n OK, mtkclient symbols import OK; writing research/handsfree-flash.md
+2026-12-05 15:15:32 done: research/handsfree-flash.md + tools/flash-boot2.sh, committing (local only, no push)
