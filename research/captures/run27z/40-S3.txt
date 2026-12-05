@@ -1,0 +1,58 @@
+cut -d" " -f1 /proc/uptime; grep -vE "cmdline|Kernel command line" /tmp/
+z-last.txt | sed -n "/^ztest v2 secs=20 states=.3./,\$p"
+983.25
+ztest v2 secs=20 states='3' delay=30 guard=1 rtc=1 syst_ms=15000 trace=48 uptime=918.63 rel=7.3.4-rp4pro-g90a05d131ff1
+spm before: 0x634=0x00010000 0x640=0x0000056A 0x638=0x00000000 0x17c=0x00000000 0x110=0x84000C00 0x160=0x024767F3 0x114=0x15400000 0x84c=0xF8040000 
+spm latch before: 0x800=0x00000000 0x808=0x00000000 0x810=0x00000000 0x814=0x00000000 0x820=0x00000000 0x828=0x00000000 0x82c=0x00000000 0x830=0x00000000 0x834=0x00000000 0x838=0x00000000 0x83c=0x00000000 0x840=0x00000000 0x844=0x00000000 0x848=0x00000000 
+rgu before: MODE=0x00000035 LEN=0x0000F800 STA=0x00000000 NONRST2=0x40002000
+mbox3 before (AP_READY PWR_CTRL_EN BUCK ARMPLL TASK_STA): 0x00000001 0x00000007 0x00000002 0x00000002 0x00000003 
+s2idle usage/rejected before: s1:1/513 1/94 1/41 1/11 1/55 1/97 1/7 1/6 s2:1/672 1/45 1/14 1/11 1/26 1/94 1/46 1/42 s3:0/88 0/46 0/26 0/21 0/2 0/6 0/37 0/22 s4:0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 
+freeze rc=0 uptime 948.78 -> 964.59, rtc elapsed 16 s
+spm after:  0x634=0x00010000 0x640=0x00000285 0x638=0x00000000 0x17c=0x00000000 0x110=0x84000C00 0x160=0x024767F7 0x114=0x15400000 0x84c=0xF8040000 
+spm latch after:  0x800=0x00000000 0x808=0x00000000 0x810=0x00000000 0x814=0x00000000 0x820=0x00000000 0x828=0x00000000 0x82c=0x00000000 0x830=0x00000000 0x834=0x00000000 0x838=0x00000000 0x83c=0x00000000 0x840=0x00000000 0x844=0x00000000 0x848=0x00000000 
+rgu after:  MODE=0x00000035 LEN=0x0000F800 STA=0x00000000 NONRST2=0x40002000
+mbox3 after:  0x00000001 0x00000007 0x00000002 0x00000002 0x00000003 
+s2idle usage/rejected after:  s1:1/513 1/94 1/41 1/11 1/55 1/97 1/7 1/6 s2:1/672 1/45 1/14 1/11 1/26 1/94 1/46 1/42 s3:1/159 1/81 1/45 1/27 1/25 1/8 1/39 1/44 s4:0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 
+wakeup irq:  last_failed:  success=3 fail=0
+[  535.808187] PM: resume of devices complete after 484.098 msecs
+[  535.812800] Restarting tasks: Starting
+[  535.813944] Restarting tasks: Done
+[  535.819393] PM: suspend exit
+[  910.663159] ztest: freeze states '3' rtc=1/20 s syst=15000 ms guard=1 at rtc 3155794867
+[  910.665178] PM: suspend entry (s2idle)
+[  910.671646] Freezing user space processes
+[  910.672971] Freezing user space processes completed (elapsed 0.001 seconds)
+[  910.672999] Freezing remaining freezable tasks
+[  910.674269] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+[  910.850435] mtk-wdt 10007000.toprgu: sleep guard: watchdog stays on (31 s) across sleep
+[  910.854782] PM: suspend of devices complete after 165.129 msecs
+[  910.879537] PM: suspend-to-idle
+[  910.882521] CPUidle PSCI: s2idle: cpu2 -> state3 0x1010002
+[  910.882595] CPUidle PSCI: s2idle: cpu0 -> state3 0x1010002
+[  910.882617] CPUidle PSCI: s2idle: cpu3 -> state3 0x1010002
+[  910.882622] CPUidle PSCI: s2idle: cpu1 -> state3 0x1010002
+[  910.883099] CPUidle PSCI: s2idle: cpu4 -> state3 0x1010002
+[  910.883127] CPUidle PSCI: s2idle: cpu7 -> state3 0x1010002
+[  910.883201] CPUidle PSCI: s2idle: cpu5 -> state3 0x1010002
+[  910.883248] CPUidle PSCI: s2idle: cpu6 -> state3 0x1010002
+[  910.883248] CPUidle PSCI: s2idle: cpu2 <- state3 ret 3
+[  910.883248] timer_mediatek: system timer wake alarm fired
+[  910.883248] PM: CHOPIN-ABORT: hard wakeup event while suspending
+[  910.883248]  enter_s2idle_proper+0x88/0x100
+[  910.883248]  cpuidle_enter_s2idle+0x90/0xc0
+[  910.883302] PM: resume from suspend-to-idle
+[  910.883369] CPUidle PSCI: s2idle: cpu0 <- state3 ret 3
+[  910.883396] CPUidle PSCI: s2idle: cpu3 <- state3 ret 3
+[  910.883398] CPUidle PSCI: s2idle: cpu1 <- state3 ret 3
+[  910.883486] CPUidle PSCI: s2idle: cpu4 <- state3 ret 3
+[  910.883516] CPUidle PSCI: s2idle: cpu7 <- state3 ret 3
+[  910.883586] CPUidle PSCI: s2idle: cpu5 <- state3 ret 3
+[  910.883655] CPUidle PSCI: s2idle: cpu6 <- state3 ret 3
+[  910.953726] PM: CHOPIN-WAKEUP: 'disp_crtc0_wakelock' activated during suspend
+[  910.977921] PM: CHOPIN-WAKEUP: 'cmdq_pm_lock' activated during suspend
+[  911.426034] PM: resume of devices complete after 475.408 msecs
+[  911.435906] Restarting tasks: Starting
+[  911.438424] Restarting tasks: Done
+[  911.447910] PM: suspend exit
+ZTEST-END
+rp4pro# [6n
