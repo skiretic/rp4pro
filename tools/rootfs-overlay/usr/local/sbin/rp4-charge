@@ -1,5 +1,5 @@
 #!/bin/sh
-# rp4-charge: MT6360 charger input/charge current limits (owner-approved, tested 2026-12-02,
+# rp4-charge: MT6360 charger input/charge current limits (approved by me, tested 2026-12-02,
 # FINDINGS M15): AICR 1500 mA (reg 0x13 = 0x72, HW default 0x22 = 500 mA) and ICHG 1500 mA
 # (reg 0x17 = 0x38, HW default 0x10 = 500 mA) on the MT6360 PMU at i2c address 0x34.
 # No charger driver is bound (CONFIG_CHARGER_MT6360 off; the rp4pro battery driver only reads

@@ -52,7 +52,7 @@ emu() { gcc -std=gnu11 -Wall -Werror -I$EM -DDRV="\"$1\"" $EM/emu.c -o $EM/emu.b
 emu $EM/drv.c || { diff $EM/expect.txt $EM/got.txt; echo "FAIL: emulation of the driver"; exit 1; }
 echo "driver emulation (gcc, the committed rp4pro-sgm41513.c against an emulated register file): 9 of 9 scenarios exact:"
 sed 's/^/  /' $EM/got.txt
-echo "  (stock state -> REG01 0x9b->0x8b, REG04 0x88->0x58; owner's hand state -> REG04 only; power-on defaults -> REG05 watchdog off FIRST, then CHG_CONFIG 0; other PN / NACK -> no write, -ENODEV; write errors / a chip that ignores writes -> -EIO after 3 tries, crit; REG09 / REG0E never read; OTG bit and REG04 low bits kept)"
+echo "  (stock state -> REG01 0x9b->0x8b, REG04 0x88->0x58; my hand state -> REG04 only; power-on defaults -> REG05 watchdog off FIRST, then CHG_CONFIG 0; other PN / NACK -> no write, -ENODEV; write errors / a chip that ignores writes -> -EIO after 3 tries, crit; REG09 / REG0E never read; OTG bit and REG04 low bits kept)"
 mi=0
 for m in 's/^#define SGM_CHG_CONFIG\t\tBIT(4)$/#define SGM_CHG_CONFIG\t\tBIT(5)/' 's/^#define SGM_VREG_CODE_4208MV\t11\t/#define SGM_VREG_CODE_4208MV\t15\t/' \
 	's/^\tret = sgm_update(c, SGM_REG05, SGM_WATCHDOG_MASK, 0);$/\tret = 0;/' 's/^static const u8 sgm_log_regs\[\] = { 0x00,/static const u8 sgm_log_regs[] = { 0x09, 0x00,/'; do

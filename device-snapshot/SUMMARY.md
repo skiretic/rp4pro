@@ -33,4 +33,4 @@ Tags: OBS = seen in a file here (cited), INF = inference, UNK = unknown.
 ## Misc
 - OBS: DT carries leftover AYN Odin FPGA nodes; vendor drivers/misc/retrostation fails GPIOs 37/187/188.
 - OBS: SELinux effectively permissive (permissive=1 denials). Debug console ttyS0 @ 921600.
-- Not collected: debugfs (not mounted; mounting changes state -> needs owner go).
+- Not collected: debugfs (not mounted; mounting changes state -> needs my go).

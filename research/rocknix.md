@@ -302,7 +302,7 @@ fresh boot.img to boot_a (with a sanity check and a copy of the previous image o
 2. Inspect the S922X output: KERNEL size, SYSTEM contents, initramfs init, kernel-overlays layout.
 3. Smoke test before writing device files: the S922X KERNEL cannot run on our SoC, so build our
    7.3.4 tree with ROCKNIX's initramfs as INITRAMFS_SOURCE and the ROCKNIX cmdline, wrap it in a
-   boot image v2, and boot it (owner present) against an SD card holding the S922X image (FAT
+   boot image v2, and boot it (with me present) against an SD card holding the S922X image (FAT
    ROCKNIX + STORAGE). The SYSTEM device check runs only on updates, so a foreign aarch64 panfrost
    SYSTEM should get through init, sway and ES (INF). Our vendor modules will be missing from it.
 4. Add the MT6893 device skeleton (3.1 items 1-3, 5, 9) and build an image; then Mesa G77 patch.
@@ -336,7 +336,7 @@ fresh boot.img to boot_a (with a sanity check and a copy of the previous image o
 | filesystem/usr/share/inputplumber/{devices/50-retroid-pocket-4-pro.yaml, capability_maps/rp4pro_mcu.yaml} | composite device matched on DT model "Retroid Pocket 4 Pro", source evdev name "Retroid Pocket Controller" 2022:3001; positional face buttons straight through (our driver already reports BTN_SOUTH = bottom B), ABS_Z/ABS_RZ triggers, KEY_BACK -> F1 hotkey, BTN_MODE -> Guide; targets ds5 + keyboard; no axis inversion (driver invert_x, image 21 / ef5a758b5) |
 | filesystem/usr/lib/udev/rules.d/99-retroid-pocket-4-pro.rules | joystick tag + 0666 for the pad |
 | patches/mesa/0001-panfrost-add-the-Mali-G77.patch | VALHALL_MODEL(PAN_PROD_ID(9, 0, 0), 0, "G77", "G77", ...) with the G57 tile buffer/rates, in src/panfrost/model/pan_model.c; applies after ROCKNIX's 17 common Mesa patches |
-| P/packages/hardware/quirks/platforms/MT6893/ | 001 touchscreen; 002 ALSA_PRIMARY_CARD=rp4pro; 005 thermal (cpu*/gpu* zones, gpu0 = GPU sensor); 010 governors (policy0/4/7 for later, GPU /sys/class/devfreq/13000000.mali); 020-fan_control (pwm1, no tach, DEVICE_FAN_ENABLE_MODE=3 = fan power off at duty 0); 030-suspend_mode freeze; 040 affinity 0-3/4-7; 051-rp4pro-audio (routing from rp4-audio-defaults, hardware at Headset Volume 11 + ADDA_DL_GAIN 63311 = owner max, PipeWire scales below, speakers follow the jack); bin/fancontrol, 020-set_audio_latency, 065, 070, 090, sleep.d/post/002-freq copied from SM8250 |
+| P/packages/hardware/quirks/platforms/MT6893/ | 001 touchscreen; 002 ALSA_PRIMARY_CARD=rp4pro; 005 thermal (cpu*/gpu* zones, gpu0 = GPU sensor); 010 governors (policy0/4/7 for later, GPU /sys/class/devfreq/13000000.mali); 020-fan_control (pwm1, no tach, DEVICE_FAN_ENABLE_MODE=3 = fan power off at duty 0); 030-suspend_mode freeze; 040 affinity 0-3/4-7; 051-rp4pro-audio (routing from rp4-audio-defaults, hardware at Headset Volume 11 + ADDA_DL_GAIN 63311 = my max, PipeWire scales below, speakers follow the jack); bin/fancontrol, 020-set_audio_latency, 065, 070, 090, sleep.d/post/002-freq copied from SM8250 |
 | P/packages/wayland/compositor/sway/autostart/111-sway-init | "Retroid Pocket 4 Pro" added to the Mangmi/Odin `input type:touch map_to_output <DSI>` line |
 
 ### 4.3 Kernel side (rp4pro-rocknix)
@@ -374,7 +374,7 @@ fresh boot.img to boot_a (with a sanity check and a copy of the previous image o
   flashed (modules carry the same release string, so a mismatch can load [INF]); treat updates as
   "rebuild + reflash boot_a" until UFS rw works.
 
-### 4.5 First boot over USB (owner present; each write needs the owner's go)
+### 4.5 First boot over USB (with me present; each write needs my go)
 1. Build (VM, native aarch64; not run yet):
    `git -C /Volumes/rp4build/wt-rocknix archive --format=tar --prefix=linux/ HEAD | gzip -n > /Volumes/rp4build/rocknix-mt6893-work/linux-mt6893.tar.gz`
    then in /Volumes/rp4build/rocknix-mt6893:
@@ -523,7 +523,7 @@ build-S922X.native-arm64-fail.log; wrapper run-build.sh (docker run with a clean
   "native aarch64 on debian host" is stale for 20261202.
 - amd64 (official ghcr.io/rocknix/rocknix-build:latest under OrbStack emulation, THREADCOUNT=4, make -j8): ran
   17:35-20:32, reached step 69 of 244 of the FIRST pass (`ARCH=arm`, the 32-bit lib/emulator pass that runs before
-  the aarch64 pass), still building host toolchain packages. Stopped at the owner's request (rc=143). No KERNEL,
+  the aarch64 pass), still building host toolchain packages. Stopped at my request (rc=143). No KERNEL,
   SYSTEM or .img was produced. Disk: 16 GB (15 GB build.ROCKNIX-S922X.arm, 0.9 GB sources). INF: a full `make
   S922X` under emulation would take days of CPU and well over 60 GB; options: an x86_64 Linux box, the one-line
   HOST_CFLAGS fix for a native arm64 build, or simply download the official 20261202 S922X release image and take
@@ -544,7 +544,7 @@ build-S922X.native-arm64-fail.log; wrapper run-build.sh (docker run with a clean
   flag; p2 right after, ext4, 32 MiB, label STORAGE, contains `.please_resize_me` (init then runs fs-resize.target
   and grows p2 to the end of the card). p1 files: KERNEL, KERNEL.md5, SYSTEM, SYSTEM.md5, extlinux/extlinux.conf,
   dtbs/ (or *.dtb), overlays/.
-- For our device later (card can be wiped, owner 2026-12-03): on the Mac, after `diskutil list` identifies the card
+- For our device later (card can be wiped, me, 2026-12-03): on the Mac, after `diskutil list` identifies the card
   BY SIZE AND NAME (never guess): write the official S922X .img (dd, or balenaEtcher) - this gives exactly the layout
   above; the S922X U-Boot in the first 16 MiB is harmless (LK never reads the card). Or by hand: msdos, p1 FAT32
   start 16 MiB size 2 GiB label ROCKNIX, p2 ext4 label STORAGE (any size; or 32 MiB + an empty `.please_resize_me`

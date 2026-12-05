@@ -6,7 +6,7 @@ Date: 2026-12-02. Kernel worktree /Volumes/rp4build/wt-cpufreq, branch `rp4pro-c
 Tags: OBS seen in a file/command output (cited), DER derived from OBS, INF inference,
 UNK unknown.
 
-## 1. Fan (done first, owner priority)
+## 1. Fan (done first, my priority)
 
 ### Stock facts
 - OBS: fan power enable = GPIO18 (`odm/mid_custom fan-gpios = <&pio 0x12 0>`),
@@ -60,7 +60,7 @@ pwm-fan exposes hwmon `pwm1` (0..255) and the thermal cooling device `pwm-fan`.
   for the four cpu-big zones (stops the trips driving the fan), then `echo V > .../pwm1`:
   QUIET 77, SPORT 128, max 204 (80 %). Off: `echo 0 > pwm1` (+ pwm1_enable 3, see caveat).
 - SMART (stock curve 30 % below 65 C, then (T-35) %): needs a small userspace loop or more
-  active trips; the trip set above is the "owner" curve (50/60/70 C).
+  active trips; the trip set above is "my" curve (50/60/70 C).
 
 ## 2. Thermal trips (mt6893-retroid-rp4pro-thermal.dtsi)
 - OBS: before this patch the eight CPU LVTS zones carried only the chopin passive trips on
@@ -223,7 +223,7 @@ Fan per stock coupling (perf-modes.md section 5): Normal -> trips only, Performa
 QUIET (pwm 77), High -> SPORT (pwm 128), see section 1.
 Thermal cooling still caps these: a passive trip lowers the effective max under the user's min.
 
-## 4. Staged test plan (owner runs; read-only first)
+## 4. Staged test plan (I run it; read-only first)
 Stage A, fan + thermal kernel (mode=0 default, cpufreq not started):
 1. `cat /sys/class/thermal/thermal_zone*/type` and `.../temp` for cpu-big*/cpu-little*: values
    20-60 C at idle (sanity of LVTS before trusting trips). `cat .../trip_point_*_{type,temp}`.
@@ -240,7 +240,7 @@ Stage B, cpufreq read-only (same kernel, mode=0): dmesg "mtk-mcupm-cpufreq": rai
    (expect vproc 0.6-1.05 V, vsram 0.85-1.12 V), CSRAM guard/cur idx lines; save
    `cat /sys/kernel/debug/mtk-mcupm-cpufreq/csram`. Stop if rails read 0 or garbage.
 Stage B result (run 12): CSRAM garbage (expected, M25); vsram read wrong register (fixed, 0005).
-Stage C, image 13b (= 12 + kernel/cpufreq 0005-0007, mode=1 forced; owner present, fallback 12):
+Stage C, image 13b (= 12 + kernel/cpufreq 0005-0007, mode=1 forced; with me present, fallback 12):
 1. Boot; first thing over ACM: `dmesg | grep -i mcupm`. Expect in order: "pmic hwcid 0x59xx
    (MT6359P)", rails with vsram1/2 0.85-1.12 V and vsram >= vproc, "mbox before start", "MCUPM
    alive query: answer <nonzero>", "ipi 0 ...", 4x "ipi 10 ...", "ipi 1 ...", three "cluster N:
@@ -351,7 +351,7 @@ Image carries "firstboot18c mediatek_cpufreq_mcupm.mode=1" and the new "not sett
 Note: pack16.sh needs the VM (mkbootimg): `orb -m debian bash -c "cd /Volumes/rp4build/out-rp4pro &&
 ./pack16.sh 18c obj-18c initramfs-18c.cpio"`. For a mode=0 integrated image take 0008 only.
 
-### Device test plan (owner present; fallback image 18 = boot-rp4pro-18.img 9b9f18c6...)
+### Device test plan (with me present; fallback image 18 = boot-rp4pro-18.img 9b9f18c6...)
 0. Before: on image 18 note idle temps (`cat /sys/class/thermal/thermal_zone*/temp`).
 1. Flash: from busybox `sync; echo 1 > /proc/sys/kernel/sysrq; busybox devmem 0x10007024 32 0x40002003;
    echo b > /proc/sysrq-trigger`, then `fastboot flash boot_a boot-rp4pro-18c.img; fastboot reboot`.
@@ -369,8 +369,8 @@ Note: pack16.sh needs the VM (mkbootimg): `orb -m debian bash -c "cd /Volumes/rp
    - an "ipi 0/10" failure -> -EAGAIN before DVFS_INIT, CPUs untouched; save logs, back to 18.
    - "after DVFS_INIT" / "clusters marked off" -> firmware state unknown: save logs + csram, watch
      temps for 1 min (`cat .../thermal_zone*/temp`), reboot to 18.
-   - hang / no console within ~60 s -> panic=10 + watchdog should reboot; if it loops, owner
-     power-cycles and we flash 18 (pstore: `rp4-pstore-check` on 18 shows the 18c console).
+   - hang / no console within ~60 s -> panic=10 + watchdog should reboot; if it loops, I
+     power-cycle and we flash 18 (pstore: `rp4-pstore-check` on 18 shows the 18c console).
 3. If running: `cat /sys/devices/system/cpu/cpufreq/policy{0,4,7}/{scaling_driver,scaling_cur_freq,
    cpuinfo_min_freq,cpuinfo_max_freq}`; expect mtk-mcupm, 500000-2000000 / 437000-2600000 /
    659000-2600000. `cat /sys/kernel/debug/mtk-mcupm-cpufreq/notify` twice (count rising = IRQ path).
@@ -384,7 +384,7 @@ Note: pack16.sh needs the VM (mkbootimg): `orb -m debian bash -c "cd /Volumes/rp
    the fan; passive trips 82/90/96 C must cap policy7/4.
 6. Hotplug cpu7 off/on: no errors, policy7 back. Then reboot (sysrq b) to check a clean second boot
    with the firmware already started (the preloader reloads MCUPM each boot, expect the same log).
-7. Return to image 18 unless the owner keeps 18c.
+7. Return to image 18 unless I keep 18c.
 
 ## 7. Run 21t: DVFS "running" but no OPP change; root cause and image 21v (2026-12-03, cpufreq21v agent)
 
@@ -490,7 +490,7 @@ Built 2026-12-03 (native in the OrbStack VM): `orb -m debian bash -c '/Volumes/r
   Image carries the cmdline above, the 'not settled' check and the three diagnostics strings.
 Untested on device. NOT flashed, nothing pushed.
 
-### Device test plan for 21v (owner present; fallback = the image running now, 21dt/21t)
+### Device test plan for 21v (with me present; fallback = the image running now, 21dt/21t)
 Helper: tools/acm/rp4-cpufreq-test (busybox sh; writes only scaling_governor / scaling_setspeed; `LIMIT` in mC,
 default 80000). Commands below are run on the Mac from the repo root; N after a command = seconds to wait.
 Stop rule for every step: max temperature above 80 C, a "STOP:" line from the helper, "NOT FOLLOWED" or "RAIL n
@@ -595,12 +595,12 @@ orderly poweroff (mt6893-retroid-rp4pro-thermal.dtsi), fan trips 50/60/70 C. Run
 Fallback at runtime (no reflash): `sh /tmp/cft down` (all policies userspace at minimum) or
 `for p in /sys/devices/system/cpu/cpufreq/policy*; do echo userspace > $p/scaling_governor; done`.
 
-### Device test plan for 23 (owner present; fallback 22 8e7f44b2 or 21v 8fb27c23)
+### Device test plan for 23 (with me present; fallback 22 8e7f44b2 or 21v 8fb27c23)
 Commands run on the Mac from the repo root; N after an acm2 command = seconds to wait. Stop rule as s7 (helper
 "STOP:", "NOT FOLLOWED", "RAIL n ABOVE THE VENDOR MAXIMUM", any zone above the guard limit -> `sh /tmp/cft down`,
 `sh /tmp/cft save`, report).
 0. Flash: handheld off (as left), `mtk w boot_a /Volumes/rp4build/out-rp4pro/boot-rp4pro-23.img --preloader
-   ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img` (venv /Volumes/rp4build/mtkvenv), owner holds power 10-15 s.
+   ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img` (venv /Volumes/rp4build/mtkvenv), I hold power 10-15 s.
    Retry once on "unpack requires a buffer of 12 bytes". Wait for the ACM console.
 1. `python3 tools/acm/acmpush.py tools/acm/rp4-cpufreq-test /tmp/cft`, then
    `python3 tools/acm/acm2.py 'sh /tmp/cft status' 6`: firstboot23, mode=1, no default_governor; "mode 1 cpufreq
@@ -612,7 +612,7 @@ Commands run on the Mac from the repo root; N after an acm2 command = seconds to
    10`, `load 1 20 7` (policy7 near 2600000), `load 0 10`. "after" call counts: fast rising, target unchanged.
 5. `... 'sh /tmp/cft bench 0' 40`: about 5.8 s without any setspeed (21v: 5.76 s pinned at 2 GHz).
 6. All cores: `... 'sh /tmp/cft load 8 30' 40`: expect "GUARD TRIPPED: cpu-big... 8xxxx mC" within a few seconds
-   (as 21v; now reported). Optional, owner's call: let the kernel trips govern instead:
+   (as 21v; now reported). Optional, my call: let the kernel trips govern instead:
    `... 'sh /tmp/cft unguard; LIMIT=95000 sh /tmp/cft guard' 4`, `... 'sh /tmp/cft load 8 60' 70`: expect L/B
    stepping down at 82/90 C, LL at 90 C, fan audible, temperatures leveling below 95 C.
 7. `... 'sh /tmp/cft unguard; sh /tmp/cft save' 8`, pull /tmp/23-*.txt (and 23-guard-trips.txt) to

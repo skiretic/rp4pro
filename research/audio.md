@@ -101,7 +101,7 @@ re-checked (poly 0x8C lsb, all 8 vendor CRCs match). Result: 6 entries,
 Source vendor image: vendor_a from dumps/fw167-adb/super.img (LP metadata
 parsed by hand, ext4), extracted to /Volumes/rp4build/audio-vendor/.
 
-## 4. Staged test plan (device steps need the owner's go-ahead)
+## 4. Staged test plan (device steps need my go-ahead)
 
 Stage 0 - boot the audio kernel (Image from out-audio, modules + firmware in
 the netboot rootfs). Expect, no sound yet:
@@ -214,7 +214,7 @@ UCM/asound.state; alsa-utils + i2c-tools in the rootfs (handoff-rootfs.md).
 
 ## 7. Run 12: ADDA_DL_GAIN did not hold - fix 0005/0006 (2026-12-02)
 
-Run 12: speakers fine via the HP path; owner: too loud even at Headset Volume 18 (quietest HP PGA
+Run 12: speakers fine via the HP path; me: too loud even at Headset Volume 18 (quietest HP PGA
 step, -10 dB). Setting ADDA_DL_GAIN (AFE DL digital gain, linear 0..65535) helped, but the value
 went back to 63311 when the next stream started.
 

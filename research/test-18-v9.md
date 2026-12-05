@@ -34,8 +34,8 @@ Fallback: image 17 (+ v8), 16d, 14. v8 stays served unchanged until step B1.
    `iw reg get` (global stays 00 or shows the world db now that regulatory.db loads; phy0 has no
    self-managed entry: not the check). `iw phy phy0 channels` (or `iw list`): 5 GHz 5745-5825 (ch 149-165)
    present and not disabled. Do NOT run `iw reg set` (driver WARN, see README.wireless).
-4. 5 GHz scan: `iw dev wlan0 scan | grep -E 'freq|SSID'` twice -> more 5 GHz BSSs than 5220, owner's 5 GHz AP.
-5. Connect (owner types the passphrase; never into a file in git):
+4. 5 GHz scan: `iw dev wlan0 scan | grep -E 'freq|SSID'` twice -> more 5 GHz BSSs than 5220, my 5 GHz AP.
+5. Connect (I type the passphrase; never into a file in git):
    `wpa_passphrase '<SSID>' >> /etc/wpa_supplicant/wpa_supplicant-wlan0.conf` (passphrase on stdin; delete the
    '#psk=' line), `systemctl restart wpa_supplicant@wlan0`; or wpa_cli add_network (README.wireless).
    `wpa_cli -i wlan0 status` (freq 5xxx for the 5 GHz AP).

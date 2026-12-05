@@ -126,7 +126,7 @@ test tools mesa-utils, kmscube, glmark2-es2-drm, glmark2-es2-wayland, weston.
 | R11 | Mesa tree built against trixie libs; a rootfs from another suite breaks it | Rootfs is trixie (same as the VM) |
 | R12 | 350 MHz only (no devfreq/voltage scaling): ~40% of 886 MHz | Done on rp4pro-gpu-dvfs, 350-836 MHz: section 7 |
 
-## 5. Staged test plan (each stage = owner's go-ahead first; flashing per device-safety rules)
+## 5. Staged test plan (each stage = my go-ahead first; flashing per device-safety rules)
 
 ### Stage 1: SPMI read-only probe (commit 0002, f10a0596b)
 Image: /Volumes/rp4build/out-gpu/artifacts/Image-stage1-f10a0596b.gz (patches 0001+0002, mali
@@ -199,7 +199,7 @@ The boot image itself (mkbootimg, initramfs) is the first-boot agent's recipe
 Written 2026-12-02. No device commands. Worktree /Volumes/rp4build/wt-gpu, branch
 `rp4pro-gpu-dvfs` from rp4pro-boot bd4a4e5a9 (image 10: panfrost fixed 350 MHz, 7_vbuck1
 600 mV, vsram_others 750 mV). Patches: kernel/gpu/0005 (panfrost), 0006 (DT).
-Owner decision 2026-12-02: no overclock work; cap at the stock maximum.
+My decision 2026-12-02: no overclock work; cap at the stock maximum.
 
 ### Findings
 
@@ -270,7 +270,7 @@ OPP per 250 ms poll), hot 95 C, critical 110 C (orderly poweroff). mali has #coo
 | R16 | mfgpll relock with mfg_sel unprepared parent -> PLL power-cycle | clk core re-prepares mfgpll on the switch back; same as chopin knob path |
 | R17 | Passive cooling never reached in practice (fan holds < 85 C) | Fine; recipe reads both zones and the cdev state |
 
-### On-device test recipe (owner go-ahead first; flashing per device-safety rules)
+### On-device test recipe (my go-ahead first; flashing per device-safety rules)
 
 Focus: stability per step (sustained load) and thermals at the top step. Over the ACM/SSH shell:
 
@@ -322,7 +322,7 @@ passive trip engages (cdev > 0, cur_freq drops) and holds the zone near 85 C wit
 reboot, next image raises that row +12.5 mV. Stock-mode mapping on mainline (min_freq): Normal
 492 MHz, Performance 675 MHz, High 836 MHz (G26/G27).
 
-### Later: above 836 MHz (parked by owner)
+### Later: above 836 MHz (parked by me)
 
 Stock MT6893-SKU rows 848-886 MHz need vgpu 762.5-800 mV and vsram = vgpu: add the rows and
 raise 7_vbuck1 and vsram_others regulator-max-microvolt (buck hardware ceiling 1.19375 V, vendor
@@ -465,7 +465,7 @@ On image 14 (no new kernel, runtime toggles only), one per boot:
 - PPSSPP side (any image): rendering resolution 1x (native 480x272) lowers bandwidth; if the fault rate scales with
   it, that supports H1/H3 over H5.
 
-On image 15g (flash only after the owner's go-ahead; fallback 14):
+On image 15g (flash only after my go-ahead; fallback 14):
 - T7 defaults (AArch64 + l2_slow_pwr=1): GTA VCS 30 min, then N64 regression (Mario Kart 64, 5 min) and
   glmark2-es2-wayland in sway. Check `dmesg | grep 'page tables'` says "AArch64 4K". Pass = 0 faults.
 - T8 if T7 passes, A/B each change: `echo 0 > /sys/module/panfrost/parameters/l2_slow_pwr` (then GTA 15 min);
@@ -645,7 +645,7 @@ Defaults = image 17 behaviour + audit + kbase fault order + DVFS log. Earlier sw
 D=/sys/class/devfreq/13000000.mali, `$D/min_freq` / `$D/max_freq` (Hz; lowering: min first, then max; raising: max
 first, then min).
 
-### Test plan for 17g (main session; one variant per boot; owner go-ahead for the flash; fallback image 17)
+### Test plan for 17g (main session; one variant per boot; my go-ahead for the flash; fallback image 17)
 
 Flash boot-rp4pro-17g.img like image 17. Each boot (busybox console, s10 setup): `touch /tmp/hold` inside 15 s;
 `rp4-pstore-check mark`; `usbnet ecmlog`; on the Mac `python3 tools/acm/acmklog.py research/captures/run17g/klog-<V>.txt`;
@@ -757,7 +757,7 @@ on hardware.
 
 Build: see LOG (build20g.sh in kernel/gpu/, obj-20g, pack16.sh 20g).
 
-### Test plan (main session; one variant per boot; owner go-ahead for the flash; fallback image 18)
+### Test plan (main session; one variant per boot; my go-ahead for the flash; fallback image 18)
 
 Flash boot-rp4pro-20g.img (fastboot, as 18). Each boot: busybox `touch /tmp/hold` within 15 s;
 `rp4-pstore-check mark`; `usbnet ecmlog`; Mac: `python3 tools/acm/acmklog.py research/captures/run20g/klog-<V>.txt`;

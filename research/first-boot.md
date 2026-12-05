@@ -239,7 +239,7 @@ load base 0x48200000, Thumb-2, llvm-objdump).
 - DER: `fastboot boot` cannot work on this LK, whatever image is sent. Nothing about our image
   was tested yet (LK never parsed past the header copy).
 
-Fix: boot the image from a boot partition. Proposed, needs the owner's go-ahead (device write):
+Fix: boot the image from a boot partition. Proposed, needs my go-ahead (device write):
 
     fastboot flash boot_b /Volumes/rp4build/out-rp4pro/boot-rp4pro-2.img
     fastboot set_active b
@@ -259,9 +259,9 @@ marker is rp4pro=firstboot2. Header vs stock: only kernel_size, ramdisk_size and
 The dtb section is identical and the kernel gzip FLG is 0x00.
 sha256 4563aa44b2aa347dda2435eb05c559938750c60eb170be7f5a8f52c39b1ef64c.
 
-## Run 2 (2026-12-02): boot-rp4pro-2.img flashed to boot_a (owner go): kernel boots
+## Run 2 (2026-12-02): boot-rp4pro-2.img flashed to boot_a (my go): kernel boots
 
-Observed (coordinator/owner; research/captures/firstboot2/acm-session1.txt, screen-run2.jpg):
+Observed (coordinator/me; research/captures/firstboot2/acm-session1.txt, screen-run2.jpg):
 - OBS: the kernel reaches busybox init. The Mac enumerates "RP4 Pro mainline console"
   (cu.usbmodem1101) and the "rp4pro#" prompt appears. The USB gadget works.
 - OBS: fbcon works on the panel (portrait, kernel log, rp4pro-init banner, gamepad
@@ -291,7 +291,7 @@ Changes for boot-rp4pro-3.img (kernel commit 0253c4efb, cmdline marker rp4pro=fi
   no-map mblock-18 window it already maps) once, about 1 s after boot. That makes LK's top
   layer fully transparent. It logs "[mtk-fb] cleared LK overlay buffer". The 0x7eb90000 mirror
   now starts off (debugfs fb_mirror can still turn it on).
-- No autoreboot; the owner holds power to exit.
+- No autoreboot; I hold power to exit.
 
 boot-rp4pro-3.img: /Volumes/rp4build/out-rp4pro/boot-rp4pro-3.img, 17995776 bytes,
 sha256 66fb19357b24b2599e0ba468dceb996f3a99087b4dc419217728c6c594e28396.
@@ -306,7 +306,7 @@ stays, the dmesg line above confirms the clear ran, and the layer is elsewhere.
   ACM shell works with a single reader. The LK "Orange State" ghost is gone after the
   0x7e7a0000 clear, which confirms the overlay layer. evtest over ACM shows all 16 pad
   buttons, 6 axes, Vol+/Vol- (mtk-kpd) and Power (pmic-keys). Thermal zones read 37-43 C at idle.
-- OBS (M7): the owner could not reach LK fastboot with a key combo (see the next subsection), so
+- OBS (M7): I could not reach LK fastboot with a key combo (see the next subsection), so
   reflashing goes through BROM + mtkclient.
 
 ### LK boot-time keys (OBS expdb + lk_a.img strings, DER/INF as marked)
@@ -376,7 +376,7 @@ is identical and the kernel gzip FLG is 0x00.
 4. Unchanged: UFS disabled, display/MM untouched, SPMI off, overlay clear, getty ACM shell,
    pmsg diagnostics.
 
-## Run 4 (2026-12-02): boot-rp4pro-4.img results (owner/coordinator)
+## Run 4 (2026-12-02): boot-rp4pro-4.img results (me/coordinator)
 
 - OK: landscape (fbcon rotate 1 correct), fbcon console, ACM getty shell, reboot-bootloader.
 - MT6360 adc/chg/led/tcpc "Failed to locate of_node": harmless (drivers off/unused).
@@ -442,7 +442,7 @@ gzip FLG 0. Commits: b6e97e410 (mtk-sd probe errors), 06c87fd6f (DTS + defconfig
   events (121 records), init complete, gadget bound ("pullup D+"), usb0 + udhcpd up.
 - FAIL display: "platform 7e3b0000.framebuffer: deferred probe pending: platform: wait for
   supplier /panel". fw_devlink turned framebuffer.panel into a supplier link, and /panel has
-  no driver, so simpledrm never probed and fbcon never started (owner saw stripes over the logo).
+  no driver, so simpledrm never probed and fbcon never started (I saw stripes over the logo).
 - FAIL USB on the Mac: nothing in ioreg, no cu.usbmodem, no network interface, although the
   device logged the same "gadget (high-speed) pullup D+" as image 4. The device logs nothing
   on enumeration, so the cause is UNK (candidates: class EF/02/01 + NCM descriptor set,
@@ -566,7 +566,7 @@ Common to 8a, 8b and 8c (rp4pro-boot up to a090e0c44):
   mali okay, mali-supply = 7_vbuck1 fixed 600 mV (DER choice: the doc's R6 fallback rather than the
   stock seg-1 OPP-40 550 mV, because stock adds PTPOD/aging margin at runtime and a GPU hang needs
   hands), sram-supply = vsram_others fixed 750 mV. The regulator core programs both voltages at
-  boot (owner accepted); enabling happens only in panfrost probe. panfrost and gpu-sched are
+  boot (I accepted); enabling happens only in panfrost probe. panfrost and gpu-sched are
   modules in the embedded initramfs (/lib/modules/7.3.4-rp4pro-ga090e0c44541, depmod'ed,
   vermagic checked); built single-target with KBUILD_MODPOST_WARN=1 (no MODVERSIONS, so symbols
   resolve at load; modules.dep: panfrost -> gpu-sched).

@@ -41,9 +41,9 @@ microSD, Android untouched on UFS, stock boot on boot_b as the safety net.
   directory entry, dirty flag) on a filesystem without a journal.
 (b) Shrink exFAT, add ext4 partitions. exFAT cannot be shrunk in place with any maintained tool (exfatprogs
   has no resize; GParted lists exFAT as no-shrink; macOS diskutil cannot resize exFAT). In practice it means
-  backup 105 GB, repartition, reformat, restore: the full ROM set lives on the owner's PC, only a 9.3 GB
+  backup 105 GB, repartition, reformat, restore: the full ROM set lives on my PC, only a 9.3 GB
   sample on the Mac. A partition table change also invites Android vold to offer "format/repair". Rejected:
-  maximal risk to the thing the owner wants untouched, for no functional gain over (c).
+  maximal risk to the thing I want untouched, for no functional gain over (c).
 (c) = (a) plus raw-extent access for the writable files (chosen). The files are ordinary exFAT files (copy,
   back up, delete from any OS), but Linux reads/writes their sectors directly. Same robustness as a
   partition for the ext4 inside, same safety as (a) for the exFAT, nothing repartitioned. Cost: one ~420-line
@@ -62,7 +62,7 @@ layers (no gain, slower); SYSTEM on UFS userdata (UFS writes unproven, ufs-ro lo
 | persist.img | ext4 label STORAGE, 4096 MiB default, written in full (exFAT valid length = size) | stage-card.sh once |
 | bootstate.bin | 4 KiB: `RP4BS1` line + `<name> <tries> <ok> <verified>` lines | handheld (raw) |
 | .nomedia | keeps Android's media scanner out | stage-card.sh |
-| nosdboot, hold, netroot, usbnet, nogpu, noaudio, wifi.conf, no-wireless | existing/new flag files | owner |
+| nosdboot, hold, netroot, usbnet, nogpu, noaudio, wifi.conf, no-wireless | existing/new flag files | me |
 Space: v11 459 MiB, a trial rootfs the same again, tarball 4 MB each, persist 4 GiB: about 5.5 GiB of the
 15 GB free. Persist size: saves and configs are small; states are the bulk (N64 ~16 MB, PSP 30-50 MB each),
 thumbnails can reach hundreds of MB. 4 GiB is the default; `--persist-size` takes MiB (min 512). Growing
@@ -152,7 +152,7 @@ after MAX_FAIL (3) boots, then the boot stops in busybox. Rescue paths kept: ACM
   hook rocknix.md 4.4 already plans for our ACM gadget) mounts the exFAT ro, runs `rp4-sdmap loop` on both,
   and ROCKNIX's unmodified init then finds `boot=LABEL=ROCKNIX disk=LABEL=STORAGE` on the loop devices.
   ROMs: ROCKNIX mounts the exFAT for games (rocknix.md 4.5: system.automount=0 + our own ro mount, or rw
-  if the owner accepts writes there).
+  if I accept writes there).
 - Our persist.img already uses label STORAGE and keeps everything under /storage/rp4debian/, so it can be
   shared with ROCKNIX or kept separate (recommended: separate files per OS, no cross-contamination).
 - SYSTEM vs rootfs-vNN.squashfs: both squashfs; boot counter / TRY logic maps onto ROCKNIX's /storage/.update
@@ -195,7 +195,7 @@ exfatprogs (manual fsck.exfat from Debian), and a v12 rp4-wpa-start that keeps w
 - Not tested: ssh mode end to end (needs the handheld), the real card's cluster size and free-space
   fragmentation, VOL key detection on mtk-kpd (EVIOCGKEY), systemd unit on hardware, sha256 speed on the A78.
 
-## 12. First device test (owner present; each step that writes the device needs the owner's go)
+## 12. First device test (with me present; each step that writes the device needs my go)
 Ready before starting: boot-rp4pro-22.img (booted) and 21a as fallbacks; mtkclient recovery recipe
 (STATUS.md); acmlogin/acmklog on the Mac; the card's ROM set backed up on the PC (as now).
 1. Stage the card (pick one):

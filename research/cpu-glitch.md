@@ -226,7 +226,7 @@ Prep (H): `chmod +x /tmp/glitchprobe; sh /tmp/glitchctl.sh status | tee /tmp/gli
   c. page cache full, no network, no write: H `sh /tmp/glitchctl.sh pagecache 200 /mnt/sd/Roms &` (card read-only)
   d. a + c together (the copy without SD writes)
   e. NEON load only: H `sh /tmp/glitchctl.sh neon 5 200 &`
-  f. (writes the card, owner go) SD write only: H `dd if=/dev/zero of=/mnt/sd/glitch.tmp bs=1M count=3000 conv=fsync; rm /mnt/sd/glitch.tmp`
+  f. (writes the card, my go) SD write only: H `dd if=/dev/zero of=/mnt/sd/glitch.tmp bs=1M count=3000 conv=fsync; rm /mnt/sd/glitch.tmp`
   Reading: fails in b = receive path (candidate 3 up); in c with no network = memory pressure (candidate 2 up, 3
   down); only in a = sshd compute while receiving (1 or 5); only in f = mmc write path; in none but the real copy =
   repeat d and f together.
@@ -252,7 +252,7 @@ Prep (H): `chmod +x /tmp/glitchprobe; sh /tmp/glitchctl.sh status | tee /tmp/gli
   by side, `/tmp/glitchprobe -t 200 -c 4-7 -m mem,fresh,thp -H always -M 64 -l /tmp/gp-hp.log` and the same with
   `-H never` on cpus 0-3. Note the "vmstat delta" line of each run (pgmigrate_success, thp_collapse_alloc,
   compact_stall). Clean with `never` and failing with `always` = candidate 2.
-- T5, the missing control (flash, owner go): boot-rp4pro-22s.img (3ff8ba41, mode=0, CPUs at LK clocks, tarball
+- T5, the missing control (flash, my go): boot-rp4pro-22s.img (3ff8ba41, mode=0, CPUs at LK clocks, tarball
   g10ac23bdb85b), repeat T0 a. Failures there = not our DVFS at all (candidate 4, or 2/3). Clean = firmware DVFS
   is necessary.
 - T6, only if T2 fails at a fixed low or middle L/B OPP: build 23s + tools/stress/mcupm-vmargin-diag.patch with
@@ -333,7 +333,7 @@ csram_write((OFFS_EEM_S + (cluster_id * 4)), 1);      /* OFFS_EEM_S 0x0300, "EEM
   at these OPPs; each of them is a voltage the stock table itself uses at a faster OPP of the same cluster, and at
   <= 18 C stock goes up to 50 mV above the table.
 
-### 6.4 Device test (main session; flash = device write, owner's go first; fallback boot-rp4pro-23u2.img cafe73bb)
+### 6.4 Device test (main session; flash = device write, my go first; fallback boot-rp4pro-23u2.img cafe73bb)
 After the flash: modules from rp4pro-mods-7.3.4-rp4pro-gef8c92ad3486.tar.gz (rootfs/v11, as usual), netroot Debian.
 M = Mac, H = handheld root shell. Stop rule as 5.6 (hottest zone > 80 C: `sh /tmp/glitchctl.sh restore; sh
 /tmp/glitchctl.sh gov userspace`).

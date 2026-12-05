@@ -40,13 +40,13 @@ run once against something that must fail it.
 
 ## 3. Flash and bring-up
 
-- A flash is a device write: stated first, done only with the owner's go at that moment.
+- A flash is a device write: stated first, done only with my go at that moment.
 - `mtk w boot_a <img>` (mtkclient, preloader mode) is started on the Mac, then the handheld is rebooted; the write
-  starts when it passes through the preloader. The owner then holds power 10-15 s to boot. The flash log is kept as
+  starts when it passes through the preloader. I then hold power 10-15 s to boot. The flash log is kept as
   runNN/00-flashNN.log.
 - Preferred since 12-05: `tools/flash-boot2.sh IMG SHA8 runNN/00-flashNN.log` (hash check, one mtkclient session: write,
   read boot_a back, compare, then the DA reboot packet). The reboot packet does not bring the handheld up (two tries,
-  owner ruling: dropped); the owner powers it up. From stock Android use REBOOT=adb (see the script).
+  my ruling: dropped); I power it up. From stock Android use REBOOT=adb (see the script).
 - Console helpers (tools/acm) write to the serial port only when the USB product string is "RP4 Pro mainline
   console", so a preloader or other device on the same port name is never written to.
 - Bring-up: `usbnet ecmlog`, start tools/acm/acmklog.py (kernel log to klog.txt), `rp4-modules` (modules + firmware
@@ -95,13 +95,13 @@ run once against something that must fail it.
   partition we hold a verified dump of.
 - File copies to the SD card (tools/sd-install/push-files.py): 32 MiB chunks with retries, then sha256 of every file
   read back from the card after dropping the page cache; the card is read-write only for the copy.
-- Emulation: the owner plays and reports; a gamesample.sh capture is taken at the same time so the report can be
+- Emulation: I play and report; a gamesample.sh capture is taken at the same time so the report can be
   tied to clocks, thread placement and temperature. Settings are changed one at a time between reports.
 - Thermal and fan: per-second samples of the hottest CPU/GPU die sensor, fan level and the clock maximums (a lowered
   maximum = the 82 C throttle acting), as in run25/31 and 32.
 - Audio capture (tools/audio/mic-test.sh): sets the route, records 5 s, prints peak, RMS and DC per channel with a
   verdict (dead, near silence, clipping, signal), so a silent recording is visible without listening.
-- Display, touch, controls, speakers: owner's eyes, ears and hands; screenshots with grim (Wayland) or
+- Display, touch, controls, speakers: my eyes, ears and hands; screenshots with grim (Wayland) or
   tools/acm/acmshot.py where a picture helps.
 
 ## 6. Safety nets
@@ -109,7 +109,7 @@ run once against something that must fail it.
 - Unattended or risky runs need a way back: hardware watchdog, panic auto-reboot and pstore (crash log that survives
   a reboot); tests that can hang arm a guard that resets after 31 s where the firmware allows it.
 - Recovery from a bad image: flash a known-good image with mtkclient in preloader mode; boot_b holds stock Android.
-- The ROM card is never the target of a disk image; the internal drive is never wiped (owner rulings, 12-04).
+- The ROM card is never the target of a disk image; the internal drive is never wiped (my rulings, 12-04).
 
 ## 7. Subagents
 

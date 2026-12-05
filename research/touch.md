@@ -82,7 +82,7 @@ Not ported (fine for a first test): suspend/resume (sleep cmd), gesture, proc/sy
 2. dt-bindings: input: touchscreen: hynitron,cst340: own schema with vdd-supply
 3. arm64: dts: mt6893: rp4pro: Hynitron touchscreen on i2c0 (+ MT6360 LDO2 vtp, pins, defconfig)
 
-## 5. Test plan (owner runs; device commands are not run by Claude)
+## 5. Test plan (I run it; device commands are not run by Claude)
 
 Read-only first. The driver is built in, so the first boot keeps it from probing.
 
@@ -230,7 +230,7 @@ Read:
 - Before modprobe GPIO20 is still the preloader output low (chip held in reset), so a NACK at 0x1a
   in the BEFORE scan is expected; it is not evidence on its own.
 - 204/205 mode 1 + pull-up and vtp on and still NACK after probe: (c) or reset. Next step needs a
-  pin write (owner go): with vtp on, `gpioset` GPIO20 high, wait 100 ms, `i2cdetect -y -r 0 0x1a 0x1a`.
+  pin write (my go): with vtp on, `gpioset` GPIO20 high, wait 100 ms, `i2cdetect -y -r 0 0x1a 0x1a`.
   If that still NACKs, compare the panel rails GPIO13/GPIO14 (`grep -E '^pin (13|14) '` in pins).
 
 Expected with an image containing 0005 (touch =m): boot log vtp enabled 2.8 V, no regulator
@@ -320,7 +320,7 @@ drive-strength-microamp = <0x3e8>;` in i2c0-pins; dtc warnings in build.log are 
 
 tools/touch-pad.py reads/writes only IOCFG_LT pad words for GPIO204/205 (and reads the GPIO mode/DI words);
 it never addresses the touch chip. Copy it to the device (Debian, root). The `eh`/`rsel` steps change SoC pad
-state: owner go first. Undo = `touch-pad.py restore`, or any reboot (pinctrl reapplies image 12's state).
+state: my go first. Undo = `touch-pad.py restore`, or any reboot (pinctrl reapplies image 12's state).
 
     python3 /tmp/touch-pad.py read      # 1. expect on image 12: mode 1/1, di 1/1, pu 1, eh 0/0 (U3), rsel ?
     dmesg | grep -iE 'rsel|pinctrl'     #    any "Not support rsel value" line
@@ -362,7 +362,7 @@ NACK, then 00 00..; pointer writes mostly NACK; one r8 after `w2 d2 08` = 7f ff 
 | V7 | OBS | Other controller settings equal stock: open drain, clock stretching enabled, no push-pull in stock DT, clock-div 5. DELAY_LEN 2 vs stock 0xa only matters between messages of one transfer, which the split read (0006) no longer uses | i2c-mt65xx.c mtk_i2c_init_hw, live.dts:9309-9330 |
 | V8 | OBS | Read sequence/length equal stock: D1 01, 10 ms, pointer D1 FC with STOP, separate 4-byte read (S1-S3). Stock waits no longer after D1 01 | section 10 |
 | V9 | INF | Most likely: signal/timing margin on i2c0 at 400 kHz. 0007 (pad strength) turned NACKed writes into ACKed ones, so the pads matter and the bus is marginal; reads, where the chip must drive SDA and may stretch SCL, still fail. Ranked: (a) margin at 400 kHz -> 100 kHz (0009); (b) real SCL not 390 kHz (clk_summary, below); (c) chip mode leftovers, only for post-probe transfers (V4) |  - |
-| V10 | UNK | Physical cause (pull-up rail/strength of the touch FPC, chip IO voltage vs 1.8 V pads); not measurable without a scope. The pad sweep (touch-pad.py, owner go) + touch-i2c.py is the remote substitute | - |
+| V10 | UNK | Physical cause (pull-up rail/strength of the touch FPC, chip IO voltage vs 1.8 V pads); not measurable without a scope. The pad sweep (touch-pad.py, my go) + touch-i2c.py is the remote substitute | - |
 
 Fix (rp4pro-touch15 on rp4pro-boot14 8fcddddac, worktree /Volumes/rp4build/wt-touch15):
 - 0008 Input: hynitron_cstxxx: firmware info tried 3 times, each after a fresh reset, before the bootloader
@@ -371,7 +371,7 @@ Fix (rp4pro-touch15 on rp4pro-boot14 8fcddddac, worktree /Volumes/rp4build/wt-to
 - 0009 arm64: dts: rp4pro: i2c0 clock-frequency 100 kHz (dtsi default; stock 400 kHz). 28-byte frame ~3 ms.
 Check build: /Volumes/rp4build/out-touch15/build.sh (see 12.2).
 
-### 12.1 Diagnostic on image 13/14 (owner-free; no new image)
+### 12.1 Diagnostic on image 13/14 (without me; no new image)
 
 tools/touch-i2c.py (copy to /tmp on the device; Debian v5+ has python3 + i2c-tools). It sends only what stock
 sends: GPIO20 reset pulse (via /dev/mem DOUT set/clr, as the driver's reset), D1 01, pointer writes D1 FC/D2 04/
@@ -391,7 +391,7 @@ Read:
 - `info` d1fc = `0f 00 ca ca` every round: the chip answers after a clean reset; the remaining difference to the
   driver is the bootloader leftover / timing; 0008 handles it. Report d204/d208.
 - `info` d1fc = varying `0x 0.. then ff`: reads fail even after a clean reset (V2), with or without 50 ms -> bus
-  margin; image 15 (100 kHz) is the next test. If the owner gives a go for SoC pad writes, repeat `info 3` after
+  margin; image 15 (100 kHz) is the next test. If I give a go for SoC pad writes, repeat `info 3` after
   `touch-pad.py rsel 0..3` / `eh 0..7` steps (reversible, `touch-pad.py restore`) and note which values give
   `0f 00 ca ca`.
 - `plain` all `ff ff ff ff` (no zero lead-in) while `info` fails: the zero runs come with addressed reads after a

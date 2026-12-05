@@ -3,8 +3,8 @@
 # Writes IMAGE to boot_a with mtkclient in ONE session and then sends the DA reset, so the handheld reboots
 # out of download mode without a power hold. Refuses if the image's sha256 does not start with SHA8.
 # REBOOT_CMD (run 4 s after mtkclient starts, to send the handheld through the preloader):
-#   acm  = sysrq-b over the rp4pro console (default), adb = adb reboot, none = owner reboots it.
-# Every flash still needs the owner's go at that moment (CLAUDE.md / TESTING s3).
+#   acm  = sysrq-b over the rp4pro console (default), adb = adb reboot, none = I reboot it.
+# Every flash still needs my go at that moment (CLAUDE.md / TESTING s3).
 set -e
 IMG=$1; SHA8=$2; LOG=$3; RB=${4:-acm}
 [ -f "$IMG" ] || { echo "no image $IMG"; exit 1; }

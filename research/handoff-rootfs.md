@@ -111,7 +111,7 @@ Full reference: research/rootfs.md. This file is the short version for the next 
     ICHG 0x17=0x38 via i2c-dev -f on the bus of the N-0034 mediatek,mt6360 client, DEV_INFO vendor check, read-back logged.
   - openssh-server key-only (sshd_config.d/rp4pro.conf), root authorized_keys = rp4pro test PUBLIC key, host keys made at
     boot (ssh.service.d ExecStartPre ssh-keygen -A; new keys every netroot boot), dropbear disabled.
-  - PrBoom core + prboom.wad (system_directory). PRIVATE, outside git: extra-v11 = owner's Doom IWAD
+  - PrBoom core + prboom.wad (system_directory). PRIVATE, outside git: extra-v11 = my Doom IWAD
     /root/roms/doom/doom.wad (sha1 9b07b02a...) + playlists/Doom.lpl. This rootfs must never be published.
 - Committed in the local git repo only. No push.
 - v12 PENDING (overlay only, not built; v11 untouched): usr/local/bin/rp4-stress, battery-drain + thermal/stability
@@ -240,7 +240,7 @@ Full reference: research/rootfs.md. This file is the short version for the next 
 - The pad's MCU screen-state command is not exposed by the driver, so rp4-powerkey does not send it.
 - usb0 name: assumes the gadget net function creates its netdev as "usb0" (ECM on image 6).
 - The ext4/userdata path is not tried yet. It needs a kernel with UFS and a root= cmdline, and
-  `fastboot flash userdata` wipes Android: get the owner's go-ahead first.
+  `fastboot flash userdata` wipes Android: get my go-ahead first.
 - The build is not pinned unless SNAPSHOT= is set: Debian packages float with trixie.
 
 ## Next steps

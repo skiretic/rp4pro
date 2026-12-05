@@ -57,7 +57,7 @@ EXT = external source. Short source names:
 Capture: stock Android 13, kernel 4.19.191, rooted, tools/stress/dpcap.sh, 300 s. Raw files are read-only in
 /Volumes/rp4build/captures/stock-dp/dpcap/ and NOT copied here (they hold the serial and MAC addresses). Short names:
 K = kmsg.txt line, ST = state.txt line, GF = gpio-full-end.txt line. Kernel time 102.9 s = 14:08:28 local (capture
-start, dmesg-before.txt mtime), so 172.9 s = 14:09:38 (audit epoch at K:20427 agrees). Owner: the picture on the
+start, dmesg-before.txt mtime), so 172.9 s = 14:09:38 (audit epoch at K:20427 agrees). Me: the picture on the
 PM1562 "worked fine" and the handheld showed charging. The PM1562 was powered by a PD charger on its other port.
 
 ### S0.1 Attach timeline (OBS unless tagged)
@@ -70,7 +70,7 @@ PM1562 "worked fine" and the handheld showed charging. The PM1562 was powered by
 | A3 | 293.08 to 324.26 (14:11:38) | PM1562 | CC1 (CC 2/0), polarity 0 | AttachWait.SNK briefly, then AttachWait.SRC -> Try.SNK -> TryWait.SRC -> Attached.SRC, PR_Swap -> SNK at 294.89 | host | K:43984, 44026, 44030, 44037, 44222, 45007, 45204; ST:872 |
 | A4 | 327.26 to end (14:12:12) | Mac | CC2, polarity 1 | Attached.SNK | device, gadget configured | K:53360, 53370, 53548 |
 
-- The owner remembered one Mac -> PM1562 -> Mac round. The log has two PM1562 sessions (A1, A3) and three Mac ones.
+- I remembered one Mac -> PM1562 -> Mac round. The log has two PM1562 sessions (A1, A3) and three Mac ones.
 - Cable flip: both PM1562 sessions were polarity 0 (CC1). Both later Mac sessions were polarity 1. Near-end polarity
   depends only on how the plug sits in the handheld, so the handheld end was re-inserted, or two cables were used (INF).
   **DP in the flipped orientation (polarity 1) was never captured (UNK).**
@@ -333,7 +333,7 @@ Regression list for every image (usb-host-dp.md s9.5, images 24/25, abbreviated 
 
 PM1562 setup: always power it from its second port (Mac or charger). The handheld never powers it (s4.4).
 
-### Stage 0 - stock capture (no flash; owner, read-only on stock Android with root)
+### Stage 0 - stock capture (no flash; me, read-only on stock Android with root)
 
 Goal: settle D15 on this unit, and record what stock does with roles, HPD and pins.
 - On stock, Magisk root, adb shell: `dmesg -c > /dev/null`.
@@ -352,7 +352,7 @@ Goal: settle D15 on this unit, and record what stock does with roles, HPD and pi
 - Optional offline (no device): disassemble stock `chg_tcp_notifier_call` (usb_dp) and the ODM extcon function that
   uses "dp_en_gpiod". Does either call mtk_dp_SWInterruptSet / mtk_dp_aux_swap_enable, and what does it write to
   GPIO112? Needs vmlinux-to-elf on dumps/fw167/boot_a.bin (the method of poweroff.md). Installing it was refused in
-  this session; owner approval needed.
+  this session; my approval needed.
 
 ### Stage 1a - DR swap on image 28 as is (no build, no flash)
 

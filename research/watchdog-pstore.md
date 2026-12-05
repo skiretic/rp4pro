@@ -28,7 +28,7 @@ Tags: OBS = seen in a log, dump or source; DER = follows from OBS; INF = likely,
 | W15 | OBS | No DDR-reserve mode under mainline: stock kernel enables it ("mrdump_dbgtop_dram_reserved: DDR reserved mode enable ok", dbgtop@1000d000); LK logs "DDR reserve mode disabled"/"ddr reserve mode not be enabled yet" for our boots. DRAM is not held in self-refresh across the RGU reset, which explains W14 (INF) | dmesg.txt:206-209; expdb |
 | W16 | OBS | rootfs v5 has systemd-pstore.service enabled (sysinit.target.wants) with the default pstore.conf (Storage=external, Unlink=yes): at every Debian boot it moves /sys/fs/pstore into /var/lib/systemd/pstore (RAM overlay, lost on reboot) and ERASES the ramoops records | unsquashfs of v5 |
 | W17 | DER | The watchdog core stops a running watchdog on SYS_DOWN/SYS_HALT/SYS_POWER_OFF (watchdog_stop_on_reboot), so the HW watchdog is not what brings the device back after `systemctl poweroff` (STATUS open item). systemd's RebootWatchdogSec (default 10 min) does arm it during shutdown: a shutdown that hangs before kernel_power_off would reset after 10 min | watchdog_core.c:159-177; v5 system.conf |
-| W18 | UNK | Tonight's hang type: (a) kernel alive (W3) or (b) dead kernel + bark detour (W6) or (c) panic with panic=0 (W8) but then W2/W3 should still have reset unless (b). Pstore of that session may still be in DRAM if the owner's long-press is a warm reset (first-boot.md: UNK) | LOG 23:33 |
+| W18 | UNK | Tonight's hang type: (a) kernel alive (W3) or (b) dead kernel + bark detour (W6) or (c) panic with panic=0 (W8) but then W2/W3 should still have reset unless (b). Pstore of that session may still be in DRAM if my long-press is a warm reset (first-boot.md: UNK) | LOG 23:33 |
 
 ## 2. What rp4pro-wdt changes (kernel/wdt/0001-0003)
 
@@ -55,7 +55,7 @@ hang is in console-ramoops (written synchronously by printk); panics also leave 
 
 - Boot loop instead of a hang if a driver softlocks or a probe blocks > 120 s on every boot. Same recovery
   as a hang (BROM/mtkclient), but the log is in pstore/expdb.
-- hung_task_panic kills a session whose task legitimately waits > 120 s in D (slow I/O). Owner-present
+- hung_task_panic kills a session whose task legitimately waits > 120 s in D (slow I/O). With me present,
   sessions can relax it at runtime: `echo 0 > /proc/sys/kernel/hung_task_panic`.
 - ecc=16 changes the record layout: stock Android can no longer parse our records, and image 14's first
   boot drops the ecc=0 records left by image 12/13. **Read /sys/fs/pstore on the old image before flashing 14.**
@@ -94,7 +94,7 @@ hang is in console-ramoops (written synchronously by printk); panics also leave 
    not stop!"; the kernel stops feeding it). Expect a reset ~31 s later, maybe one extra LK reset, then ACM.
    Record the time to ACM and whether console-ramoops-0 survived. When UFS read-only works, read expdb for
    "[RGU] STA", "kedump: boot_reason", SYS_PSTORE_RAW.
-4. Before flashing 14: read the pstore of the 23:33 session on image 12 (busybox console after the owner's
+4. Before flashing 14: read the pstore of the 23:33 session on image 12 (busybox console after my
    long-press): `ls -l /sys/fs/pstore; cat /sys/fs/pstore/console-ramoops-0 | tail -200`.
 
 ## 6. Open
@@ -201,7 +201,7 @@ Fix (two parts):
    initramfs rp4-pstore-check (source updated, needs a re-pack) reads the zones from the cmdline, so it follows the
    move; on 17p it also prints the LK window headers (lk-dmesg0/lk-console): "size 54592" there = restore still armed.
 
-Device test plan C (owner; mtkclient steps reboot the device):
+Device test plan C (me; mtkclient steps reboot the device):
 1. Before anything: on the running image, `dmesg | grep -a ramoops` (attach lines, note console size/start).
 2. mtkclient `r expdb` (preloader window), offline expdb-kedump.py: confirm W33 (magic, CRC ok, console 54592).
    grep the LK text in the dump for "found content in expdb" / "ram_console_should_restore".

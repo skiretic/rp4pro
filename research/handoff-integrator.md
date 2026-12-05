@@ -155,7 +155,7 @@ native aarch64 gcc 14.2, so no CROSS_COMPILE. Paths are shared.
 5. Bump the cmdline marker `rp4pro=firstbootN` in rp4pro_defconfig CONFIG_CMDLINE for each image.
 
 Flashing: images must be FLASHED to boot_a; `fastboot boot` panics this LK (run 1). Device
-writes need the owner's go-ahead. The fastboot key combo does not work for the owner, so
+writes need my go-ahead. The fastboot key combo does not work for me, so
 recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootloader`.
 
 ## 4. /init features and flags (initramfs-src/init)
@@ -276,12 +276,12 @@ recovery from a bad image is BROM/mtkclient. From a running image: `reboot-bootl
 - Panel physical orientation is not exported to userspace under simpledrm (the DT panel link
   deferred simpledrm forever, run 5). Compositors need their own transform (sway: transform 90).
 
-## 6. Integration queue (other agents' branches; each needs the owner's go-ahead to test)
+## 6. Integration queue (other agents' branches; each needs my go-ahead to test)
 
 | item | branch / worktree | doc | notes |
 |---|---|---|---|
 | Touch | rp4pro-touch | research/touch.md | IN image 9 (module). Next: orientation result -> maybe drop touchscreen-inverted-x |
-| cpufreq + fan | rp4pro-cpufreq | research/cpufreq-fan.md | Fan + trips + read-only MCUPM IN image 9. Next (stage C): image with mediatek_cpufreq_mcupm.mode=1 in the forced cmdline + the cooling maps from 45c5783eb (dropped in cefe37494); owner go needed |
+| cpufreq + fan | rp4pro-cpufreq | research/cpufreq-fan.md | Fan + trips + read-only MCUPM IN image 9. Next (stage C): image with mediatek_cpufreq_mcupm.mode=1 in the forced cmdline + the cooling maps from 45c5783eb (dropped in cefe37494); my go needed |
 | UFS | rp4pro-ufs (wt-ufs): 6f304db82, 30f88ea35 | research/ufs-bringup.md | Write guard + read-only; stage 1 allows no writes. The base tree disables ufshci and ufs_mphy, so the branch must flip those |
 | Wi-Fi/BT | rp4pro-wifi15 (wt-wifi15): 820d4e361 f15e8dfe3 445b90718 (supersedes rp4pro-wifi) | research/wifi-bt.md s8-11 | IN image 16 (modules + firmware in initramfs, not autoloaded) |
 | Audio | rp4pro-audio (wt-audio): 23e5483fa aab1353da f0300052d | research/audio.md | IN image 11 (modules + firmware in initramfs) |
@@ -392,10 +392,10 @@ Build as build12.sh / fix13; check build /Volumes/rp4build/out-touch14/build.sh 
 Check the embedded tree: `dtc -I dtb -O dts .../rp4pro-drm-gpu-audio-board.dtb | grep -A6 i2c0-pins` shows
 `bias-pull-up = <0xcb>` and `drive-strength-microamp = <0x3e8>`.
 Before building, the main session can test the same pad values on image 12 with tools/touch-pad.py (touch.md 11,
-SoC pad registers only, reversible, owner go). On 13: `python3 tools/touch-pad.py read` -> eh 7/7, rsel 3/3; then
+SoC pad registers only, reversible, my go). On 13: `python3 tools/touch-pad.py read` -> eh 7/7, rsel 3/3; then
 `modprobe hynitron_cstxxx` -> "cst3xx firmware version 0x01000003" + "Hynitron cst3xx Touchscreen".
 
-Queue note (cpufreq stage C agent, 2026-12-03) [0005+0006 IN image 14]: CPU DVFS image 13b, owner-present test only.
+Queue note (cpufreq stage C agent, 2026-12-03) [0005+0006 IN image 14]: CPU DVFS image 13b, test only with me present.
 Branch `rp4pro-cpufreq-c` (worktree /Volumes/rp4build/wt-cpufreqc) on rp4pro-boot 67ebb1be5:
 587979db8 driver rework (MT6359P vsram registers fixed, vendor-limit checks, alive ping, stale-bit
 clear, slowest-OPP request before on-marks, CSRAM read-back, mbox1 IRQ for MCUPM notifications,
@@ -482,7 +482,7 @@ run `tools/wifi-firmware.sh` (writes /Volumes/rp4build/wifi-fw/lib/firmware, VEN
 files into the initramfs /lib/firmware next to aw87390_acf.bin (mediatek/mt6893/ subdir included); netroot copies both into
 Debian. /init must NOT load any of these modules; no modalias exists, so udev will not either.
 Check: `modinfo -F alias` empty for all 7; embedded tree has consys-reserve-memory@8fb00000 + wifi-reserve-memory@bc000000
-(with `size`), consys/wifi okay. Test plan: research/wifi-bt.md section 10 (scan only first; owner go-ahead). Rootfs needs
+(with `size`), consys/wifi okay. Test plan: research/wifi-bt.md section 10 (scan only first; my go-ahead). Rootfs needs
 iw rfkill wireless-regdb (scan), wpasupplicant, bluez (handoff-rootfs).
 
 
@@ -902,7 +902,7 @@ mtk_wdt.sleep_guard, vmlinux has the s2idle-state hook, mem_sleep_default=s2idle
 (init v6, VARIANT=23z). Boot behaviour should equal 23 (states default-off, guard 0); the one boot-time change is
 the SYST timer registering as the broadcast device (only programmed while a CPU is in a local-timer-stop state).
 If timers misbehave, drop 0faa334b0 (suspend.md 8.5).
-Test (research/suspend.md s8.3, one step per boot session, owner present, USB cable unplugged for the sleep itself):
+Test (research/suspend.md s8.3, one step per boot session, with me present, USB cable unplugged for the sleep itself):
 1. Boot 23z, busybox stage. Load modules as usual (needs the 23z tarball on the card / rootfs server, NOT 23's).
 2. Step 0 (read-only): `cat /sys/power/mem_sleep /sys/power/state; ls /sys/devices/system/cpu/cpu0/cpuidle/`
    (expect state0-4, state1-4 disabled), `cat /sys/devices/system/clockevents/broadcast/current_device`
@@ -1084,7 +1084,7 @@ Tools changed for it (tools/stress/): glitchctl.sh (vmargin, vkick; status shows
 vmargin 0), railwatch.py (table = the voltage field of the CSRAM table words, i.e. the effective table; says how it
 differs from stock; --all), t6v.sh (the A/B from the Mac, T12-style legs), vmargin-ut.sh + vmargin-ut.c,
 mcupm-vmargin-diag.patch marked superseded.
-Test: flash 23v instead of 23u2 (owner's go), rp4-modules with the gef8c92ad3486 tarball, confirm it behaves as 23u2
+Test: flash 23v instead of 23u2 (my go), rp4-modules with the gef8c92ad3486 tarball, confirm it behaves as 23u2
 with the margin at 0 (leg mid-off), then cpu-glitch.md s6.4 (`bash tools/stress/t6v.sh` or by hand). Fallback 23u2
 (cafe73bb). If the firmware turns out to ignore run-time updates (cpu-glitch.md s6.5), the boot-time fallback is two
 more images from this branch: a fragment each (rp4pro_23v4.config / rp4pro_23vmax.config = rp4pro_23v.config with its
@@ -1496,12 +1496,12 @@ value (CM bit) does not matter. Escape hatches: mtk_mcupm_lp.deep_idle=0 in sysf
 `echo 1 > /sys/devices/system/cpu/cpuN/cpuidle/stateM/disable` at any time; handshake=0 needs a rebuilt image because
 CONFIG_CMDLINE_FORCE=y (the boot loader's command line is ignored). zmcupm.sh apply on 28 prints "TASK_STA is not 1: nothing
 written" (expected).
-Design point for the owner (not decided by this agent): s2idle uses the deepest ENABLED state; 28 keeps state 4 as it was
+Design point for me (not decided by this agent): s2idle uses the deepest ENABLED state; 28 keeps state 4 as it was
 (disabled), so a plain `echo mem > /sys/power/state` after the gate sleeps in state 3 (mcusysoff). To make state 4 (SPM
 suspend, stock's s2idle) the default too, either enable it at boot (stock leaves it enabled and keeps runtime away only by its
 min-residency 0xffffffff us) or enable it only around suspend (PM notifier). Neither was done here.
 Test plan on the handheld (busybox stage first, then Debian):
-1. Flash 28 (owner go), install the g747cc0b27f57 tarball (rp4-fetch-mods). `uname -r` = 7.3.4-rp4pro-g747cc0b27f57, cmdline
+1. Flash 28 (my go), install the g747cc0b27f57 tarball (rp4-fetch-mods). `uname -r` = 7.3.4-rp4pro-g747cc0b27f57, cmdline
    rp4pro=firstboot28; LK takeover lines and 0 underflow lines as on 27/27z; fpcheck -t 60 = 0 events (after the gate, with the
    states on: this also tests FP/SIMD state across CPU power-down).
 2. `dmesg | grep rp4pro-mcupm` expected: "before: AP_READY 0 PWR_CTRL_EN 0 BUCK_MODE 0 ARMPLL_MODE 0 TASK_STA 0x1" (27z step 0
@@ -1682,7 +1682,7 @@ Not shown: anything at run time; whether the AUXADC returns sane values on this 
 instead).
 Test plan on the handheld (busybox stage first, then Debian; HW = hwmon of pwm-fan: `for h in /sys/class/hwmon/hwmon*; do echo
 $h $(cat $h/name); done`, name "pwmfan"; NTC hwmon name "ncp03wf104"):
-1. Flash 29 (owner go), install the g71791cde83d8 tarball. `uname -r` = 7.3.4-rp4pro-g71791cde83d8, cmdline rp4pro=firstboot29;
+1. Flash 29 (my go), install the g71791cde83d8 tarball. `uname -r` = 7.3.4-rp4pro-g71791cde83d8, cmdline rp4pro=firstboot29;
    LK takeover lines, 0 underflow, rp4pro-mcupm lines as on 28; fpcheck -t 60 = 0 events.
 2. Fan at boot: `dmesg | grep -i 'pwm-fan\|rp4pro: duty'` -> "rp4pro: duty = max(pwm1, cooling floor), pwm1 77 at boot, full until
    a thermal zone binds"; `cat $HW/pwm1` = 77, `cat $HW/pwm1_enable` = 1; cooling device: `grep . /sys/class/thermal/cooling_device*/type`
@@ -1710,7 +1710,7 @@ $h $(cat $h/name); done`, name "pwmfan"; NTC hwmon name "ncp03wf104"):
 
 ### Image 28w (2026-12-05, UFS write-proof build agent; built + checked, NOT flashed, nothing pushed)
 
-Purpose: PLAN.md 3 step 2, the internal-storage WRITE proof without data loss (owner ruling 12-04: no wipe, Android's
+Purpose: PLAN.md 3 step 2, the internal-storage WRITE proof without data loss (my ruling 12-04: no wipe, Android's
 data stays). 28w = image 28 + exactly ONE write window compiled into the UFS RO lock, chosen so that nothing is at risk:
 GPT partition init_boot_a (all zeros, unused: FINDINGS D10), not boot_b (stock Android = our recovery path).
 
@@ -1797,20 +1797,20 @@ Device test tools (push with tools/acm/acmpush.py; nothing goes in the image):
   init_boot_a -> FAIL 2, no window (image 28) -> FAIL 1, partition one block off -> FAIL 2, abort line during writes ->
   FAIL 4 (out-rp4pro/ufsw/mock-*.txt). Run by dash with the busybox applets (busybox sh would bypass the mocks).
 
-What the owner must approve (device writes; each needs the owner's go at that moment):
+What I must approve (device writes; each needs my go at that moment):
 (a) flashing 28w to boot_a (as every image); (b) `run` of the script = writes to the internal drive: same-bytes and
 pattern writes inside init_boot_a, and the 5 refused write attempts outside it (same bytes, aimed at the last block of
 vendor_boot_a, the first block of dtbo_a, and LBA 1023 of each boot LU = the preloader LUs; refused by the guard, would
 change nothing even if not). `check` writes nothing and can run first without a go beyond the flash.
 Exact device steps:
-1. Flash 28w (owner go): `mtk w boot_a boot-rp4pro-28w.img` as in TESTING s3; boot; `uname -r` =
+1. Flash 28w (my go): `mtk w boot_a boot-rp4pro-28w.img` as in TESTING s3; boot; `uname -r` =
    7.3.4-rp4pro-g8785a3130ba6, `grep -o 'rp4pro=firstboot28w' /proc/cmdline`. Do NOT run rp4-ufs-ro (it refuses 28w).
 2. usbnet ecmlog + acmklog.py (klog.txt into research/captures/runNN/), rp4-fetch-mods (g8785a3130ba6 tarball).
 3. Push: `python3 tools/acm/acmpush.py tools/ufs/ufs-wproof.sh /tmp/ufs-wproof.sh` and
    `python3 tools/acm/acmpush.py /Volumes/rp4build/out-rp4pro/ufsw/ufs-sgw /tmp/ufs-sgw` (compare the printed sha256s).
 4. `sh /tmp/ufs-wproof.sh check 2>&1 | tee /tmp/ufsw-check.txt`: expect PASS 0, 1, 2 and "check mode: nothing was
    written". Copy it to the capture. Stop here on any FAIL.
-5. Owner go for the writes, then `sh /tmp/ufs-wproof.sh run 2>&1 | tee /tmp/ufsw-run.txt`: expect PASS 3-before, 3-after,
+5. My go for the writes, then `sh /tmp/ufs-wproof.sh run 2>&1 | tee /tmp/ufsw-run.txt`: expect PASS 3-before, 3-after,
    3-straddle, 3-lun0, 3-lun1, 3, 4-head, 4-tail, 4, 5-pattern, 5, 6 and "ALL PASS". Save /tmp/ufsw-run.txt and dmesg.
 6. fpcheck -t 60 = 0; reboot, flash back 28 (or keep 28w only for this test), and on the next boot of 28 (rp4-ufs-ro, read
    only) init_boot_a must still hash 2daeb1f3...3e74 and the UFS2 reference partitions must still match.
@@ -2002,8 +2002,8 @@ Check PASS ("== 29i checks PASS"; every FAIL line in the log is a control failin
   and build-id (control: flipped panfrost.ko byte fails); modules.dep/alias/symbols/builtin/order and builtin modinfo = 29's.
 Not shown: anything at run time (that the bus works with these clocks / pads, the bus number, the chip answering); the boot
 loaders' real GPIO127 level.
-Test plan on the handheld (owner go; read only):
-1. Flash 29i (owner go), install the gc1d17ddc0eef tarball. `uname -r` = 7.3.4-rp4pro-gc1d17ddc0eef, cmdline rp4pro=firstboot29i.
+Test plan on the handheld (my go; read only):
+1. Flash 29i (my go), install the gc1d17ddc0eef tarball. `uname -r` = 7.3.4-rp4pro-gc1d17ddc0eef, cmdline rp4pro=firstboot29i.
    Boot looks like 29 (fan, board zone, 0 underflow). Fallback: 29 (13c44f7d). If it hangs at i2c3 probe (clock gate), that is the
    failure mode to report (pstore).
 2. `dmesg | grep -i 11cb0000`: no error lines; `ls -d /sys/devices/platform/11cb0000.i2c3/i2c-*` -> the bus; `ls
@@ -2011,7 +2011,7 @@ Test plan on the handheld (owner go; read only):
 3. MT6360 bus check (it moved): `ls -d /sys/devices/platform/11f00000.i2c5/i2c-*`; rp4pro-init's "charger: i2c-N 0x34" line names it.
 4. Pins: GPIO127 / GPIO5 lines (above), cable out and in.
 5. Dump with cable OUT, then IN (commands above), both REG09 reads. Compare with the table; decide S1 / S2 / S3 and the nCE
-   polarity as above. If CHRG_STAT = 01/10 and VREG = 4.40 V (0x88): S2 confirmed = keep the owner's rule (do not leave it on the
+   polarity as above. If CHRG_STAT = 01/10 and VREG = 4.40 V (0x88): S2 confirmed = keep my rule (do not leave it on the
    charger unattended) until the SGM-off image exists.
 
 ### Image 33 (2026-12-05, image-33 agent; built + checked, NOT flashed, nothing pushed)
@@ -2113,7 +2113,7 @@ cmdline with eem=2, tarball / vermagic / depmod -e, firmware sums, USB-C DT, idl
 Not shown: anything at run time; whether the PM1562 sends PR_Swap with these flags (INF, see above); TCPM's sink-side behaviour
 after the swap on this TCPC (vSafe0V / VBUS timing during the swap is untested on our side).
 
-How to test on the handheld (owner go to flash; nothing below writes anything by hand):
+How to test on the handheld (my go to flash; nothing below writes anything by hand):
 0. Flash 33, install the gc553a8a9010f tarball. `uname -r` = 7.3.4-rp4pro-gc553a8a9010f, cmdline `rp4pro=firstboot33 ...
    mediatek_cpufreq_mcupm.mode=1 mediatek_cpufreq_mcupm.eem=2`.
 1. Image 31's checks (handoff "Image 31"): `dmesg | grep -E "eem:|MCUPM CPU DVFS"`: INIT02 ok all 4, 3 INFO lines, "APPLIED:
@@ -2251,7 +2251,7 @@ depmod -e, firmware sums, USB-C DT, idle states, SYST, sleep_guard) plus the 32d
 Not shown: anything at run time (i2c6 probing with these clocks, fw_devlink handling the connector <-> crossbar graph cycle
 as upstream Genio does, the chip ACKing 20 ms after GPIO112 high, the PM1562 completing discovery with mainline TCPM).
 
-How to test on the handheld (owner go to flash; nothing below writes to the crossbar or the TCPC by hand):
+How to test on the handheld (my go to flash; nothing below writes to the crossbar or the TCPC by hand):
 0. Flash 32dp, install the g4b9ae84fea9c tarball (rp4-fetch-mods), boot to Debian netroot; access over Wi-Fi SSH (the Mac
    comes off the port in step 2). `uname -r` = 7.3.4-rp4pro-g4b9ae84fea9c, cmdline rp4pro=firstboot32dp; otherwise as 30
    (sgm41513 "after" line, pwm1 77, 0 underflow).
@@ -2286,12 +2286,12 @@ How to test on the handheld (owner go to flash; nothing below writes to the cros
    - power: `cat /sys/class/power_supply/*/online` (tcpm-source-psy online 1; expect 5 V at <= 0.5 A, not stock's 9 V).
    - monitor: "no signal" is EXPECTED (no DP TX in 32dp).
    - If the port lands in SNK/device first (no SRC_ATTACHED, data_role device): record it; `echo host >
-     /sys/class/typec/port0/data_role` (DR_Swap) is the fallback, owner's call.
+     /sys/class/typec/port0/data_role` (DR_Swap) is the fallback, my call.
    - Optional, same session: unplug, turn the plug at the handheld end, plug again: reverse expected as above.
 3. Unplug the PM1562: "detached: GPIO112 low, crossbar off"; `cat $D/regs` = off; state enable=0; port0-partner gone;
    data_role device; gpio-112 out lo.
 4. Back to the Mac: as step 1 (sink/device, gadget configured, regs = power-on bytes), R T6/T8 of usb-host-dp.md s9.5.
-5. U11 (optional, needs an owner go: it WRITES the TCPC): as LOG 10:48, `i2cset 0x14 0xff` on the TCPC + replug the reader,
+5. U11 (optional, needs my go: it WRITES the TCPC): as LOG 10:48, `i2cset 0x14 0xff` on the TCPC + replug the reader,
    expect "TCPC re-init: alert mask 0x007f restored" and a host session.
 Pass criteria: step 0/1 lines as stated and R unchanged from 30 with the Mac; step 2: SRC attach -> host, PR_Swap accepted ->
 sink, no DR_SWAP, Discover / Enter Mode / Configure ACK, partner altmode ff01 pin_assignment [C], hpd 1 within ~2 s of
@@ -2307,7 +2307,7 @@ PM1562 (S0.7). UNK: pin D / other monitors' EQ needs.
 
 ### Image 30 (2026-12-05, image-30 agent; built + checked, NOT flashed, nothing pushed)
 30 = image 29i + the second charger SGM41513 (i2c3 0x1a) put into a fixed SAFE state at every boot; the MT6360 does all
-charging (as on 29i after the owner's 12:14 hand write REG01 0x9b -> 0x8b). Branch rp4pro-boot30 (LOCAL ONLY, own tree
+charging (as on 29i after my 12:14 hand write REG01 0x9b -> 0x8b). Branch rp4pro-boot30 (LOCAL ONLY, own tree
 /Volumes/rp4build/wt-chg, obj dir out-rp4pro/obj-chg; series kernel/rp4pro-boot/patches-run23/30/0001-0003) = rp4pro-boot29i
 (c1d17ddc0) + 3 commits:
 - ac72d4aca new drivers/power/supply/rp4pro-sgm41513.c (181 lines, copy kernel/rp4pro-boot/rp4pro-sgm41513.c) + Kconfig symbol
@@ -2355,7 +2355,7 @@ Check PASS (out-rp4pro/check30.log, copy research/captures/run29/check30.log, "=
   = exactly the 4 lines of charger@1a (control: + an interrupts-extended <&pio 5> line fails); fragment = 29i's + marker + the
   symbol (control: =m fails); exported series = the commits by patch-id; repo copy of the driver = committed file.
 - driver behaviour: the committed .c compiled (gcc) against an emulated SGM41513 register file (kernel/rp4pro-boot/sgm-emu/), 9
-  scenarios with the exact write sequence and final registers: stock state 9b/88/87 -> writes 01:8b 04:58; owner's hand state ->
+  scenarios with the exact write sequence and final registers: stock state 9b/88/87 -> writes 01:8b 04:58; my hand state ->
   04:58 only; POR state (05 bf) -> 05:8f FIRST, then 01:0a; SGM41513A/D PN -> as stock; foreign PN, NACK -> no write, -ENODEV,
   crit; write errors / a chip ignoring writes -> -EIO after 3 tries, crit; OTG bit and REG04 low bits kept; REG09/0E never read.
   Controls: 4 one-line mutants (CHG_CONFIG bit 5, VREG code 15, watchdog step removed, REG09 in the log list) each fail.
@@ -2384,8 +2384,8 @@ Check PASS (out-rp4pro/check30.log, copy research/captures/run29/check30.log, "=
   + rp4pro-sgm41513; builtin modinfo + 5 rp4pro_sgm41513.* lines; no sgm*/bq2* alias in the tarball.
 Not shown: anything at run time (that the writes ACK on this bus at boot, the real CHRG_STAT afterwards, other units' parts).
 
-Test plan on the handheld (owner go to flash; every SGM command below is READ ONLY):
-1. Flash 30 (owner go), install the ga07b446cce8d tarball. `uname -r` = 7.3.4-rp4pro-ga07b446cce8d, cmdline rp4pro=firstboot30.
+Test plan on the handheld (my go to flash; every SGM command below is READ ONLY):
+1. Flash 30 (my go), install the ga07b446cce8d tarball. `uname -r` = 7.3.4-rp4pro-ga07b446cce8d, cmdline rp4pro=firstboot30.
    Boot otherwise like 29i (fan pwm1 77, board-thermal ~38 C idle, 0 underflow, rp4pro-mcupm lines).
 2. `dmesg | grep -i 'sgm41513\|11cb0000'`: expect the "before:" line (01=8b if the 12:14 hand write survived, 9b after a POR),
    the "after:" line with 01=8b (bit 4 clear), 04=58, 05=87 (bits 5:4 = 00), and "charging off (CHG_CONFIG 0), watchdog off, VREG
@@ -2527,7 +2527,7 @@ EEM computed (no stock capture of VDESIGN30 exists).
 
 ### Image 28a (2026-12-05, SVS apply build agent; built + checked, NOT flashed, nothing pushed)
 28a = image 28e + the SVS/EEM APPLY step (research/svs-eem.md v1, image B) + marker firstboot28a, cmdline
-`mediatek_cpufreq_mcupm.eem=2`. Gate (owner): flash only after 28e's results agree over >= 3 boots incl. one cold boot. On
+`mediatek_cpufreq_mcupm.eem=2`. Gate (me): flash only after 28e's results agree over >= 3 boots incl. one cold boot. On
 this unit, with 28e's boot-1/2 numbers, 28a applies NOTHING (see "Expected on this unit" below). Branch rp4pro-boot28a (LOCAL
 ONLY, worktree /Volumes/rp4build/wt-svs; series kernel/rp4pro-boot/patches-run23/28a/0001-0002) = rp4pro-boot28e (731e9e3ec) + 2:
 - 63dd92aaa cpufreq: mediatek-mcupm: SVS/EEM apply at DVFS start with eem=2 (mediatek-cpufreq-mcupm.c, -eem.c, -eem.h only).
@@ -2603,7 +2603,7 @@ check28e.sh (header, FLG, tiny ramdisk, size, cmdline, tarball/vermagic/depmod, 
   and with the driver's 100 mV rule removed; 28e's eem-ut.sh PASS on 28a's source.
 Expected on this unit (from 28e boots 1-2, research/captures/run28e/): every domain FALLBACKs (raw + guard 106-181 mV under
 nominal at the top OPPs, > 100 mV rule) and three LIMITVALS-bound WARNs => 28a logs "APPLY REFUSED (a FALLBACK or WARN line)"
-and runs the nominal table: 28a behaves as 28e. It applies only on a unit whose numbers pass, or after the owner changes the
+and runs the nominal table: 28a behaves as 28e. It applies only on a unit whose numbers pass, or after I change the
 rules (not done here). See svs-eem.md "Image 28a notes" for the vendor-source assessment of these numbers.
 How to verify on the handheld (read-only):
 1. `uname -r` = 7.3.4-rp4pro-gdd9846c833d1; cmdline has `rp4pro=firstboot28a ... mediatek_cpufreq_mcupm.eem=2`;
@@ -2636,7 +2636,7 @@ on hardware); P20 interaction; anything at run time.
 
 ### Image 31 (2026-12-05, image-31 agent; built + checked, NOT flashed, nothing pushed)
 31 = image 30 (29i + SGM41513 kept off) + the SVS/EEM per-chip CPU voltage calibration of 28e/28a, APPLIED at the DVFS start
-(`mediatek_cpufreq_mcupm.eem=2`) with the owner's vendor-like rules of 2026-12-05 (FINDINGS P46: stock applies exactly 28e's raw codes;
+(`mediatek_cpufreq_mcupm.eem=2`) with my vendor-like rules of 2026-12-05 (FINDINGS P46: stock applies exactly 28e's raw codes;
 details and the reasoning for the bound: research/svs-eem.md "Image 31 notes") + marker firstboot31. Branch rp4pro-boot31 (LOCAL ONLY,
 own worktree /Volumes/rp4build/wt-31, obj dir out-rp4pro/obj-31; series kernel/rp4pro-boot/patches-run23/31/0001-0004, file copies
 kernel/rp4pro-boot/31/) = rp4pro-boot30 (a07b446cc) + 4 commits:
@@ -2715,7 +2715,7 @@ firmware, DT items, sleep) plus the 31 block:
 Not shown (INF/UNK): anything at run time; that the firmware runs a lowered INIT_PTBL table like the nominal one (only the nominal table
 has ever run on hardware); the P20 firmware deviation stacking with ours; stability at these voltages under our kernel (stock runs the
 same codes 18.75 mV lower at normal temperature: INF strong support, not proof); other units' calibration.
-On-handheld checks (owner go to flash; all read-only):
+On-handheld checks (my go to flash; all read-only):
 1. Flash 31, install tarball 8cf32865. `uname -r` = 7.3.4-rp4pro-gf10bd2b44feb, cmdline `rp4pro=firstboot31 mediatek_cpufreq_mcupm.mode=1
    mediatek_cpufreq_mcupm.eem=2`; `cat /sys/module/mediatek_cpufreq_mcupm/parameters/eem` = 2.
 2. `dmesg | grep -E "eem:|CHOPIN-DTB|MCUPM CPU DVFS"`: the 28e block with 3 "eem: INFO ... LIMITVALS" lines, NO "FALLBACK", no "WARN";

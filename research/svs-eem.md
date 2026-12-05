@@ -252,7 +252,7 @@ with `git show`; vendor source = werunplugged/UP01-Kernel kernel-4.19 `eem_v2/mt
 5. Results inside [nominal - max_drop, nominal] on every OPP of every applied domain.
 6. A kill switch that testers can use without rebuilding: `mediatek_cpufreq_mcupm.eem=0` on the command line.
 
-## 4. Test plan on the handheld (owner runs; flash = device write, owner's go first)
+## 4. Test plan on the handheld (I run it; flash = device write, my go first)
 
 Baseline first: the glitch root cause is fixed (P32, image 23f+), so a nominal-voltage run must be clean before SVS
 counts. Use the same image, `eem=0`.
@@ -446,7 +446,7 @@ the two points marked "re-read" were re-read by the 28a agent):
   segment; on stock Android read /proc/eem/eem_dump (per detector/phase register snapshots incl. VDESIGN30 and TEMP) and
   /proc/eem/EEM_DET_{L,BL,B,CCI}/eem_cur_volt (per OPP eem= raw, pmic=, volt=) to compare with 28e directly.
 
-## Image 31 notes (image-31 build agent, 2026-12-05; owner decision after P46)
+## Image 31 notes (image-31 build agent, 2026-12-05; my decision after P46)
 
 31 = image 30 + the 28e computation + the 28a apply step, with the apply rules changed (details: handoff-integrator.md "Image 31").
 - Why: P46 (OBS, rooted stock): stock's applied EEM codes = 28e's raw INIT02 codes, all 64, on 3 boots incl. cold; stock adds no guard at

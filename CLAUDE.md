@@ -18,14 +18,14 @@
 
 ## Device safety
 - Before any command that writes to the device (flash, erase, unlock/lock,
-  set_active, mtkclient write), state it and get the owner's go-ahead.
+  set_active, mtkclient write), state it and get my go-ahead.
 - Device serial: JY202403040104241.
 
 ## Git
 - What goes where, and nothing else:
   - this repo -> `git -C /Volumes/external2/rp4pro push origin main`,
-    origin = https://github.com/skiretic/rp4pro.git (PUBLIC since 2026-12-03, made public by the owner;
-    owner: "you can just push going forward, there is nothing secret here" = standing OK for this pair
+    origin = https://github.com/skiretic/rp4pro.git (PUBLIC since 2026-12-03, made public by me;
+    me: "you can just push going forward, there is nothing secret here" = standing OK for this pair
     only. Still check the remote and scan the diff for credentials, Wi-Fi passphrases, vendor firmware,
     images or WADs before each push).
   - memory -> `git -C ~/.claude/projects/-Volumes-external2-rp4pro/memory push`,
@@ -33,10 +33,10 @@
     Stage memory files by name; never `add -A` there.
   - Kernel tree /Volumes/rp4build/mt6891-linux: origin = MT6891-Mainline/linux (PUBLIC,
     not ours). NEVER push it. Our work is on local branch `rp4pro`; copies of our files go
-    in this repo under kernel/. A private kernel repo needs the owner to name it first.
+    in this repo under kernel/. A private kernel repo needs me to name it first.
   - Before any push: check remote URL + `gh repo view --json visibility`.
     PUBLIC = STOP, except the rp4pro main -> origin pair above. A pair not listed here = STOP and ask.
-- Memory sync hooks: owner runs
+- Memory sync hooks: I run
   `~/.claude/projects/-Volumes-external2-rp4pro/memory/hooks/install-claude-hooks.sh /Volumes/external2/rp4pro`
   (Claude can't edit settings.local.json). Say "wrap up" to save + push memory.
 - Images, APKs, .so, dumps stay out of git (.gitignore).

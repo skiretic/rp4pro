@@ -100,7 +100,7 @@ CONFIG_FB_SIMPLE=y; SIMPLEDRM is off).
   display node stays disabled; LK's pipe is not touched.
 - Driver: pwm-mtk-disp MT6885 data + keep-clocks-when-running. defconfig: PWM_MTK_DISP=y, BACKLIGHT_PWM=y
   (no module loading needed).
-- Test (owner): /sys/class/backlight/backlight/{max_brightness,brightness}; echo 0, 64, 255 -> visible
+- Test (me): /sys/class/backlight/backlight/{max_brightness,brightness}; echo 0, 64, 255 -> visible
   dimming; `devmem 0x1100e01c` follows ((level*1023/255)<<16 | 0x3ff). Expect no change at boot.
 - Done when: brightness changes, no blink at probe, console unaffected.
 
@@ -163,7 +163,7 @@ Source: research/captures/run8a-dmesg.txt (line numbers below). No device comman
 | A8 | OBS/DER | Oops "find_panel_ext+0x54", x19 = 0xfffffffffffffff0: mtk_panel_ext_create() puts a devm-allocated ctx on a global list, nothing removes it; after the first panel remove the list holds freed entries | log 1448-1474; v2/mtk_panel_ext.c:32-37,100-130,133-159 |
 | A9 | OBS | Early traces (0.72 s, 0.75 s, log 388/424) are cmdq_probe -> cmdq_mbox_create(own node, 0) on gce nodes without "mboxes": dump_stack() then NULL prebuilt client. Harmless noise | drivers/misc/mediatek/cmdq/mailbox/mtk-cmdq-mailbox-ext.c:2473 |
 | A10 | OBS | "Fixed dependency cycle(s)" dsi <-> panel at 0.18 s is fw_devlink relaxing the parent/port cycle; informational, the panel did probe synchronously inside mtk_dsi_probe | log 275-276, 638 |
-| A11 | OBS | The panel kept LK's picture throughout: nothing touched DSI/OVL (bind never completed), rails were leaked on | log; owner report |
+| A11 | OBS | The panel kept LK's picture throughout: nothing touched DSI/OVL (bind never completed), rails were leaked on | log; my report |
 
 Fix (branch rp4pro-display, on top of ede7afe98; patches kernel/display/0005-0007):
 - a553a990e panel: devm action removes the MTK ext ctx from the global list (A8); detach only if

@@ -125,7 +125,7 @@ vendor partition has a complete, name-compatible set. Nothing needs to be downlo
 
 Stage W0 (build only, done): `make rp4pro_defconfig rp4pro_wifi.config` on branch rp4pro-wifi (sec. 7).
 
-Stage W1 Wi-Fi (needs a boot test with the owner's go-ahead, RAM boot only):
+Stage W1 Wi-Fi (needs a boot test with my go-ahead, RAM boot only):
 1. Kernel: MTK_COMBO, MTK_COMBO_CHIP_CONSYS_6893, MTK_COMBO_WIFI, CFG80211/MAC80211/RFKILL built in.
 2. DT: consys + wifi okay, consys memory-region -> consys carve-out (0x8fb00000+0x450000, pinned
    to the stock address), wifi memory-region -> shared-dma-pool at 0xbc000000+0xf20000 with an extra
@@ -271,7 +271,7 @@ Module build (connectivity/Kconfig, Makefile, sub-Kbuilds):
   construction: defines gated on =y, MODULE-only stub, extra export/import); rebuild it before
   relying on a built-in variant.
 
-## 10. Test plan (Wi-Fi scan-only first, then BT) - needs the owner's go-ahead
+## 10. Test plan (Wi-Fi scan-only first, then BT) - needs my go-ahead
 
 Preconditions:
 - Image = 14-equivalent built from rp4pro-wifi15 with the Wi-Fi modules (closure of
@@ -358,7 +358,7 @@ Not done / next:
    `wlan_drv_gen4m_6893 bt_drv_6893` to the module WANT list and the wifi-fw tree to the
    initramfs /lib/firmware; nothing in /init. Clean tree (release string), not -dirty.
 2. Rootfs: iw, rfkill, wireless-regdb, wpasupplicant, bluez (none in v7).
-3. Device test per sec. 10 (owner go-ahead). First run: steps 1-4 with autopower=0, then 5-6.
+3. Device test per sec. 10 (my go-ahead). First run: steps 1-4 with autopower=0, then 5-6.
 4. If the image is built with MTK_COMBO=y somewhere: rebuild-check the =y path first.
 5. Unknowns to watch: pre-cal at wlan load (chopin failed it at boot); rmmod path (new);
    rfkill vs connsys power; conninfra.cfg left out.
@@ -367,7 +367,7 @@ Not done / next:
 
 Device result on image 17 + v8 (by hand, LOG 2026-12-03): the sec. 10 sequence works (pre-cal ok, fw ret=0,
 wlan0/wlan1/p2p0/ap0, WPA2 2.4 GHz connect, udhcpc lease; BT hci0 + scan). Open: regdomain stuck at 00 (5 GHz only
-5220 MHz seen, owner's 5 GHz AP invisible; `iw reg set US` no effect), networkd left wlan0 unmanaged.
+5220 MHz seen, my 5 GHz AP invisible; `iw reg set US` no effect), networkd left wlan0 unmanaged.
 
 | # | tag | finding | source |
 |---|---|---|---|
@@ -385,7 +385,7 @@ every Wi-Fi power-on, before wpa_supplicant), rp4-wireless reads /proc/net/wlan/
 COUNTRY there only if it differs (fallback b); regulatory.db alternative -> upstream + `iw reg reload` before the
 driver loads (cfg80211 consistency only; a reload after the wiphy exists would run restore_regulatory_settings over
 the custom channels, so it is done first). Unverified on device: whether the fw reports single SKU (path a1 vs a2),
-whether US opens ch 149-165 and the owner's AP, wifi.cfg customer-cfg side effects in fw.
+whether US opens ch 149-165 and my AP, wifi.cfg customer-cfg side effects in fw.
 Boot integration: rp4-wireless.service (sec. 10 sequence, kill switch, never fatal), wpa_supplicant@wlan0 via udev,
 networkd 30-wlan0.network (metric 600; usb0 default route metric 2048), bluetooth.service after hci0.
 
@@ -394,7 +394,7 @@ networkd 30-wlan0.network (metric 600; usb0 default route metric 2048), bluetoot
 Device report (image 18 + v9): `/proc/net/wlan/country` = 12336 (0x3030 "00") before and after
 `printf US > /proc/net/wlan/country` (rc 0); wifi.cfg present, no wifi.cfg line in dmesg; `iw reg get`
 global 00, phy#0 "99"; `iw phy` 5180 "Maximum TX power: 0.0 dBm"; 5 GHz scans only return BSSs on 5220 MHz,
-the owner's 5 GHz AP never; 2.4 GHz AP at -44 dBm.
+my 5 GHz AP never; 2.4 GHz AP at -44 dBm.
 
 | # | tag | finding | source |
 |---|---|---|---|
@@ -405,7 +405,7 @@ the owner's 5 GHz AP never; 2.4 GHz AP at -44 dBm.
 | WC5 | OBS | "phy#0 country 99" = the driver's local default regd (default_regdom_ww, alpha2 "99", applied by cfg80211_regd_set_wiphy at wiphy creation; covers 2.4 + all 5 GHz, no NO_IR). REG_RULE_LIGHT has max_eirp 0, so every channel shows "Maximum TX power: 0.0 dBm": cosmetic, the fullmac fw uses its own power tables (stock log: "LM: Set Max Tx Power Limit 20") | mgmt/rlm_domain.c 347-380, include/mgmt/rlm_domain.h 611 |
 | WC6 | OBS | Every DBGLOG is compiled out on images 16-18: the connectivity Makefile exports TARGET_BUILD_VARIANT=user (for conninfra), the wlan Makefile then sets BUILD_QA_DBG=0 and gl_kal.h defines kalPrint() empty; the image-18 .ko has no DBGLOG strings, so `/proc/net/wlan/dbgLevel` does nothing (only the chopin pr_info "CHOPIN-*" lines print) | drivers/misc/mediatek/connectivity/Makefile, wlan_drv_gen4m/Makefile 427, gl_kal.h 931; strings of obj-18 .ko |
 | WC7 | OBS | rtnl self-deadlock hazard: cfg80211 calls wiphy->reg_notifier with rtnl held (reg_todo, wiphy_register); for any non-CORE hint mtk_reg_notify -> mtk_apply_custom_regulatory -> wiphy_apply_custom_regulatory, which in this kernel does rtnl_lock(). With regulatory.db now loaded (v9 `iw reg reload`), `iw reg set XX` or wpa_supplicant `country=` would hang all networking on the image-18 driver (on image 17 the hint died earlier for lack of a db, WB2). COUNTRY_IE hints are skipped (wiphy sets REGULATORY_COUNTRY_IE_IGNORE, reg.c 3641). Supersedes WB7's "invalid transition" | net/wireless/reg.c 3237 reg_todo, wiphy_apply_custom_regulatory; gl_cfg80211.c mtk_reg_notify |
-| WC8 | OBS | Stock Android (device-snapshot) connected to the owner's 5 GHz AP on **ch 52** (5260 MHz, DFS, 80 MHz, "ChGrant ch=52 sco=1", RSSI -48), found by a 38-channel active scan in which ch 52 is passive (per-channel beacon/probe count 2 there, 0 on ch 44 at that time). DFS channels are passive in the fw table: only the AP's beacons can reveal it. Our scans see BSSs only on ch 44 | device-snapshot/dmesg.txt 11436-11608, 11677-11683, 11852 |
+| WC8 | OBS | Stock Android (device-snapshot) connected to my 5 GHz AP on **ch 52** (5260 MHz, DFS, 80 MHz, "ChGrant ch=52 sco=1", RSSI -48), found by a 38-channel active scan in which ch 52 is passive (per-channel beacon/probe count 2 there, 0 on ch 44 at that time). DFS channels are passive in the fw table: only the AP's beacons can reveal it. Our scans see BSSs only on ch 44 | device-snapshot/dmesg.txt 11436-11608, 11677-11683, 11852 |
 | WC9 | UNK | Why ch 52 is not found now. Candidates, in order: (a) the AP moved (DFS radar events move APs; ch 44 was empty at stock time and now has BSSs -> ask/check the router's current channel); (b) passive dwell/beacon timing on DFS channels (fw default dwell, same as stock unless the scan request differs - compare the ScanReqV2 line with stock's `ScanType=1 ... ChannelType=4,Num=32,Ext=6 ... Dw=0,Min=0,Func=0x11`); (c) 5 GHz RX path weaker than stock (connfem/eLNA) - compare RSSI of the ch-44 BSSs and of the AP from another device. Not (d) country (WC4) nor cfg80211 filtering (nl80211_trigger_scan only drops DISABLED channels; DFS channels carry RADAR, not DISABLED) | net/wireless/nl80211.c nl80211_trigger_scan; mgmt/scan_fsm.c 355 (fgSkipDFS default 0) |
 
 Kernel branch rp4pro-wifi19 (worktree /Volumes/rp4build/wt-wifi19, local, on rp4pro-boot18 8730b00ab;
@@ -436,7 +436,7 @@ A. Is US in effect already (expected yes)?
 4. `dmesg | grep -iE 'wifi(_sigma)?\.cfg'` -> only the wifi_sigma.cfg failure (wifi.cfg loaded silently).
 5. If [12]/[13] are still enabled: `printf US > /proc/net/wlan/country` and repeat 1.
 B. 5 GHz AP:
-6. Ask the owner which channel the 5 GHz AP uses now (router UI or a phone app). Stock saw it on ch 52 (DFS).
+6. Ask me which channel the 5 GHz AP uses now (router UI or a phone app). Stock saw it on ch 52 (DFS).
 7. `iw phy | grep -E '52[68]0|5300|5320'` -> enabled (radar detection is normal), not "(disabled)".
 8. `for i in 1 2 3; do iw dev wlan0 scan freq 5260 5280 5300 5320 | grep -E '^BSS|freq|signal|SSID'; done`
    (targeted DFS scan, repeated: passive, beacon timing).
@@ -460,7 +460,7 @@ C. With the wifi19 module (still image 18, no reflash):
 
 ## 14. 5 GHz AP seen but never joined (image 18 + v9, 2026-12-03, offline)
 
-Device report: country US in effect (ch 12/13 disabled). 2.4 GHz BSS of the owner's router (ch 1, -38 dBm) works
+Device report: country US in effect (ch 12/13 disabled). 2.4 GHz BSS of my router (ch 1, -38 dBm) works
 (WPA2-PSK CCMP, DHCP). The router's 5 GHz BSS 02:61:e2:00:0f:42 (ch 52 = 5260 MHz, DFS, -49 dBm) appears in some
 scans only. `wpa_cli bssid 0 02:61:e2:00:0f:42` + reconnect: wpa_supplicant's own scan_results contained the BSS,
 but in 20-25 s there was no "Trying to associate"/auth line, wpa_state stayed SCANNING. freq_list/scan_freq 5260
@@ -506,7 +506,7 @@ Never paste SSIDs or passphrases into the repo or captures; the comparisons belo
 5. Debug on: `wpa_cli -i wlan0 log_level DEBUG` (wpa_supplicant runs without -s, so it goes to the journal);
    second shell: `journalctl -fu wpa_supplicant@wlan0 | grep -E 'skip|Trying|SME|Associat|CTRL-EVENT|selected|5260'`;
    third shell: `iw event -t`.
-6. If step 2 said DIFFERENT, add the 5 GHz network (owner types the passphrase; nothing lands in shell history):
+6. If step 2 said DIFFERENT, add the 5 GHz network (I type the passphrase; nothing lands in shell history):
    `N=$(wpa_cli -i wlan0 add_network | tail -n1); wpa_cli -i wlan0 set_network $N ssid "\"$A\""`;
    `stty -echo; read P; stty echo; wpa_cli -i wlan0 set_network $N psk "\"$P\""; unset P`;
    `wpa_cli -i wlan0 set_network $N priority 5; wpa_cli -i wlan0 select_network $N`.

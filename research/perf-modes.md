@@ -1,6 +1,6 @@
 # RP4 Pro stock performance modes (fw 167, Android 13, kernel 4.19)
 
-Date: 2026-12-02. Source: files only (no device access). Interoperability RE of owner's firmware.
+Date: 2026-12-02. Source: files only (no device access). Interoperability RE of my firmware.
 Tags: OBS = seen in a file (cited), DER = derived from OBS by reasoning, INF = inference /
 outside knowledge (MTK BSP conventions), UNK = unknown.
 

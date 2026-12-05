@@ -6,7 +6,7 @@
 #   ARMPLL_MODE = 2 (MCUPM_ARMPLL_OFF), BUCK_MODE = 2 (MCUPM_BUCK_OFF_MODE),
 #   PWR_CTRL_EN = 7 (MCUSYS 1 | BUCK 2 | ARMPLL 4; CM 8 not set: no CM_MGR here), AP_READY = 1.
 # Expected afterwards: TASK_STA 2 (INIT_FINISH) or 3 (WAIT) = what the vendor calls "MCUPM ready".
-# It lets MCUPM switch the CPU bucks and the ARM PLLs off in MCUSYS-off: OWNER GO NEEDED.  The vendor TF-A does not
+# It lets MCUPM switch the CPU bucks and the ARM PLLs off in MCUSYS-off: MY GO NEEDED.  The vendor TF-A does not
 # do this handshake (BL31 only has set/get of BUCK_MODE and ARMPLL_MODE and get of PWR_CTRL_EN, suspend.md Z6).
 # "apply-sspm" = "apply" preceded by the vendor's SSPM AP_READY write (SSPM mbox3 slot 17 = 0x10480044, address
 # derived, never accessed under mainline: a bus access to the SSPM block may fault).  Only if "apply" is not enough.

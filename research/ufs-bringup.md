@@ -139,7 +139,7 @@ host guard holds in any case.
 
 ## 4. Stage 1: probe, read GPT, compare hashes (read-only)
 
-Delivery: the same way as runs 2-7. With the owner's go-ahead, run `fastboot flash boot_a
+Delivery: the same way as runs 2-7. With my go-ahead, run `fastboot flash boot_a
 <image>` and reboot. `fastboot boot` does not work with this LK (OBS LOG.md:71). Build the image
 with the first-boot packing tool, using the Image from /Volumes/rp4build/out-ufs. That LK write
 to boot_a is the only write in stage 1, and Linux makes none. Restore as in LOG.md:72.
@@ -190,7 +190,7 @@ Pass criteria, in order. Stop at the first failure and pull dmesg/ramoops.
 
    boot_a is not used: it is the Magisk-patched one. The whole-LU reads of the boot LUs are
    reads only, and the guard still refuses any write to them.
-6. Negative test of the guard (owner go-ahead: it is a write attempt, though fenced). Only if
+6. Negative test of the guard (my go-ahead: it is a write attempt, though fenced). Only if
    step 1 showed "write guard on". It rewrites one block with its own content, so even a broken
    guard would change nothing:
    `B=/dev/$(p boot_b); dd if=$B of=/tmp/blk bs=4096 count=1; blockdev --setrw $B;`
@@ -205,7 +205,7 @@ Pass criteria, in order. Stop at the first failure and pull dmesg/ramoops.
 
 ## 5. Stage 2 (later): Debian on userdata
 
-1. From the Mac, with the owner's go-ahead (device write, wipes Android data):
+1. From the Mac, with my go-ahead (device write, wipes Android data):
    `fastboot flash userdata rootfs-ext4.simg` (research/rootfs.md), or `fastboot format:ext4
    userdata`. Linux never formats. UNK: whether this LK accepts the ext4 sparse image (INF yes,
    rootfs.md:106).
@@ -302,7 +302,7 @@ release) + /lib/ufs-ro/{order, ufshcd-core.ko, ufshcd-pltfrm.ko, phy-mtk-ufs.ko,
 sd*, prints each disk with H:C:T:L, ro, size and a warning if any disk is not ro. Subcommands: `status`,
 `parts` (dev, GPT label, start, size, ro), `dev <label>` (one /dev path or failure), `off` (rmmod in reverse).
 
-### 7.3 Device test plan, stage 1 (read-only). Owner go-ahead needed for the flash
+### 7.3 Device test plan, stage 1 (read-only). My go-ahead needed for the flash
 
 The only device write is `fastboot flash boot_a boot-rp4pro-18u.img` (or mtkclient as in STATUS). Image 18u
 without `rp4-ufs-ro` = image 18, so it can stay as the daily image. Work in the busybox shell (ACM); do
@@ -327,7 +327,7 @@ and run `rp4-ufs-ro off` or reboot. Fallback 18.
    - host PM: `cat /sys/bus/platform/devices/11270000.ufshci/power/runtime_status` active,
      `.../auto_hibern8` 0, `.../device_descriptor/specification_version` (expect 0x0310);
    - rails: `grep -iE 'vemc|vufs' /sys/kernel/debug/regulator/regulator_summary` (record VEMC voltage);
-   - open-for-write refusal (sends nothing to the device; owner OK first): `sh -c ': 1<>/dev/sdX'` on each
+   - open-for-write refusal (sends nothing to the device; my OK first): `sh -c ': 1<>/dev/sdX'` on each
      disk must fail ("Read-only file system"); dmesg must not gain a "refused" line.
 3. GPT read: `rp4-ufs-ro parts`. Expect on the main LU 60 partitions with the labels and sizes of
    dumps/fw167-adb/partitions.txt (sdc1 misc ... sdc58 userdata, sdc59 mrdump, sdc60 flashinfo; size column
@@ -369,14 +369,14 @@ Pass = 1-4 as expected. Then stage 1 is done on today's base, and the numbers fo
 
 ### 7.4 Toward a permanent rootfs (plan only, nothing built)
 
-Owner decision (LOG.md:86): userdata may be wiped for Debian as long as Android stays recoverable. userdata
+My decision (LOG.md:86): userdata may be wiped for Debian as long as Android stays recoverable. userdata
 (sdc58, ~111.8 GiB) is the only large spare area: everything else is small (mrdump/flashinfo 16 MiB, otp 48
 MiB, the slot-b firmware partitions) or holds Android/boot (super 6 GiB, slots). No GPT change is needed or
 wanted; the boot LUs and every other partition stay untouched.
 
 1. Preconditions: stage 1 PASS on two boots; recorded main LUN, userdata start/size (4096-byte LBAs = 512-byte
    values / 8), whether the LU write_protect fields are 0.
-2. Filesystem from the Mac, not from Linux (owner go-ahead; wipes Android data): `fastboot erase userdata`
+2. Filesystem from the Mac, not from Linux (my go-ahead; wipes Android data): `fastboot erase userdata`
    then `fastboot flash userdata rootfs-ext4.simg` (sparse ext4 built in the VM from the v9+ squashfs;
    research/rootfs.md). INF: Android afterwards needs a factory reset (metadata keys vs a foreign userdata).
 3. Kernel "18w" (later image number): keep the lock, but compile the window in (new Kconfig

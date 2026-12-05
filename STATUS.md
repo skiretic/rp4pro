@@ -15,15 +15,15 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
   4.208 V); fallback images before 30 leave it as the last OS set it (stock re-enables it at 4.40 V). Stock itself sits
   at 4.375 V at Full on the Mac cable. Dual-charging design: research/dual-charging-design.md.
 - Flashing: tools/flash-boot2.sh IMG SHA8 LOG (write + read-back verify). The DA reboot packet (timeout 0 and 3000) left
-  the handheld OFF both times; OWNER 12-05: hands-free reboot dropped, the owner powers it up after each flash.
+  the handheld OFF both times; My ruling 12-05: hands-free reboot dropped, I power it up after each flash.
 - expdb kedump header CLEANED (12-05, Z13); backup /Volumes/rp4build/expdb-27z-before.bin (8ad253f4).
 - Raw stock logs with serials/MACs live OUT of git in /Volumes/rp4build/captures/ (stock-dp, stock-dp-flip, stockref).
-- Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
+- Slot card = my ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
   + persist.img (4 GiB) + boot.conf + bootstate.bin; /Roms = the 200-file sample plus Roms/PS2/ Gran Turismo 4 Spec II.
   Wi-Fi config saved in the card's persistent /etc/wpa_supplicant (passphrase never in the repo).
-- Spare card = a second 128 GB microSD in the owner's USB-C reader: ROCKNIX-MT6893 image (3aba6d06) on the OLD kernel:
+- Spare card = a second 128 GB microSD in my USB-C reader: ROCKNIX-MT6893 image (3aba6d06) on the OLD kernel:
   rebuild before its first boot. Tell the cards apart by transport (slot = mmcblk0, reader = usb) or label.
-- Internal drive (UFS): Android's data, untouched. OWNER RULING 12-04: do not wipe it; ROCKNIX boots from SD.
+- Internal drive (UFS): Android's data, untouched. My ruling 12-04: do not wipe it; ROCKNIX boots from SD.
 - Mac side: http.server on 10.55.0.2:8000 serves /Volumes/rp4build/rootfs/v11 (modules tarballs for every image).
 - DO NOT FLASH: 23u c35cad54, 22u, 19h; 21, 21n, 21b-21g. Every image before 23f has the glitch bug (P32).
 
@@ -63,11 +63,11 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
 - **Blank-panel storm (P34):** follows a sysrq-b out of the running Debian desktop; a clean `systemctl reboot` out of
   the desktop came up fine once (the 25 flash). Count not finished (PLAN.md 1).
 - **Emulation speed:** the drops came from clocks idling too low under schedutil (P35, P36). Stock Normal minimums
-  (1350/1335/1370 MHz + GPU 492) fix PSP and N64 (owner: "much better", "much more stable"). PS2 (GT4 Spec II,
+  (1350/1335/1370 MHz + GPU 492) fix PSP and N64 (me: "much better", "much more stable"). PS2 (GT4 Spec II,
   ARMSX2 core) needs stock Performance minimums (1725/2507/2600 + GPU 675): "mostly full speed".
 - **Heat and fan:** at Performance clocks the die reads 73-81 C; with the fan held back it reaches 82-85 C and the
   82 C passive trip cuts the clocks (captures/run25/31, 32). The kernel's fan steps (50/60/70 C) are too eager; 65/73/80
-  is the owner's current choice. Idle cores never power down on this kernel (cpuidle: only WFI used): a likely heat
+  is my current choice. Idle cores never power down on this kernel (cpuidle: only WFI used): a likely heat
   source, tied to the sleep work.
 - **rp4-perf** (tools/rootfs-overlay): modes normal / performance / high / off + fan steps, default normal; all modes
   tested live. Rootfs v12 (7e716775) carries it with the boot service: booted on 26, applied by itself (PASS).
@@ -93,7 +93,7 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
 | Image | sha256 | What | Test |
 |---|---|---|---|
 | **29** | 13c44f7d | 28 + fan: pwm-fan duty = max(user pwm1, cooling floor), 30 % from boot, die trips removed, one 90 C emergency trip (hyst 20) per CPU/GPU zone; + board NTC zone "board-thermal" (AUXADC ch0, 100k pull-up assumed); release g71791cde83d8, tarball daddd73c | handoff-integrator.md "Image 29"; reset rp4-perf's trip change (it writes active trips by position) |
-| 28w | bb5e0c38 | 28 + ONE compiled-in UFS write window: LUN 2 LBA 206080..208127 = init_boot_a (all zeros); release g8785a3130ba6, tarball bc653e18; script tools/ufs/ufs-wproof.sh (check = read-only, run = writes) | handoff "Image 28w"; owner go given 11:2x for flash + run (announce each); recovery `mtk w init_boot_a dumps/fw167/init_boot_a.bin` |
+| 28w | bb5e0c38 | 28 + ONE compiled-in UFS write window: LUN 2 LBA 206080..208127 = init_boot_a (all zeros); release g8785a3130ba6, tarball bc653e18; script tools/ufs/ufs-wproof.sh (check = read-only, run = writes) | handoff "Image 28w"; my go given 11:2x for flash + run (announce each); recovery `mtk w init_boot_a dumps/fw167/init_boot_a.bin` |
 | 28e | (agent building) | 28 + SVS INIT02 compute-and-log in the MCUPM cpufreq driver (no voltage change) | handoff "Image 28e" |
 | 29i | (agent building) | 29 + i2c3 enabled only (no driver at 0x1a) to READ the SGM41513 second charger | handoff "Image 29i" |
 | 30 | ON HOLD | charging: a second charger SGM41513 (i2c3 0x1a, /CE GPIO127) does most of stock's charging (CV 4.40 V, switched off near full by stock); unmanaged under mainline, state UNK | research/charging.md; first 29i read |
@@ -107,7 +107,7 @@ All images <= 25 MiB kernel+ramdisk.
 ## Solved
 - **Image 21 boot loop = LK size limit (FINDINGS M18):** kernel_size + ramdisk_size > 26 MiB -> LK assert. Keep <= 25
   MiB; tiny ramdisk via pack16.sh in the OrbStack VM. After an LK panic, only a stock Android boot clears LK's
-  abnormal-boot flag. Recovery: `mtk w boot_a dumps/fw167-adb/boot_a.img` during the loop, owner holds power,
+  abnormal-boot flag. Recovery: `mtk w boot_a dumps/fw167-adb/boot_a.img` during the loop, I hold power,
   Android up, `adb reboot bootloader`, `fastboot flash boot_a <img>; fastboot reboot`.
 - **Option B packing (22):** minimal embedded cpio + modules/firmware tarball (SD /rp4pro/ first, then http).
 - **CPU DVFS works (21v):** fix a20b8aad7 (find_index_l). LL 2000, L/B 2600 MHz, firmware follows, rails <= 1050 mV.
@@ -121,7 +121,7 @@ All images <= 25 MiB kernel+ramdisk.
 
 ## Open
 - Flashing needs one power-button hold after an mtkclient write; with the handheld sitting on the preloader, start
-  `mtk w` first and have the owner hold power (resets into the preloader, write starts), then one more hold to boot.
+  `mtk w` first and have me hold power (resets into the preloader, write starts), then one more hold to boot.
 - The handheld powers on by itself when USB power is attached after a poweroff.
 - ssh to the handheld failed about 1 % (3-4 % under heavy I/O) on every image before 23f (the glitch, P32): on those, wrap ssh in retries (tools/sd-install/
   push-files.py, write-usb-image.py do); never run a long test inside one ssh session, use nohup on the handheld.
@@ -132,20 +132,20 @@ All images <= 25 MiB kernel+ramdisk.
 - Fan: flaps on 28 and earlier (die trips 50/60/70); image 29 replaces them (P45). PS2 runs hot (P44).
 - The SD-boot system on the card is still rootfs v11 + image 23's modules (image 23s): rebuild on the current kernel.
 - An unexplained `git push` of this repo to origin (PUBLIC) happened at 19:15:53 on 12-04 (reflog "update by push",
-  up to 87c54a7); not run by the main session and not found in any subagent transcript. Ask the owner.
+  up to 87c54a7); not run by the main session and not found in any subagent transcript. Ask me.
 
-## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 medium, no Fable agents; wall time is scarce: keep device + agents busy)
+## Next steps (me: kernel first, then ROCKNIX; subagents = Opus 5.5 medium, no Fable agents; wall time is scarce: keep device + agents busy)
 PLAN.md is the ordered plan; short form:
 1. Drain test result (1 h state 4); read-only charger checks (pinctrl GPIO127/GPIO5, MT6360 regs, V for 10 min after
-   'Full' with the cable in); flash + test 29 (fan, board sensor); then 28w flash + write-proof run (owner go given).
+   'Full' with the cable in); flash + test 29 (fan, board sensor); then 28w flash + write-proof run (my go given).
 2. 29i (read the SGM41513), then charging per research/charging.md; 28e SVS log (raw results stable over boots incl.
    cold), then SVS apply image. Fold U11 into the next USB-touching image.
-3. Video out (owner: do it): research/dp-altmode.md staged plan; next S1a = DR swap with the PM1562 on 28 (no build),
-   S0 needs rooted stock (owner to say if boot_b is rooted). 4 images to a first picture.
+3. Video out (me: do it): research/dp-altmode.md staged plan; next S1a = DR swap with the PM1562 on 28 (no build),
+   S0 needs rooted stock (I am to say if boot_b is rooted). 4 images to a first picture.
 4. Sleep leftovers: state 4 as default or around suspend (decision), 26M off = stretch.
 5. Final re-check pass; ROCKNIX rebuild (floors + fan modes in userspace, power key = suspend ignoring the wake
    press), first boot from the spare card.
-Floors stay userspace-only (owner 12-05). The Debian test userland is only a kernel test vehicle.
+Floors stay userspace-only (my ruling 12-05). The Debian test userland is only a kernel test vehicle.
 
 ## Boot / netroot recipe
 - ACM helpers refuse unless the USB product is "RP4 Pro mainline console". `tools/acm/acm2.py '<cmd>' <secs>`.
@@ -157,7 +157,7 @@ Floors stay userspace-only (owner 12-05). The Debian test userland is only a ker
 - Flash: `mtk w boot_a <img> --preloader ~/Downloads/RP4Pro_2024-06-28/preloader_ufs.img` (venv
   /Volumes/rp4build/mtkvenv; the preloader file is gone from ~/Downloads, which is fine in preloader mode but a BROM
   recovery would need it) in the background from the scratch dir, then reboot the handheld (`systemctl reboot` from
-  Debian, sysrq-b from busybox); the write starts as it passes the preloader; owner holds power 10-15 s to boot.
+  Debian, sysrq-b from busybox); the write starts as it passes the preloader; I hold power 10-15 s to boot.
 - Power off for real: set a setsid'd sysrq-o timer, then unplug USB.
 - Wi-Fi on netroot Debian (nothing is typed or read out): `mount -o loop,ro,noload /mnt/sd/rp4pro/persist.img /mnt/p`,
   `install -m 600 /mnt/p/rp4debian/overlay/etc/wpa_supplicant/upper/wpa_supplicant-wlan0.conf /etc/wpa_supplicant/`,
@@ -180,19 +180,19 @@ Floors stay userspace-only (owner 12-05). The Debian test userland is only a ker
   ~/rp4build/out. Lima VM "rocknix" stopped, build state kept.
 - Rebuilt on the 23 kernel (12-04, research/rocknix.md s4.6a): rp4pro-rocknix23 da010b95d = boot23 + fan single-zone.
   Outputs /Volumes/rp4build/rocknix-mt6893-out-23/ (img.gz 3a953b51, boot_a ada5beaf, KERNEL 9733ed2f, SYSTEM
-  1fb8f3ea). boot_a kernel+ramdisk 19.01 MiB (< 25 MiB). Not booted; flashing needs the owner's go. VM stopped.
-  NEVER write the ROCKNIX img.gz to the owner's SD card (it holds 105 GB of ROMs + Android tree); a ROCKNIX install
+  1fb8f3ea). boot_a kernel+ramdisk 19.01 MiB (< 25 MiB). Not booted; flashing needs my go. VM stopped.
+  NEVER write the ROCKNIX img.gz to my SD card (it holds 105 GB of ROMs + Android tree); a ROCKNIX install
   must use the files-on-exFAT scheme (research/sd-install.md, ROCKNIX alignment) or a separate card.
   Rebuild notes: run with AUTOREMOVE=no (box86), `scripts/clean linux` after a kernel tarball change, `sudo swapon
   /swapfile` after each VM start.
 - Follow-ups: voltage battery daemon still on, SM8250-copied emulator configs untested, no git hash in uname.
 
 ## Disk
-- /Volumes/rp4build + /Volumes/external2 share one 954 GB drive: 153 GB free at 11:15 on 12-05. obj trees: 23, 23s, 23u (28w agent), 23z (= 29), svs (28e agent), obj-mic (3.2 GB, deletable once 26 has passed). Keep /Volumes/rp4build/rom-sample (the owner's ROM reload set). Deletable after
+- /Volumes/rp4build + /Volumes/external2 share one 954 GB drive: 153 GB free at 11:15 on 12-05. obj trees: 23, 23s, 23u (28w agent), 23z (= 29), svs (28e agent), obj-mic (3.2 GB, deletable once 26 has passed). Keep /Volumes/rp4build/rom-sample (my ROM reload set). Deletable after
   the ROCKNIX first boot: /Volumes/rp4build/rocknix-card/rocknix.img (2.2 GB; the glitch copy load uses it now) and
   /Volumes/rp4build/rocknix-mt6893-out (the provisional 21-kernel build).
 
 ## Later
-- Kernel fork (owner go), ROCKNIX userspace + fan profiles, ARMSX2/PS2, OC (parked), panel 50 Hz, USB 3, newer
+- Kernel fork (my go), ROCKNIX userspace + fan profiles, ARMSX2/PS2, OC (parked), panel 50 Hz, USB 3, newer
   RetroArch (Debian ships 1.20.0), PipeWire.
-- Owner priority: all functions at stock first, then push. Flash ready images rather than wait on compiles.
+- My priority: all functions at stock first, then push. Flash ready images rather than wait on compiles.

@@ -42,7 +42,7 @@ kept in expdb), tree = /Volumes/rp4build/wt-boot23z at rp4pro-boot29 (71791cde8)
    The fix for that (force the SGM off with a GPIO127 hog, or a driver) depends on the /CE wiring polarity, which is
    only checkable by reading the SGM's own status register, which needs i2c3 enabled (a build). So: read first.
 
-What the owner can do now on image 29, read only (s5.1): GPIO127 level from debugfs, MT6360 registers with i2cget,
+What I can do now on image 29, read only (s5.1): GPIO127 level from debugfs, MT6360 registers with i2cget,
 the battery voltage when the MT6360 says Full with the cable still in. If the BATADC voltage at full with the cable
 in goes above about 4.36 V, the SGM is charging past stock's CV (S2): do not leave the handheld on the charger
 unattended on mainline until this is fixed.
@@ -204,7 +204,7 @@ Assumed / unknown: SGM field layout beyond the two cross-checked fields; ICHG co
 board; SGM state under mainline (S1/S2/S3); LK gauge current unit; MT6360 recharge threshold; stock thermal_manager
 charging policy; why 23u2 read ICHG 1500.
 
-## 5. Handheld checks (owner go; all read only)
+## 5. Handheld checks (my go; all read only)
 
 ### 5.1 On image 29 now (no new image)
 - Pins: `grep -E '^pin (5|127) ' /sys/kernel/debug/pinctrl/*/pins` (debugfs mounted). Format

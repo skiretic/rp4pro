@@ -28,8 +28,8 @@ Tags: OBS = seen in code, dump or log; DER = follows from OBS; INF = likely, not
 | P11 | DER | Our kernel cannot see LK's KPOC decision: CONFIG_CMDLINE_FORCE drops `androidboot.bootreason=usb`, and the embedded DTB drops LK's /chosen (only atag,devinfo is copied). With USB attached, LK boots boot_a in charger mode and mainline does a full Linux boot, which looks like "did not power off" | mainline-gap.md (embedded DTB, forced cmdline); P8 |
 | P12 | OBS | rp4-powerkey runs `systemctl poweroff` at 3 s while the key is STILL held | rootfs.md section "Power key" |
 | P13 | INF | If PWRKEY is still pressed when PWRHOLD drops, the PMIC treats it as a power-on press and comes straight back (key boot, PONSTS bit 0). Stock Android never powers off with the key held (menu tap) | P12; MTK PMIC power-on logic (not shown) |
-| P14 | OBS | LOG 19:28 (image 3, busybox `poweroff -f`, USB to the Mac): the owner then tried key combos "from poweroff" and they booted Linux, so that power-off was at least off long enough to try combos | LOG.md:79-80 |
-| P15 | UNK | Whether the owner's failing case had USB attached, used the 3-s key path (P12) or `systemctl poweroff`; whether shutdown even reached kernel_power_off (v7 RebootWatchdogSec=2min resets a hung shutdown after 2 min, watchdog-pstore W17) | owner report |
+| P14 | OBS | LOG 19:28 (image 3, busybox `poweroff -f`, USB to the Mac): I then tried key combos "from poweroff" and they booted Linux, so that power-off was at least off long enough to try combos | LOG.md:79-80 |
+| P15 | UNK | Whether my failing case had USB attached, used the 3-s key path (P12) or `systemctl poweroff`; whether shutdown even reached kernel_power_off (v7 RebootWatchdogSec=2min resets a hung shutdown after 2 min, watchdog-pstore W17) | my report |
 | P16 | UNK | Whether PONSTS/POFFSTS still hold the reason when the kernel reads them (the preloader may clear them); exact bit names; whether 0xa12 on MT6359 is a STRUP register (mt6357 headers put PORFLAG there) | |
 | P17 | OBS | mt6315-regulator .shutdown writes TOP2_ELR7 (power-off sequence enable) on usid 7 (gpu-bringup R5). Stock LK also calls mt6360_pmic_enable_poweroff_seq. Neither is shown to restart the device | gpu-bringup.md R5; LK strings |
 
@@ -56,7 +56,7 @@ charging screen instead); 2) power key still held at PWRHOLD drop (P12, P13); 3)
 2. **arm64: dts: mt6893: rp4pro: MT6359 power-off node** in the base mt6893-retroid-rp4pro.dts (reaches
    every board tree through the include).
 
-Not done (needs an owner decision): a Linux "charger boot" mode. With P10 confirmed, the initramfs could
+Not done (needs an my decision): a Linux "charger boot" mode. With P10 confirmed, the initramfs could
 read the probe line (PONSTS charger bit without the key bit) and, like stock kpoc_charger, keep the screen
 off and power off when USB is unplugged, or boot fully on a key press. Rootfs side: rp4-powerkey should
 wait for the key release before `systemctl poweroff` (the kernel wait above covers it either way). DONE in rootfs v8 (powers off on
@@ -69,7 +69,7 @@ Image + drm-gpu-audio dtb, then W=1 on mt6359-poweroff.o). Result 2026-12-03: ma
 mt6359-poweroff.o clean, embedded rp4pro-drm-gpu-audio-board.dtb has `pmic-poweroff` (mediatek,mt6359-pwrc,
 mediatek,pwrap-pmic = <0x108>), System.map has the mt6359_pwrc symbols. Not boot-tested.
 
-## 4. Test plan (owner present; ACM console; nothing here writes the PMIC except the power-off itself)
+## 4. Test plan (with me present; ACM console; nothing here writes the PMIC except the power-off itself)
 
 Image = 14 + these 2 commits (or any later integrated image). Before each test: `dmesg | grep mt6359-pwrc`.
 

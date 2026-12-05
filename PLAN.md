@@ -1,7 +1,7 @@
 # Kernel completion plan (written 2026-12-04 night, for the next thread)
 
 Goal: finish the kernel, then ROCKNIX with all hardware. Internal storage: shown to work (read + write) but not
-wiped or used; ROCKNIX boots from the SD card (owner 12-04 night). This file is the order of work;
+wiped or used; ROCKNIX boots from the SD card (my ruling 12-04 night). This file is the order of work;
 STATUS.md has the live state, FINDINGS.md the evidence, the research/ files the details. Tags as in FINDINGS.
 
 ## 0. Gate: image 25 (second USB host session, U17) - PASSED 12-04 night
@@ -18,7 +18,7 @@ One untested hardware piece per image (bisect before combining); kernel + ramdis
 ## 0b. Image 26 (microphone) - flashed 12-04 23:16, microphone PASSED (A21)
 
 boot_a = boot-rp4pro-26.img d0d3da8d. Calibration done, mic on AIN0, speech 24 dB over the background at PGA 24 dB.
-Closed 12-05 (owner): fpcheck 60 s done (run26/14); headset mic not testable (owner has no headset with a mic;
+Closed 12-05 (me): fpcheck 60 s done (run26/14); headset mic not testable (I have no headset with a mic;
 the jack mic stays untested); headphone playback and USB host plug/unplug already covered on earlier images (26 adds
 only audio capture). Userspace (ROCKNIX): PGA 4 plus about 12 dB software gain for capture.
 26 showed the blank-panel storm on all 3 of its boots (P40): section 1 is now the first job.
@@ -76,7 +76,7 @@ State: the first SPM s2idle never woke (Z1-Z12). The vendor firmware stops the w
 did the MCUPM handshake.
 1. DONE 12-05: sleep image 27z (dbae445b, rp4pro-boot27z = 27 + the 6 sleep commits of 23z/23z2, check27z PASS,
    tarball fe558e45 served). On first boot: fpcheck -t 60 and 0 underflow lines, then the ladder.
-2. Owner go for: the flash, the expdb kedump header cleanup (tools/expdb-kedump.py --clean, so reboots are warm and
+2. My go for: the flash, the expdb kedump header cleanup (tools/expdb-kedump.py --clean, so reboots are warm and
    pstore survives), and later the MCUPM handshake write (step M).
 3. Run the ladder in order, busybox stage, one step per row of suspend.md s9.5: 0 (read MCUPM state), R1a, R1b, R2
    (runtime CPU-off and cluster-off), S1, S2 (s2idle without SPM, watchdog guard on), M (handshake), R3, S3, S4 (SPM
@@ -87,26 +87,26 @@ did the MCUPM handshake.
    the stretch goal; if S3/S4 stall, ship s2idle without SPM and record the power draw (s8.4).
 Then userspace: power key = suspend (rp4-powerkey, suspend.md s6) goes into ROCKNIX, not the test Debian.
 
-## 2b. Heat, fan, voltage, charging (12-05, owner)
+## 2b. Heat, fan, voltage, charging (12-05, me)
 
 - Fan: image 29 (stock-like: 30 % from boot, userspace owns pwm1 below a 90 C emergency trip, board NTC zone).
   ROCKNIX: fan modes off/quiet/sport/custom/smart + performance-mode coupling like stock (research/fan-thermal.md).
 - Voltage: SVS/EEM per chip inside the MCUPM cpufreq driver (research/svs-eem.md): 28e compute+log, then apply at boot,
   then run-time updates (v2). Kernel goes to testers' units: no per-unit values, failures fall back to nominal.
 - Charging: image 30 = stock-equivalent MT6360 charging, never above stock values (research/charging.md).
-- Floors stay userspace (owner 12-05).
+- Floors stay userspace (my ruling 12-05).
 
 ## 3. Internal storage: prove it works, wipe nothing (research/ufs-bringup.md s2, s7)
 
-OWNER RULING 12-04 night: "we can just boot from sd card, i am not ready to wipe the internal drive, i just want to
+My ruling 12-04 night: "we can just boot from sd card, i am not ready to wipe the internal drive, i just want to
 know if it works." So: Android's data stays, ROCKNIX boots and lives on the SD card, and this step only shows that
 the kernel can read AND write the internal drive. The old stage 2 (Linux on userdata, ufs-bringup.md s5) is shelved
-until the owner asks for it.
+until I ask for it.
 
 State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal to the dumps, write guard on.
-1. Second read-only pass on a different boot of the passing image (same script, same hashes). No owner go needed.
+1. Second read-only pass on a different boot of the passing image (same script, same hashes). No my go needed.
 2. Write proof without data loss: image 28w (agent building) = one compiled-in write window on init_boot_a (all
-   zeros, unused, D10) instead of boot_b; owner go at that moment. Original design:
+   zeros, unused, D10) instead of boot_b; my go at that moment. Original design:
    - target = a small window inside a partition we hold a verified full dump of and can restore with mtkclient
      (candidate boot_b; never userdata, never the boot LUs, never slot A's boot chain). The write guard window
      (ufshcd_core.wp_lun / wp_first_lba / wp_last_lba) is set to exactly that window, everything else stays refused.
@@ -116,17 +116,17 @@ State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal 
      compare the whole partition with the dump hash.
    - after it: fpcheck clean, no UFS errors in dmesg, and the next boot's read-only pass still equals the dumps.
 3. Not done: formatting, mounting Android partitions read-write, power features (runtime PM, auto-hibern8,
-   WriteBooster), UNMAP. Internal storage for ROCKNIX is a later owner decision.
+   WriteBooster), UNMAP. Internal storage for ROCKNIX is a later my decision.
 
 ## 4. Untested hardware
 
 - **Microphone** (research/audio-mic.md s3-4): three DT lines (mic type DCC), capture front end + ADDA capture back
   end in the machine driver, MTKAIF calibration ported from mt8192. One image, test with arecord through the pinhole
-  mic and a headset. Owner 12-04 night: test it on this kernel or the next if we can. It needs driver changes, so
-  not on 24 as flashed; an Opus agent (medium effort, owner's call for this one) started writing the patch on local
+  mic and a headset. My ruling 12-04 night: test it on this kernel or the next if we can. It needs driver changes, so
+  not on 24 as flashed; an Opus agent (medium effort, my call for this one) started writing the patch on local
   branch rp4pro-mic (worktree /Volumes/rp4build/wt-mic, base rp4pro-boot24; patches-run23/mic/, tools/audio/
   mic-test.sh, audio-mic.md last section). Next image = passing base + the mic series.
-- **Video out over USB-C**: OWNER 12-05: do it. Works on stock (D15 EXT). Staged plan research/dp-altmode.md: S0 stock
+- **Video out over USB-C**: My ruling 12-05: do it. Works on stock (D15 EXT). Staged plan research/dp-altmode.md: S0 stock
   capture (needs rooted stock), S1a DR swap with the PM1562 on 28 (no build), S1 altmode + typec_displayport, S2
   GPIO112/113, S3 DP TX + 2nd pipeline, S4 HPD = first picture. Test monitor PM1562 powered from its second port.
 - Re-check on the final kernel, one pass, no new work expected: Wi-Fi, Bluetooth, audio out + jack, touch, controls,
@@ -135,7 +135,7 @@ State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal 
 ## 5. Carry-overs (small)
 
 - U11: the TCPC alert mask is lost after a TCPC self-reset (latent).
-- Fan curve (owner 12-04 night: full blast while the case is cool, off the moment a game is paused): the active
+- Fan curve (me, 12-04 night: full blast while the case is cool, off the moment a game is paused): the active
   trips sit on the die sensors at 50/60/70 C and the die jumps past 70 C within a second of load. Live test values
   65/73/80 C; make the kernel default sane (higher trips, hysteresis, or follow a slower sensor such as the board /
   battery thermistor) and leave the choice of quiet / sport to ROCKNIX fan profiles as stock does.
@@ -147,12 +147,12 @@ State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal 
 - PS2 needs the stock Performance CPU minimums (1725/2507/2600 MHz): with the Normal floors the emulator threads
   wait on each other and schedutil keeps the clocks down (captures/run25/30-gt4-sample-1.txt).
 - Clock minimums and fan steps are userspace: test system = tools/rootfs-overlay rp4-perf + /etc/rp4pro/perf.conf
-  (rootfs v12 on; default mode normal, owner 12-04 night: "a more sane minimum as the default", "keep the fan
+  (rootfs v12 on; default mode normal, me, 12-04 night: "a more sane minimum as the default", "keep the fan
   steps"). Modes mirror stock (P1): normal = CPU minimums 1350/1335/1370 MHz + GPU 492; performance = 1725/2507/top
   + GPU 675 (PS2); high = 2000/top/top + GPU max. Fan steps 65/73/80 C in every mode. ROCKNIX: the same three
   profiles in its own performance-mode hooks, minimums released with the screen off; kernel: move the fan trip
   defaults in mt6893-retroid-rp4pro-fan-pwm.dtsi from 50/60/70 to 65/73/80 with the next image that touches the DT.
-- PS2 (owner 12-04: may work now that the clocks are dealt with): the core is in the test image, the Gran Turismo 4
+- PS2 (me, 12-04: may work now that the clocks are dealt with): the core is in the test image, the Gran Turismo 4
   Spec II ISO goes on the ROM card under Roms/PS2 (copy started 12-04 night; see LOG for the verify line). Try with the floors set; GPU floor 675 if it struggles.
 
 ## 6. ROCKNIX
@@ -160,16 +160,16 @@ State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal 
 1. Rebuild the kernel package + image on the final branch (the prepared boot_a ada5beaf has the SIMD bug; about 45 min
    on lolbook, research/rocknix.md s4.5-4.6).
 2. Add: the performance profiles (5), power key = suspend (2). ROCKNIX runs from the SD card; the internal drive
-   is not touched (owner 12-04, see 3).
-3. First boot: owner swaps the slot card for the spare (ROCKNIX image), flash the ROCKNIX boot_a (owner go).
+   is not touched (my ruling 12-04, see 3).
+3. First boot: I swap the slot card for the spare (ROCKNIX image), flash the ROCKNIX boot_a (my go).
 
 ## Working rules for the next thread
 
-- Subagents: Opus 5.5 at medium effort, no Fable agents (owner 12-04 23:49). They do not run device commands, push,
+- Subagents: Opus 5.5 at medium effort, no Fable agents (my ruling 12-04 23:49). They do not run device commands, push,
   or edit STATUS/LOG/FINDINGS/RESUME.
-- Every device write (flash, erase, mtkclient write, storage format) needs the owner's go at that moment.
+- Every device write (flash, erase, mtkclient write, storage format) needs my go at that moment.
 - Kernel tree and worktrees: never push. Project and memory repos: the two listed pairs in CLAUDE.md only.
 
-- **README.md** (OWNER 12-05): update it with every meaningful change (a new tested base image, a feature working or failing on hardware, a changed open item), not only at the end. Done for image 33 (12-05).
+- **README.md** (My ruling 12-05): update it with every meaningful change (a new tested base image, a feature working or failing on hardware, a changed open item), not only at the end. Done for image 33 (12-05).
 
-- **SVS run-time temperature bands = REQUIRED before the kernel is done** (OWNER 12-05): stock adjusts the applied EEM table by temperature in three bands (<= 18 C: +8 steps; 18-85 C: +0; >= 85 C: +3; P46 shows +0 at ~45 C and +3 at ~100 C on this unit). Image 31 applies a fixed +3 (+8 if cold at boot). Implement stock's run-time band switching (the vendor's table update path, CSRAM +0x300 flag sequence never exercised yet: research/svs-eem.md) so we match stock in all bands, incl. a warm boot that later goes below 18 C.
+- **SVS run-time temperature bands = REQUIRED before the kernel is done** (My ruling 12-05): stock adjusts the applied EEM table by temperature in three bands (<= 18 C: +8 steps; 18-85 C: +0; >= 85 C: +3; P46 shows +0 at ~45 C and +3 at ~100 C on this unit). Image 31 applies a fixed +3 (+8 if cold at boot). Implement stock's run-time band switching (the vendor's table update path, CSRAM +0x300 flag sequence never exercised yet: research/svs-eem.md) so we match stock in all bands, incl. a warm boot that later goes below 18 C.

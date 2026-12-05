@@ -14,7 +14,7 @@ Fallback: image 18 + v9 (both untouched).
    `lsof -iTCP:8000 -sTCP:LISTEN`); `usbnet ecm` (or `ecmlog`), `netroot`. `systemctl --failed` = none.
 2. Touch in the RetroArch menu: taps land under the finger in all 4 corners (RA_INPUT=wayland, no matrix,
    menu pointer on). `udevadm info /dev/input/event* | grep -i CALIBRATION` = nothing.
-3. Wi-Fi auto-connect: SD `/mnt/sd/rp4pro/wifi.conf` (network block, owner-written) OR
+3. Wi-Fi auto-connect: SD `/mnt/sd/rp4pro/wifi.conf` (network block, written by me) OR
    `wpa_passphrase '<SSID>' >> /etc/wpa_supplicant/wpa_supplicant-wlan0.conf` (passphrase on stdin, delete the
    `#psk=` line; overlay is tmpfs, so it is lost at reboot unless on SD). `systemctl restart wpa_supplicant@wlan0`;
    `iw dev wlan0 link`; `networkctl status wlan0` (DHCP lease); `ping -c3 1.1.1.1`. Country:

@@ -3,7 +3,7 @@
 
 The speakers sit on the MT6359 headphone buffer (FINDINGS M21). Two gain stages form one
 ladder, quietest first:
-  0. mute: 'ADDA_DL_GAIN' 0 (digital silence; owner-verified silent at the speakers 2026-12-03);
+  0. mute: 'ADDA_DL_GAIN' 0 (digital silence; verified by me as silent at the speakers 2026-12-03);
   1. 'Headset Volume' at 18 (quietest HP PGA step, -10 dB) while 'ADDA_DL_GAIN' (AFE digital
      gain, linear 0..65535) steps 1000 .. 63311 in ~3 dB steps (x sqrt 2);
   2. 'ADDA_DL_GAIN' at 63311 (driver default, -0.3 dB) while 'Headset Volume' steps
@@ -20,7 +20,7 @@ from evdev import ecodes as e
 CARD = "rp4pro"
 HS_CTL = "name=Headset Volume"
 DL_CTL = "name=ADDA_DL_GAIN"
-HS_LOUDEST, HS_QUIETEST = 11, 18  # 11 = owner-chosen speaker max 2026-12-03 (stock music max 4 rattles the speakers)
+HS_LOUDEST, HS_QUIETEST = 11, 18  # 11 = speaker max chosen by me 2026-12-03 (stock music max 4 rattles the speakers)
 DL_MAX = 63311
 DL_STEPS = [0, 1000, 1414, 2000, 2828, 4000, 5657, 8000, 11314, 16000, 22627, 32000, 45255, DL_MAX]
 # rung -> (headset index, dl gain)

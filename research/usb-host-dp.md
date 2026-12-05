@@ -102,10 +102,10 @@ Copies: kernel/usb21/0001-0006 (git format-patch); build script kernel/rp4pro-bo
 
 ### 4.4 DisplayPort alt mode (later, larger)
 
-Test target: the owner's portable USB-C monitor ("PM1562", 1080x1920, two USB-C ports, no brick; one
+Test target: my portable USB-C monitor ("PM1562", 1080x1920, two USB-C ports, no brick; one
 port takes power from a charger or the Mac). The RP4 Pro connects to it directly by USB-C; the monitor
 is powered from its other port, so the RP4 Pro must not have to feed it.
-Prerequisite: owner checks on stock Android that the PM1562 shows video from the RP4 Pro (D15 is INF),
+Prerequisite: I check on stock Android that the PM1562 shows video from the RP4 Pro (D15 is INF),
 and notes which roles stock ends up in (Settings / charging indicator: does the RP4 Pro charge from it).
 
 Role consequence (DER): a monitor with power on its other port is a PD source, so with Try.SNK the RP4 Pro
@@ -116,7 +116,7 @@ or the RP4 Pro asks (`echo host > /sys/class/typec/port0/data_role` once a PD co
 below must also advertise PDO_FIXED_DATA_SWAP for this; that flag is left out of the host-mode image on
 purpose (Mac gadget safety, 4.1), so the DP image changes the connector node and needs the T2 Mac check
 again. If the monitor is unpowered it is a sink: the RP4 Pro becomes source/DFP and powers the panel from
-its battery. The owner ran the PM1562 bus-powered from a Pixel 8a, so it can run that way (draw UNK).
+its battery. I ran the PM1562 bus-powered from a Pixel 8a, so it can run that way (draw UNK).
 First DP test: power the PM1562 from its second USB-C port (charger or Mac), never from the RP4 Pro.
 RP4 Pro VBUS source limits before ever letting it power the monitor:
 - OBS stock: usb-otg-vbus regulator 0.5-3.0 A (regulator-min/max-microamp 0x7a120/0x2dc6c0,
@@ -155,7 +155,7 @@ rp4-pstore-check copies, 19's module + firmware set + tcpci_mt6360 + mt6360_char
 alias-free), image boot-rp4pro-19h.img via pack16.sh. Checks in build19h.sh: marker, config symbols,
 and the tcpc node present in both the board dtb and the embedded dtb.
 
-## 6. Test plan (image 19h; owner go needed to flash)
+## 6. Test plan (image 19h; my go needed to flash)
 
 ### 6.1 Host mode (image 19h)
 
@@ -347,7 +347,7 @@ Keep both modules manual in 23u3 (unchanged: no modalias, not in rp4-modules). P
 and the modalias revert (patch 0005) only after an s2idle test with the TCPC loaded and after the self-reset mask
 gap is closed. The busybox stage stays manual: it is the recovery path and must not depend on TCPM.
 
-### 8.5 Device test, image 23u3 (netroot Debian, Wi-Fi ssh; owner go needed to flash)
+### 8.5 Device test, image 23u3 (netroot Debian, Wi-Fi ssh; my go needed to flash)
 
 Image boot-rp4pro-23u3.img 82ec942d..., modules tarball rp4pro-mods-7.3.4-rp4pro-g27f391f8a060.tar.gz (rootfs/v11
 and out-rp4pro/mods). Nothing autoloads: a reboot undoes everything. Fallback 23u2 (cafe73bb) or 23.
@@ -515,7 +515,7 @@ The xHCI host no longer outlives a host session (the stock order, without the ve
   the unregister ran before it.
 - Not changed: one failed xHCI command still means 5 s + 8 s with interrupts off on one CPU (xhci core).
 
-### 9.5 Device test, image 25 (netroot Debian, Wi-Fi ssh; owner go needed to flash)
+### 9.5 Device test, image 25 (netroot Debian, Wi-Fi ssh; my go needed to flash)
 
 Image boot-rp4pro-25.img 832198a4..., rel 7.3.4-rp4pro-ga1a8f38115a8, modules tarball
 rp4pro-mods-7.3.4-rp4pro-ga1a8f38115a8.tar.gz (rootfs/v11 and out-rp4pro/mods). Nothing autoloads. Fallback 24 (46bcc167).

@@ -10,7 +10,7 @@ EXT = werunplugged/UP01-Kernel branch main, kernel-4.19 (the stock code base, cp
 - Stock has NO thermal control of the fan in the kernel or in MTK thermal. The fan is set by the Retroid
   app RP3Settings from a user mode. Off / QUIET / SPORT / CUSTOM are fixed duty cycles that do not
   change with temperature. Only SMART follows a temperature: the board thermistor mtktsAP (not the die),
-  sampled every 5 s. That explains the owner's report: warm with the fan off (mode off, which Normal
+  sampled every 5 s. That explains my report: warm with the fan off (mode off, which Normal
   performance mode selects), and slow changes when it runs.
 - Our fan follows the die sensors, which jump about 40 C within seconds (43 -> 83 C in under 10 s,
   run28/04-fpab.txt). The die-sensor trips therefore switch the fan between off and full. The fix is to
@@ -80,7 +80,7 @@ EXT = werunplugged/UP01-Kernel branch main, kernel-4.19 (the stock code base, cp
   - USB connected while the fan is off: an option switches to QUIET, and back when unplugged (h.java:53-72).
 - OBS live state: `fan` 1, `fan_pwm` 156 = QUIET (device-snapshot/extra/mid_custom_vals.txt). This matches the
   stock default of performance mode 1 (perf-modes.md s2 notes).
-- Owner's observation, explained (DER):
+- My observation, explained (DER):
   - "Warm with the fan off": mode DISABLED, which Normal performance mode forces. Stock never turns the fan on
     from a temperature in that mode.
   - "Ramped slowly": SMART changes the duty by 1 % per C of a board NTC, at most once every 5 s.
@@ -175,7 +175,7 @@ EXT = werunplugged/UP01-Kernel branch main, kernel-4.19 (the stock code base, cp
   - OBS hint that it might: 27z boot 1 ran cpu4-7 155.9 k windows (2600 MHz for 60 s, run27z/02). Image 28 ran
     127-135 k with the 82 C trip active within 10 s, with deep idle on and off alike (run28/04).
   - Not excluded: room or handheld temperature, fan state, the first-run start temperature.
-- Test (owner runs; the fpm.sh A/B already started):
+- Test (I run it; the fpm.sh A/B already started):
   - Every 2 s under fpcheck before and after `zmcupm.sh apply`, log
     `cat /sys/kernel/debug/mtk-mcupm-cpufreq/state` (firmware vproc/vsram from CSRAM +0x32c, and the PMIC rails read
     live by mcupm_sample_rails, driver lines 983-1076), plus the hottest zone and the windows.

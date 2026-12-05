@@ -6,14 +6,14 @@
 #   boot, dlbit=0) instead of mtkclient's plain power-off. On a mismatch it sends the plain power-off (run 31
 #   behaviour) and prints VERIFY FAIL. Design and evidence: research/handsfree-flash.md.
 # REBOOT_CMD (run 4 s after mtkclient starts, sends the handheld through the preloader):
-#   acm = sysrq-b over the rp4pro console (default), adb = adb reboot, none = owner reboots it.
+#   acm = sysrq-b over the rp4pro console (default), adb = adb reboot, none = I reboot it.
 # Environment:
 #   RB2_MODE    normal (default) = DA reboot command; swrst = TOPRGU WDT_SWRST (0x10007014 <- 0x1209) through the DA
 #               extension's register write (fallback if "normal" does not reboot); off = plain DA power-off (old).
 #   RB2_TIMEOUT timeout_ms field of the reboot command (default 0 = at once; MTK's SP Flash Tool uses 3000).
 #   RB2_RBDIR   where the 64 MiB read-back goes (default /Volumes/rp4build/flash-rb, not in git).
 # flash-boot2.sh --selftest IMAGE READBACK : offline check of the compare logic only (no device, no mtk command).
-# Every flash still needs the owner's go at that moment (CLAUDE.md / TESTING s3). Writes boot_a only.
+# Every flash still needs my go at that moment (CLAUDE.md / TESTING s3). Writes boot_a only.
 set -e
 VENV=/Volumes/rp4build/mtkvenv
 PY=$VENV/bin/python3
@@ -59,7 +59,7 @@ orig_shutdown = X.shutdown
 def rb2_shutdown(self, async_mode=0, dl_bit=0, bootmode=0):
     ok = verify(img, rb)
     if not ok or mode == 'off':
-        print('RB2: ' + ('VERIFY FAIL -> plain DA power-off, owner power hold needed' if not ok
+        print('RB2: ' + ('VERIFY FAIL -> plain DA power-off, my power hold needed' if not ok
                          else 'mode off -> plain DA power-off'), flush=True)
         return orig_shutdown(self, 0, 0, 0)
     print('RB2: VERIFY OK', flush=True)
@@ -138,6 +138,6 @@ if grep -q "RB2: VERIFY OK" "$LOG" && [ "$MODE" != off ]; then
 		fi
 		sleep 1; i=$((i + 1))
 	done
-	echo "RB2: no mainline console after 90 s (still in DA / preloader / powered off?): owner power hold as before"
+	echo "RB2: no mainline console after 90 s (still in DA / preloader / powered off?): my power hold as before"
 	exit 2
 fi

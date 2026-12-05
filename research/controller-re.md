@@ -62,7 +62,7 @@ run the mapping modes (gamepad_mode, gamepad_to_mouse, map_mode, key_to_tp, ...)
 | D6 | OBS | Model detection `rsdev_pid_detect` (0x122358): `ro.vendor.retro.name` "4.0P" -> type 0x10 ("4.0" -> 9); device has `ro.vendor.retro.name=[4.0P]` -> type 0x10 -> u3 driver (bitmask 0x3702da) | decomp, data 0x1324fc = "4.0P", device-snapshot/getprop.txt |
 | D7 | OBS | Write path: `usart_send_data` = single `write()` of the whole frame; `usart_send_buf` (model type 1 only) writes byte-by-byte with usleep(100) | 0x123a20, 0x123970 |
 | D8 | OBS | MCU power: `mcu_power_ctl` writes "mcupower 0"/"mcupower 1" to the first openable of /sys/hdmi/driver_ctl, /sys/devices/platform/rsgpio/driver_ctl, /sys/devices/virtual/hdmi/backlight/driver_ctl. Kernel has drivers/misc/retrostation/{hdmi.c,gpio.c}, "mcupower ", "cannot get mcu-gpios"; panel@0 DT node has `mcu-gpios = <&pio 0x16 0>` (GPIO22) | 0x119574, strings stock-image/Image, dtbo_a_0.dts:900 |
-| D9 | INF | GPIO22 is the MCU power/enable line toggled by "mcupower". Confirm: read /sys/kernel/debug/gpio for GPIO22 level, and its value after `echo mcupower 0 > /sys/hdmi/driver_ctl` (only when owner agrees - kills the pad) | D8 |
+| D9 | INF | GPIO22 is the MCU power/enable line toggled by "mcupower". Confirm: read /sys/kernel/debug/gpio for GPIO22 level, and its value after `echo mcupower 0 > /sys/hdmi/driver_ctl` (only when I agree - kills the pad) | D8 |
 | D10 | OBS | Other nodes seen in lib for other models (not RP4 Pro path): /dev/adckey, /dev/aynkey, /sys/class/hwmon/hwmon1/device/gpio*_adc* (console/Q4 models) | strings |
 | D11 | OBS | mtk-kpd (/dev/input, platform 10010000.kp) is NOT the pad source; the lib also opens all /dev/input/event* via inotify only to manage external pads | manager_create |
 

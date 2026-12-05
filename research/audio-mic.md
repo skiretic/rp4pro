@@ -1,6 +1,6 @@
 # Microphone capture plan (RP4 Pro, MT6893 + MT6359) - 2026-12-03 night, no device test
 
-Status: plan only. Nothing built, nothing run. The owner confirmed that the handheld has a microphone: the pinhole
+Status: plan only. Nothing built, nothing run. I confirmed that the handheld has a microphone: the pinhole
 next to the D-pad (it was taken for an LED). Tags as in FINDINGS (OBS/DER/INF/UNK).
 
 ## 1. What stock uses
@@ -52,7 +52,7 @@ next to the D-pad (it was taken for an LED). Tags as in FINDINGS (OBS/DER/INF/UN
 4. Optional: fix the *_off pulls (R1R0 argument accepted by the mt6893 pinctrl table for GPIO216/218), so the off
    states apply fully.
 
-## 4. Test plan for later (owner present; nothing writes outside the audio blocks)
+## 4. Test plan for later (with me present; nothing writes outside the audio blocks)
 1. Boot an image with 1-2; dmesg: no "failed to read mic-type", the calibration line with the chosen phases.
 2. `arecord -l` shows Capture_1. Route as in 3, `arecord -D hw:0,<dev> -f S16_LE -r 48000 -c 2 -d 5 /tmp/m.wav`,
    speak at the pinhole, then `aplay /tmp/m.wav` over the headphones (not the speakers: feedback).

@@ -169,7 +169,7 @@ else
 fi
 # --- build (single pass: the cpio is final already)
 if [ -n "$LIVELOG" ]; then
-	# compiler output on stdout too (run23v.sh: the owner follows run<V>.log with tail -f)
+	# compiler output on stdout too (run23v.sh: I follow run<V>.log with tail -f)
 	make O=$O ARCH=arm64 -j11 Image modules mediatek/mt6893-retroid-rp4pro-drm-gpu-audio.dtb 2>&1 | tee $R/build$V.log
 	test "${PIPESTATUS[0]}" = 0 || { echo "kernel build failed"; exit 1; }
 else

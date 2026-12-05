@@ -61,7 +61,7 @@ mem_sleep_default yet, so `mem` = deep there: do NOT write it). `ls /sys/devices
 
 ### Stage 1 - s2idle, display off, wake on power key (branch rp4pro-suspend)
 Kernel (5 commits, section 4) registers the idle states disabled and makes `mem` = s2idle.
-Order, one step per boot session, owner present for 1c onward:
+Order, one step per boot session, with me present for 1c onward:
 1. 1a CPU idle at runtime, under load and idle, each for minutes (watchdog image recovers a hang):
    `for c in /sys/devices/system/cpu/cpu*/cpuidle; do echo 0 > $c/state1/disable; done` (cpuoff), check
    `state1/usage` grows; then state2 (clusteroff), then state3 (mcusysoff). Stop on hang, SError,
@@ -126,7 +126,7 @@ user action: states registered but disabled, `mem` = s2idle, nothing suspends by
 No `current_now` exists (S14). Methods, best first:
 1. MT6359 coulomb counter (S15), averages over the whole sleep: read FG_CAR before and after.
    Registers sit behind PWRAP; `/sys/kernel/debug/regmap/<mt6359>/registers` can read 0xd16/0xd18.
-   Vendor reads latch first (write 0xd0a bit0, a PMIC write: owner go) - UNK whether unlatched reads
+   Vendor reads latch first (write 0xd0a bit0, a PMIC write: my go) - UNK whether unlatched reads
    are coherent (read twice). mAh = signed CAR x 0.085 uAh x (50/5) / 1000, then calibrate (car_tune)
    against method 3 once. A small read-only helper (kernel or python over regmap) is the next tool.
 2. FG_CURRENT_OUT 0xd8a for awake/screen-off baselines (0.61 mA x 10 per LSB at 5 mOhm, UNK scale).
@@ -154,7 +154,7 @@ a flag file (e.g. /etc/rp4pro/suspend = "s2idle"), default off:
 
 ## 7. Image 18 s2idle: the ~10 "WARNING / call trace" lines per suspend (analysis 2026-12-03, source only)
 
-Observed (owner run, image 18 busybox, RTC 20 s and power-key wakes both PASS, captures not saved): about
+Observed (my run, image 18 busybox, RTC 20 s and power-key wakes both PASS, captures not saved): about
 10 lines with a call trace around `wakeup_source_activate` on every suspend, plus a display line from
 `mi_dsi_display_wakeup_pending_doze_work`.
 
@@ -243,7 +243,7 @@ With 0001+0002, s2idle with state4 enabled freezes the tick (tick_freeze, timeke
 CPU_SUSPEND 0x1010100 regardless of the broadcast device, and only real wake IRQs end the sleep. 0004 is only needed for
 deep states at RUNTIME (mcusysoff while awake), not for system s2idle.
 
-### 8.3 Ranked plan (each step one boot session, owner present, USB cable unplugged for the sleep itself)
+### 8.3 Ranked plan (each step one boot session, with me present, USB cable unplugged for the sleep itself)
 
 0. Read-only on image 18/19 (no new kernel, no writes):
    `cat /sys/power/mem_sleep /sys/power/state; ls /sys/devices/system/cpu/cpu0/cpuidle/` (expect `[s2idle] deep`:
@@ -270,7 +270,7 @@ deep states at RUNTIME (mcusysoff while awake), not for system s2idle.
    Then repeat with power-key wake (`echo mem > /sys/power/state`, sleep_guard 1 still: press within 25 s).
 3. Same with state1-3 also enabled (deepest wins), then 10x loop with RTC 20 s, then Debian + display + Wi-Fi off.
 4. If step 2 hangs or never wakes: read pstore + expdb (TF-A prints SPM regs after a reset, expdb-after.txt:70447-70508),
-   then add the MCUPM handshake (S23; small driver or mcupm cpufreq extension, owner go: it makes MCUPM switch CPU bucks
+   then add the MCUPM handshake (S23; small driver or mcupm cpufreq extension, my go: it makes MCUPM switch CPU bucks
    and ARMPLL off in mcusys-off) and, if wakes are lost, the irq-remain/DOE SMCs (S22).
 5. Runtime mcusysoff (state3) with 0004 (systimer broadcast): `cat /sys/devices/system/clockevents/broadcast/current_device`
    = mtk-clkevt; enable state3 after 60 s uptime. Gives screen-on idle savings.
@@ -324,7 +324,7 @@ mtk_lp_plat_apmcu_mbox.{c,h} (TALIH, read over the web, not copied). Times are P
 |---|---|---|---|
 | Z1 | OBS | The kernel printed nothing after the last noirq callback and never printed a resume line. Two independent copies agree: pstore console (bit errors) and the LK log-store copy of the kernel log in expdb (DRAM 0x7ffbf000, clean text), both end at `mt6893-pinctrl 10005000.pinctrl: PM: mtk_paris_pinctrl_suspend returned 0 after 1 usecs`. Silence is expected there even on success (no printk between dpm_suspend_noirq and the wake unless pm_debug_messages) | run23z/07; X:25141-25256 |
 | Z2 | OBS | The boot that followed (LK clock 19:40:37) was started by the PMIC, not by a SoC reset: MT6359 POFFSTS 0x40, PONSTS 0x5 (PWRKEY + CHRIN), TOP_RST_STATUS 0x49, STRUP_CON4 0x6; preloader: "[pmic_check_rst] Long press shutdown", "just_rst = 1", "[pwrkey_dbg_status] powerkey:1 count=896(ms)", "[PLFM] pmic: long power key press reboot!", boot reason 31; TOPRGU STA 0x0, MODE 0x4D, NONRST_REG2 0x20000000 (power-on values). The preloader prints "Long press shutdown" only for POFFSTS bit 6 (disassembly 0x389bc); an AP watchdog reset is bit 10 (0x400), and in every such boot of F the RGU STA is kept (0x40000000 / 0xE0000000) | X:29171-29185, 29311-29359, 29669-29670; sda.img 0x38930-0x38a42; F:100465-127522 |
-| Z3 | DER | Reset source of the "self-reboot" = MT6359 power-key long-press shutdown (cold power cycle of all rails). Not TOPRGU, not the SPM watchdog, not thermal, not UVLO/OC/PG (those POFFSTS bits are 0). The PMIC saw PWRKEY low for the long-press time (TOP_RST_MISC 0x204: PWRKEY_RST_EN, TD field 0; 8 s per the MT6358/9 register layout, EXT not verified) and still low 0.9 s into the preloader. This CONFLICTS with "the owner did not press anything": either the key was held about 9 s or longer, or something else pulled the PWRKEY line (no such path is known). To be confirmed with the owner | Z2; LOG 2026-12-04 ("whether by itself or after a key press to be confirmed") |
+| Z3 | DER | Reset source of the "self-reboot" = MT6359 power-key long-press shutdown (cold power cycle of all rails). Not TOPRGU, not the SPM watchdog, not thermal, not UVLO/OC/PG (those POFFSTS bits are 0). The PMIC saw PWRKEY low for the long-press time (TOP_RST_MISC 0x204: PWRKEY_RST_EN, TD field 0; 8 s per the MT6358/9 register layout, EXT not verified) and still low 0.9 s into the preloader. This CONFLICTS with "I did not press anything": either the key was held about 9 s or longer, or something else pulled the PWRKEY line (no such path is known). To be confirmed with me | Z2; LOG 2026-12-04 ("whether by itself or after a key press to be confirmed") |
 | Z4 | OBS | The vendor TF-A stops TOPRGU itself when it hands the SoC to the SPM: the SPM enter function (BL31 0x48c21f58, ext flag bit 1) calls 0x48c21090 (PCM_WDT_VAL = PCM_TIMER_VAL + 0xF0000 = +30 s, SPM watchdog on) and 0x48c057e4, which sets NONRST_REG2 bit 14 (0x10007024 \|= 0x4000) if WDT_MODE bit 0 was set, writes WDT_MODE with bit 0 cleared and restarts the counter; the SPM leave function (0x48c22068) calls 0x48c05868, which re-enables WDT_MODE bit 0 if bit 14 was set. Answers S17 / S30(d): `mtk_wdt.sleep_guard` cannot fire once TF-A is in the SPM path (state 4, and state 3 when it runs an SPM idle constraint). NONRST_REG2 bit 14 still set after a warm reset = TF-A entered SPM and never left | tee_a.img BL31 0x48c057e4-0x48c058e0, 0x48c21090-0x48c21130, 0x48c22018-0x48c22024, 0x48c220cc-0x48c220d8 |
 | Z5 | DER | One more preloader start happened between the test boot and the recorded boot, and it never reached LK. Boot-phase byte (PMIC reg 0xA0E bits 15:8 = last<<4 \| now; the preloader moves now to last and writes now = 1 at 0x2a7d0, LK writes 2 early and 3 just before the kernel jump at lk 0x5153a / 0x29fc4, our kernel writes none) read 0x31 in the recorded boot: previous boot ended in phase 1, the one before in phase 3 (= the test boot). After an ordinary reboot the same line reads 0x32. The byte survives a long-press shutdown (F: 0x44 after a long press out of Android). That preloader left no log and did not overwrite the DRAM log buffer | X:29311-29312, 38971-38972; F:123963, 124535; sda.img 0x2a7d0-0x2a890; lk_a.img 0x512e0, 0x5153a, 0x29fc4 |
 | Z6 | UNK | What started the hidden preloader (Z5): (a) the first cycle of one key hold of 17 s or more (two long-press cycles, as F:123824 + 124396), (b) the TOPRGU guard reset at +31 s whose preloader then died, (c) a failed SPM wake or another reset. TOP_RST_STATUS 0x49 matches the FIRST cycle of the double long press in F (0x49 then 0x48), which speaks weakly against (a). (b) requires that TF-A had NOT reached the SPM enter function (Z4) | Z2, Z4, Z5; F:123986, 124558 |
@@ -339,7 +339,7 @@ mtk_lp_plat_apmcu_mbox.{c,h} (TALIH, read over the web, not copied). Times are P
 
 | RTC time | uptime | event | tag |
 |---|---|---|---|
-| 19:37:14 | - | LK of the test boot (boot reason 31: started by the owner's power hold after the flash) | OBS X:26290-26298 |
+| 19:37:14 | - | LK of the test boot (boot reason 31: started by my power hold after the flash) | OBS X:26290-26298 |
 | 19:39:40 | 137.26 | "PM: suspend entry (s2idle)"; wakealarm +20 s set just before | OBS |
 | 19:39:43 | 140.60-140.82 | guard reload; last noirq line; then all 8 CPUs head for PSCI CPU_SUSPEND 0x1010100 | OBS / DER |
 | 19:39:59-19:40:00 | ~157 | RTC alarm due: no wake | OBS (no resume line) |
@@ -366,7 +366,7 @@ information after noirq and the only watchdog is switched off by firmware (image
 
 ### 9.5 Next experiments (ranked; busybox stage, `touch /tmp/hold`, uptime > 60 s, scripts from tools/stress/ in /tmp)
 
-Before the run (owner go, device write): clean the expdb kedump header (W33: tools/expdb-kedump.py --clean, mtk w expdb) so
+Before the run (my go, device write): clean the expdb kedump header (W33: tools/expdb-kedump.py --clean, mtk w expdb) so
 that reboots are warm and pstore is not damaged (Z10). Log the host wall-clock time of every command. If the handheld goes
 dead: hands off for 60 s, note the time, then hold power; say whether a key was touched.
 
@@ -378,7 +378,7 @@ dead: hands off for 60 s, note the time, then hold power; say whether a key was 
 | R2 | same | `sh /tmp/zidle.sh 2 "4 5 6 7" 30`, then `sh /tmp/zidle.sh 2 "0 1 2 3 4 5 6 7" 60` (clusteroff) | as R1 | cluster level broken without the handshake -> step M, repeat |
 | S1 | same | `sh /tmp/ztest.sh 20 1 0; cat /tmp/z-last.txt` (s2idle, cpuoff only, RTC 20 s, guard on; no SPM, cable may stay) | "freeze rc=0", rtc elapsed about 20, s1 usage +1 on 8 CPUs | no wake but reset after 31 s (guard works here): GIC wake of a powered-off core fails; pstore has the log |
 | S2 | same | `sh /tmp/ztest.sh 20 "1 2" 0; cat /tmp/z-last.txt` (clusteroff as deepest) | as S1 with s2 usage | cluster-off wake path |
-| M | same, owner go | `sh /tmp/zmcupm.sh apply` (vendor handshake by devmem; lets MCUPM switch CPU bucks and ARM PLLs off in MCUSYS-off) | TASK_STA becomes 2 or 3 within 3 s | stays 1: MCUPM also wants the SSPM AP_READY (`apply-sspm`, bus-fault risk) or more; stop and report. Then repeat R1b/R2 for 30 s each |
+| M | same, my go | `sh /tmp/zmcupm.sh apply` (vendor handshake by devmem; lets MCUPM switch CPU bucks and ARM PLLs off in MCUSYS-off) | TASK_STA becomes 2 or 3 within 3 s | stays 1: MCUPM also wants the SSPM AP_READY (`apply-sspm`, bus-fault risk) or more; stop and report. Then repeat R1b/R2 for 30 s each |
 | R3 | 23z2 preferred, after M | `sh /tmp/zidle.sh 3 "0 1 2 3 4 5 6 7" 30` (runtime mcusysoff = TF-A SPM idle path, stock's "MCUSYSOFF") | usage grows; then SPM `0x634` = 0x00010000 (SYS_TIMER) and `0x640` > 0 in `sh /tmp/ztest.sh`'s "spm before" line or by devmem; rgu NONRST2 bit 14 clear | dead: no TOPRGU here (Z4); the SPM watchdog (timer + 30 s) may reset it, else power key. After a WARM reset read `busybox devmem 0x10007024 32`: bit 14 set = TF-A was inside the SPM path |
 | S3 | 23z2, after M, cable out in the delay | `ZSYST=15000 sh /tmp/ztest.sh 20 3 10; cat /tmp/z-last.txt` | back after 15 s with "system timer wake alarm fired" and SPM 0x634 bit 16, or after 20 s by the RTC (bit 6 EINT) | back at 20 s only: SYST is no wake event in this state, EINT is. Dead: next boot's pstore shows "s2idle: cpuN -> state3" per CPU and any "<- ... ret" (ret -1 = firmware refused; missing "->" lines = that CPU never called) |
 | S4 | 23z2, after S3 passes | `ZSYST=15000 ZTRACE=64 sh /tmp/ztest.sh 20 4 10; cat /tmp/z-last.txt` (the failed experiment again) | as S3; SPM 0x638 (26M-off time) > 0 = real deep sleep | wake by SYST but not by RTC: EINT wake path (S22 irq-remain, EINT wake config). No wake at all with S3 passing: suspend-only part (0x1010100: PCM timer off, md_sleep, MCUPM 0x1031ff88 hand-off) -> S22 SMCs, a kernel change |
@@ -388,7 +388,7 @@ says so). Guard rule: `ZGUARD=1` (default) only protects states 1-2 and resets a
 only automatic way back is the SYST alarm or the RTC.
 
 Data every run must bring back: /tmp/zi-last.txt or /tmp/z-last.txt, the pstore summary of the next boot if it died,
-`busybox devmem 0x10007024 32` right after any warm reset, host wall-clock times, and the owner's word on the key.
+`busybox devmem 0x10007024 32` right after any warm reset, host wall-clock times, and my word on the key.
 
 ### 9.6 Image 23z2 (built + checked 2026-12-04, NOT flashed, nothing pushed)
 

@@ -354,7 +354,7 @@ INF: it is older than the M6891 tree and lacks the vendor display/Wi-Fi ports, s
    Leave vendor DRM, panel, Wi-Fi and GPU disabled.
 3. Pack boot.img v2: gzip(FLG=0) Image, initramfs, the stock RP4 dtb section copied byte-for-byte from boot_a.img
    (DT table container, 210272 bytes), header cmdline starting with "bootopt=64S3,32N2,64N2", the same addresses and page
-   size as stock. Flash only with the owner's go-ahead (device write).
+   size as stock. Flash only with my go-ahead (device write).
 4. Read pstore/ramoops or the USB serial console. Then add, in order: touch, SD, MT6360 charging, Wi-Fi/BT (vendor stack),
    panel driver (from the extracted init sequence), fan, audio, gamepad.
 

@@ -16,7 +16,7 @@ untested on the device. Build: tools/build-armsx2.sh -> /Volumes/rp4build/armsx2
 | A6 | EXT | GS renderer does not use geometry shaders. Sprite/point/line expansion uses vertex-shader SSBOs (vs_expand) when GL_MAX_VERTEX_SHADER_STORAGE_BLOCKS > 0, else CPU expansion | GSDeviceOGL.cpp:1444-1449, 1555 |
 | A7 | EXT | libretro GL: core captures RetroArch's EGL context and makes its own shared EGL context for the GS thread (needs EGL frontend: sway/Wayland or KMS, both EGL here) | GLLibretro.cpp:58-126 |
 | A8 | EXT | BIOS: any valid PS2 dump in `<system>/pcsx2/bios` (option `armsx2_bios`, default = first valid). Resources (shaders, GameIndex.yaml, fonts) must be at `<system>/pcsx2/resources`. inis, memcards, cache also go under `<system>/pcsx2` (must be writable) | docs.libretro.com, Main.cpp:202-222, 1133-1157 |
-| A9 | EXT | License GPLv3 (COPYING.GPLv3); BIOS is not distributable, owner supplies it | repo |
+| A9 | EXT | License GPLv3 (COPYING.GPLv3); BIOS is not distributable, I supply it | repo |
 
 ## 2. What Panfrost on G77 (v9) exposes in Mesa 25.0.7
 
@@ -93,7 +93,7 @@ Build result (2026-12-03, clang 19.1.7, VM): OK, 794 ninja steps.
    It turns /root/.local/share/retroarch/system/pcsx2 into a real writable dir with
    resources -> /usr/share/armsx2/resources and bios/ = links to 4/8 MiB images (+ .rom1/.rom2/.erom)
    from the card: /mnt/sd/Roms/bios/{pcsx2/bios,pcsx2,ps2,PS2,.} and the other bios dirs
-   rp4-retroarch already scans. Expected on the owner's card: the PS2 dump (e.g. scph39001.bin,
+   rp4-retroarch already scans. Expected on my card: the PS2 dump (e.g. scph39001.bin,
    scph70012.bin) in /mnt/sd/Roms/bios (or Roms/bios/pcsx2/bios). Nothing on the card is written.
    Permanent: add `[ -x /usr/local/bin/rp4-armsx2-setup ] && rp4-armsx2-setup` to rp4-retroarch
    before the exec (owner of the rootfs overlay does this).

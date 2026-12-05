@@ -99,7 +99,7 @@ pattern/transient triggers. If the LED turns out to be on ISINK1: set its status
 line) and the battery trigger reproduces the hardware behaviour. If it is driven by the gamepad
 MCU instead: controller-re.md work, not this node.
 
-## 6. Device test plan (image 18m; owner go-ahead needed for the flash)
+## 6. Device test plan (image 18m; my go-ahead needed for the flash)
 
 Flash: fastboot boot_a boot-rp4pro-18m.img (fallback image 18 / 14). The new modules sit in the
 initramfs module stage and are copied to the rootfs by netroot; in busybox nothing autoloads them,

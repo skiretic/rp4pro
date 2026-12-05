@@ -171,7 +171,7 @@ RAM: squashfs file in tmpfs plus whatever the upper layer gets; 8 GB is plenty.
 - `tools/build-rootfs.sh --ext4` -> rootfs-ext4.simg (fs size EXT4_SIZE, label rp4root, fixed
   UUID 2f2a4b1e-7c2d-4e55-9a0f-0000000004f0). Same tree as the squashfs plus an fstab line
   `LABEL=rp4root / ext4 defaults,noatime 0 1`.
-- Flash: `fastboot flash userdata rootfs-ext4.simg` (WIPES Android data; owner go-ahead first).
+- Flash: `fastboot flash userdata rootfs-ext4.simg` (WIPES Android data; my go-ahead first).
 - Kernel side (not done): root=PARTLABEL=userdata (or LABEL=rp4root via initramfs) rw rootwait,
   UFS driver enabled. The flash only writes the first EXT4_SIZE; rp4-growfs.service
   (oneshot, local-fs.target) runs resize2fs online on the first ext4 boot, then touches
