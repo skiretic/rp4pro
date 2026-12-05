@@ -4,7 +4,7 @@ Continue the RP4 Pro mainline project in /Volumes/external2/rp4pro (call it "the
 Read STATUS.md first, then the tail of LOG.md, then memory (~/.claude/projects/-Volumes-external2-rp4pro/memory).
 Follow CLAUDE.md and the push rules: main -> skiretic/rp4pro (PUBLIC, standing OK after checks + scan for
 secrets/firmware/binaries), memory -> skiretic/rp4pro-memory (PRIVATE), never push the kernel tree.
-Subagents: Fable 5.2 at high effort. Long jobs: write a progress log, but only tell me the path when I ask. The Debian test userland is only a
+Subagents: Opus 5.5 at high effort (no more Fable agents, owner 12-04 night). Long jobs: write a progress log, but only tell me the path when I ask. The Debian test userland is only a
 kernel test vehicle; the goal is ROCKNIX with full hardware support. Kernel work comes first.
 
 State (2026-12-04 night): boot_a = image 24 (46bcc167) = 23u3 + the glitch fix + CPU capacities. The compute/crypto

@@ -87,7 +87,7 @@ the last one built there),
 - An unexplained `git push` of this repo to origin (PUBLIC) happened at 19:15:53 on 12-04 (reflog "update by push",
   up to 87c54a7); not run by the main session and not found in any subagent transcript. Ask the owner.
 
-## Next steps (owner: kernel first, then ROCKNIX; subagents = Fable 5.2 high)
+## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 high, no more Fable agents)
 1. Glitch SOLVED (P30-P33): fix e2c3a5ba4 (23f) = 0d9a1a139 on rp4pro-boot24. Images WITHOUT it: 22, 23, 23s, 23u2, 23u3,
    23z, 23z2, 23v, ROCKNIX boot_a ada5beaf. Build everything new on rp4pro-boot24 or later. Quick check on any image:
    /Volumes/rp4build/out-rp4pro/glitch/fpcheck -t 60 = 0 events.
