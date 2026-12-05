@@ -1395,3 +1395,131 @@ Assumed, not verified: that the sleep path and the LK takeover do not interact a
 CRTC0 enable; a suspend/resume that re-enables the CRTC skips it because of the static done flag, as in 27); everything in
 suspend.md s9.5. Test: flash 27z, install the g90a05d131ff1 tarball (rp4-fetch-mods), check "LK takeover" in dmesg and the
 picture first, then suspend.md s9.5 from step 0 (27z stands for 23z2/26z). Fallback 27 (f305494f).
+
+### Image 28 (2026-12-05, build agent; built + checked, NOT flashed, nothing pushed)
+28 = image 27z + the MCUPM boot handshake in the kernel + the CPU-off idle states on by default (heat fix and s2idle
+without manual steps; PLAN.md s2 / s5, FINDINGS Z15-Z21). Branch rp4pro-boot28 (LOCAL ONLY, checked out in
+/Volumes/rp4build/wt-boot23z; series kernel/rp4pro-boot/patches-run23/28/0001-0002) = rp4pro-boot27z (90a05d131) + 2 commits:
+- 41ae964d3 soc: mediatek: mt6893: new built-in driver drivers/soc/mediatek/mtk-mcupm-lp.c (CONFIG_MTK_MCUPM_LP, bool, in
+  drivers/soc/mediatek/Kconfig + one Makefile line). At late_initcall it maps the "mbox3_base" reg of the existing
+  mediatek,mcupm node (must be 0x1031fec0, else it refuses) and starts the kthread rp4pro_mcupm_lp:
+  1. handshake (= vendor mtk_wait_mbox_init_done + mtk_notify_subsys_ap_ready = tools/stress/zmcupm.sh apply): log the slots
+     ("before"), wait in 1 s steps (max 60 s) for TASK_STA (slot 8) == 1 and write NOTHING otherwise; then writel ARMPLL_MODE
+     (slot 7) = 2, BUCK_MODE (6) = 2, PWR_CTRL_EN (4) = 0x7, AP_READY (0) = 1 in that order; log "wrote ..." and "after".
+  2. gate (= vendor mtk_lp_plat_wait_depd_condition): every 1 s read TASK_STA until 2 or 3 (max 60 s after the handshake),
+     then wait until boottime > 60 s; log "gate: ..." with the slots, then clear the user-disable of cpuoff_l/b,
+     clusteroff_l/b and mcusysoff on every CPU (states 1-3) under cpuidle_pause_and_lock, log "cpuidle: enabled ...: N states
+     on M CPUs". The s2idle state (state 4, SPM suspend) is not touched: still disabled until user space enables it.
+  Parameters (built in, /sys/module/mtk_mcupm_lp/parameters): handshake (bool 0444, default 1; 0 = mailbox never written,
+  then the gate opens only if MCUPM already reports ready), deep_idle (bool 0644, default 1; 0 = states stay disabled as on
+  27z; read when the gate opens, so writing 0 within the first 60 s works).
+- 747cc0b27 rp4pro_28.config = rp4pro_27z.config's CONFIG_CMDLINE with the marker rp4pro=firstboot28 + CONFIG_MTK_MCUPM_LP=y.
+Where the default-off came from (asked): the device tree. All six idle states carry linux,cpuidle-default-off
+(mt6893-retroid-rp4pro.dts, commit 4e6d03c45), honoured by our local dt_idle_states patch c3ee05620 (CPUIDLE_FLAG_OFF ->
+disable bit set at registration). The initramfs /init only PRINTS the states (init.v6 line 160 "cpuidle cpu0: ..."); cpuidle
+itself has no default-off. 28 leaves the DT byte-identical and enables states 1-3 from the new driver, so the DT keeps every
+state off until the gate (that also keeps s2idle in WFI before the gate, which a QoS request would not).
+Why a new driver and not our cpufreq driver: mediatek-cpufreq-mcupm.c is the hardware-tested 21v driver, and build23z2.sh /
+check23z2.sh refuse any image whose copy differs from wt-boot21v's; it does CPU DVFS through mailboxes 0/1 and is read-only
+unless mode=1, while this is the low-power platform side (the vendor keeps it in lpm/modules/platform, not in cpufreq); a
+separate bool object is one file, cannot change DVFS, and can be compiled out with one config line.
+Why the gate is a DT default-off + late enable instead of the vendor's 2 us QoS: a CPU latency QoS request holds back only
+runtime idle; s2idle ignores it (cpuidle_enter_s2idle uses no latency limit). With the states disabled until the gate, an
+s2idle in the first 60 s (or with MCUPM not ready) stays in WFI, which is stricter than the vendor and needs no QoS object.
+Not mirrored: the vendor's CPU-hotplug block (cpuhp callbacks that hold the QoS during hotplug): we do not hotplug CPUs
+(suspend.md S30(e)); assumed harmless, not tested.
+Values and their sources: slot numbers, the four values, their order and "write only if TASK_STA == 1", ready = TASK_STA 2 or 3,
+60 s boot-time limit, 1 s poll: vendor 4.19 mtk_lp_plat_apmcu_mbox.c/.h and mtk_lp_plat_apmcu.c (TALIH tree, read again
+today via gh api, not copied into git; OBS from source). mbox3 base 0x1031fec0 and the 4-byte slots: mt6893.dtsi mcupm node
+(S24, DER) and confirmed by run 27z step M (TASK_STA 1 -> 3 after exactly these writes, Z17, OBS). PWR_CTRL_EN = 7 without
+CM 8: vendor adds CM only with CONFIG_MTK_CM_MGR; whether the stock kernel had CM_MGR is UNK, 7 is the value tested on the
+handheld. No SSPM write: the vendor's SSPM mailbox write is commented out in its own source (apmcu_sspm_mailbox_write), so
+the vendor kernel effectively writes MCUPM only (OBS from source; zmcupm.sh apply-sspm is not needed). Bounded waits (60 s for
+INIT, 60 s for ready): ours; the vendor loops forever.
+Build: `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run28.sh'` = build23z2.sh 28 (new case, USB=1, K=wt-boot23z,
+O=obj-23z rebuilt in place) + pack16.sh 28 obj-23z initramfs-tiny.cpio + check23z2.sh 28 (new case + Z28 block); logs
+run28.log, build28.log, check28.log in out-rp4pro. Controls of the 27z build saved first by save-ctl-27z.sh (out-rp4pro
+ctl-27z-config/-board.dtb/-modules.builtin.modinfo/-mtk_drm_crtc.o/-mtk_dsi.o/-vmlinux/-System.map/-vmlinux.a.list,
+ctl-27z-builtin/ 4638 files; sums ctl-27z.sha256 (also Image-27z.gz, initramfs-27z.cpio, boot-rp4pro-27z.img dbae445b) and
+ctl-27z-builtin.sha256). obj-23z now holds 28: check23z2.sh 27z can no longer be rerun; boot-rp4pro-27z.img, Image-27z.gz and
+27z's tarball are untouched. 0 compiler warnings in mtk-mcupm-lp.c (also with W=1). Scripts copied to kernel/rp4pro-boot/
+(build23z2.sh, check23z2.sh, run28.sh, save-ctl-27z.sh, controls28.sh).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-28.img sha256 43ebbbd4eefc9c9de72c0dfc18b0d3ea432fec482ad7f3db8c49302a4d155f29
+  (18096128 B, rel 7.3.4-rp4pro-g747cc0b27f57); kernel 0x110d335 + ramdisk 0x5a = 17879951 B = 17.052 MiB (8334449 B under
+  25 MiB, 9383025 B under the 26 MiB LK limit).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-g747cc0b27f57.tar.gz (4066167 B) sha256
+  94b1aba2194ecaf5f8fe2387b9f40d5a941965c5ca29bd3d812499425b2e110f, copied with its .sha256 to /Volumes/rp4build/rootfs/v11/
+  (vendor firmware inside: never in git).
+Check PASS (out-rp4pro/check28.log, "== 28 checks PASS", 0 FAIL lines): all common check23z2.sh checks (header vs fw167 boot_a,
+dtb section identical, FLG 0, tiny ramdisk, size rule, minimal cpio, cmdline firstboot28 mode=1, 21v cpufreq driver, tarball
+sha256 / vermagic / depmod -e, firmware sums, USB-C DT, the six idle states still default-off + s2idle-state, SYST timer,
+sleep_guard) plus the Z28 block, each new test with a control that must fail (in the check unless marked *, those in
+out-rp4pro/controls28.log by controls28.sh: 11 of 11 controls failed as they should):
+- release = HEAD 747cc0b27f57, tree clean, differs from 26/26z/27/27z; branch = rp4pro-boot27z + exactly the two named commits
+  (subjects checked), commit 1 touches only Kconfig / Makefile / mtk-mcupm-lp.c, commit 2 only rp4pro_28.config (control: base
+  rp4pro-boot27 fails); Kconfig = one new bool symbol, Makefile = one added line, nothing removed (*controls); fragment = 27z's
+  cmdline with the marker + CONFIG_MTK_MCUPM_LP=y (*); exported series = the commits by patch-id (*).
+- .config = ctl-27z.config except CONFIG_CMDLINE (marker), INITRAMFS_SOURCE and the added CONFIG_MTK_MCUPM_LP=y (control:
+  ctl-27.config fails); Image cmdline = Image-27z.gz's with the marker, no mtk_mcupm_lp parameter on it (*); cpio = 27z's except
+  VARIANT (*).
+- board dtb byte-identical to ctl-27z-board.dtb (control: ctl-27-board.dtb differs); DT sources untouched.
+- new code present 9 of 9 in this build and 0 of 9 in the 27z build (ctl-27z-*, Image-27z.gz): builtin modinfo parmtypes, the log
+  strings and DT / state names in the object, symbols + calls (cpuidle_pause_and_lock, cpuidle_resume_and_unlock,
+  cpuidle_get_cpu_driver, kthread_create_on_node, of_iomap, msleep, ktime_get_coarse_with_offset, ...), .data handshake = 1 and
+  deep_idle = 1, the handshake stores decoded from the disassembly (TASK_STA at +0x20 read and compared with 1, then
+  +0x1c = 2, +0x18 = 2, +0x10 = 7, +0x0 = 1, each behind dmb oshst, no other store to the mailbox; controls: the same test on a
+  disassembly with the +0x1c/+0x18 offsets swapped fails, and * with the compare changed to 2 fails), vmlinux symbols, vmlinux and
+  Image strings, and a vmlinux control-flow test (cpuidle_pause_and_lock in mcupm_lp_thread is reachable only through the
+  boot-time read and msleep). vmlinux: handshake / deep_idle in .data, mbox3 in .bss (* control on 27z's vmlinux).
+- FP/SIMD: 0 in mtk-mcupm-lp.o (encodings, 386 instructions) and 0 by simdscan.py; every changed object with code has the same
+  count as 27z's (all 0) and 0 by simdscan.py; positive controls in the same run aes-neonbs-core.o 996, image 23's pre-fix
+  mtk_drm_crtc.o 131 (* control: the equality test on a SIMD object vs a non-SIMD one fails).
+- built-in: vmlinux.a = 27z's 4636 members + mtk-mcupm-lp.o; 4629 byte-identical to 27z's WITH debug info (same tree and obj
+  dir), 9 differ, each explained: initramfs_data.o (cpio), configs.o (the .config payload is 7 bytes longer; the proc_ops tail,
+  its relocations and kernel_config_data_end moved +8, checked entry by entry), version.o, version-timestamp.o, sys.o,
+  module/main.o, firmware_loader/main.o (release / UTS_VERSION), fdt.o and idreg-override.pi.o (marker one byte shorter)
+  (control: one flipped .text byte in a copy of sys.o fails). cpuidle-psci.o, dt_idle_states.o, timer-mediatek.o, mtk_wdt.o,
+  mtk_drm_crtc.o, mtk_dsi.o, mediatek-cpufreq-mcupm.o, chopin-dtb.o byte-identical to 27z's. vmlinux symbol names = 27z's +
+  the driver's + 3 linker erratum-843419 veneers (* control: ctl-27-vmlinux fails).
+- modules: same file list as 27z's tarball, all 42 identical in every section except .modinfo release and the build-id
+  (control: one flipped .text byte in a copy of panfrost.ko fails); modules.dep/alias/symbols/builtin/order = 27z's; builtin
+  modinfo = 27z's + the 4 mtk_mcupm_lp parameter lines (* control: 27's modinfo fails).
+Not shown: run time on hardware; vmlinux byte-level comparison with 27z (code moves; objects compared instead).
+Verified (OBS build): everything in the check list above. Verified on hardware earlier, by hand (run 27z, Z15-Z18): the same four
+writes move TASK_STA 1 -> 3 within 1 s; after them states 1-3 at runtime on all CPUs (30 s each) and s2idle in states 3 and 4
+wake (SYST, RTC; power key in states 2 and 4). Assumed, not verified: (a) the handshake at about 1 s uptime behaves as the one
+at 665 s did (the vendor does it at boot; MCUPM read TASK_STA 1 at 75 s on 27z); (b) states 1-3 left on for hours, with the
+Debian desktop, GPU, Wi-Fi and USB host in use, do not hang (run 27z had 30-60 s per state in busybox, display on); (c) s2idle
+with the default depth = state 3 (mcusysoff; state 4 stays off unless enabled) wakes on the power key (shown on 27z for states
+2 and 4, for state 3 only by SYST and RTC); (d) no hotplug interaction (we never hotplug); (e) PWR_CTRL_EN 7 vs the stock
+value (CM bit) does not matter. Escape hatches: mtk_mcupm_lp.deep_idle=0 in sysfs within the first 60 s, or
+`echo 1 > /sys/devices/system/cpu/cpuN/cpuidle/stateM/disable` at any time; handshake=0 needs a rebuilt image because
+CONFIG_CMDLINE_FORCE=y (the boot loader's command line is ignored). zmcupm.sh apply on 28 prints "TASK_STA is not 1: nothing
+written" (expected).
+Design point for the owner (not decided by this agent): s2idle uses the deepest ENABLED state; 28 keeps state 4 as it was
+(disabled), so a plain `echo mem > /sys/power/state` after the gate sleeps in state 3 (mcusysoff). To make state 4 (SPM
+suspend, stock's s2idle) the default too, either enable it at boot (stock leaves it enabled and keeps runtime away only by its
+min-residency 0xffffffff us) or enable it only around suspend (PM notifier). Neither was done here.
+Test plan on the handheld (busybox stage first, then Debian):
+1. Flash 28 (owner go), install the g747cc0b27f57 tarball (rp4-fetch-mods). `uname -r` = 7.3.4-rp4pro-g747cc0b27f57, cmdline
+   rp4pro=firstboot28; LK takeover lines and 0 underflow lines as on 27/27z; fpcheck -t 60 = 0 events (after the gate, with the
+   states on: this also tests FP/SIMD state across CPU power-down).
+2. `dmesg | grep rp4pro-mcupm` expected: "before: AP_READY 0 PWR_CTRL_EN 0 BUCK_MODE 0 ARMPLL_MODE 0 TASK_STA 0x1" (27z step 0
+   values), "wrote ARMPLL_MODE 2, BUCK_MODE 2, PWR_CTRL_EN 0x7, AP_READY 1 (TASK_STA was 1)", "after: AP_READY 0x1 PWR_CTRL_EN
+   0x7 BUCK_MODE 0x2 ARMPLL_MODE 0x2 TASK_STA 0x1 (or 0x3)", "MCUPM ready: TASK_STA 0x3, 1 s after the handshake", then at
+   about 61 s "gate: ... TASK_STA 0x3" and "cpuidle: enabled cpuoff/clusteroff/mcusysoff: 24 states on 8 CPUs". Any "nothing
+   written" / "not ready" line = stop, read `sh /tmp/zmcupm.sh`. The rp4-init "cpuidle cpu0: ... dis1" line at 1.4 s is
+   expected (it prints before the gate).
+3. `sh /tmp/zmcupm.sh` (read only): AP_READY 1, PWR_CTRL_EN 7, BUCK 2, ARMPLL 2, TASK_STA 3, as after step M on 27z.
+4. cpuidle at idle: `for c in 0 4 7; do for s in 1 2 3 4; do d=/sys/devices/system/cpu/cpu$c/cpuidle/state$s; echo cpu$c
+   $(cat $d/name) dis=$(cat $d/disable) usage=$(cat $d/usage) time=$(cat $d/time) rej=$(cat $d/rejected); done; done`, twice 30 s
+   apart, idle: state1-3 disable 0 and usage/time growing, state4 disable 1 and usage 0; rejected < a few % (27z R1-R3 rates).
+5. Idle temperature against 27z: same position, cable state and screen state, 5 min idle, per-second hottest CPU die sensor and
+   fan level (as run25/31): 28 vs 27z (27z with the states off = the 27z default). Same in the Debian desktop idle. Expect lower
+   die temperature on 28 (INF; not measured).
+6. s2idle without manual steps (after 60 s, cable out, nothing written to cpuidle): `echo mem > /sys/power/state`, wake with the
+   power key; display back, 0 underflow; `state3/s2idle/usage` +1 on all 8 CPUs. Then the RTC (ztest.sh with ZSYST=0) and the
+   escape hatch: one boot with `echo 0 > /sys/module/mtk_mcupm_lp/parameters/deep_idle` written before 60 s -> "deep_idle=0:
+   CPU-off idle states left disabled", states 1-3 disable 1.
+7. Load and soak: a game or rp4-cpufreq-test run and 30+ min of desktop idle with Wi-Fi and USB on: no hang, clocks and
+   fpcheck as on 27. Fallback 27z (dbae445b) or 27 (f305494f).

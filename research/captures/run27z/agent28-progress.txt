@@ -1,0 +1,7 @@
+2026-12-05 08:51:56 agent28 start: reading sources
+2026-12-05 08:54:14 sources read: idle states default-off come from the DT (linux,cpuidle-default-off on all six states, local dt_idle_states patch c3ee05620); rp4-init only prints them. Design: new built-in drivers/soc/mediatek/mtk-mcupm-lp.c (handshake + gate), DT unchanged
+2026-12-05 08:54:48 27z controls saved: out-rp4pro/ctl-27z-* (ctl-27z.sha256, ctl-27z-builtin.sha256 4638 files)
+2026-12-05 08:58:15 built: rel 7.3.4-rp4pro-g747cc0b27f57, boot-rp4pro-28.img e7508d5e (pre-check)
+2026-12-05 09:03:22 check23z2.sh 28 block + run28.sh written; first full run
+2026-12-05 09:15:39 check PASS (out-rp4pro/check28.log, 0 FAIL lines), controls28.log 11/11 controls fail as they should; image boot-rp4pro-28.img 43ebbbd4, tarball 94b1aba2 served in rootfs/v11
+2026-12-05 09:16:59 handoff-integrator.md section Image 28 written

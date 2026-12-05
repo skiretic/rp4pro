@@ -22,6 +22,15 @@
 #   control flow; controls: the 26 build's objects and vmlinux fail), both objects = 27's, no FP/SIMD in them or any
 #   changed object (encodings + simdscan.py, positive controls), and = 26z where the two images should agree (board dtb,
 #   builtin modinfo, sleep objects; ctl-26z-* saved from obj-23z before the rebuild).
+# 28 (added 2026-12-05): image 27z + the MCUPM boot handshake / CPU-off idle states on by default
+#   (drivers/soc/mediatek/mtk-mcupm-lp.c, CONFIG_MTK_MCUPM_LP=y) + marker firstboot28, built by build23z2.sh 28 in wt-boot23z /
+#   obj-23z.  The common checks (SLEEP=1, USB=1) plus the 28 block (Z28=1): release = HEAD, branch = rp4pro-boot27z + the 2
+#   named commits touching only Kconfig / Makefile / mtk-mcupm-lp.c and rp4pro_28.config, exported series; .config = 27z's
+#   except marker / cpio path + CONFIG_MTK_MCUPM_LP=y; cmdline / cpio = 27z's except marker / VARIANT; board dtb, every module,
+#   every vmlinux.a member (except the release / marker / payload ones, each explained) byte-identical to 27z's (ctl-27z-*,
+#   saved by save-ctl-27z.sh); the new code (modinfo params, strings, symbols, calls, .data defaults, the handshake store
+#   order, the gate's control flow in vmlinux) present, and absent from the 27z build; no FP/SIMD in the new or any changed
+#   object (encodings + simdscan.py, positive controls).  Every new test is run once on something that must fail it.
 # check23x.sh <23s|23z>: check23.sh for the two image-23 variants (run in the VM after the build + pack16.sh <V> obj-<V> initramfs-tiny.cpio):
 #   23s = image 23 + init v7 SD boot (build23s.sh; tree wt-boot23, release = image 23's, 23's tarball; adds check22s.sh's
 #         SD checks: init.v7, rp4-sdboot, static aarch64 rp4-sdmap, SD boot path built in)
@@ -46,7 +55,7 @@
 #   Wi-Fi/BT firmware sums, panfrost/clock/gamepad params, embedded DT nodes.
 set -e
 V=$1; R=/Volumes/rp4build/out-rp4pro; P=/Volumes/external2/rp4pro
-Z2=0; Z26=0; Z27=0; BV=26
+Z2=0; Z26=0; Z27=0; Z28=0; BV=26
 case "$V" in
 23s) USB=0; SD=1; SLEEP=0; FIX=0; INIT=v7; K=/Volumes/rp4build/wt-boot23; TV=23; OV=23s ;;
 23z) USB=0; SD=0; SLEEP=1; FIX=0; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=23z; OV=23z ;;
@@ -55,7 +64,8 @@ case "$V" in
 23z2) USB=0; SD=0; SLEEP=1; FIX=0; Z2=1; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=23z2; OV=23z ;;
 26z) USB=1; SD=0; SLEEP=1; FIX=0; Z26=1; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=26z; OV=23z ;;
 27z) USB=1; SD=0; SLEEP=1; FIX=0; Z26=1; Z27=1; BV=27; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=27z; OV=23z ;;
-*) echo "variant must be 23s, 23z, 23u2, 23u3, 23z2, 26z or 27z"; exit 1 ;;
+28) USB=1; SD=0; SLEEP=1; FIX=0; Z28=1; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=28; OV=23z ;;
+*) echo "variant must be 23s, 23z, 23u2, 23u3, 23z2, 26z, 27z or 28"; exit 1 ;;
 esac
 ALERT=${ALERT:-0}; NC=${NC:-2}
 cd $R
@@ -990,6 +1000,610 @@ PYCFG
 	done
 	echo "cpuidle-psci.o, timer-mediatek.o, mtk_wdt.o byte-identical to 26z's (ctl-26z-builtin/, same tree and obj dir)"
 	echo "27z: image 27 (display LK takeover intact, objects = 27's) + 26z's sleep commits (objects, dtb, builtin params = 26z's)"
+fi
+if [ $Z28 = 1 ]; then
+	# --- 28 = 27z + the MCUPM boot handshake and the CPU-off idle states on by default (drivers/soc/mediatek/mtk-mcupm-lp.c,
+	# CONFIG_MTK_MCUPM_LP=y) + marker firstboot28.  Base = the 27z build, whose files were saved from obj-23z before the
+	# rebuild (save-ctl-27z.sh: ctl-27z-*, sums ctl-27z.sha256, ctl-27z-builtin.sha256).  Every new test below is also run
+	# once on something that must fail it (27, 27z or a deliberately changed copy); the check stops if that control passes.
+	B27=rp4pro-boot27z; NF=drivers/soc/mediatek/mtk-mcupm-lp.c; NO=drivers/soc/mediatek/mtk-mcupm-lp.o
+	F1="drivers/soc/mediatek/Kconfig drivers/soc/mediatek/Makefile $NF"
+	for r in 26 26z 27 27z; do
+		test -s rel-$r.txt || continue
+		test "$REL" != "$(cat rel-$r.txt)" || { echo "FAIL: 28 release equals image $r's"; exit 1; }
+	done
+	test "$(git -C $K branch --show-current)" = rp4pro-boot28 || { echo "FAIL: $K is not on rp4pro-boot28"; exit 1; }
+	test -z "$(git -C $K status --porcelain --untracked-files=no)" || { echo "FAIL: $K dirty"; exit 1; }
+	H=$(git -C $K rev-parse --short=12 HEAD)
+	case "$REL" in *-g$H) echo "28 release = HEAD of rp4pro-boot28 ($H), differs from 26's, 26z's, 27's and 27z's" ;; *) echo "FAIL: release $REL is not HEAD $H"; exit 1 ;; esac
+	# --- branch = 27z + exactly the two named commits
+	brchk() {
+		local b=$1 n
+		n=$(git -C $K rev-list --count $b..HEAD)
+		test "$n" = 2 || { echo "HEAD is $b + $n commits, not + 2"; return 1; }
+		test "$(git -C $K merge-base $b HEAD)" = "$(git -C $K rev-parse $b)" || { echo "$b is not an ancestor of HEAD"; return 1; }
+		test "$(git -C $K diff --name-only HEAD~2 HEAD~1 | LC_ALL=C sort | tr '\n' ' ')" = "$F1 " || { echo "commit 1 touches $(git -C $K diff --name-only HEAD~2 HEAD~1 | tr '\n' ' ')"; return 1; }
+		test "$(git -C $K diff --name-only HEAD~1 HEAD)" = arch/arm64/configs/rp4pro_28.config || { echo "commit 2 is not the marker fragment alone"; return 1; }
+		test "$(git -C $K log -1 --format=%s HEAD~1)" = "soc: mediatek: mt6893: MCUPM boot handshake, CPU-off idle states on by default (rp4pro local)" \
+			&& test "$(git -C $K log -1 --format=%s HEAD)" = "arm64: configs: rp4pro: marker firstboot28 (27z + MCUPM handshake, CPU-off idle states on by default)" \
+			|| { echo "commit subjects differ"; return 1; }
+		echo "HEAD = $b ($(git -C $K rev-parse --short=9 $b)) + $(git -C $K rev-parse --short=9 HEAD~1) ($F1) + $(git -C $K rev-parse --short=9 HEAD) (rp4pro_28.config)"
+	}
+	BR=$(brchk $B27) || { echo "FAIL: branch: $BR"; exit 1; }
+	echo "branch: $BR; $(git -C $K diff --stat $B27 HEAD | tail -1 | sed 's/^ *//')"
+	BR=$(brchk rp4pro-boot27) && { echo "FAIL: control: the branch check passes with base rp4pro-boot27"; exit 1; }
+	echo "  control: the same branch check with base rp4pro-boot27 fails ($BR)"
+	git -C $K diff $B27 HEAD -- drivers/soc/mediatek/Kconfig drivers/soc/mediatek/Makefile | grep -q '^-[^-]' && { echo "FAIL: Kconfig / Makefile lose a line"; exit 1; }
+	test "$(git -C $K diff $B27 HEAD -- drivers/soc/mediatek/Makefile | grep '^+[^+]')" = '+obj-$(CONFIG_MTK_MCUPM_LP) += mtk-mcupm-lp.o' || { echo "FAIL: Makefile change"; exit 1; }
+	test "$(git -C $K diff $B27 HEAD -- drivers/soc/mediatek/Kconfig | grep '^+[^+]' | grep -c '^+config ')" = 1 && git -C $K diff $B27 HEAD -- drivers/soc/mediatek/Kconfig | grep -q '^+config MTK_MCUPM_LP$' \
+		&& git -C $K diff $B27 HEAD -- drivers/soc/mediatek/Kconfig | grep -q '^+	bool "' || { echo "FAIL: Kconfig change is not one new bool symbol MTK_MCUPM_LP"; exit 1; }
+	git -C $K show $B27:$NF > /dev/null 2>&1 && { echo "FAIL: $NF exists in 27z"; exit 1; }
+	echo "Kconfig: one new bool symbol MTK_MCUPM_LP, Makefile: one added line, no line removed; $NF is new"
+	test "$(git -C $K show $B27:arch/arm64/configs/rp4pro_27z.config | grep '^CONFIG_' | sed 's/rp4pro=firstboot27z /rp4pro=firstboot28 /'; echo CONFIG_MTK_MCUPM_LP=y)" = "$(git -C $K show HEAD:arch/arm64/configs/rp4pro_28.config | grep '^CONFIG_')" \
+		&& echo "rp4pro_28.config: CONFIG_CMDLINE = rp4pro_27z.config's with the marker firstboot28, + CONFIG_MTK_MCUPM_LP=y, nothing else" || { echo "FAIL: rp4pro_28.config"; exit 1; }
+	PD=$P/kernel/rp4pro-boot/patches-run23/28
+	test "$(ls $PD/*.patch | wc -l)" = 2 || { echo "FAIL: $PD does not hold 2 patches"; exit 1; }
+	i=0
+	for c in $(git -C $K rev-list --reverse $B27..HEAD); do
+		i=$((i + 1)); f=$(ls $PD/000$i-*.patch)
+		test "$(git -C $K show $c | git patch-id --stable | cut -d' ' -f1)" = "$(git patch-id --stable < $f | cut -d' ' -f1)" || { echo "FAIL: $f is not commit $c"; exit 1; }
+	done
+	echo "exported series $PD = the 2 commits (patch-id)"
+	# --- the 27z controls
+	(cd $R && sha256sum -c --quiet ctl-27z.sha256) || { echo "FAIL: ctl-27z.sha256"; exit 1; }
+	(cd $R/ctl-27z-builtin && sha256sum -c --quiet ../ctl-27z-builtin.sha256) && test "$(wc -l < $R/ctl-27z-builtin.sha256)" = 4638 || { echo "FAIL: ctl-27z-builtin"; exit 1; }
+	(cd $R/mods && sha256sum -c --quiet rp4pro-mods-$(cat $R/rel-27z.txt).tar.gz.sha256) || { echo "FAIL: 27z tarball"; exit 1; }
+	test "$(sha256sum $R/boot-rp4pro-27z.img | cut -d' ' -f1)" = dbae445b758f842990c7702c7b1772c8d8eacaa980c5c1f75a87de9c21e05ecc || { echo "FAIL: boot-rp4pro-27z.img is not dbae445b"; exit 1; }
+	gzip -dc $R/Image-27z.gz | strings | grep -q 'rp4pro=firstboot27z ' || { echo "FAIL: Image-27z.gz is not firstboot27z"; exit 1; }
+	echo "controls: ctl-27z.sha256 (incl. Image-27z.gz, initramfs-27z.cpio, boot-rp4pro-27z.img dbae445b), ctl-27z-builtin.sha256 (4638 files) and 27z's tarball verify"
+	# --- configuration: 27z's + the intended lines
+	cat > $X/cfg28.py <<'PYC'
+import re, sys
+def rd(p):
+    d = {}
+    for l in open(p):
+        l = l.rstrip('\n')
+        m = re.match(r'^(CONFIG_\w+)=', l) or re.match(r'^# (CONFIG_\w+) is not set$', l)
+        if m:
+            if m.group(1) in d:
+                sys.exit('FAIL: %s twice in %s' % (m.group(1), p))
+            d[m.group(1)] = l
+    return d
+a, b = rd(sys.argv[1]), rd(sys.argv[2])
+gone = sorted(set(a) - set(b)); new = sorted(set(b) - set(a))
+chg = sorted(k for k in a if k in b and a[k] != b[k])
+if gone or new != ['CONFIG_MTK_MCUPM_LP'] or b['CONFIG_MTK_MCUPM_LP'] != 'CONFIG_MTK_MCUPM_LP=y' or chg != ['CONFIG_CMDLINE', 'CONFIG_INITRAMFS_SOURCE']:
+    sys.exit('FAIL: config: removed %r, added %r, changed %r' % (gone, new, chg))
+if a['CONFIG_CMDLINE'].replace('rp4pro=firstboot27z ', 'rp4pro=firstboot28 ') != b['CONFIG_CMDLINE'] or b['CONFIG_CMDLINE'].count('firstboot28 ') != 1:
+    sys.exit('FAIL: config: CONFIG_CMDLINE differs beyond the marker firstboot27z -> firstboot28')
+if a['CONFIG_INITRAMFS_SOURCE'].replace('/initramfs-27z.cpio"', '/initramfs-28.cpio"') != b['CONFIG_INITRAMFS_SOURCE']:
+    sys.exit('FAIL: config: INITRAMFS_SOURCE is not initramfs-27z -> -28.cpio')
+print('.config = %s (%d symbols) except CONFIG_CMDLINE (marker firstboot27z -> firstboot28), CONFIG_INITRAMFS_SOURCE (initramfs-27z -> -28.cpio), + CONFIG_MTK_MCUPM_LP=y' % (sys.argv[1].split('/')[-1], len(a)))
+PYC
+	python3 -I $X/cfg28.py $R/ctl-27z.config $O/.config || exit 1
+	python3 -I $X/cfg28.py $R/ctl-27.config $O/.config > $X/cfgc.txt 2>&1 && { echo "FAIL: control: the config check passes against 27's config"; exit 1; }
+	echo "  control: the same config check against ctl-27.config fails ($(cat $X/cfgc.txt))"
+	test "$(echo "$CL" | sed 's/rp4pro=firstboot28 /rp4pro=firstboot27z /')" = "$(gzip -dc $R/Image-27z.gz | strings | grep 'rp4pro=firstboot27z ' | head -1)" \
+		&& echo "Image cmdline = image 27z's (from Image-27z.gz) with only the marker changed; no mtk_mcupm_lp parameter on it (defaults on)" || { echo "FAIL: cmdline differs from 27z's beyond the marker"; exit 1; }
+	echo "$CL" | grep -q 'mtk_mcupm_lp' && { echo "FAIL: cmdline sets an mtk_mcupm_lp parameter"; exit 1; }
+	mkdir $X/cpio27z && (cd $X/cpio27z && cpio -id --quiet --nonmatching 'dev/*' < $R/initramfs-27z.cpio)
+	DC=$(diff -rq $X/cpio27z $X/cpio | tr '\n' ';')
+	test "$DC" = "Files $X/cpio27z/init and $X/cpio/init differ;" && test "$(diff $X/cpio27z/init $X/cpio/init | grep -c '^[<>]')" = 4 \
+		&& ! diff $X/cpio27z/init $X/cpio/init | grep '^[<>]' | grep -v -E 'VARIANT=(27z|28)' \
+		&& echo "embedded cpio = image 27z's except /init's two VARIANT lines (27z -> 28)" || { echo "FAIL: cpio differs from 27z's: $DC"; exit 1; }
+	# --- device tree: byte-identical to 27z's
+	B=$O/arch/arm64/kernel/rp4pro-drm-gpu-audio-board.dtb
+	cmp $B $O/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-drm-gpu-audio.dtb || { echo "FAIL: embedded dtb != built dtb"; exit 1; }
+	cmp $B $R/ctl-27z-board.dtb && echo "board dtb byte-identical to 27z's (ctl-27z-board.dtb): the six idle states still linux,cpuidle-default-off" || { echo "FAIL: board dtb differs from 27z's"; exit 1; }
+	cmp -s $B $R/ctl-27-board.dtb && { echo "FAIL: control: board dtb equals 27's (the compare cannot tell 27 and 27z apart)"; exit 1; }
+	echo "  control: the same compare against 27's board dtb (ctl-27-board.dtb, no sleep DT change) fails"
+	git -C $K diff --quiet $B27 HEAD -- arch/arm64/boot/dts || { echo "FAIL: DT sources changed"; exit 1; }
+	# --- the new code in the built objects, absent from the 27z build (negative control)
+	cat > $X/mcupm28.py <<'PYN'
+import re, subprocess, sys
+# mcupm28.py <mtk-mcupm-lp.o or -> <builtin.modinfo> <vmlinux> <Image> [<objdump -dr text to use instead of the object's>]
+ob, mi, vm, im = sys.argv[1:5]
+alt = sys.argv[5] if len(sys.argv) > 5 else None
+def run(*a):
+    return subprocess.run(a, capture_output=True, text=True, check=True).stdout
+def strs(p):
+    return run('strings', '-a', p).split('\n')
+def has(ss, s):
+    return any(s in x for x in ss)
+items = []
+mod = open(mi, 'rb').read().split(b'\0')
+items.append(('modinfo mtk_mcupm_lp.parmtype=handshake:bool and deep_idle:bool',
+              b'mtk_mcupm_lp.parmtype=handshake:bool' in mod and b'mtk_mcupm_lp.parmtype=deep_idle:bool' in mod))
+LOG = ['rp4pro-mcupm: wrote ARMPLL_MODE 2, BUCK_MODE 2, PWR_CTRL_EN 0x7, AP_READY 1 (TASK_STA was 1)',
+       'rp4pro-mcupm: %s: AP_READY %#x PWR_CTRL_EN %#x BUCK_MODE %#x ARMPLL_MODE %#x TASK_STA %#x',
+       'rp4pro-mcupm: cpuidle: enabled cpuoff/clusteroff/mcusysoff: %u states on %u CPUs',
+       'rp4pro-mcupm: TASK_STA %#x, not 1 (INIT) after %d s: nothing written',
+       'rp4pro-mcupm: MCUPM ready: TASK_STA %#x, %d s after the handshake']
+NAMES = ['mediatek,mcupm', 'mbox3_base', 'mediatek,mt6893', 'cpuoff_l', 'cpuoff_b', 'clusteroff_l', 'clusteroff_b', 'mcusysoff', 'rp4pro_mcupm_lp']
+if ob != '-':
+    so = strs(ob)
+    sy = run('nm', ob)
+    dr = open(alt).read() if alt else run('objdump', '-dr', ob)
+    items.append(('object: log strings and the DT / idle-state names', all(has(so, s) for s in LOG + NAMES)))
+    need = ['mcupm_lp_thread', 'mcupm_lp_init', '__param_handshake', '__param_deep_idle', 'mbox3']
+    calls = ['cpuidle_pause_and_lock', 'cpuidle_resume_and_unlock', 'cpuidle_get_cpu_driver', 'kthread_create_on_node', 'of_iomap',
+             'of_property_match_string', 'of_address_to_resource', 'msleep', 'ktime_get_coarse_with_offset']
+    items.append(('object: symbols %s and calls to %s' % (', '.join(need), ', '.join(calls)),
+                  all(re.search(r' %s$' % n, sy, re.M) for n in need) and all(re.search(r'R_AARCH64_CALL26\s+%s$' % c, dr, re.M) for c in calls)))
+    # .data: handshake and deep_idle are 1 at boot
+    import os, tempfile
+    fd, t = tempfile.mkstemp(suffix='.bin'); os.close(fd)
+    subprocess.run(['objcopy', '-O', 'binary', '--only-section=.data', ob, t], capture_output=True, check=True)
+    d = open(t, 'rb').read(); os.unlink(t)
+    so_ = {l.split()[2]: int(l.split()[0], 16) for l in sy.split('\n') if len(l.split()) == 3 and l.split()[1] == 'd'}
+    items.append(('object: .data handshake = 1, deep_idle = 1',
+                  'handshake' in so_ and 'deep_idle' in so_ and d[so_['handshake']] == 1 and d[so_['deep_idle']] == 1))
+    # the handshake stores in mcupm_lp_thread, in program order: mbox3 base loaded from .bss (mbox3), TASK_STA (+0x20) read and
+    # compared with 1 (b.ne away), then str 2 -> +0x1c (ARMPLL_MODE), 2 -> +0x18 (BUCK_MODE), 7 -> +0x10 (PWR_CTRL_EN),
+    # 1 -> +0x0 (AP_READY), each behind a dmb oshst (writel); no other store to the mailbox in the function
+    m = re.search(r'<mcupm_lp_thread>:\n(.*?)(\n\n|\Z)', dr, re.S)
+    seq, ok = [], False
+    if m:
+        lines = m.group(1).split('\n')
+        val, base, addr, ld, sta_ok, bar = {}, {}, set(), None, False, False
+        def kill(r):
+            n = r[1:]
+            val.pop(n, None); base.pop('x' + n, None); addr.discard('x' + n)
+        NODEST = ('str', 'strb', 'strh', 'stp', 'cmp', 'cmn', 'tst', 'b', 'cbz', 'cbnz', 'tbz', 'tbnz', 'dmb', 'nop', 'ret', 'paciasp', 'autiasp', 'bl')
+        for i, l in enumerate(lines):
+            if ': R_AARCH64_' in l:
+                continue
+            mm = re.match(r'\s*[0-9a-f]+:\t[0-9a-f]{8} \t(\S+)\s*(.*)$', l)
+            if not mm:
+                continue
+            op, arg = mm.group(1), mm.group(2).split('//')[0].strip()
+            rel = lines[i + 1] if i + 1 < len(lines) and ': R_AARCH64_' in lines[i + 1] else ''
+            dst = re.match(r'([wx]\d+)', arg)
+            if op == 'bl':
+                for r in range(19):
+                    kill('x%d' % r)
+                continue
+            if op == 'ldp':
+                for r in re.findall(r'([wx]\d+)', arg)[:2]:
+                    kill(r)
+                continue
+            if dst and not op.startswith('b.') and op not in NODEST:
+                d = dst.group(1); src_base = None
+                x = re.match(r'(x\d+), \[(x\d+)\]$', arg)
+                if op == 'ldr' and x and x.group(2) in addr:
+                    src_base = ('b', 0)
+                elif op == 'ldr' and 'LDST64_ABS_LO12_NC\t.bss' in rel:
+                    src_base = ('b', 0)
+                elif op == 'add' and 'ADD_ABS_LO12_NC\t.bss' in rel:
+                    src_base = ('a', None)
+                x2 = re.match(r'(x\d+), (x\d+), #(0x[0-9a-f]+)$', arg)
+                bo = base.get(x2.group(2)) if op == 'add' and x2 and not rel else None
+                y = re.match(r'w(\d+), \[(x\d+)\]$', arg)
+                is_sta = op == 'ldr' and y and base.get(y.group(2)) == 0x20
+                r = re.match(r'([wx]\d+), #(0x[0-9a-f]+|\d+)$', arg)
+                kill(d)
+                if src_base and src_base[0] == 'b':
+                    base[d] = 0
+                elif src_base:
+                    addr.add(d)
+                elif bo is not None:
+                    base[d] = bo + int(x2.group(3), 16)
+                elif op == 'mov' and r:
+                    val[d[1:]] = int(r.group(2), 0)
+                if is_sta:
+                    ld = ('ld', d[1:])
+                continue
+            if op == 'cmp' and re.match(r'w(\d+), #0x1$', arg):
+                ld = ('cmp', ld[1]) if ld and ld[0] == 'ld' and re.match(r'w(\d+)', arg).group(1) == ld[1] else None
+            elif op == 'b.ne' and ld and ld[0] == 'cmp':
+                val[ld[1]] = 1; sta_ok = True; ld = None
+            elif op == 'dmb' and arg == 'oshst':
+                bar = True
+            elif op == 'str':
+                x = re.match(r'w(\d+), \[(x\d+)\]$', arg)
+                if x and x.group(2) in base:
+                    seq.append((base[x.group(2)], val.get(x.group(1)), sta_ok, bar))
+                elif re.search(r'\[(x\d+)', arg) and re.search(r'\[(x\d+)', arg).group(1) in base:
+                    seq.append((None, None, sta_ok, bar))
+                bar = False
+        ok = [s[:2] for s in seq] == [(0x1c, 2), (0x18, 2), (0x10, 7), (0x0, 1)] and all(s[2] and s[3] for s in seq)
+    items.append(('mcupm_lp_thread: TASK_STA (+0x20) == 1 tested, then writel ARMPLL_MODE(+0x1c)=2, BUCK_MODE(+0x18)=2, PWR_CTRL_EN(+0x10)=7, AP_READY(+0x0)=1 in this order, nothing else stored to the mailbox (found %s)'
+                  % ', '.join('+%s=%s' % ('?' if o is None else hex(o), v) for o, v, s, b in seq), ok))
+else:
+    for n in ('object: log strings', 'object: symbols and calls', 'object: .data defaults', 'mcupm_lp_thread: handshake stores'):
+        items.append((n + ' (no object in this build)', False))
+sv = run('nm', vm)
+items.append(('vmlinux: mcupm_lp_thread, mcupm_lp_init, __param_handshake, __param_deep_idle, __initcall__kmod_mtk_mcupm_lp__*_mcupm_lp_init7',
+              all(re.search(r' %s$' % n, sv, re.M) for n in ['mcupm_lp_thread', 'mcupm_lp_init', '__param_handshake', '__param_deep_idle'])
+              and re.search(r' __initcall__kmod_mtk_mcupm_lp__\d+_\d+_mcupm_lp_init7$', sv, re.M) is not None))
+items.append(('vmlinux: the log strings', all(has(strs(vm), s) for s in LOG)))
+items.append(('Image: the log strings', all(has(strs(im), s) for s in LOG)))
+# vmlinux control flow: the idle states are enabled (cpuidle_pause_and_lock) only after a boottime read and a msleep
+dis = run('objdump', '-d', '--no-show-raw-insn', '--disassemble=mcupm_lp_thread', vm)
+ins = []
+for l in dis.split('\n'):
+    mm = re.match(r'\s*([0-9a-f]+):\t(\S+)\s*(.*)$', l)
+    if mm:
+        ins.append((int(mm.group(1), 16), mm.group(2), mm.group(3)))
+def calls_(s):
+    return [k for k, x in enumerate(ins) if x[1] == 'bl' and x[2].endswith('<%s>' % s)]
+def succ(k):
+    a, op, arg = ins[k]
+    nxt = [k + 1] if k + 1 < len(ins) else []
+    mm = re.search(r'([0-9a-f]+) <', arg)
+    if op == 'ret':
+        return []
+    if op == 'br':
+        return None
+    if mm and (op == 'b' or op.startswith('b.') or op in ('cbz', 'cbnz', 'tbz', 'tbnz')):
+        t = [j for j, x in enumerate(ins) if x[0] == int(mm.group(1), 16)]
+        return t if op == 'b' else nxt + t
+    return nxt
+def reach(start, goal, avoid):
+    seen, st = set(), list(start)
+    while st:
+        k = st.pop()
+        if k in seen:
+            continue
+        seen.add(k)
+        if k in goal:
+            return True
+        if k in avoid:
+            continue
+        s = succ(k)
+        if s is None:
+            return True
+        st.extend(s)
+    return False
+pl, kt, ms = calls_('cpuidle_pause_and_lock'), calls_('ktime_get_coarse_with_offset'), calls_('msleep')
+cf = bool(ins) and len(pl) == 1 and kt and ms and reach([0], set(pl), set()) and not reach([0], set(pl), set(kt)) and not reach([0], set(pl), set(ms))
+items.append(('vmlinux mcupm_lp_thread: cpuidle_pause_and_lock reachable, but only through ktime_get_coarse_with_offset (boottime) and msleep', cf))
+for n, ok in items:
+    print('  %s %s' % ('present' if ok else 'ABSENT ', n))
+print('PRESENT %d OF %d' % (sum(ok for n, ok in items), len(items)))
+PYN
+	gzip -dc $R/Image-27z.gz > $X/Image27z
+	python3 -I $X/mcupm28.py $O/$NO $BI $O/vmlinux $O/arch/arm64/boot/Image > $X/n28.txt
+	python3 -I $X/mcupm28.py - $R/ctl-27z-modules.builtin.modinfo $R/ctl-27z-vmlinux $X/Image27z > $X/n27z.txt
+	objdump -dr $O/$NO | sed -e 's/add	x0, x0, #0x1c$/add	x0, x0, #0xTMP/' -e 's/add	x0, x0, #0x18$/add	x0, x0, #0x1c/' -e 's/add	x0, x0, #0xTMP$/add	x0, x0, #0x18/' > $X/swapped.txt
+	cmp -s <(objdump -dr $O/$NO) $X/swapped.txt && { echo "FAIL: store-order control: the swap changed nothing"; exit 1; }
+	python3 -I $X/mcupm28.py $O/$NO $BI $O/vmlinux $O/arch/arm64/boot/Image $X/swapped.txt > $X/nswap.txt
+	echo "new code in this build (28):"; cat $X/n28.txt
+	echo "the same test on the 27z build's files (ctl-27z-*, Image-27z.gz; negative control, must find none):"; cat $X/n27z.txt
+	grep -qx 'PRESENT 9 OF 9' $X/n28.txt || { echo "FAIL: new code missing from the 28 build"; exit 1; }
+	grep -qx 'PRESENT 0 OF 9' $X/n27z.txt || { echo "FAIL: control: the 27z build has items of the new code"; exit 1; }
+	grep -q '^  ABSENT  mcupm_lp_thread: TASK_STA' $X/nswap.txt && grep -qx 'PRESENT 8 OF 9' $X/nswap.txt \
+		&& echo "  control: the store-order test on a disassembly with the ARMPLL_MODE / BUCK_MODE offsets swapped fails ($(grep 'mcupm_lp_thread: TASK_STA' $X/nswap.txt | sed 's/.*(found/found/'))" \
+		|| { cat $X/nswap.txt; echo "FAIL: store-order control did not fail"; exit 1; }
+	python3 -I - $O/vmlinux <<'PYD'
+import subprocess, sys
+got = {}
+for l in subprocess.run(['nm', sys.argv[1]], capture_output=True, text=True, check=True).stdout.split('\n'):
+    f = l.split()
+    if len(f) == 3 and f[2] in ('handshake', 'deep_idle', 'mbox3'):
+        got.setdefault(f[2], []).append(f[1])
+if got != {'handshake': ['d'], 'deep_idle': ['d'], 'mbox3': ['b']}:
+    sys.exit('FAIL: vmlinux handshake / deep_idle / mbox3: %r' % got)
+print('vmlinux: handshake, deep_idle each once in .data (1 at boot, see the object test), mbox3 in .bss')
+PYD
+	# --- FP/SIMD: the new object and every changed object with code; positive controls in the same run
+	NS=$(simd_count $O/$NO); NCT=$(simd_count $O/arch/arm64/crypto/aes-neonbs-core.o); NS23=$(simd_count $R/obj-23/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o)
+	test "$NS" = 0 && test "$NCT" -gt 0 && test "$NS23" -gt 0 \
+		&& echo "mtk-mcupm-lp.o: 0 FP/SIMD/SVE instructions (encodings, $(objdump -d $O/$NO | grep -c -E '^ +[0-9a-f]+:') instructions); positive controls aes-neonbs-core.o $NCT, image 23's pre-fix mtk_drm_crtc.o $NS23" \
+		|| { echo "FAIL: mtk-mcupm-lp.o FP/SIMD $NS (controls $NCT / $NS23)"; exit 1; }
+	# --- built-in objects: the member list = 27z's + mtk-mcupm-lp.o; every other member = 27z's or explained
+	(cd $O && ar t vmlinux.a) > $X/members.txt
+	test "$(diff $R/ctl-27z-vmlinux.a.list $X/members.txt | grep '^[<>]')" = "> $NO" || { echo "FAIL: vmlinux.a members differ from 27z's beyond $NO: $(diff $R/ctl-27z-vmlinux.a.list $X/members.txt | grep '^[<>]' | head -5)"; exit 1; }
+	echo "vmlinux.a: $(wc -l < $X/members.txt) members = 27z's $(wc -l < $R/ctl-27z-vmlinux.a.list) + $NO"
+	cat > $X/objs28.py <<'PYO'
+import gzip, re, struct, subprocess, sys
+# objs28.py <ctl builtin dir> <obj dir> <member list> <ctl dtb> <dtb> <ctl config> <config> <ctl cpio> <cpio> <rel a> <rel b> <ma> <mb>
+CA, OB, LIST, DTA, DTB, CFA, CFB, IA, IB, RA, RB, MA, MB = sys.argv[1:14]
+def fail(m):
+    sys.exit('FAIL: objects: ' + m)
+def strip(p):
+    import os, tempfile
+    fd, t = tempfile.mkstemp(suffix='.o'); os.close(fd)
+    try:
+        subprocess.run(['objcopy', '--strip-debug', p, t], capture_output=True, check=True)
+        return open(t, 'rb').read()
+    finally:
+        os.unlink(t)
+def elf(d):
+    shoff, = struct.unpack_from('<Q', d, 0x28)
+    es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+    sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]
+    so = sh[sx][4]
+    out = {}
+    for s in sh:
+        n = d[so + s[0]:d.index(b'\0', so + s[0])].decode()
+        out[n] = dict(type=s[1], flags=s[2], data=d[s[4]:s[4] + s[5]] if s[1] != 8 else b'', size=s[5])
+    return out
+def syms(e):
+    st, ss = e['.symtab']['data'], e['.strtab']['data']
+    return [(ss[nm:ss.index(b'\0', nm)].decode(), info, oth, shn, val, size) for nm, info, oth, shn, val, size in
+            (struct.unpack_from('<IBBHQQ', st, i) for i in range(0, len(st), 24))]
+mem = open(LIST).read().split()
+NEWO = 'drivers/soc/mediatek/mtk-mcupm-lp.o'
+diff = []
+for m in [x for x in mem if x != NEWO] + ['init/version-timestamp.o', '.vmlinux.export.o']:
+    a, b = open(CA + '/' + m, 'rb').read(), open(OB + '/' + m, 'rb').read()
+    if a != b:
+        diff.append(m)
+PAY = {'usr/initramfs_data.o', 'kernel/configs.o'}
+STR = {'init/version.o', 'init/version-timestamp.o', 'kernel/sys.o', 'kernel/module/main.o', 'drivers/base/firmware_loader/main.o',
+       'drivers/of/fdt.o', 'arch/arm64/kernel/pi/idreg-override.pi.o'}
+if not set(diff) <= PAY | STR or not PAY <= set(diff):
+    fail('differing members %r, allowed %r (payload ones required)' % (sorted(diff), sorted(PAY | STR)))
+print('objects: %d members (without the new one) + version-timestamp.o + .vmlinux.export.o: %d byte-identical to the 27z build\'s (same tree and obj dir, debug info included), %d differ'
+      % (len(mem) - 1, len(mem) + 1 - len(diff), len(diff)))
+expl = []
+def pair(m):
+    a, b = elf(strip(CA + '/' + m)), elf(strip(OB + '/' + m))
+    if list(a) != list(b):
+        fail('%s: section lists differ' % m)
+    for n in a:
+        if (a[n]['type'], a[n]['flags']) != (b[n]['type'], b[n]['flags']):
+            fail('%s: section %s type/flags differ' % (m, n))
+    return a, b
+def payload(m, sec, check, endsym):
+    a, b = pair(m)
+    other = [n for n in a if a[n]['data'] != b[n]['data'] and n not in sec + ['.symtab']]
+    if other:
+        fail('%s: sections %r differ beyond the payload' % (m, other))
+    check(a, 0); check(b, 1)
+    sa, sb = syms(a), syms(b)
+    d = [x[0] for x, y in zip(sa, sb) if x != y]
+    if len(sa) != len(sb) or any(n not in (endsym, '$d') for n in d):
+        fail('%s: symbols differ beyond %s: %r' % (m, endsym, d))
+    expl.append('%s (%s = the payload; only %s may move)' % (m, '+'.join(sec), endsym))
+def chk_cpio(e, i):
+    if gzip.decompress(e['.init.ramfs']['data']) != open((IA, IB)[i], 'rb').read():
+        fail('initramfs_data.o payload is not the cpio')
+    if struct.unpack('<Q', e['.init.ramfs.info']['data'])[0] != len(e['.init.ramfs']['data']):
+        fail('__initramfs_size != payload length')
+def chk_cfg(e, i):
+    r = e['.rodata']['data']
+    st, ed = r.index(b'IKCFG_ST'), r.index(b'IKCFG_ED')
+    if gzip.decompress(r[st + 8:ed]) != open((CFA, CFB)[i], 'rb').read():
+        fail('configs.o payload is not the .config')
+payload('usr/initramfs_data.o', ['.init.ramfs', '.init.ramfs.info'], chk_cpio, '__irf_end')
+def configs_o(m):
+    # kernel/configs.o: .rodata = "IKCFG_ST" + gzip(.config) + "IKCFG_ED" + the proc_ops struct (8-aligned).  One more config
+    # line makes the payload longer, so the struct, the relocations into it and the symbols after the payload move by the
+    # same aligned shift; everything else must be equal.
+    a, b = pair(m)
+    chk_cfg(a, 0); chk_cfg(b, 1)
+    ra_, rb_ = a['.rodata']['data'], b['.rodata']['data']
+    sa_, sb_ = ra_.index(b'IKCFG_ST'), rb_.index(b'IKCFG_ST')
+    ea, eb = ra_.index(b'IKCFG_ED'), rb_.index(b'IKCFG_ED')
+    al = lambda x: (x + 7) & ~7
+    ta, tb = al(ea + 8), al(eb + 8)
+    sh = tb - ta
+    if sa_ != sb_ or ra_[:sa_] != rb_[:sb_] or ra_[ea:ta] != b'IKCFG_ED' + b'\0' * (ta - ea - 8) or rb_[eb:tb] != b'IKCFG_ED' + b'\0' * (tb - eb - 8) or ra_[ta:] != rb_[tb:]:
+        fail('%s: .rodata differs beyond the payload and the shifted tail' % m)
+    names = list(a)
+    rod = names.index('.rodata')
+    sya, syb = syms(a), syms(b)
+    if len(sya) != len(syb):
+        fail('%s: symbol count differs' % m)
+    secsym, moved = set(), []
+    for i, (x, y) in enumerate(zip(sya, syb)):
+        if x[3] == rod and x[1] & 0xf == 3:
+            secsym.add(i)
+        if x == y:
+            continue
+        if x[:4] != y[:4] or x[5] != y[5] or x[3] != rod:
+            fail('%s: symbol %r -> %r' % (m, x, y))
+        if x[0] == 'kernel_config_data_end' and (x[4], y[4]) == (ea, eb):
+            moved.append(x[0]); continue
+        if x[0] == '$d' and (x[4], y[4]) == (ea + 8, eb + 8):
+            moved.append('$d (end of IKCFG_ED)'); continue
+        if x[4] >= ta and y[4] == x[4] + sh:
+            moved.append(x[0]); continue
+        fail('%s: symbol %r -> %r' % (m, x, y))
+    for n in names:
+        if n in ('.rodata', '.symtab') or a[n]['data'] == b[n]['data']:
+            continue
+        if not n.startswith('.rela'):
+            fail('%s: section %s differs' % (m, n))
+        tgt = n[5:]
+        A, B = a[n]['data'], b[n]['data']
+        if len(A) != len(B):
+            fail('%s: %s entry count differs' % (m, n))
+        for i in range(0, len(A), 24):
+            oa, ia, aa = struct.unpack_from('<QQq', A, i)
+            ob, ib, ab = struct.unpack_from('<QQq', B, i)
+            if ia != ib:
+                fail('%s: %s entry %d symbol/type differs' % (m, n, i // 24))
+            if ob != (oa + sh if tgt == '.rodata' and oa >= ta else oa):
+                fail('%s: %s entry %d offset %#x -> %#x' % (m, n, i // 24, oa, ob))
+            if ab != (aa + sh if (ia >> 32) in secsym and aa >= ta else aa):
+                fail('%s: %s entry %d addend %#x -> %#x' % (m, n, i // 24, aa, ab))
+    expl.append('%s (.rodata = IKCFG_ST + gzip of each build\'s .config + IKCFG_ED; the proc_ops tail, the relocations into it and the symbols after the payload moved by %+d: %s)' % (m, sh, ', '.join(moved)))
+configs_o('kernel/configs.o')
+ra, rb = RA.encode(), RB.encode()
+uts = rb'#\d+ SMP PREEMPT [A-Z][a-z]{2} [A-Z][a-z]{2} [ 0-9]\d \d\d:\d\d:\d\d [A-Z]+ \d{4}'
+ua, = set(re.findall(uts, open(CA + '/init/version-timestamp.o', 'rb').read()))
+ub, = set(re.findall(uts, open(OB + '/init/version-timestamp.o', 'rb').read()))
+mka, mkb = ('rp4pro=firstboot%s ' % MA).encode(), ('rp4pro=firstboot%s ' % MB).encode()
+SUBS = [(ra, rb), (ua, ub), (mka, mkb)]
+if len(ra) != len(rb):
+    fail('release lengths differ')
+def sub(x):
+    for o, n in SUBS:
+        x = x.replace(o, n)
+    return x
+def subfix(x):
+    for o, n in SUBS:
+        d = len(n) - len(o)
+        x = x.replace(o + b'\0' * d, n) if d > 0 else x.replace(o, n + b'\0' * -d)
+    return x
+def strtab(x):
+    out, i = [], 0
+    for s in x.split(b'\0'):
+        if s:
+            out.append((i, s))
+        i += len(s) + 1
+    return out
+for m in sorted(set(diff) & STR):
+    a, b = pair(m)
+    used = []
+    for n in a:
+        x, y = a[n]['data'], b[n]['data']
+        if x == y or n == '.symtab':
+            continue
+        for o, nn in SUBS:
+            if o in x:
+                used.append('%s %s x%d' % (n, {ra: 'release', ua: 'UTS_VERSION', mka: 'marker'}[o], x.count(o)))
+        if sub(x) == y:
+            continue
+        if len(x) == len(y) and subfix(x) == y:
+            used.append('%s (fixed-size fields: the substituted strings keep their slots, NUL padding absorbs the length change)' % n)
+            continue
+        if a[n]['flags'] & 0x20 and len(x) == len(y) and [(i, sub(s)) for i, s in strtab(x)] == strtab(y):
+            used.append('%s (string section, the shorter marker string left one byte of padding)' % n)
+            continue
+        fail('%s: section %s differs beyond the release / UTS / marker strings' % (m, n))
+    sa, sb = syms(a), syms(b)
+    if len(sa) != len(sb):
+        fail('%s: symbol count differs' % m)
+    names = list(a)
+    def occ(x):
+        return [(i.start(), len(nn) - len(o)) for o, nn in SUBS if len(nn) != len(o) for i in re.finditer(re.escape(o), x)]
+    for x, y in zip(sa, sb):
+        if x == y:
+            continue
+        oc = occ(a[names[x[3]]]['data']) if 0 < x[3] < len(names) else []
+        nv = x[4] + sum(dl for p, dl in oc if p < x[4])
+        ns = x[5] + sum(dl for p, dl in oc if x[4] <= p < x[4] + x[5])
+        if x[:4] != y[:4] or (nv, ns) != y[4:6]:
+            fail('%s: symbol %r -> %r' % (m, x, y))
+        used.append('symbol %s %s' % (x[0], ('size %d -> %d' % (x[5], y[5])) if x[4] == y[4] else ('at %d -> %d, size %d -> %d' % (x[4], y[4], x[5], y[5]))))
+    if not used:
+        fail('%s: differs but nothing found' % m)
+    expl.append('%s (%s)' % (m, '; '.join(used)))
+print('objects that differ, each explained:\n  ' + '\n  '.join(expl))
+print('objects: release %s -> %s; UTS_VERSION "%s" -> "%s"; marker firstboot%s -> firstboot%s' % (RA, RB, ua.decode(), ub.decode(), MA, MB))
+for m in diff:
+    print('DIFFERS %s' % m)
+PYO
+	python3 -I $X/objs28.py $R/ctl-27z-builtin $O $X/members.txt $R/ctl-27z-board.dtb $B $R/ctl-27z.config $O/.config $R/initramfs-27z.cpio $R/initramfs-28.cpio \
+		$(cat rel-27z.txt) $REL 27z 28 > $X/objs28.txt || { cat $X/objs28.txt; exit 1; }
+	grep -v '^DIFFERS ' $X/objs28.txt
+	grep '^DIFFERS ' $X/objs28.txt | cut -d' ' -f2 > $X/differ.txt
+	# control: the same member test with one changed .text byte in a copy of kernel/sys.o must fail
+	mkdir -p $X/mut/kernel && cp -a $O/kernel/sys.o $X/mut/kernel/sys.o
+	python3 -I - $X/mut/kernel/sys.o <<'PYMUT'
+import struct, sys
+p = sys.argv[1]; d = bytearray(open(p, 'rb').read())
+shoff, = struct.unpack_from('<Q', d, 0x28); es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]; so = sh[sx][4]
+t = [s for s in sh if d[so + s[0]:d.index(b'\0', so + s[0])] == b'.text'][0]
+d[t[4] + 0x40] ^= 0x01
+open(p, 'wb').write(d)
+PYMUT
+	mkdir -p $X/ob2 && for m in $(cat $X/members.txt) init/version-timestamp.o .vmlinux.export.o; do mkdir -p $X/ob2/$(dirname $m); ln -s $O/$m $X/ob2/$m; done
+	rm $X/ob2/kernel/sys.o && ln -s $X/mut/kernel/sys.o $X/ob2/kernel/sys.o
+	python3 -I $X/objs28.py $R/ctl-27z-builtin $X/ob2 $X/members.txt $R/ctl-27z-board.dtb $B $R/ctl-27z.config $O/.config $R/initramfs-27z.cpio $R/initramfs-28.cpio \
+		$(cat rel-27z.txt) $REL 27z 28 > $X/objmut.txt 2>&1 && { echo "FAIL: control: the member test passes with a changed .text byte in kernel/sys.o"; exit 1; }
+	grep -q '^FAIL: objects: kernel/sys.o: section .text differs' $X/objmut.txt && echo "  control: the same member test with one .text byte flipped in a copy of kernel/sys.o fails ($(tail -1 $X/objmut.txt))" \
+		|| { cat $X/objmut.txt; echo "FAIL: member-test control failed in an unexpected way"; exit 1; }
+	for f in drivers/cpuidle/cpuidle-psci.o drivers/cpuidle/dt_idle_states.o drivers/clocksource/timer-mediatek.o drivers/watchdog/mtk_wdt.o \
+		drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o drivers/gpu/drm/mediatek/mediatek_v2/mtk_dsi.o drivers/cpufreq/mediatek-cpufreq-mcupm.o arch/arm64/kernel/chopin-dtb.o; do
+		cmp $O/$f $R/ctl-27z-builtin/$f || { echo "FAIL: $f differs from 27z's"; exit 1; }
+	done
+	cmp $O/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o $R/ctl-27z-mtk_drm_crtc.o && cmp $O/drivers/gpu/drm/mediatek/mediatek_v2/mtk_dsi.o $R/ctl-27z-mtk_dsi.o || { echo "FAIL: display fix objects"; exit 1; }
+	echo "unchanged and byte-identical to 27z's: cpuidle-psci.o, dt_idle_states.o, timer-mediatek.o, mtk_wdt.o (sleep), mtk_drm_crtc.o, mtk_dsi.o (27's display fix), mediatek-cpufreq-mcupm.o, chopin-dtb.o (board dtb)"
+	# --- simdscan.py over the new object + every changed object with code, positive controls in the same run
+	: > $X/simdlist.txt
+	for m in $NO $(cat $X/differ.txt); do
+		objdump -d $O/$m | grep -q -E '^ +[0-9a-f]+:' && echo $O/$m >> $X/simdlist.txt
+	done
+	for m in $(cat $X/differ.txt); do
+		objdump -d $O/$m | grep -q -E '^ +[0-9a-f]+:' || continue
+		a=$(simd_count $O/$m); b=$(simd_count $R/ctl-27z-builtin/$m)
+		test "$a" = "$b" || { echo "FAIL: $m FP/SIMD $a, 27z's $b"; exit 1; }
+		echo "  $m: FP/SIMD instructions $a = 27z's $b (encodings)"
+	done
+	python3 -I $P/tools/stress/simdscan.py $(cat $X/simdlist.txt) $O/arch/arm64/crypto/aes-neonbs-core.o $R/obj-23/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o > $X/simdscan.txt
+	NL=$(wc -l < $X/simdlist.txt)
+	test "$(wc -l < $X/simdscan.txt)" = $((NL + 2)) || { cat $X/simdscan.txt; echo "FAIL: simdscan output"; exit 1; }
+	test "$(head -n 1 $X/simdscan.txt | cut -d' ' -f1)" = 0 || { echo "FAIL: simdscan finds FP/SIMD in mtk-mcupm-lp.o: $(head -n 1 $X/simdscan.txt)"; exit 1; }
+	BAD=$(head -n $NL $X/simdscan.txt | awk '$1 != 0')
+	set -- $(tail -n 2 $X/simdscan.txt | awk '{print $1}')
+	test "$1" -gt 0 && test "$2" -gt 0 || { echo "FAIL: simdscan positive controls $1 / $2"; exit 1; }
+	echo "simdscan.py: $(head -n $NL $X/simdscan.txt | awk '{n=split($2,a,"/"); printf "%s %s, ", a[n], $1}')positive controls aes-neonbs-core.o $1, image 23's pre-fix mtk_drm_crtc.o $2"
+	test -z "$BAD" || { echo "FAIL: simdscan finds FP/SIMD register operands in a changed object: $BAD"; exit 1; }
+	# --- vmlinux symbols: 27z's + the new driver's (and linker erratum-843419 veneers)
+	python3 -I - $R/ctl-27z-vmlinux $O/vmlinux <<'PYSY'
+import re, subprocess, sys
+def names(p):
+    return set(l.split()[-1] for l in subprocess.run(['nm', p], capture_output=True, text=True, check=True).stdout.split('\n') if len(l.split()) == 3)
+a, b = names(sys.argv[1]), names(sys.argv[2])
+gone, new = sorted(a - b), sorted(b - a)
+want = {'mcupm_lp_thread', 'mcupm_lp_init', 'mbox3', 'mbox3_log', 'handshake', 'deep_idle', '__param_handshake', '__param_deep_idle',
+        '__param_str_handshake', '__param_str_deep_idle'}
+odd = [x for x in new if x not in want and not re.match(r'__initcall__kmod_mtk_mcupm_lp__\d+_\d+_mcupm_lp_init7$', x) and not re.match(r'e843419@[0-9a-f]+_[0-9a-f]+_[0-9a-f]+$', x)]
+if gone or odd or not want <= set(new):
+    sys.exit('FAIL: vmlinux symbols: gone %r, unexpected new %r, missing %r' % (gone[:10], odd[:10], sorted(want - set(new))))
+print('vmlinux symbol names: all of 27z\'s kept; new: %s' % ' '.join(new))
+PYSY
+	# --- modules: identical to 27z's except .modinfo release and the build-id; control: one flipped byte must fail
+	mkdir $X/tp && tar xzf $R/mods/rp4pro-mods-$(cat rel-27z.txt).tar.gz -C $X/tp
+	test "$(cd $X/t && find . -type f | sed "s#$REL#REL#" | LC_ALL=C sort)" = "$(cd $X/tp && find . -type f | sed "s#$(cat $R/rel-27z.txt)#REL#" | LC_ALL=C sort)" \
+		|| { echo "FAIL: tarball file list differs from 27z's"; exit 1; }
+	cat > $X/mods28.py <<'PYMOD'
+import os, struct, sys
+def elf(p):
+    d = open(p, 'rb').read()
+    shoff, = struct.unpack_from('<Q', d, 0x28)
+    es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+    sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]
+    so = sh[sx][4]
+    return {d[so + s[0]:d.index(b'\0', so + s[0])].decode(): (d[s[4]:s[4] + s[5]] if s[1] != 8 else ('nobits', s[5])) for s in sh}
+new, old, rn, ro = sys.argv[1:5]
+n = 0
+for root, _, fs in os.walk(new):
+    for f in sorted(fs):
+        if not f.endswith('.ko'):
+            continue
+        p = os.path.join(root, f)
+        q = old + p[len(new):].replace('/lib/modules/%s/' % rn, '/lib/modules/%s/' % ro)
+        a, b = elf(p), elf(q)
+        if list(a) != list(b):
+            sys.exit('FAIL: %s: section list differs from 27z' % f)
+        bad = [s for s in a if a[s] != b[s] and s != '.note.gnu.build-id' and not (s == '.modinfo' and a[s] == b[s].replace(ro.encode(), rn.encode()))]
+        if bad:
+            sys.exit('FAIL: %s: sections %r differ from image 27z\'s module' % (f, bad))
+        n += 1
+print('modules: %d (lib/modules + lib/ufs-ro), every section identical to image 27z\'s module except .modinfo (release) and the build-id note; same file list as 27z\'s tarball' % n)
+PYMOD
+	python3 -I $X/mods28.py $X/t $X/tp $REL $(cat rel-27z.txt) || exit 1
+	cp -a $X/t $X/tm
+	KM=$(find $X/tm -name panfrost.ko)
+	python3 -I - $KM <<'PYMUT2'
+import struct, sys
+p = sys.argv[1]; d = bytearray(open(p, 'rb').read())
+shoff, = struct.unpack_from('<Q', d, 0x28); es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]; so = sh[sx][4]
+t = [s for s in sh if d[so + s[0]:d.index(b'\0', so + s[0])] == b'.text'][0]
+d[t[4] + 0x40] ^= 0x01
+open(p, 'wb').write(d)
+PYMUT2
+	python3 -I $X/mods28.py $X/tm $X/tp $REL $(cat rel-27z.txt) > $X/modmut.txt 2>&1 && { echo "FAIL: control: the module test passes with a flipped byte in panfrost.ko"; exit 1; }
+	echo "  control: the same module test with one .text byte flipped in a copy of panfrost.ko fails ($(cat $X/modmut.txt))"
+	for f in modules.dep modules.alias modules.symbols modules.softdep modules.builtin modules.order; do
+		test -e $X/t/lib/modules/$REL/$f || continue
+		cmp -s $X/t/lib/modules/$REL/$f $X/tp/lib/modules/$(cat rel-27z.txt)/$f || { echo "FAIL: $f differs from 27z's"; exit 1; }
+	done
+	echo "modules.dep / alias / symbols / builtin / order = 27z's"
+	diff <(tr '\0' '\n' < $R/ctl-27z-modules.builtin.modinfo) <(tr '\0' '\n' < $BI) | grep '^[<>]' > $X/bi.txt || true
+	grep -q '^<' $X/bi.txt && { echo "FAIL: builtin modinfo lost lines vs 27z"; exit 1; }
+	test "$(grep '^>' $X/bi.txt | sed 's/^> //' | cut -d: -f1 | LC_ALL=C sort | tr '\n' ' ')" = "mtk_mcupm_lp.parm=deep_idle mtk_mcupm_lp.parm=handshake mtk_mcupm_lp.parmtype=deep_idle mtk_mcupm_lp.parmtype=handshake " \
+		|| { echo "FAIL: builtin modinfo gained more than the two parameters: $(cat $X/bi.txt)"; exit 1; }
+	echo "modules.builtin.modinfo = 27z's + 4 lines: $(grep '^>' $X/bi.txt | sed 's/^> //' | cut -d: -f1 | tr '\n' ' ')"
+	echo "28: image 27z + the MCUPM handshake / idle-state gate (one new built-in object, one new config symbol); DT, modules and every other object = 27z's"
 fi
 if [ $FIX = 1 ]; then
 	# FINDINGS U1/U2: i2c-mt65xx asks for an optional "vbus" bus regulator and the regulator core searches every
