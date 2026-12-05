@@ -1,0 +1,29 @@
+7.3.4-rp4pro-g1555fa8b6e3a
+rp4pro=firstboot23u2
+mediatek_cpufreq_mcupm.mode=1
+policy0: gov schedutil cur 1350000 hw 1450000 min 500000 max 2000000 trans 26202
+policy4: gov schedutil cur 1335000 hw 1335000 min 437000 max 2600000 trans 1428
+policy7: gov schedutil cur 1258000 hw 1258000 min 659000 max 2600000 trans 300
+thp: [always] madvise never; defrag: always defer defer+madvise [madvise] never; khugepaged defrag 1 pages_collapsed 28
+cpuidle (name:disable): cpu0/WFI:0 cpu0/cpuoff_l:1 cpu0/clusteroff_l:1 cpu0/mcusysoff:1 cpu0/s2idle:1 cpu4/WFI:0 cpu4/cpuoff_b:1 cpu4/clusteroff_b:1 cpu4/mcusysoff:1 cpu4/s2idle:1 
+hottest: cpu-little0-thermal 48801 mC
+MemTotal: 8042716 kB;MemFree: 5975020 kB;MemAvailable: 6872372 kB;Cached: 1766360 kB;SwapTotal: 0 kB;SwapFree: 0 kB;Dirty: 0 kB;Writeback: 0 kB;AnonHugePages: 63488 kB;
+swaps: 
+pgsteal_kswapd 0;pgscan_direct 0;pgmajfault 2172;pgmigrate_success 0;compact_stall 0;compact_daemon_wake 0;thp_fault_alloc 12;thp_collapse_alloc 28;thp_split_page 0;
+IRQ counts per CPU (usb, sd, mcupm):
+            CPU0       CPU1       CPU2       CPU3       CPU4       CPU5       CPU6       CPU7       
+  37:          0          0          0          0          0          0          0          0  mt-eint       23 Edge      11240000.msdc cd
+ 251:     501188          0          0          0          0          0          0          0  GICv3        128 Level     11201000.usb
+ 252:          0          0          0          0          0          0          0          0  GICv3        129 Level     xhci-hcd:usb1
+ 301:       6426          0          0          0          0          0          0          0  GICv3        211 Level     mcupm-cpu-dvfs
+ 302:        325          0          0          0          0          0          0          0  GICv3        135 Level     11240000.msdc
+mode 1 cpufreq registered trace 0 sched_dis 1 turbo_dis 0 stress 0
+notify count 6426 last 00000e08 00000ef8 00000000 000f0f0f; mbox send sta 0x00000000 recv sta 0x00000000
+LL: asked 1725000 kHz idx 2; csram req 2 cur 2 (1725 MHz, fw 1725000 kHz) vproc 931250 vsram 1000000 uV; ppm limit 0 base 15 onoff 00000000; calls fast 26293 target 0
+    policy0: governor schedutil fast_switch 1 cur 1725000 min 500000 max 2000000 kHz
+L: asked 1046000 kHz idx 12; csram req 12 cur 12 (1046 MHz, fw 1046000 kHz) vproc 725000 vsram 825000 uV; ppm limit 0 base 15 onoff 00000000; calls fast 1459 target 0
+    policy4: governor schedutil fast_switch 1 cur 1046000 min 437000 max 2600000 kHz
+B: asked 659000 kHz idx 15; csram req 15 cur 15 (659 MHz, fw 659000 kHz) vproc 725000 vsram 825000 uV; ppm limit 0 base 15 onoff 00000000; calls fast 304 target 0
+    policy7: governor schedutil fast_switch 1 cur 659000 min 659000 max 2600000 kHz
+CCI: csram cur 6 (1182 MHz, fw 1182000 kHz) vproc 931250 vsram 1000000 uV
+pmic (read-only): vproc1 725000 uV vsram1 825000 uV, vproc2 931250 uV vsram2 1000000 uV

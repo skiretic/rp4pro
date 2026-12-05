@@ -1,0 +1,3 @@
+19:32:05 T1/T2/T4 start on 7.3.4-rp4pro-g1555fa8b6e3a
+19:33:32 --- T1: which part of the load (schedutil, THP always)
+19:35:26 T1-none      load=none      logins: 5 failures of 600 logins     probe events: 4    4 cpu=2, | schedutil/schedutil/schedutil/ thp=[always] maxT=56291

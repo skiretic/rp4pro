@@ -1,0 +1,41 @@
+logins: 578 accepted
+     22 mm_answer_keyverify: publickey ED25519 signature using ssh-ed25519 unverified: incorrect signature
+      1 Failed publickey for root from 10.55.0.2 port 50307 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 50254 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 50160 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 50133 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 50114 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 50105 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 50100 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 50083 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 50082 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 50075 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 50060 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 50031 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 50023 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 49997 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 49976 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 49972 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 49962 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 49952 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 49912 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 49903 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 49828 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Failed publickey for root from 10.55.0.2 port 49826 ssh2: ED25519 SHA256:JgrkILNNKa3J4C05KRDdB2iY0t4idsAPewXlRfIe2rY
+      1 Connection closed by authenticating user root 10.55.0.2 port 50307 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 50254 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 50160 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 50133 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 50114 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 50105 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 50100 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 50083 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 50082 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 50075 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 50060 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 50031 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 50023 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 49997 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 49976 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 49972 [preauth]
+      1 Connection closed by authenticating user root 10.55.0.2 port 49962 [preauth]

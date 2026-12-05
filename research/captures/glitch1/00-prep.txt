@@ -1,0 +1,23 @@
+d73740457a13bec6
+7.3.4-rp4pro-g1555fa8b6e3a
+rp4pro=firstboot23u2
+mediatek_cpufreq_mcupm.mode=1
+policy0: gov schedutil cur 1350000 hw 1450000 min 500000 max 2000000 trans 26202
+policy4: gov schedutil cur 1335000 hw 1335000 min 437000 max 2600000 trans 1428
+policy7: gov schedutil cur 1258000 hw 1258000 min 659000 max 2600000 trans 300
+thp: [always] madvise never; defrag: always defer defer+madvise [madvise] never; khugepaged defrag 1 pages_collapsed 28
+cpuidle (name:disable): cpu0/WFI:0 cpu0/cpuoff_l:1 cpu0/clusteroff_l:1 cpu0/mcusysoff:1 cpu0/s2idle:1 cpu4/WFI:0 cpu4/cpuoff_b:1 cpu4/cluste
+hottest: cpu-little0-thermal 48801 mC
+MemTotal: 8042716 kB;MemFree: 5975020 kB;MemAvailable: 6872372 kB;Cached: 1766360 kB;SwapTotal: 0 kB;SwapFree: 0 kB;Dirty: 0 kB;Writeback: 0
+swaps: 
+pgsteal_kswapd 0;pgscan_direct 0;pgmajfault 2172;pgmigrate_success 0;compact_stall 0;compact_daemon_wake 0;thp_fault_alloc 12;thp_collapse_a
+w5 cpu5: 1578 bursts, evp 25248 sig 1578 ctx 25248 mem 1578 fresh 0 spawn 0, EVENTS 0
+w6 cpu6: 1579 bursts, evp 25264 sig 1579 ctx 25264 mem 1579 fresh 0 spawn 0, EVENTS 0
+w7 cpu7: 1686 bursts, evp 26976 sig 1686 ctx 26976 mem 1686 fresh 0 spawn 0, EVENTS 0
+vmstat delta: thp_fault_alloc 32 pgfault 37169
+  p0 schedutil trans 28491; p4 schedutil trans 1667; p7 schedutil trans 417; thp [always] madvise never; MemFree 5980860 kB Cached 1766556 kB Dirty 0 
+TOTAL 5 s: 12258 bursts, evp 196128 sig 12258 ctx 196128 mem 12258 fresh 0 spawn 0, EVENTS 3
+selftest rc=0
+sshd on port 2222, pid 14949, log /tmp/glitch/sshd.log
+ro
+/dev/mmcblk0p1    121921 13468    108454  12% /mnt/sd

@@ -1,0 +1,13 @@
+19:21:24 T0 start: image 7.3.4-rp4pro-g1555fa8b6e3a, governors schedutil schedutil schedutil 
+rw
+19:21:45 copy load running (18 min)
+19:21:45 leg a: 600 logins on port 2222
+  550 logins, 22 failures
+  600 logins, 22 failures
+RESULT port 2222: 22 failures of 600 logins
+  22 root@10.55.0.1: Permission denied (publickey). 
+19:23:33 sshd2 log saved (      41 lines)
+19:23:33 leg b: glitchprobe 240 s all modes
+  (ssh retry 1)
+  (ssh retry 2)
+19:31:56 T0 legs c skipped: the probe leg kept restarting because its ssh session died (glitch) and the wrapper retried; probe log kept on the device was fetched. T0 DONE

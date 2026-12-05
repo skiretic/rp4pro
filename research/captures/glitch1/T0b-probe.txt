@@ -1,0 +1,50 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 240 s
+  p0 schedutil trans 65681; p4 schedutil trans 15971; p7 schedutil trans 2532; thp [always] madvise never; MemFree 3846420 kB Cached 3782436 kB Dirty 675284 kB
+EVENT 19:42:26.108 mono=643.845 w5 pin=5 cpu=5 evp-fail: sha512 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy FAILS | MHz asked/hw p0=2000/2000 p4=2600/2600 p7=659/659 maxT=68528
+EVENT 19:43:34.960 mono=712.698 w5 pin=5 cpu=5 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=2600/2600 p7=659/659 maxT=61701
+EVENT 19:45:04.293 mono=802.030 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1525/1525 p4=700/700 p7=2600/2600 maxT=68959
+EVENT 19:45:11.490 mono=809.227 w2 pin=2 cpu=2 evp-fail: sha512 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy ok | MHz asked/hw p0=1250/1250 p4=437/437 p7=659/659 maxT=57555
+EVENT 19:45:58.470 mono=856.208 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1450/1450 p4=2600/2600 p7=659/659 maxT=68759
+EVENT 19:46:16.071 mono=873.808 w2 pin=2 cpu=2 evp-fail: sha512 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy FAILS | MHz asked/hw p0=1075/1075 p4=2600/2600 p7=921/921 maxT=70531
+EVENT 19:46:20.451 mono=878.188 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=437/437 p7=1258/1258 maxT=66848
+w0 cpu0: 57709 bursts, evp 923344 sig 57709 ctx 923344 mem 57709 fresh 15330 spawn 0, EVENTS 0
+w1 cpu1: 77379 bursts, evp 1238064 sig 77379 ctx 1238064 mem 77379 fresh 20555 spawn 0, EVENTS 0
+w2 cpu2: 77188 bursts, evp 1235008 sig 77188 ctx 1235008 mem 77188 fresh 20504 spawn 0, EVENTS 5
+w3 cpu3: 77775 bursts, evp 1244400 sig 77775 ctx 1244400 mem 77775 fresh 20660 spawn 0, EVENTS 0
+w4 cpu4: 85368 bursts, evp 1365888 sig 85368 ctx 1365888 mem 85368 fresh 22676 spawn 0, EVENTS 0
+w5 cpu5: 85065 bursts, evp 1361040 sig 85065 ctx 1361040 mem 85065 fresh 22597 spawn 0, EVENTS 2
+w6 cpu6: 85900 bursts, evp 1374400 sig 85900 ctx 1374400 mem 85900 fresh 22818 spawn 0, EVENTS 0
+w7 cpu7: 80897 bursts, evp 1294352 sig 80897 ctx 1294352 mem 80897 fresh 21490 spawn 0, EVENTS 0
+vmstat delta: thp_fault_alloc 27587 thp_collapse_alloc 6 pgfault 21743013
+  p0 schedutil trans 126794; p4 schedutil trans 71204; p7 schedutil trans 16397; thp [always] madvise never; MemFree 2764440 kB Cached 4915472 kB Dirty 1105744 kB
+TOTAL 240 s: 627281 bursts, evp 10036496 sig 627281 ctx 10036496 mem 627281 fresh 166630 spawn 0, EVENTS 7
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 240 s
+  p0 schedutil trans 126930; p4 schedutil trans 71233; p7 schedutil trans 16407; thp [always] madvise never; MemFree 2750736 kB Cached 4918952 kB Dirty 1096712 kB
+EVENT 19:46:42.505 mono=900.243 w2 pin=2 cpu=2 evp-fail: sha512 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy FAILS | MHz asked/hw p0=2000/2000 p4=437/437 p7=921/921 maxT=75278
+EVENT 19:46:52.805 mono=910.542 w2 pin=2 cpu=2 evp-fail: sha256 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy ok | MHz asked/hw p0=1350/1350 p4=700/700 p7=659/659 maxT=58233
+EVENT 19:46:55.605 mono=913.343 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1800/1800 p4=1335/1335 p7=659/659 maxT=58726
+EVENT 19:49:06.222 mono=1043.960 w2 pin=2 cpu=2 evp-fail: sha512 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy FAILS | MHz asked/hw p0=1800/1800 p4=902/902 p7=659/659 maxT=60437
+EVENT 19:49:19.716 mono=1057.454 w2 pin=2 cpu=2 evp-fail: sha512 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy FAILS | MHz asked/hw p0=1725/1450 p4=700/700 p7=2292/2292 maxT=59065
+EVENT 19:49:26.233 mono=1063.970 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1250/1250 p4=2600/2600 p7=659/659 maxT=64228
+EVENT 19:49:34.181 mono=1071.919 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1450/1450 p4=1335/1335 p7=659/659 maxT=57956
+EVENT 19:49:34.230 mono=1071.967 w2 pin=2 cpu=2 evp-fail: EVP_Digest(sha512, 261 B) returned 0, err 0x0 | MHz asked/hw p0=2000/2000 p4=700/700 p7=659/659 maxT=57617
+EVENT 19:49:40.941 mono=1078.678 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1250/1250 p4=2600/2600 p7=921/921 maxT=75417
+EVENT 19:49:48.498 mono=1086.236 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/1525 p4=2600/2600 p7=2600/2600 maxT=59743
+EVENT 19:49:50.489 mono=1088.226 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1800/1725 p4=2354/2354 p7=1108/1108 maxT=62502
+w0 cpu0: 61164 bursts, evp 978624 sig 61164 ctx 978624 mem 61164 fresh 16247 spawn 0, EVENTS 0
+w1 cpu1: 75756 bursts, evp 1212096 sig 75756 ctx 1212096 mem 75756 fresh 20123 spawn 0, EVENTS 0
+w2 cpu2: 75091 bursts, evp 1201456 sig 75091 ctx 1201456 mem 75091 fresh 19947 spawn 0, EVENTS 11
+w3 cpu3: 76261 bursts, evp 1220176 sig 76261 ctx 1220176 mem 76261 fresh 20258 spawn 0, EVENTS 0
+w4 cpu4: 82571 bursts, evp 1321136 sig 82571 ctx 1321136 mem 82571 fresh 21934 spawn 0, EVENTS 0
+w5 cpu5: 83790 bursts, evp 1340640 sig 83790 ctx 1340640 mem 83790 fresh 22258 spawn 0, EVENTS 0
+w6 cpu6: 83739 bursts, evp 1339824 sig 83739 ctx 1339824 mem 83739 fresh 22244 spawn 0, EVENTS 0
+w7 cpu7: 80362 bursts, evp 1285792 sig 80362 ctx 1285792 mem 80362 fresh 21347 spawn 0, EVENTS 0
+vmstat delta: thp_fault_alloc 28069 thp_collapse_alloc 7 pgfault 21908740
+  p0 schedutil trans 202516; p4 schedutil trans 116564; p7 schedutil trans 26875; thp [always] madvise never; MemFree 2534612 kB Cached 5101872 kB Dirty 1130832 kB
+TOTAL 240 s: 618734 bursts, evp 9899744 sig 618734 ctx 9899744 mem 618734 fresh 164358 spawn 0, EVENTS 11
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 240 s
+  p0 schedutil trans 202896; p4 schedutil trans 116593; p7 schedutil trans 26887; thp [always] madvise never; MemFree 2514980 kB Cached 5111144 kB Dirty 1140108 kB
+EVENT 19:50:27.433 mono=1125.170 w2 pin=2 cpu=2 ctx-bad: context after init: 16 bytes differ, offsets 32..47 (all zero), addr 0x37d41a80 (line off 32, page off 2720), second read still bad | MHz asked/hw p0=1350/1350 p4=700/700 p7=659/659 maxT=55151
+EVENT 19:50:27.436 mono=1125.173 w2 pin=2 cpu=2 ctx-bad: copy of the context: 16 bytes differ, offsets 32..47 (all zero), addr 0x37d41b60 (line off 0, page off 2944), second read still bad | MHz asked/hw p0=1250/2000 p4=700/700 p7=659/659 maxT=55243
+EVENT 19:50:27.440 mono=1125.177 w2 pin=2 cpu=2 ctx-bad: context after the copy: 16 bytes differ, offsets 32..47 (all zero), addr 0x37d41a80 (line off 32, page off 2720), second read still bad | MHz asked/hw p0=1250/1250 p4=700/700 p7=659/659 maxT=55351
+EVENT 19:50:35.759 mono=1133.496 w2 pin=2 cpu=2 evp-fail: EVP_Digest(sha512, 96 B) returned 0, err 0x0 | MHz asked/hw p0=1075/1075 p4=902/902 p7=2600/2600 maxT=72381

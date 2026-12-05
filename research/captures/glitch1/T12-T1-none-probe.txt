@@ -1,0 +1,6 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 110 s
+  p0 schedutil trans 234616; p4 schedutil trans 118695; p7 schedutil trans 27578; thp [always] madvise never; MemFree 2441128 kB Cached 5262184 kB Dirty 4 kB
+EVENT 19:52:37.957 mono=1255.695 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1525/1525 p4=1740/1162 p7=659/659 maxT=54750
+EVENT 19:52:45.308 mono=1263.045 w2 pin=2 cpu=2 evp-fail: sha512 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy FAILS | MHz asked/hw p0=1250/1250 p4=1985/2200 p7=921/921 maxT=57987
+EVENT 19:53:31.975 mono=1309.712 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=437/437 p7=921/921 maxT=59343
+EVENT 19:53:50.359 mono=1328.096 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=700/700 p7=659/659 maxT=59204

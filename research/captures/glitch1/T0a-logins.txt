@@ -1,0 +1,36 @@
+19:21:52 login 44: root@10.55.0.1: Permission denied (publickey). 
+19:21:52 login 46: root@10.55.0.1: Permission denied (publickey). 
+  50 logins, 2 failures
+  100 logins, 2 failures
+19:22:05 login 115: root@10.55.0.1: Permission denied (publickey). 
+19:22:06 login 120: root@10.55.0.1: Permission denied (publickey). 
+  150 logins, 4 failures
+19:22:13 login 158: root@10.55.0.1: Permission denied (publickey). 
+19:22:15 login 167: root@10.55.0.1: Permission denied (publickey). 
+19:22:16 login 175: root@10.55.0.1: Permission denied (publickey). 
+19:22:17 login 178: root@10.55.0.1: Permission denied (publickey). 
+19:22:21 login 197: root@10.55.0.1: Permission denied (publickey). 
+  200 logins, 9 failures
+19:22:25 login 221: root@10.55.0.1: Permission denied (publickey). 
+19:22:26 login 229: root@10.55.0.1: Permission denied (publickey). 
+  250 logins, 11 failures
+19:22:31 login 256: root@10.55.0.1: Permission denied (publickey). 
+19:22:34 login 270: root@10.55.0.1: Permission denied (publickey). 
+19:22:35 login 276: root@10.55.0.1: Permission denied (publickey). 
+19:22:35 login 277: root@10.55.0.1: Permission denied (publickey). 
+19:22:37 login 288: root@10.55.0.1: Permission denied (publickey). 
+19:22:38 login 293: root@10.55.0.1: Permission denied (publickey). 
+  300 logins, 17 failures
+19:22:39 login 301: root@10.55.0.1: Permission denied (publickey). 
+19:22:42 login 318: root@10.55.0.1: Permission denied (publickey). 
+19:22:47 login 344: root@10.55.0.1: Permission denied (publickey). 
+  350 logins, 20 failures
+  400 logins, 20 failures
+19:22:59 login 410: root@10.55.0.1: Permission denied (publickey). 
+  450 logins, 21 failures
+19:23:06 login 453: root@10.55.0.1: Permission denied (publickey). 
+  500 logins, 22 failures
+  550 logins, 22 failures
+  600 logins, 22 failures
+RESULT port 2222: 22 failures of 600 logins
+  22 root@10.55.0.1: Permission denied (publickey). 

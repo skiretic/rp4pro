@@ -1,39 +1,45 @@
-# STATUS (current state only) - 2026-12-04, session 3 in progress
+# STATUS (current state only) - 2026-12-04, session 3 (evening)
 
 ## Device now
-- boot_a = **boot-rp4pro-23s.img** (1bd5e2ff; 23 + SD boot init v7). Tested 12-04: boots from the card by itself after
-  the 15 s banner; VOL- = busybox rescue, VOL+ = netroot, `touch /tmp/hold` = busybox. Plain reboots need no power hold.
-- boot_b = STOCK Android boot. Active slot a. expdb header zeroed (backup /Volumes/rp4build/expdb-backup-20261203.bin).
-- SD card (the owner's only one; WIPED 12-04 with the owner's go, label RP4SD, exFAT 128 KiB clusters): /rp4pro/ =
-  rootfs-v11.squashfs + 23's modules tarball + persist.img (4 GiB, contiguous) + boot.conf + bootstate.bin; /Roms =
-  the 200-file sample (8.9 GB, sha256 verified). Full ROM set: owner's z440; sample tar /Volumes/rp4build/rom-sample.
-  Wi-Fi ("roflmayo 5ghz" + "roflmayo") saved in the card's persistent /etc/wpa_supplicant; SD system ssh host key
-  SHA256:AkN4ld4z...; DHCP address changes per boot (192.168.8.237/.238 seen). persist /root holds /root/wifi-add.sh.
-- Known-good fallbacks: 23 (cd5ae8ad), 22 (8e7f44b2), 21v (8fb27c23), 21dt, 21a, 20g. Images kept; obj trees of 20g..22u
-  deleted.
-- Rootfs v11 (405cd1c4) + all modules tarballs (22, 23, 23u, 23z) in /Volumes/rp4build/rootfs/v11; http.server on
-  10.55.0.2:8000 may be gone: check `lsof -iTCP:8000 -sTCP:LISTEN`.
+- boot_a = **boot-rp4pro-23u2.img** (cafe73bb; 23 + USB host with the i2c5 fix; init v6 = netroot, no SD boot). Running
+  netroot Debian over USB ECM while the glitch tests run (tools/stress/t12.sh, progress in
+  research/captures/glitch1/T12-progress.txt). boot_b = STOCK Android. Active slot a.
+- Slot card = the owner's ROM card (label RP4SD, exFAT, WIPED and restaged 12-04 with the owner's go): /rp4pro/ =
+  rootfs-v11.squashfs + 23's modules tarball + persist.img (4 GiB, contiguous) + boot.conf + bootstate.bin; /Roms = the
+  200-file sample (8.9 GB). Temp dir /mnt/sd/glitchtmp exists only while the glitch tests run. Wi-Fi config saved in
+  the card's persistent /etc/wpa_supplicant (SD-boot system; passphrase never in the repo).
+- Spare card = a second 128 GB microSD in the owner's USB-C reader: **ROCKNIX-MT6893 image written and verified**
+  (3aba6d06), debug console hook enabled (/post-flash.sh). Not booted yet. Both cards are the same size and model:
+  tell them apart by transport (slot = mmcblk0, reader = sda) or label (RP4SD vs ROCKNIX/STORAGE).
+- expdb: stale kedump header still armed (every reboot ends in LK "full pmic reset", pstore gets bit errors; Z10).
+  Cleaning it is a device write: owner go. Dump of 12-04: /Volumes/rp4build/expdb-23z-sleep1.bin (+ .txt, not in git).
+- Fallbacks (all in /Volumes/rp4build/out-rp4pro): 23s 1bd5e2ff (SD boot, the daily image), 23 cd5ae8ad, 22 8e7f44b2,
+  21v 8fb27c23. DO NOT FLASH: 23u c35cad54, 22u, 19h (i2c5 never probes, U1/U2); 21, 21n, 21b-21g (size limit).
+- Served dir /Volumes/rp4build/rootfs/v11: rootfs v11 + tarballs for 22, 23, 23u, 23u2, 23u3, 23z, 23z2. http.server
+  on 10.55.0.2:8000 was running at 19:30 (check `lsof -iTCP:8000 -sTCP:LISTEN`).
 
 ## Tested on hardware 12-04 (session 3)
-- **23 (cd5ae8ad): PASS** cpufreq-fan.md s8 (LL 2000, L/B 2600 MHz follow, back down, bench 5.76 s, guard trip), N64
-  attract demo, no LED nodes (FINDINGS P14, captures/run23/).
-- **23s (1bd5e2ff): PASS** first SD boot, persistence (RetroArch config after its own restart, Wi-Fi, ssh host key,
-  marker file), auto boot, both rescue keys (captures/run23s/). Notes: RetroArch only saves settings on its own
-  quit/restart; one unexplained boot with an empty RetroArch config (not reproduced in 4 tries).
-- **OPEN: intermittent memory-content glitch** on 23/23s (FINDINGS P15-P23, research/cpu-glitch.md): ssh ed25519
-  verify failures (about 3 % of logins) and hashlib errors, all while a heavy ssh -> SD copy was writing; 0 in 1000
-  logins after. Cause UNK (DVFS rail event / THP mm / I/O path / platform margin). Next: glitchprobe T0-T5 from
-  cpu-glitch.md s5.6 (tools/stress/, binary /Volumes/rp4build/out-rp4pro/glitch/glitchprobe); control image = 22s
-  (mode=0, needs a flash). ssh over USB ECM needs retries until this is solved (tools/sd-install/push-files.py does).
+- **23 (cd5ae8ad): PASS** cpufreq (LL 2000, L/B 2600 MHz, bench 5.76 s), N64 demo, no LED nodes (P14).
+- **23s (1bd5e2ff): PASS** SD boot, persistence, Wi-Fi, auto boot, VOL-/VOL+/hold rescue (SD1-SD4).
+- **23u (c35cad54): FAIL** i2c5 defers forever (vbus-supply name collision, U1/U2). **23u2 (cafe73bb): i2c5 fixed**
+  (U3); USB host works only after unmasking the TCPC power-status alert by hand (U4/U5: reader enumerated, 2.1 GB
+  written + read back through the port); after a host session the gadget does not come back (U8).
+- **UFS (internal storage) read-only stage 1: PASS** on 23u2 (UFS1/UFS2: 3 LUs, GPT, 12 of 12 hashes).
+- **23z (d53189b6): FAIL** first SPM s2idle never woke; the vendor TF-A stops TOPRGU on SPM entry, mainline never
+  did the MCUPM handshake (Z1-Z12, research/suspend.md s9).
+- **Glitch (memory-content fault, P15-P23 + glitch1 captures): reproduces on demand.** Under the ssh -> SD copy load on
+  23u2: 22 of 600 logins fail ("incorrect signature", all in the verify step); glitchprobe: 22 events in about 8 min
+  (sig-fail, evp-fail, ctx-bad; all transient), 20 on cpu2 and 2 on cpu5, none on the other six CPUs (all hardware
+  IRQs and NET_RX are on cpu0, which had none). T1/T2/T4 running (which load part, fixed OPPs, THP off).
 
-## Ready to flash (all checks PASS, all <= 25 MiB kernel+ramdisk, not run on hardware yet)
-| Image | sha256 | What | Modules tarball (/Volumes/rp4build/out-rp4pro/mods/) |
-|---|---|---|---|
-| **23u** | c35cad54 | 23 + USB host (22u's five USB-C commits); init v6, so netroot, not SD boot | rp4pro-mods-7.3.4-rp4pro-ge8d071250667.tar.gz |
-| 23z | d53189b6 | 23 + 4 sleep21 commits (s2idle cpuidle, wdt sleep_guard, broadcast timer); init v6 | rp4pro-mods-7.3.4-rp4pro-gb3e160facab8.tar.gz |
-Kernel branches (local only, never push): rp4pro-boot23 (wt-boot23), rp4pro-boot23u (wt-boot23u), rp4pro-boot23z
-(wt-boot23z). 23z note: busybox has no rtcwake; use `echo +20 > /sys/class/rtc/rtc0/wakealarm; echo freeze >
-/sys/power/state`. If timers misbehave on 23z, drop 0faa334b0 (broadcast timer).
+## Built, checked, NOT yet run on hardware
+| Image | sha256 | What | Modules tarball (out-rp4pro/mods/) | Test |
+|---|---|---|---|---|
+| **23u3** | 82ec942d | 23u2 + TCPC ALERT_MASK 0x007f + mtu3 keeps the gadget pullup request | rp4pro-mods-7.3.4-rp4pro-g27f391f8a060.tar.gz | research/usb-host-dp.md s8.5 |
+| **23z2** | c918de66 | 23z + two default-off test aids (cpuidle_psci.s2idle_trace, timer_mediatek.s2idle_wake_ms) | rp4pro-mods-7.3.4-rp4pro-g65266e09c5cc.tar.gz | research/suspend.md s9.5 (ladder R1a..S4; steps 0-S2 also run on 23z) |
+| ROCKNIX boot_a | ada5beaf | ROCKNIX-MT6893 on the plain 23 kernel (no USB host fixes), 19.01 MiB | in SYSTEM | research/rocknix.md s4.5 |
+Kernel branches (local only, never push): rp4pro-boot23, 23u, 23u2, 23u3 (wt-boot23u; obj-23u now holds 23u3),
+23z, 23z2 (wt-boot23z; obj-23z now holds 23z2). All images <= 25 MiB kernel+ramdisk.
 
 ## Solved
 - **Image 21 boot loop = LK size limit (FINDINGS M18):** kernel_size + ramdisk_size > 26 MiB -> LK assert. Keep <= 25
@@ -48,21 +54,27 @@ Kernel branches (local only, never push): rp4pro-boot23 (wt-boot23), rp4pro-boot
 - Hardware verified: sticks, battery %, vibration, headphone jack, GPU, audio, 5 GHz Wi-Fi. No LED exists.
 
 ## Open
-- Flashing needs one power-button hold (RGU fastboot flag ignored). mtkclient "unpack requires a buffer of 12 bytes":
-  retry once.
+- Flashing needs one power-button hold after an mtkclient write; with the handheld sitting on the preloader, start
+  `mtk w` first and have the owner hold power (resets into the preloader, write starts), then one more hold to boot.
 - The handheld powers on by itself when USB power is attached after a poweroff.
-- Display underflow storm once after a stock-Android recovery warm boot; a cold boot cleared it.
-- Untested: USB host (23u), deep sleep (23z), mic capture (plan in research/audio-mic.md: DT mic-type,
-  UL1 capture FE, ADDA_BE capture, MTKAIF calibration), boot logo fix, PipeWire, video out, rp4-stress (v12).
-- SD install: persist.img needs one extent; on a used card it fragments (FINDINGS SD1): stage on a fresh format, or
-  shrink. The initramfs /mnt/sd mount stays pinned after netroot (SD3): umount it in busybox before netroot to format.
+- ssh to the handheld fails about 3-4 % under heavy I/O (the glitch): wrap ssh in retries (tools/sd-install/
+  push-files.py, write-usb-image.py do); never run a long test inside one ssh session, use nohup on the handheld.
+- SD install: persist.img needs one extent; on a used card it fragments (SD1): stage on a fresh format. The
+  initramfs /mnt/sd mount stays pinned after netroot (SD3): umount it in busybox before netroot to format.
+- Untested: deep sleep beyond the failed run, mic capture (research/audio-mic.md), boot logo, PipeWire, video out,
+  UFS writes (stage 2), ROCKNIX boot.
+- An unexplained `git push` of this repo to origin (PUBLIC) happened at 19:15:53 on 12-04 (reflog "update by push",
+  up to 87c54a7); not run by the main session and not found in any subagent transcript. Ask the owner.
 
-## Next steps (owner present)
-1. **23u** with a USB device (research/usb-host-dp.md s6): netroot, Wi-Fi from the card's saved conf, then Mac cable
-   out and device in, watch over Wi-Fi ssh.
-2. **23z** deep sleep (research/suspend.md s8.3), cable unplugged for the sleep.
-3. Glitch probe runs (cpu-glitch.md s5.6) in idle gaps; 22s as the control.
-4. ROCKNIX boot discussion. The Debian rootfs is only a kernel test vehicle: do not polish it (owner, 12-04).
+## Next steps (owner: kernel first, then ROCKNIX; subagents = Fable 5.2 high)
+1. Finish T1/T2/T4, hand the table + probe logs to a Fable agent with a specific target; control image 22s (mode=0) if
+   the table does not separate DVFS from the rest.
+2. Flash **23u3** (owner go): usb-host-dp.md s8.5 (host attach without the manual mask, detach, Mac back as gadget).
+3. Sleep ladder on 23z/23z2 (owner go for each flash, for the expdb header cleanup and for the MCUPM handshake write).
+4. UFS stage 2 design (writes) after a second read-only pass on another boot.
+5. ROCKNIX first boot: owner swaps the slot card for the spare, flash ROCKNIX boot_a (owner go); later rebuild
+   ROCKNIX on a kernel with the 23u3 fixes (kernel package + image only, about 45 min).
+The Debian test userland is only a kernel test vehicle: do not polish it (owner, 12-04).
 
 ## Boot / netroot recipe
 - ACM helpers refuse unless the USB product is "RP4 Pro mainline console". `tools/acm/acm2.py '<cmd>' <secs>`.
@@ -95,9 +107,10 @@ Kernel branches (local only, never push): rp4pro-boot23 (wt-boot23), rp4pro-boot
 - Follow-ups: voltage battery daemon still on, SM8250-copied emulator configs untested, no git hash in uname.
 
 ## Disk
-- /Volumes/rp4build + /Volumes/external2 share one 954 GB drive. 12-04 session 3: deleted out-rp4pro/obj-20g 21a 21v
-  22 22s 22u: about 120 GB free. Kept obj-: 23 23s 23u 23z. All boot images kept. Keep /Volumes/rp4build/rom-sample
-  (the owner's ROM reload set). Delete superseded obj-* as we go.
+- /Volumes/rp4build + /Volumes/external2 share one 954 GB drive: 117 GB free at 19:30 on 12-04. obj trees kept: 23,
+  23s, 23u (= 23u3), 23z (= 23z2). Keep /Volumes/rp4build/rom-sample (the owner's ROM reload set). Deletable after
+  the ROCKNIX first boot: /Volumes/rp4build/rocknix-card/rocknix.img (2.2 GB; the glitch copy load uses it now) and
+  /Volumes/rp4build/rocknix-mt6893-out (the provisional 21-kernel build).
 
 ## Later
 - Kernel fork (owner go), ROCKNIX userspace + fan profiles, ARMSX2/PS2, OC (parked), panel 50 Hz, USB 3, newer
