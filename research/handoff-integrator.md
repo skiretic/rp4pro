@@ -1215,3 +1215,57 @@ phases, that MISO carries data, the right mic type / MICBIAS / PGA gain, that th
 playback, the Capture_1 device number. USB behaviour is assumed unchanged from 25 (same objects).
 Test: flash 26 instead of 25, install the g999c52ec49ea tarball (rp4-fetch-mods), then audio-mic.md s5.3. Fallback 25
 (832198a4). An earlier 26 build of this session (same release, other build stamp) was overwritten by the final run.
+
+### Image 27 (2026-12-05, build agent; built + checked, NOT flashed, nothing pushed)
+27 = 26 + display fix A of research/display-adopt.md s6 (the LK takeover; NOT fix B, the underflow-storm net). Branch
+rp4pro-boot27 (LOCAL ONLY, checked out in the SAME worktree /Volumes/rp4build/wt-boot23u; series
+kernel/rp4pro-boot/patches-run23/27/0001-0002) = rp4pro-boot26 (999c52ec4) + 2 commits:
+- bc7dfda41 drm/mediatek (mtk_drm_crtc.c, mtk_drm_crtc.h, mtk_dsi.c): once per boot, in the first CRTC0 enable (the fbcon
+  modeset), after mtk_crtc_ddp_prepare() + cmdq_mbox_enable() and before the trigger loop / connect / config, CPU writes
+  only (no GCE):
+  0. log what LK left: "rp4pro: crtc0 LK takeover: found: OVL0_2L EN .. FLOW_CTRL_DBG .. ADDCON_DBG .. L0_RDMA_DBG ..;
+     OVL0 ...; RDMA0 GLOBAL_CON .. INT_STATUS .."
+  1. mtk_dsi_lk_takeover_stop(): read DSI START/MODE/CON/INTEN/INTSTA/DBG7/+0x168/+0x1c4, clear INTSTA, wait <= 50 ms for
+     FRAME_DONE (it latches with INTEN 0), CMD_MODE + DSI_START 0, mtk_dsi_poll_for_idle(NULL) (CPU, <= 100 ms), engine
+     reset, mtk_dsi_stop(), data_rate = mtk_dsi_default_rate() (= pll_clk*2 = 624; it was 0 on the adopt path and
+     mtk_dsi_phy_timconfig() divides by it: the draft would have programmed garbage PHY timings), output_en = false,
+     probe's clock reference dropped (2 -> 1; the bring-up's mtk_dsi_poweron takes it back, no PLL/clk_set_rate). Logged
+     as "stopped DSI0 START ...".
+  2. the register writes of the vendor .stop of each comp (OVL INTEN 0 / EN bit0 0 / RST pulse / INTSTA 0, RDMA soft reset,
+     AAL/GAMMA EN 0, POSTMASK INTEN/EN/INTSTA 0; COLOR, CCORR, DITHER, PWM, DSI .stop write nothing).
+  3. MMSYS software reset of OVL0_2L (SW0_RST_B +0x160 bit 16), OVL0 (bit 2), RDMA0 (SW1_RST_B +0x164 bit 8), 1 ms held,
+     only if both read 0xffffffff; OVL_EN and RDMA +0xbc (bypass-shadow bits written by the prepare) saved and written
+     back. Added after the main session's storm2 evidence (OVL_RST via a CRTC disable/enable does not clear a wedged
+     OVL0_2L). The register and bits are INFERRED (reset bit = CG_CON gate bit and SW0_RST_B at +0x160 on MT8192/MT8186;
+     MT6893 CG: OVL0 CG0 2, OVL0_2L CG0 16, RDMA0 CG1 8), not from a MediaTek source for MT6893. Logged as "MMSYS reset
+     ... asserted <a0> <a1>, released <d0> <d1>": the asserted readback shows whether the bits are writable.
+  4. mtk_crtc_disconnect_default_path() (mutex off, mout / mutex mods removed), then "path stopped and reset, now: ..."
+     with OVL FLOW_CTRL_DBG after the reset (h_w_rst = FSM 0x100 must be gone).
+  Then the normal enable runs; the encoder enable does the full DSI bring-up (mtk_preconfig_dsi_enable, set_mode =
+  SYNC_EVENT, clk HS, start); drm_panel_prepare/enable skip the adopted panel (two "Skipping ... already" warnings).
+- f8d5c3db2 rp4pro_27.config (= rp4pro_26.config with marker rp4pro=firstboot27).
+Build: `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run27.sh'` = build23.sh 27 (obj-23u in place) + pack16.sh 27
++ check23x.sh 27; run27.log, check27.log. obj-23u now holds 27: check23x.sh 26 can no longer be rerun. Controls of the 26
+build saved first (out-rp4pro, sums in ctl-26.sha256): ctl-26.config, -board.dtb, -modules.builtin.modinfo,
+-mtk_drm_crtc.o, -mtk_dsi.o, -mtk_drm_ddp_comp.o, -mtk_drm_drv.o, -mtk_disp_ovl.o, -mtk_disp_rdma.o, -vmlinux, -System.map,
+-vmlinux.a.list, ctl-26-builtin/ (383 MB).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-27.img sha256 f305494fd673afc252faf66106ff730acb2aa54001679940e4798fb93714b0ff
+  (18092032 B, rel 7.3.4-rp4pro-gf8d5c3db2f1c); kernel 0x110c4e5 + ramdisk 0x5a = 17876287 B = 17.048 MiB.
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-gf8d5c3db2f1c.tar.gz (4066176 B) sha256
+  3dc3a856eb8743235d2dee5a3fd60f5eace91be8016a17819520ba37154b139b, copied with its .sha256 to /Volumes/rp4build/rootfs/v11/.
+Check PASS (check27.log): every 26 check that does not compare built objects with the 25 build (branch checks now name
+rp4pro-boot26 as T26), plus: branch = 26 + 2 touching only the 4 files (header = one appended prototype + comment, no line
+removed anywhere); patches = commits; fragment/.config/cmdline/cpio = 26's except marker/VARIANT; board dtb byte-identical
+to 26's and found in image 26's kernel; source order (takeover after ddp_prepare + cmdq_mbox_enable, before trigger loop /
+connect / config; static done + CRTC0; no cmdq call; MMSYS masks; no part B); all 42 modules = 26's except .modinfo release
+and build-id (control: same compare vs 25's tarball fails on mt6893-rp4pro.ko); builtin modinfo = 26's; the fix in
+mtk_drm_crtc.o / mtk_dsi.o (symbols, calls, strings; control: the 26 objects fail); vmlinux control flow of
+mtk_drm_crtc_enable and mtk_dsi_lk_takeover_stop (control: ctl-26-vmlinux fails); no FP/SIMD in the two objects (encodings
+and simdscan.py, controls 996 / 131); of 4638 vmlinux.a members 4627 byte-identical to 26's, 11 differ: the two fix
+objects + 9 explained by release / marker / UTS_VERSION / cpio / IKCONFIG; vmlinux symbols = 26's + done,
+mtk_crtc_lk_takeover_state, mtk_dsi_lk_takeover_stop, readl (an out-of-line copy in mtk_drm_crtc.o).
+Not shown: vmlinux byte-level diff vs 26 (the code moves); run time on hardware. Concerns: the DSI full bring-up path
+(non-adopt mtk_output_dsi_enable) has never shown a picture on this board; it rewrites LK's DSI setup (BURST -> SYNC_EVENT,
+VFP 23 -> 29, HBP_WC 220 -> 224, PHY TIMECON0 0x070a0606 -> 0x070b0608 by calculation) and enables DSI IRQs (underrun
+-> the existing mtk_disp_recover_all path). The MMSYS reset bits are inferred. Test: boot 27, grep "LK takeover" in
+dmesg, underflow count (0 expected on every boot), picture; 10 reboots for the storm count. Fallback 26 (d0d3da8d).

@@ -44,6 +44,12 @@
 #         calibration at card init in the machine driver mt6893-rp4pro.c; research/audio-mic.md s5) + rp4pro_26.config
 #         (firstboot26).  Same tree and obj dir (branch rp4pro-boot26 in wt-boot23u, obj-23u rebuilt in place: it no
 #         longer matches 25; the 25 control files are ctl-25-* and the 25 build's built-in objects ctl-25-builtin/).  run26.sh.
+#   27  = rp4pro-boot27 = 26 + display: the first CRTC0 enable stops and resets the path LK left streaming before it
+#         reprograms it (DSI0 to command mode at a frame boundary + engine reset, OVL / RDMA / PQ stopped and reset by CPU,
+#         mutex and mmsys routing removed, then the full DSI bring-up; the panel stays adopted; research/display-adopt.md
+#         s6 part A, NOT part B) + rp4pro_27.config (firstboot27).  Same tree and obj dir (branch rp4pro-boot27 in
+#         wt-boot23u, obj-23u rebuilt in place: it no longer matches 26; the 26 control files are ctl-26-* and the 26
+#         build's built-in objects ctl-26-builtin/).  run27.sh.
 # Option B: the EMBEDDED initramfs is minimal (init.v6, busybox, usbnet, netroot.v6, netroot-switch,
 # rp4-* tools, ufs-ro.sh; no modules, no firmware), the boot image packs the 512-byte tiny ramdisk
 # (pack16.sh <V> obj-<V> initramfs-tiny.cpio), and modules + firmware + the UFS ro stack go into
@@ -67,7 +73,8 @@ case "$V" in
 24) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_24.config rp4pro_ufs_mod.config" ;;
 25) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_25.config rp4pro_ufs_mod.config" ;;
 26) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_26.config rp4pro_ufs_mod.config" ;;
-*) echo "variant must be 23, 23u, 23u2, 23u3, 23v, 23f, 24, 25, 26 or 23z"; exit 1 ;;
+27) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_27.config rp4pro_ufs_mod.config" ;;
+*) echo "variant must be 23, 23u, 23u2, 23u3, 23v, 23f, 24, 25, 26, 27 or 23z"; exit 1 ;;
 esac
 VM=${VM:-0}
 R=/Volumes/rp4build/out-rp4pro
