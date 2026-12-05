@@ -1159,3 +1159,12 @@
 [ 1921.722947] rp4-kiosk: starting sway (gles2 on /dev/dri/card1, transform 90, backends drm,libinput, retroarch input wayland)
 [ 1923.607987] retroid-pocket-gamepad serial0-0: left stick center (19,-4) -> (22,-10)
 [ 1925.656001] retroid-pocket-gamepad serial0-0: right stick center (3,-11) -> (3,-16)
+[ 1947.634600] retroid-pocket-gamepad serial0-0: left stick center (22,-10) -> (22,-5)
+[ 1958.678449] retroid-pocket-gamepad serial0-0: right stick center (3,-16) -> (3,-11)
+[ 1988.549545] CHOPIN-RX: data packet #4000 len=0
+[ 2120.126851] CHOPIN-RX: data packet #4200 len=0
+[ 2120.375965] rp4-perf: mode performance: cpu min 1725000 2507000 2600000 kHz, gpu min 675000000 Hz, fan steps 65000 73000 80000
+[ 2120.568105] rp4-perf: mode high: cpu min 2000000 2600000 2600000 kHz, gpu min 836000000 Hz, fan steps 65000 73000 80000
+[ 2120.848656] rp4-perf: mode off: cpu min 500000 437000 659000 kHz, gpu min 350000000 Hz, fan steps 65000 73000 80000
+[ 2120.853609] rp4-perf: unknown mode 'bogus' (normal, performance, high, off)
+[ 2121.104458] rp4-perf: mode normal: cpu min 1350000 1335000 1370000 kHz, gpu min 492000000 Hz, fan steps 65000 73000 80000
