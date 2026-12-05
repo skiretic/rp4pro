@@ -67,6 +67,8 @@ run once against something that must fail it.
   not from load (P35, P36, the PS2 sample of run25).
 - stormcount.sh: N warm reboots, counting boots that come up in the blank-panel underflow storm (P34).
 - tools/acm/rp4-cpufreq-test: clock steps, benchmarks and loads with an 80 C guard that drops all clusters to minimum.
+- idleheat.sh SECS: idle temperature A/B at the busybox stage, deep idle states 1-3 off then on, every thermal zone
+  each 5 s (/tmp/idleheat.txt); same cable state and stage in both phases.
 - zidle.sh, zmcupm.sh, ztest.sh: sleep ladder steps (research/suspend.md s9.5); every step has a pass line, a
   meaning for each failure, and stop rules.
 

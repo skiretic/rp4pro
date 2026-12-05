@@ -61,6 +61,14 @@ and it does not work every time.
 
 ## 2. Sleep (the big one; research/suspend.md s9.4-9.6)
 
+UPDATE 12-05 morning: steps 1-3 DONE on 27z, the whole ladder passed (FINDINGS Z13-Z21): after the MCUPM handshake,
+s2idle in state 4 wakes by timer, RTC and power key with the display back. Remaining, in order:
+a. Image 28 = 27z + handshake in the kernel + deep idle states 1-3 on by default (agent building; handoff-integrator
+   "Image 28"). On hardware: boot log + mbox3, idle cpuidle counters, idle heat vs 27z (tools/stress/idleheat.sh),
+   fpcheck, then s2idle + power-key wake from the Debian desktop (display, Wi-Fi, USB after resume).
+b. Battery drain in s2idle (charger module loaded, cable out, a long sleep, capacity before/after).
+c. Stretch: 26M off (SPM 0x638 stays 0), the suspend-only SMCs (S22); only if b shows the drain is too high.
+
 State: the first SPM s2idle never woke (Z1-Z12). The vendor firmware stops the watchdog on SPM entry and mainline never
 did the MCUPM handshake.
 1. DONE 12-05: sleep image 27z (dbae445b, rp4pro-boot27z = 27 + the 6 sleep commits of 23z/23z2, check27z PASS,

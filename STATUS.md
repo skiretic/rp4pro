@@ -1,16 +1,21 @@
-# STATUS (current state only) - 2026-12-05 early, session 5
+# STATUS (current state only) - 2026-12-05 morning, session 6
 
 Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test), RESUME.md (prompt for a new thread).
 
 ## Device now
-- boot_a = **boot-rp4pro-27.img** (f305494f; image 26 + display takeover reset; release 7.3.4-rp4pro-gf8d5c3db2f1c,
-  init v6 = netroot, no SD boot), flashed 12-05 00:39. boot_b = STOCK Android. Active slot a.
-  Fallbacks: 26 d0d3da8d (mic), 25 832198a4 (USB host fix, proven), 24 46bcc167, 23f 32470d91.
-- **Blank-panel storm FIXED by 27 (P43):** 12 of 12 boots clean (warm + cold, cable out), 0 underflow lines on each.
-  Cause (P42, research/display-adopt.md): the kernel reprogrammed the path LK left streaming and wedged OVL0_2L in
-  reset; 27 stops DSI0, resets OVL0_2L/OVL0/RDMA0 through MMSYS and starts clean. Debian desktop + fpcheck 60 s (0 events) PASS on 27.
-- Left: POWERED OFF at 01:05 (sysrq-o from Debian on 27, owner unplugged). Next power-on boots 27 (needs usbnet, rp4-modules,
-  netroot by hand, as before).
+- boot_a = **boot-rp4pro-27z.img** (dbae445b; 27 + sleep test aids; release 7.3.4-rp4pro-g90a05d131ff1), flashed
+  12-05 08:16 (owner go). boot_b = STOCK Android. Active slot a. Fallbacks: 27 f305494f (display fix, proven),
+  26 d0d3da8d, 25 832198a4.
+- 27z on hardware: firstboot27z, LK takeover as 27, 0 underflow, fpcheck 60 s 0 events (busybox).
+- **expdb kedump header CLEANED** (owner go, 12-05): pstore of the previous boot now readable (Z13). Backup of the
+  old partition: /Volumes/rp4build/expdb-27z-before.bin (8ad253f4).
+- **Sleep ladder PASSED on 27z (Z13-Z21, captures/run27z/):** runtime cpuoff/clusteroff work without the handshake;
+  MCUPM handshake by hand (step M) -> TASK_STA 3; then runtime mcusysoff and s2idle state 3 + state 4 (SPM suspend)
+  wake by SYST, RTC and POWER KEY, display back, 0 underflow. Not reached: 26M off (SPM 0x638 = 0). Deep states are
+  disabled at boot and M is manual: image 28 (agent building) makes both kernel defaults.
+- Left: busybox on 27z, cable in, MCUPM handshake applied this boot; idle heat A/B running (tools/stress/idleheat.sh,
+  /tmp/idleheat.txt).
+- Blank-panel storm FIXED by 27 (P43): 12 of 12 boots clean; still 0 underflow on every 27z boot and sleep cycle.
 - Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
   + persist.img (4 GiB) + boot.conf + bootstate.bin (the SD-boot system of image 23s, not used by 24/25); /Roms = the
   200-file sample plus Roms/PS2/ Gran Turismo 4 Spec II ISO (copied 12-04 night, sha256 verified). Wi-Fi config
@@ -20,8 +25,6 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
   device for USB host. Tell the cards apart by transport (slot = mmcblk0, reader = usb) or label, never by size.
 - Internal drive (UFS): Android's data, untouched. OWNER RULING 12-04: do not wipe it; ROCKNIX boots from SD; the
   kernel only has to prove read + write (PLAN.md 3).
-- expdb: stale kedump header still armed (every reboot ends in LK "full pmic reset", pstore gets bit errors; Z10).
-  Cleaning it is a device write: owner go.
 - Mac side: http.server on 10.55.0.2:8000 serves /Volumes/rp4build/rootfs/v11 (rootfs v11, rootfs-v12.squashfs
   symlink, modules tarballs for every image up to 25; check `lsof -iTCP:8000 -sTCP:LISTEN`). After the gadget
   re-enumerates in Debian the Mac's en9 loses 10.55.0.2 (DHCP comes only from the busybox stage): use Wi-Fi ssh.
@@ -68,7 +71,7 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
 ## Built, checked, NOT yet run on hardware
 | Image | sha256 | What | Test |
 |---|---|---|---|
-| **27z** | dbae445b | sleep test aids (6 commits of 23z/23z2) on 27, release g90a05d131ff1, tarball fe558e45 served: THE sleep image | research/suspend.md s9.5, handoff-integrator.md "Image 27z" |
+| 28 | (building) | 27z + MCUPM handshake in the kernel + deep idle states on by default (heat fix, s2idle without manual steps) | handoff-integrator.md "Image 28" when done |
 | 26z | 221f9152 | same aids on 26 (no display fix): superseded by 27z, do not flash | - |
 | 23z2 | c918de66 | sleep test aids on the OLD base (has the glitch bug): superseded by 27z | - |
 | 23v | 2be8a7e3 | voltage-margin diagnostic, moot (the glitch was not voltage), has the glitch bug | - |
@@ -111,8 +114,8 @@ All images <= 25 MiB kernel+ramdisk.
 PLAN.md is the ordered plan; short form:
 1. Blank screen: FIXED by image 27 (P43); desktop + fpcheck PASS. Watch for any storm in later use.
 2. Image 26 leftovers closed 12-05 (owner): no headset with a mic (jack mic untested); playback + USB host covered earlier.
-3. Sleep: image 27z (dbae445b, 27 + sleep aids, built + checked, not flashed) is ready: flash it (owner go), run the ladder; the runtime CPU-off / cluster-off steps come
-   first because they are also the heat fix (PLAN 2). Owner go for the flash, the expdb cleanup, the MCUPM write.
+3. Sleep: ladder PASSED on 27z (Z13-Z21). Next: image 28 (handshake + deep states as defaults), then idle heat and
+   battery drain vs 27z, s2idle power-key test from Debian; 26M-off (real deep sleep) is the stretch goal (PLAN 2).
 4. Internal storage write proof without data loss (PLAN 3; owner go at that moment).
 5. Kernel defaults: fan steps in the device tree; U11; video out = owner decision (PLAN 4, 5).
 6. ROCKNIX: rebuild on the final kernel, performance profiles + fan profiles + power key, first boot from the spare
