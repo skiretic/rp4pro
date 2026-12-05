@@ -1,0 +1,13 @@
+chmod +x /tmp/fpcheck; /tmp/fpcheck -t 60 2>&1 | tail -12; dmesg | grep 
+-c underflow
+START fpcheck 60 s, 1000000 spins per window, syscall 0
+DONE w0 cpu0: 119044 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w1 cpu1: 119812 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w4 cpu4: 155877 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w2 cpu2: 119812 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w5 cpu5: 155883 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w3 cpu3: 119816 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w7 cpu7: 155647 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w6 cpu6: 155876 windows of 1000000 spins in 60 s, EVENTS 0
+0
+rp4pro# [6n
