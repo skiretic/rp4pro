@@ -1,0 +1,22 @@
+a=$(dmesg | grep -c "frame underflow"); echo 4 > /sys/class/graphics/fb0
+/blank; sleep 3; echo 0 > /sys/class/graphics/fb0/blank; sleep 3; b=$(dmesg | gr
+ep -c "frame underflow"); sleep 5; c=$(dmesg | grep -c "frame underflow"); echo 
+"before $a after-on $b plus5s $c"; dmesg | tail -n 300 | grep -v "frame underflo
+w\|abnormal" | tail -15
+before 5666 after-on 5930 plus5s 6153
+[  105.429639] [DISP][E][IRQ] DDP_COMPONENT_DSI0: buffer underrun
+[  105.694885] mi_disp_notifier_call_chain, notify = 2
+[  105.830864] [mi_disp:mi_dsi_panel_mi_cfg_state_update] [info]power state:5
+[  105.832360] mi_disp_notifier_call_chain, notify = 1
+[  105.836043] [disp_aal]Cannot find LED node from dts
+[  105.836586] [disp_aal]get pwm cust info fail
+[  105.837158] [disp_aal]disp_aal_get_cust_led mode=0
+[  106.138836] [mi_disp:mi_dsi_display_wakeup_pending_doze_work] [info]pending_doze_cnt = 0
+[  106.140865] mi_disp_notifier_call_chain, notify = 1
+[  106.430777] mtk_dsi_irq_status: 246520 callbacks suppressed
+[  106.430783] [DISP][E][IRQ] DDP_COMPONENT_DSI0: buffer underrun
+[  106.432097] [DISP][E][IRQ] DDP_COMPONENT_DSI0: buffer underrun
+[  106.432706] [DISP][E][IRQ] DDP_COMPONENT_DSI0: buffer underrun
+[  106.432711] [DISP][E][IRQ] DDP_COMPONENT_DSI0: buffer underrun
+[  106.433908] [DISP][E][IRQ] DDP_COMPONENT_DSI0: buffer underrun
+rp4pro# [6n

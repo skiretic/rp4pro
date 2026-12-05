@@ -1,0 +1,16 @@
+23:53:51 boot 1: ok underflow=2 TOPSTATUS=0x6 (busybox, 27 s; sysrq-b out of the 26 boot-4 desktop; owner: booted normally)
+23:54:53 boot 1: ok underflow=2 TOPSTATUS=0x6 (busybox, ~30 s)
+23:58:31 boot 1: debian 
+23:58:44 boot 1: debian dump missing (push hit the login prompt; script fixed, loop restarted at boot 2)
+00:00:07 boot 2: ok underflow=2 TOPSTATUS=0x6 (busybox, ~30 s)
+00:03:46 boot 2: debian underflow lines: 2
+00:05:21 boot 3: ok underflow=2 TOPSTATUS=0x6 (busybox, ~30 s)
+00:09:00 boot 3: debian underflow lines: 2
+00:10:36 boot 4: ok underflow=2 TOPSTATUS=0x6 (busybox, ~30 s)
+00:14:15 boot 4: debian underflow lines: 2
+00:15:52 boot 5: ok underflow=2 TOPSTATUS=0x6 (busybox, ~30 s)
+00:19:31 boot 5: debian underflow lines: 2
+00:21:06 boot 6: ok underflow=2 TOPSTATUS=0x6 (busybox, ~30 s)
+00:21:12 loop stopped after boot 6 busybox (owner saw all 6 normal); next: cold starts, cable out
+00:23:15 cold 1 (sysrq-o, cable out, power key, cable in): ok underflow=2 TOPSTATUS=0x2 (owner: normal)
+00:25:08 cold 2: uptime 18.30 kernel 7.3.4-rp4pro-g999c52ec49ea  underflow lines: 2  TOPSTATUS=0x2   (owner: normal)

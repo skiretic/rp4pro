@@ -1,0 +1,5 @@
+sh /tmp/dr.sh; pgrep -c retroarch; pgrep -c sway
+[?2004lsh: 0: cannot open /tmp/dr.sh: No such file
+1
+3
+[?2004hroot@rp4pro:~# 
