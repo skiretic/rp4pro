@@ -4,6 +4,12 @@
 # default off) + rp4pro_23z2.config (firstboot23z2).  No tree or obj dir of its own (disk): branch rp4pro-boot23z2
 # is checked out in wt-boot23z and obj-23z is rebuilt in place (incremental; it no longer matches 23z afterwards).
 # Pack: pack16.sh 23z2 obj-23z initramfs-tiny.cpio; check: check23z2.sh (run23z2.sh does all three).
+# 26z (added 2026-12-05) = rp4pro-boot26z = rp4pro-boot26 (25 + microphone capture) + the six sleep commits of 23z / 23z2
+#   (cherry-picks: cpuidle-psci s2idle-state hook, idle states s2idle + default-off, mtk_wdt.sleep_guard, SYST broadcast
+#   timer, cpuidle_psci.s2idle_trace, timer_mediatek.s2idle_wake_ms) + rp4pro_26z.config (firstboot26z; cmdline = 26's
+#   with the marker).  USB=1 like 26.  Same tree and obj dir as 23z2 (branch rp4pro-boot26z checked out in wt-boot23z,
+#   obj-23z rebuilt in place: it no longer matches 23z2; 23z2 controls in ctl-23z2/).  run26z.sh = build + pack16.sh 26z
+#   obj-23z initramfs-tiny.cpio + check23z2.sh 26z.
 # Images 23 / 23u (= build22.sh with the 23 trees, fragments and CPU DVFS mode=1).
 #   23  = rp4pro-boot23 (wt-boot23) = rp4pro-boot22 (21n feature set, option B) + the MCUPM fast-switch
 #         fix (ac90e46c0 = a20b8aad7) + diagnostics (e4362eb8e = e0c242841, trace 0) + no MT6360
@@ -44,7 +50,8 @@ case "$V" in
 23u2) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23u2.config rp4pro_ufs_mod.config" ;;
 23u3) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23u3.config rp4pro_ufs_mod.config" ;;
 23z2) USB=0; KV=23z; OV=23z; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_23z2.config rp4pro_ufs_mod.config" ;;
-*) echo "variant must be 23, 23u, 23u2, 23u3, 23z or 23z2"; exit 1 ;;
+26z) USB=1; KV=23z; OV=23z; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_26z.config rp4pro_ufs_mod.config" ;;
+*) echo "variant must be 23, 23u, 23u2, 23u3, 23z, 23z2 or 26z"; exit 1 ;;
 esac
 R=/Volumes/rp4build/out-rp4pro
 K=/Volumes/rp4build/wt-boot${KV:-$V}

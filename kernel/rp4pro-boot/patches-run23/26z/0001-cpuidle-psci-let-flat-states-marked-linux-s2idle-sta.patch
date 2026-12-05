@@ -1,0 +1,54 @@
+From 019cd948133bef13dc06413a4c6a5a7ee7bf03b8 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:27:21 -0500
+Subject: [PATCH 1/7] cpuidle: psci: let flat states marked linux,s2idle-state
+ enter s2idle (rp4pro local)
+
+In platform-coordinated (non-OSI) mode cpuidle-psci gives no state an
+->enter_s2idle callback, so suspend-to-idle takes the normal idle path:
+timekeeping keeps running, timers keep waking the CPUs, and a
+local-timer-stop state needs the tick broadcast.  On the RP4 Pro (MT6893)
+the only broadcast device is the hrtimer one, whose owner CPU is never
+allowed into a TIMER_STOP state, so the cluster and the MediaTek "s2idle"
+level (PSCI power_state 0x1010100, SPM suspend in TF-A on the last CPU)
+are never reached.
+
+A flat DT idle state that carries the local property
+"linux,s2idle-state" now gets psci_enter_idle_state as ->enter_s2idle,
+so s2idle freezes the tick (no broadcast needed) and every CPU enters the
+deepest enabled such state.  The callback does not enable interrupts and
+handles RCU itself (CPUIDLE_FLAG_RCU_IDLE), like the OSI variant.
+
+No change without the property, and none while the states stay disabled.
+---
+ drivers/cpuidle/cpuidle-psci.c | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/drivers/cpuidle/cpuidle-psci.c b/drivers/cpuidle/cpuidle-psci.c
+index b250d0dde..346245439 100644
+--- a/drivers/cpuidle/cpuidle-psci.c
++++ b/drivers/cpuidle/cpuidle-psci.c
+@@ -294,6 +294,20 @@ static int psci_dt_cpu_init_idle(struct device *dev, struct cpuidle_driver *drv,
+ 			break;
+ 
+ 		ret = psci_dt_parse_state_node(state_node, &psci_states[i]);
++
++		/*
++		 * rp4pro (local): a flat (platform-coordinated) state marked
++		 * "linux,s2idle-state" may be entered from suspend-to-idle with
++		 * the tick frozen.  Without ->enter_s2idle, s2idle falls back to
++		 * the normal path, keeps timekeeping running and needs the tick
++		 * broadcast for local-timer-stop states; with the hrtimer
++		 * broadcast the owner CPU then never leaves WFI and the
++		 * cluster/system levels are never reached.  The callback is the
++		 * normal flat enter: it does not enable interrupts and handles
++		 * RCU itself (CPUIDLE_FLAG_RCU_IDLE), as the OSI variant does.
++		 */
++		if (!ret && of_property_read_bool(state_node, "linux,s2idle-state"))
++			drv->states[i].enter_s2idle = psci_enter_idle_state;
+ 		of_node_put(state_node);
+ 
+ 		if (ret)
+-- 
+2.56.1
+

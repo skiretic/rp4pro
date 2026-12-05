@@ -1269,3 +1269,73 @@ Not shown: vmlinux byte-level diff vs 26 (the code moves); run time on hardware.
 VFP 23 -> 29, HBP_WC 220 -> 224, PHY TIMECON0 0x070a0606 -> 0x070b0608 by calculation) and enables DSI IRQs (underrun
 -> the existing mtk_disp_recover_all path). The MMSYS reset bits are inferred. Test: boot 27, grep "LK takeover" in
 dmesg, underflow count (0 expected on every boot), picture; 10 reboots for the storm count. Fallback 26 (d0d3da8d).
+
+### Image 26z (2026-12-05, build agent; built + checked, NOT flashed, nothing pushed)
+26z = image 26 (25 + microphone capture) + the deep-sleep commits of 23z and 23z2 (research/suspend.md s9.4-9.6; PLAN.md
+s2 step 1: the sleep series on the passing base, so it carries the 23f SIMD fix that 23z2 lacks). Branch rp4pro-boot26z
+(LOCAL ONLY, checked out in /Volumes/rp4build/wt-boot23z; series kernel/rp4pro-boot/patches-run23/26z/0001-0007) =
+rp4pro-boot26 (999c52ec4) + 7 commits; the six picks applied cleanly (no conflict, nothing changed by hand):
+- 019cd9481 (= 494766cab) cpuidle-psci: ->enter_s2idle for flat states marked linux,s2idle-state.
+- be351007d (= a4ca94c26) the six idle states get linux,s2idle-state (still linux,cpuidle-default-off).
+- 19355a651 (= 912f9ab5a) mtk_wdt.sleep_guard (default 0).
+- 7efd2603f (= 0faa334b0) sys_timer@10017000 = SYST broadcast clockevent, 13 MHz fixed clock rp4-clk13m.
+- 0f03b1db7 (= 53f34cd98) cpuidle_psci.s2idle_trace (default 0).
+- a18a813d6 (= 1c6d5af52) timer_mediatek.s2idle_wake_ms (default 0).
+- bc25f2275 rp4pro_26z.config = rp4pro_26.config's CONFIG_CMDLINE with the marker rp4pro=firstboot26z. No other config
+  change: MTK_TIMER, ARM_PSCI_CPUIDLE, PM_DEBUG, PM_SLEEP_DEBUG, SUSPEND are =y in 26 and mem_sleep_default=s2idle is
+  already on 26's command line. Not picked: the old markers b3e160fac (23z) and 65266e09c (23z2).
+cpuidle-psci.c, timer-mediatek.c and mtk_wdt.c are 23z2's byte for byte (none changed 23 -> 26); the dts change has the
+same changed lines as 23 -> 23z2.
+Build (no new tree or obj dir): `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run26z.sh'` = build23z2.sh 26z
+(new case: USB=1 like 26, K=wt-boot23z, O=obj-23z rebuilt in place) + pack16.sh 26z obj-23z initramfs-tiny.cpio +
+check23z2.sh 26z (new case + the 26z block); logs run26z.log, build26z.log, check26z.log. build23.sh / check23x.sh were
+not touched (the image-27 agent uses them). obj-23z now holds 26z: check23z2.sh 23z2 can no longer be rerun;
+boot-rp4pro-23z2.img, Image-23z2.gz and 23z2's tarball are untouched; the 23z2 objects the check uses are in
+out-rp4pro/ctl-23z2/ (cpuidle-psci.o, timer-mediatek.o, mtk_wdt.o, board dtb, config, builtin modinfo; sums in
+ctl-23z2.sha256). An earlier 26z build of this session (same release, build #4, sha 2ee796f9) was overwritten by the
+final run26z.sh run (#5). 0 compiler warnings in the three sleep files.
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-26z.img sha256 221f9152d63db2f3ee59eaa4ca64e90ddff4ebfd72ed13949e1395dffa754ffb
+  (18092032 B, rel 7.3.4-rp4pro-gbc25f2275f8a); kernel 0x110c719 + ramdisk 0x5a = 17876851 B = 17.049 MiB
+  (8337549 B under 25 MiB, 9386125 B under the 26 MiB LK limit).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-gbc25f2275f8a.tar.gz (4066334 B) sha256
+  a78ab1f3096f26bdfe1b26162ccca92ed76742dc9f567b83c4b8e23a7bd761ea, also copied with its .sha256 to
+  /Volumes/rp4build/rootfs/v11/ (vendor firmware inside: never in git).
+Check PASS (out-rp4pro/check26z.log): the check23z2.sh checks with SLEEP=1 and USB=1 (header vs fw167 boot_a, dtb section
+IDENTICAL, FLG 0, tiny ramdisk, size rule, minimal 16-file cpio, cmdline firstboot26z mode=1, 21v driver, tarball sha256,
+38 + 4 modules all vermagic, depmod -e clean with and without UFS, firmware sums, no aliases, USB-C DT, idle states / SYST
+timer / sleep_guard / s2idle hook) plus the 26z block:
+- release = HEAD bc25f2275f8a, tree clean; branch = rp4pro-boot26 + 7; each of the 6 picks = its 23z / 23z2 commit by
+  patch-id and message; last commit = the fragment only, = 26's with the marker; exported series = the 7 commits.
+- .config = ctl-26.config except CONFIG_CMDLINE (marker) and INITRAMFS_SOURCE; Image cmdline = 26's (Image-26.gz) with the
+  marker; cpio = initramfs-26.cpio except /init's two VARIANT lines. (Against 23z2: .config differs only by
+  CHARGER_MT6360=m and TYPEC_MT6360=m, cpio only by VARIANT.)
+- board dtb vs ctl-26-board.dtb (dtc, node by node): only rp4-clk13m added, the six idle states + linux,s2idle-state,
+  sys_timer@10017000 compatible "mediatek,mt6893-timer", "mediatek,mt6765-timer", reg-names gone, clocks = <rp4-clk13m>.
+  dtc numbers phandles in tree order, so the new node shifts 60 later phandles by one (136 property lines differ only by
+  such a mapped phandle cell); everything else identical. The same test passes on 23 -> 23z2. Controls run by hand: 26 vs
+  26, one unrelated property changed, one s2idle-state removed, a duplicated phandle: all fail.
+- sleep items (11: the three builtin params, the objects' strings and __param_ symbols, psci_enter_s2idle_flat, vmlinux
+  symbols and strings, the DT properties): all present in 26z; the same test on the 26 build's files (ctl-26-builtin,
+  ctl-26-modules.builtin.modinfo, ctl-26-vmlinux, ctl-26-board.dtb) finds 0 of 11 (the control is part of the check).
+  psci_s2idle_trace, s2idle_wake_ms, sleep_guard are in .bss (0 at boot) and not on the cmdline.
+- SIMD (23f fix): mtk_drm_crtc.o 0 FP/SIMD/SVE instructions (encodings) and 0 by tools/stress/simdscan.py; positive
+  controls image 23's pre-fix object 131 (both scans), aes-neonbs-core.o 996; the object equals 26's (debug info aside).
+  Every changed object with code: 0 FP/SIMD (cpuidle-psci.o, timer-mediatek.o, mtk_wdt.o, and the string-only ones).
+- built-in: same 4636 vmlinux.a members as the 26 build; compared with debug info stripped and the same-length paths
+  obj-23u/wt-boot23u mapped to obj-23z/wt-boot23z (only DWARF names them): 4624 identical, 14 differ, each explained:
+  the 3 sleep objects (= the 23z2 build's, byte for byte), chopin-dtb.o / initramfs_data.o / configs.o (payload only),
+  vdso-wrap.o (20 bytes, the vdso build-id), version.o, version-timestamp.o, sys.o, module/main.o, firmware_loader/main.o
+  (release, UTS_VERSION), fdt.o and idreg-override.pi.o (the marker, one byte longer: padding / __pi_cmdline.0 size).
+  Controls run by hand: a flipped .text bit in sys.o and a changed banner byte in version.o both fail.
+- modules: same file list as 26's tarball; all 42 modules identical to 26's in every section except .modinfo (release)
+  and the build-id; modules.dep/alias/symbols = 26's; builtin modinfo = 26's + the 5 sleep parameter lines.
+Not shown: vmlinux byte-level comparison with 26 (the code moves; the objects are compared instead); run time.
+Scripts tools/stress/zidle.sh, zmcupm.sh, ztest.sh fit 26z unchanged: the parameters are
+/sys/module/{cpuidle_psci/parameters/s2idle_trace, timer_mediatek/parameters/s2idle_wake_ms, mtk_wdt/parameters/sleep_guard}
+(0644, built in, names checked in the builtin modinfo), cpu-idle-states of every CPU and the six state nodes are 23z2's
+(state1 cpuoff ... state4 s2idle), the broadcast device and RTC path are unchanged, the busybox is 23z2's (devmem,
+taskset, usleep, awk, dmesg; no rtcwake). Only cosmetic: ztest.sh says "image 23z2 only" / "older than 23z2" for
+ZSYST/ZTRACE, which applies to 26z too. Difference from run 23z worth knowing: 26z has 26's USB stack (mtu3 role
+switch, xHCI unregister, tcpci/charger modules by hand) and the mic card driver in the device suspend path.
+Test: flash 26z, install the gbc25f2275f8a tarball (rp4-fetch-mods), then suspend.md s9.5 from step 0 (26z stands for
+23z2 in the "image" column). Fallback 26 (d0d3da8d).

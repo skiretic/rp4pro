@@ -1,0 +1,59 @@
+From 19355a6516afd4195ee4b121dde3734f4e41b9ec Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 18:27:58 -0500
+Subject: [PATCH 3/7] watchdog: mtk_wdt: optional sleep guard keeps the
+ watchdog running across sleep (rp4pro)
+
+Deep-sleep bring-up (s2idle into the MediaTek SPM suspend path) can hang
+inside firmware.  Today mtk_wdt stops a running watchdog at suspend, so
+such a hang never resets and the device has to be power-cycled at the
+PMIC, which loses DRAM and the pstore log.
+
+mtk_wdt.sleep_guard=1 (cmdline or /sys/module/mtk_wdt/parameters,
+runtime writable) reloads the counter and leaves the watchdog running
+across system sleep instead; resume reprograms it as before.  A hang then
+resets after the timeout (31 s).  Any sleep longer than the timeout also
+resets, so it is a test aid for short RTC wakes only.  Default off: no
+behaviour change.
+---
+ drivers/watchdog/mtk_wdt.c | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/drivers/watchdog/mtk_wdt.c b/drivers/watchdog/mtk_wdt.c
+index 05bd87c32..e1fa1caa1 100644
+--- a/drivers/watchdog/mtk_wdt.c
++++ b/drivers/watchdog/mtk_wdt.c
+@@ -478,10 +478,30 @@ static int mtk_wdt_probe(struct platform_device *pdev)
+ 	return 0;
+ }
+ 
++/*
++ * rp4pro: test aid for deep-sleep bring-up.  When set, a running watchdog
++ * is reloaded and LEFT RUNNING across system sleep instead of being
++ * stopped, so a hang inside s2idle/SPM resets the device after the
++ * timeout (31 s max) and the log stays in pstore.  Any sleep longer than
++ * the timeout then also resets: use it only with short RTC wakes
++ * (rtcwake -s 20).  Default off = previous behaviour.
++ */
++static bool sleep_guard;
++module_param(sleep_guard, bool, 0644);
++MODULE_PARM_DESC(sleep_guard, "Keep a running watchdog running across system sleep (test aid, default off)");
++
+ static int mtk_wdt_suspend(struct device *dev)
+ {
+ 	struct mtk_wdt_dev *mtk_wdt = dev_get_drvdata(dev);
+ 
++	if (sleep_guard && (watchdog_active(&mtk_wdt->wdt_dev) ||
++			    watchdog_hw_running(&mtk_wdt->wdt_dev))) {
++		dev_info(dev, "sleep guard: watchdog stays on (%u s) across sleep\n",
++			 mtk_wdt->wdt_dev.timeout);
++		mtk_wdt_ping(&mtk_wdt->wdt_dev);
++		return 0;
++	}
++
+ 	/*
+ 	 * rp4pro: also stop a watchdog that only the kernel feeds
+ 	 * (WDOG_HW_RUNNING after a bootloader start, no /dev/watchdog user):
+-- 
+2.56.1
+
