@@ -1,0 +1,20 @@
+ztest v2 secs=20 states='4' delay=20 guard=1 rtc=0 syst_ms=0 trace=16 uptime=538.96 rel=7.3.4-rp4pro-g747cc0b27f57
+freeze rc=0 uptime 559.23 -> 571.81, rtc elapsed 12 s
+wakeup irq: 237 last_failed:  success=3 fail=0
+[  534.920170] PM: CHOPIN-ABORT: wakeup irq 237 (mt6358-irq) while suspending
+wakeup irq: 237 last_failed:  success=3 fail=0
+[  427.683865] PM: suspend exit
+[  533.693491] PM: suspend entry (s2idle)
+[  533.910844] PM: suspend of devices complete after 197.314 msecs
+[  534.919282] PM: suspend-to-idle
+[  534.920147] CPUidle PSCI: s2idle: cpu0 -> state4 0x1010100
+[  534.920147] CPUidle PSCI: s2idle: cpu0 <- state4 ret 4
+[  534.920170] PM: CHOPIN-ABORT: wakeup irq 237 (mt6358-irq) while suspending
+[  534.923355] PM: CHOPIN-ABORT: hard wakeup event while suspending
+[  534.941684] PM: resume from suspend-to-idle
+[  534.962184] PM: CHOPIN-WAKEUP: 'disp_crtc0_wakelock' activated during suspend
+[  534.985064] PM: CHOPIN-WAKEUP: 'cmdq_pm_lock' activated during suspend
+[  535.372361] PM: resume of devices complete after 410.815 msecs
+[  535.385337] PM: suspend exit
+[    0.734420] input: mtk-pmic-keys as /devices/platform/10026000.pwrap/10026000.pwrap:mt6359-pmic/mt6359-keys/input/input0
+[    1.583560] rp4pro-init: N: Name="mtk-pmic-keys"
