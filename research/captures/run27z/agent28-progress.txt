@@ -5,3 +5,4 @@
 2026-12-05 09:03:22 check23z2.sh 28 block + run28.sh written; first full run
 2026-12-05 09:15:39 check PASS (out-rp4pro/check28.log, 0 FAIL lines), controls28.log 11/11 controls fail as they should; image boot-rp4pro-28.img 43ebbbd4, tarball 94b1aba2 served in rootfs/v11
 2026-12-05 09:16:59 handoff-integrator.md section Image 28 written
+2026-12-05 09:17:14 agent28 done: project commit 46fd6f3 (not pushed)
