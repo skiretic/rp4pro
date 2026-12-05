@@ -35,6 +35,7 @@ on MT6891-Mainline.
 | D12 | OBS | mtkclient sessions reset after a short time (~20-180 MB read), buttons held or not | 4 sessions, logs in dumps/fw167 |
 | D14 | OBS | Dumped `boot_a` = running firmware: kernel 4.19.191 built Mon Sep 1 14:31:59 HKT 2025 (matches `uname`), header v2 | dumps/fw167/boot_a.bin |
 | D15 | EXT | USB-C DisplayPort alt mode works on stock Android (owner 2026-12-05: Retroid docs say so, owner saw a video showing it; not yet tried on this unit). DT: dp_tx@14800000, typec_mux_switch, fusb304, ptn36241g all okay | owner; stock-image/dt0 |
+| D16 | OBS | Stage 0 stock capture (12-05): DP alt mode works with the PM1562 (orientation 0 only; flipped not captured). Handheld attaches as source/host, sends Discover ID/SVIDs/Modes itself; monitor mode VDO 0x405 = pin C only; Configure pin C; monitor sends PR_Swap after ~1.3 s (handheld sources 5 V until then), no DR_Swap; then sink at 9 V 1.34 A. HPD is SW (usb_dp -> mtk_dp_HPDInterruptSet -> REG3414=0x3), no DP_TX_HPD pinmux. DPTX HBR x2, LT pass, 1920x1080@60, efuse 0x11C101B8=0x050d7777. i2c6 0x50 = PI3DPX1205A-type crossbar enabled by GPIO112 (high while attached); stock writes B3=0x22 B4=0x06 B5-B8=0x25; GPIO110/111 static low, 113 static high; fusb304/ptn36241g never driven | research/dp-altmode.md 'Stage 0 results'; raw logs /Volumes/rp4build/captures/stock-dp (not in git: serials/MACs) |
 | D13 | INF | Reset is a timer from power-on (watchdog/PMIC), not USB. Confirm: time it | D12 |
 
 ## Input / controls
