@@ -1,33 +1,44 @@
-# STATUS (current state only) - 2026-12-05 ~11:25, session 6
+# STATUS (current state only) - 2026-12-05 ~16:10, session 6
 
 Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test), RESUME.md (prompt for a new thread).
 
 ## Device now
-- boot_a = **boot-rp4pro-28.img** (43ebbbd4; 27z + MCUPM handshake in the kernel + CPU-off idle states on after 60 s;
-  release 7.3.4-rp4pro-g747cc0b27f57), re-flashed 12-05 10:45 (owner go). boot_b = STOCK Android. Active slot a.
-  Fallbacks: 27z dbae445b, 27 f305494f (display fix, proven), 26 d0d3da8d, 25 832198a4.
-- Running now: netroot Debian (rootfs v12, kiosk) on 28, Wi-Fi 192.168.8.237 (host key bGtOcO7e... checked), CABLE OUT,
-  in a 1 h state-4 sleep drain test started 10:57:45 (RTC wake ~11:58; before: 4.2332 V, 97 %; after in
-  /tmp/v_after.txt). Then: owner plugs USB in, flash image 29 (owner go given).
+- boot_a = **boot-rp4pro-32dp.img** (45743922; 30 + U11 + DP alt-mode USB-C side; release 7.3.4-rp4pro-g4b9ae84fea9c),
+  busybox stage, cable on the Mac. boot_b = STOCK Android (unrooted). Rooted stock boot =
+  dumps/fw167/magisk_patched-31100_7CY1b.img (de495aa9; flash to boot_a for stock captures, su = /debug_ramdisk/su).
+- Tested images today, newest first: 32dp (USB-C side PASS both orientations, D17), 31 (050c26a1, SVS applied, soak
+  PASS, cooler: P46), 30 (e8f60180, SGM41513 kept off at boot, fan test PASS), 28w (bb5e0c38, UFS write proof ALL PASS:
+  UFS4), 28e (721b2d38, EEM log; raw = stock's), 29i, 29, 28 (43ebbbd4).
+- Building: **image 33** = 31 + 32dp + a PR_Swap fix (new base; agent in wt-33) and **34dp** = 32dp + DP TX + SW HPD
+  (first picture; agent in wt-34dp, later rebased on 33).
+- CHARGING: the SGM41513 second charger is switched off at every boot by images 30+ (CHG_CONFIG 0, watchdog off, VREG
+  4.208 V); fallback images before 30 leave it as the last OS set it (stock re-enables it at 4.40 V). Stock itself sits
+  at 4.375 V at Full on the Mac cable. Dual-charging design: research/dual-charging-design.md.
+- Flashing: tools/flash-boot2.sh (write + read-back verify + DA reboot packet). Try 1 (timeout 0) left the handheld
+  OFF: owner power hold. Next tries: RB2_TIMEOUT=3000, then RB2_MODE=swrst (research/handsfree-flash.md).
 - expdb kedump header CLEANED (12-05, Z13); backup /Volumes/rp4build/expdb-27z-before.bin (8ad253f4).
-- Blank-panel storm FIXED by 27 (P43): 0 underflow on every 27z/28 boot and sleep cycle since.
-- CHARGING SAFETY: the SGM41513 second charger is unmanaged on every mainline image (state UNK, possibly up to 4.40 V);
-  do not leave the handheld charging unattended on mainline until read (29i). Only mainline V on record: 4.362 V at
-  'Full', cable in (10:49). Battery max 4.35 V (pack rating, stock finish voltage).
+- Raw stock logs with serials/MACs live OUT of git in /Volumes/rp4build/captures/ (stock-dp, stock-dp-flip, stockref).
 - Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
-  + persist.img (4 GiB) + boot.conf + bootstate.bin (the SD-boot system of image 23s, not used by 24/25); /Roms = the
-  200-file sample plus Roms/PS2/ Gran Turismo 4 Spec II ISO (copied 12-04 night, sha256 verified). Wi-Fi config
-  saved in the card's persistent /etc/wpa_supplicant (passphrase never in the repo).
-- Spare card = a second 128 GB microSD in the owner's USB-C reader: ROCKNIX-MT6893 image written and verified
-  (3aba6d06), built on the OLD kernel (has the glitch bug): rebuild before its first boot. It is also the test
-  device for USB host. Tell the cards apart by transport (slot = mmcblk0, reader = usb) or label, never by size.
-- Internal drive (UFS): Android's data, untouched. OWNER RULING 12-04: do not wipe it; ROCKNIX boots from SD; the
-  kernel only has to prove read + write (PLAN.md 3).
-- Mac side: http.server on 10.55.0.2:8000 serves /Volumes/rp4build/rootfs/v11 (rootfs v11, rootfs-v12.squashfs
-  symlink, modules tarballs for every image up to 25; check `lsof -iTCP:8000 -sTCP:LISTEN`). After the gadget
-  re-enumerates in Debian the Mac's en9 loses 10.55.0.2 (DHCP comes only from the busybox stage): use Wi-Fi ssh.
-- DO NOT FLASH: 23u c35cad54, 22u, 19h (i2c5 never probes); 21, 21n, 21b-21g (size limit). Every image before 23f
-  has the glitch bug (P32).
+  + persist.img (4 GiB) + boot.conf + bootstate.bin; /Roms = the 200-file sample plus Roms/PS2/ Gran Turismo 4 Spec II.
+  Wi-Fi config saved in the card's persistent /etc/wpa_supplicant (passphrase never in the repo).
+- Spare card = a second 128 GB microSD in the owner's USB-C reader: ROCKNIX-MT6893 image (3aba6d06) on the OLD kernel:
+  rebuild before its first boot. Tell the cards apart by transport (slot = mmcblk0, reader = usb) or label.
+- Internal drive (UFS): Android's data, untouched. OWNER RULING 12-04: do not wipe it; ROCKNIX boots from SD.
+- Mac side: http.server on 10.55.0.2:8000 serves /Volumes/rp4build/rootfs/v11 (modules tarballs for every image).
+- DO NOT FLASH: 23u c35cad54, 22u, 19h; 21, 21n, 21b-21g. Every image before 23f has the glitch bug (P32).
+
+## Tested on hardware 12-05 afternoon (session 6)
+- **Drain** (image 28, state 4, 1 h, cable out): 4.2332 -> 4.2278 V, roughly 0.5-1 %/h (voltage only).
+- **SGM41513** (29i, B6): held stock's settings and fast-charged unmanaged toward 4.40 V; hand write CHG_CONFIG 0;
+  image 30 does it at every boot (seen: stock had re-enabled it, 30 switched it off).
+- **Fan** (29i/30): pwm1 77 at boot; 0/77/128/182 hold idle + load; en=3 silent; emergency trip 255 then back to 77;
+  soaks on 30 (10 min) and 31 (30 min): pwm1 never changed by itself. Board NTC tracks slowly (100k pull-up right).
+- **SVS** (28e/31, P46): INIT02 raw = stock's applied EEM codes, all 64, 3 boots incl. cold. Image 31 applies them +3
+  steps: big cores 1050 -> 931 mV at top OPP; fpcheck 0 in 80+ runs; load avg 73.7 vs 77.2 C, peak 79.3 vs 83.7 C.
+- **UFS write proof** (28w, UFS4): ALL PASS.
+- **DP** (D16/D17): stock 1080p60 both orientations, SW HPD, crossbar at i2c6 0x50 (GPIO112 enable); 32dp reproduces
+  the USB-C side exactly (pin C, Configure, hpd 1, crossbar bytes) but gets no PR_Swap (stays source).
+- **Stock reference** (stockref.sh): backlight 0-255 -> disp_pwm 10-bit, linear (x4).
 
 ## Tested on hardware 12-05 (session 6)
 - **Sleep ladder PASSED on 27z** (Z13-Z21): runtime cpuoff/clusteroff work without the handshake; after the MCUPM

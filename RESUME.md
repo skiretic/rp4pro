@@ -12,24 +12,16 @@ Debian test userland is only a kernel test vehicle; the goal is ROCKNIX on this 
 all hardware working. The kernel will go to testers on other units: no per-unit tuned defaults. The internal drive is
 not to be wiped.
 
-State (2026-12-05 ~11:25, session 6): sleep works. On 27z the whole ladder passed; image 28 (43ebbbd4, on boot_a)
-does the MCUPM handshake and enables the CPU-off idle states by itself, and suspend from the Debian desktop wakes on
-the power key with everything back (FINDINGS Z13-Z22). Full-load heat is a voltage question (P44): we run the nominal
-table, stock lowers it per chip (EEM). Fan: stock is userspace mode-driven (P45).
+State (2026-12-05 ~16:10, session 6): sleep works (28). Images 30 (second charger kept off), 31 (SVS per-chip voltages,
+= stock's values + 18.75 mV; cooler, stable), 28w (UFS write proof) and 32dp (USB-C DP alt-mode side, both orientations)
+all PASSED on hardware today; boot_a = 32dp. Building: image 33 = new base (31 + 32dp + PR_Swap fix) and 34dp = first
+DP picture (DP TX + SW HPD). Hands-free flash script tools/flash-boot2.sh needs its next try (RB2_TIMEOUT=3000).
 
-In flight when this was written: a 1 h state-4 sleep drain test on 28 (cable out, RTC wake ~11:58, before 4.2332 V /
-97 %, after in /tmp/v_after.txt over Wi-Fi ssh 192.168.8.237); then I plug USB in and image 29 (13c44f7d, fan +
-board sensor; go given) gets flashed. Built + reviewed: 28w (bb5e0c38, storage write proof on
-init_boot_a; my go is given for its flash and run, announce each step). Agents were building: 28e (SVS compute-and-log)
-and 29i (i2c3 on, to read the SGM41513 second charger). Charging (image 30) is ON HOLD: the SGM41513 does most of
-stock's charging up to 4.40 V and is unmanaged on mainline (research/charging.md); do not leave me charging unattended
-on mainline until it is read. Reports land in research/handoff-integrator.md; review before offering a flash. U11 patch is ready (rp4pro-u11), not in an image yet.
-
-Next after that: read-only charger checks; test 29; 28w write proof; 29i SGM read; 28e logs over several boots incl. a cold one, then
-the SVS apply image; charging per charging.md; video out per research/dp-altmode.md (S1a first: DR swap with my PM1562
-monitor on 28, powered from its second port; tell me if you need rooted stock for S0); sleep leftovers; final
-re-check; ROCKNIX rebuild + first boot from my spare card. Every flash, expdb/MCUPM write and storage write needs my
-go at that moment.
+Next: review 33, flash + check (SVS applied, SGM off, crossbar, PR_Swap with the PM1562 -> sink); rebase 34dp on 33,
+test the picture; then the README refresh (owner wants it once the new base has everything that works); then faster
+charging (research/dual-charging-design.md: GPIO127 polarity, per-charger current), 9 V sink PDOs (decision), sleep
+leftovers, final re-check, ROCKNIX rebuild + first boot from the spare card (userspace: power key ignores the wake press,
+fan modes, floors, brightness curve x4). Every flash, expdb/MCUPM write and storage write needs my go at that moment.
 
 Cards: my ROM card (RP4SD) is in the slot; my spare microSD in the USB-C reader holds an old-kernel ROCKNIX image
 (rebuild before booting it) and is the USB host test device.
