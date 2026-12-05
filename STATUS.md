@@ -1,21 +1,16 @@
-# STATUS (current state only) - 2026-12-05 morning, session 6
+# STATUS (current state only) - 2026-12-05 ~11:15, session 6
 
 Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test), RESUME.md (prompt for a new thread).
 
 ## Device now
-- boot_a = **boot-rp4pro-27z.img** (dbae445b; 27 + sleep test aids; release 7.3.4-rp4pro-g90a05d131ff1), flashed
-  12-05 08:16 (owner go). boot_b = STOCK Android. Active slot a. Fallbacks: 27 f305494f (display fix, proven),
-  26 d0d3da8d, 25 832198a4.
-- 27z on hardware: firstboot27z, LK takeover as 27, 0 underflow, fpcheck 60 s 0 events (busybox).
-- **expdb kedump header CLEANED** (owner go, 12-05): pstore of the previous boot now readable (Z13). Backup of the
-  old partition: /Volumes/rp4build/expdb-27z-before.bin (8ad253f4).
-- **Sleep ladder PASSED on 27z (Z13-Z21, captures/run27z/):** runtime cpuoff/clusteroff work without the handshake;
-  MCUPM handshake by hand (step M) -> TASK_STA 3; then runtime mcusysoff and s2idle state 3 + state 4 (SPM suspend)
-  wake by SYST, RTC and POWER KEY, display back, 0 underflow. Not reached: 26M off (SPM 0x638 = 0). Deep states are
-  disabled at boot and M is manual: image 28 (agent building) makes both kernel defaults.
-- Left: busybox on 27z, cable in, MCUPM handshake applied this boot; idle heat A/B running (tools/stress/idleheat.sh,
-  /tmp/idleheat.txt).
-- Blank-panel storm FIXED by 27 (P43): 12 of 12 boots clean; still 0 underflow on every 27z boot and sleep cycle.
+- boot_a = **boot-rp4pro-28.img** (43ebbbd4; 27z + MCUPM handshake in the kernel + CPU-off idle states on after 60 s;
+  release 7.3.4-rp4pro-g747cc0b27f57), re-flashed 12-05 10:45 (owner go). boot_b = STOCK Android. Active slot a.
+  Fallbacks: 27z dbae445b, 27 f305494f (display fix, proven), 26 d0d3da8d, 25 832198a4.
+- Running now: netroot Debian (rootfs v12, kiosk) on 28, Wi-Fi 192.168.8.237 (host key bGtOcO7e... checked), CABLE OUT,
+  in a 1 h state-4 sleep drain test started 10:57:45 (RTC wake ~11:58; before: 4.2332 V, 97 %; after in
+  /tmp/v_after.txt). Then: owner plugs USB in, flash image 29 (owner go given).
+- expdb kedump header CLEANED (12-05, Z13); backup /Volumes/rp4build/expdb-27z-before.bin (8ad253f4).
+- Blank-panel storm FIXED by 27 (P43): 0 underflow on every 27z/28 boot and sleep cycle since.
 - Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
   + persist.img (4 GiB) + boot.conf + bootstate.bin (the SD-boot system of image 23s, not used by 24/25); /Roms = the
   200-file sample plus Roms/PS2/ Gran Turismo 4 Spec II ISO (copied 12-04 night, sha256 verified). Wi-Fi config
@@ -30,6 +25,18 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
   re-enumerates in Debian the Mac's en9 loses 10.55.0.2 (DHCP comes only from the busybox stage): use Wi-Fi ssh.
 - DO NOT FLASH: 23u c35cad54, 22u, 19h (i2c5 never probes); 21, 21n, 21b-21g (size limit). Every image before 23f
   has the glitch bug (P32).
+
+## Tested on hardware 12-05 (session 6)
+- **Sleep ladder PASSED on 27z** (Z13-Z21): runtime cpuoff/clusteroff work without the handshake; after the MCUPM
+  handshake (TASK_STA 3) runtime mcusysoff and s2idle state 3/4 (SPM suspend) wake by system timer, RTC and power key.
+  Not reached: 26M off (SPM 0x638 = 0).
+- **Image 28 PASS** (Z22): handshake + deep states as kernel defaults; fpcheck 0; suspend/resume from the Debian
+  desktop by power key in state 3 and 4 with display, Wi-Fi, audio, touch, controls back. Wake press also reaches
+  userspace (ROCKNIX handler must ignore it).
+- **Heat under all-core load** (P44): 82 C trip within 10 s with or without the handshake / deep idle; fix path =
+  SVS/EEM per-chip voltage. Idle heat with deep states: CPU zones 0.6-0.8 C lower at full idle (one run).
+- **Fan** (P45, research/fan-thermal.md): stock is mode-driven from userspace + board NTC "smart"; ours flapped on die
+  trips. Image 29 = stock-like kernel side.
 
 ## Tested on hardware 12-04 night (session 4)
 - **Glitch: root cause + fix verified** (P30-P33, research/cpu-glitch.md s7): display driver file built with SIMD
@@ -71,13 +78,15 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
 ## Built, checked, NOT yet run on hardware
 | Image | sha256 | What | Test |
 |---|---|---|---|
-| **28** | 43ebbbd4 | 27z + MCUPM handshake in the kernel (mtk-mcupm-lp) + cpuoff/clusteroff/mcusysoff on after 60 s; release g747cc0b27f57, tarball 94b1aba2 | handoff-integrator.md "Image 28" |
-| 26z | 221f9152 | same aids on 26 (no display fix): superseded by 27z, do not flash | - |
-| 23z2 | c918de66 | sleep test aids on the OLD base (has the glitch bug): superseded by 27z | - |
-| 23v | 2be8a7e3 | voltage-margin diagnostic, moot (the glitch was not voltage), has the glitch bug | - |
-| ROCKNIX boot_a | ada5beaf | ROCKNIX-MT6893 on the plain 23 kernel: has the glitch bug, no USB host fixes: rebuild first | research/rocknix.md s4.5 |
-Kernel branches (local only, never push): rp4pro-boot23 ... 23u3, 23v, 23f, 24, 25, 26, 27 in /Volumes/rp4build/wt-boot23u
-(obj-23u holds 27); 23z, 23z2, 26z, 27z in wt-boot23z (obj-23z holds 27z; controls ctl-26-*, ctl-27-*, ctl-26z-*, ctl-23z2 in out-rp4pro); rp4pro-mic in wt-mic (obj-mic).
+| **29** | 13c44f7d | 28 + fan: pwm-fan duty = max(user pwm1, cooling floor), 30 % from boot, die trips removed, one 90 C emergency trip (hyst 20) per CPU/GPU zone; + board NTC zone "board-thermal" (AUXADC ch0, 100k pull-up assumed); release g71791cde83d8, tarball daddd73c | handoff-integrator.md "Image 29"; reset rp4-perf's trip change (it writes active trips by position) |
+| 28w | (agent building) | 28 + one compiled-in UFS write window on init_boot_a (all zeros) + test script | handoff "Image 28w"; owner go for the write |
+| 28e | (agent building) | 28 + SVS INIT02 compute-and-log in the MCUPM cpufreq driver (no voltage change) | handoff "Image 28e" |
+| 30 | (agent: design first) | 29 + stock-equivalent charging (MT6360 driver by default, stock limits, PD input) | research/charging.md, handoff "Image 30" |
+| 26z, 23z2, 23v | - | superseded, do not flash | - |
+| ROCKNIX boot_a | ada5beaf | ROCKNIX-MT6893 on the plain 23 kernel: has the glitch bug: rebuild first | research/rocknix.md s4.5 |
+Patch not in any image yet: U11 (rp4pro-u11 9fe59ce76, tcpci_mt6360 re-applies ALERT_MASK after a TCPC reset; not compiled).
+Kernel branches (local only, never push): up to 27 in wt-boot23u (obj-23u: 28w agent); 27z, 28, 29 in wt-boot23z
+(obj-23z holds 29; controls ctl-27z-*, ctl-28-*); 28e in wt-svs (obj-svs); rp4pro-u11 in wt-u11; rp4pro-mic in wt-mic.
 All images <= 25 MiB kernel+ramdisk.
 
 ## Solved
@@ -103,24 +112,24 @@ All images <= 25 MiB kernel+ramdisk.
   push-files.py, write-usb-image.py do); never run a long test inside one ssh session, use nohup on the handheld.
 - SD install: persist.img needs one extent; on a used card it fragments (SD1): stage on a fresh format. The
   initramfs /mnt/sd mount stays pinned after netroot (SD3): umount it in busybox before netroot to format.
-- Untested: deep sleep beyond the failed run, headset mic, boot logo, PipeWire, video out over USB-C,
-  internal storage writes, ROCKNIX boot.
-- Fan: kernel default steps 50/60/70 C are too eager (owner); 65/73/80 only via rp4-perf so far. PS2 runs hot (see above).
+- Untested: 26M-off deep sleep, headset mic, boot logo, PipeWire, video out over USB-C, internal storage writes,
+  ROCKNIX boot. Charging runs at MT6360 hardware defaults (500/500 mA, M15) until image 30. No fuel gauge (only % + V).
+- Fan: flaps on 28 and earlier (die trips 50/60/70); image 29 replaces them (P45). PS2 runs hot (P44).
 - The SD-boot system on the card is still rootfs v11 + image 23's modules (image 23s): rebuild on the current kernel.
 - An unexplained `git push` of this repo to origin (PUBLIC) happened at 19:15:53 on 12-04 (reflog "update by push",
   up to 87c54a7); not run by the main session and not found in any subagent transcript. Ask the owner.
 
-## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 medium, no Fable agents)
+## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 medium, no Fable agents; wall time is scarce: keep device + agents busy)
 PLAN.md is the ordered plan; short form:
-1. Blank screen: FIXED by image 27 (P43); desktop + fpcheck PASS. Watch for any storm in later use.
-2. Image 26 leftovers closed 12-05 (owner): no headset with a mic (jack mic untested); playback + USB host covered earlier.
-3. Sleep: ladder PASSED on 27z (Z13-Z21). Next: image 28 (handshake + deep states as defaults), then idle heat and
-   battery drain vs 27z, s2idle power-key test from Debian; 26M-off (real deep sleep) is the stretch goal (PLAN 2).
-4. Internal storage write proof without data loss (PLAN 3; owner go at that moment).
-5. Kernel defaults: fan steps in the device tree; U11; video out = owner decision (PLAN 4, 5).
-6. ROCKNIX: rebuild on the final kernel, performance profiles + fan profiles + power key, first boot from the spare
-   card (owner swaps cards, owner go for the flash).
-The Debian test userland is only a kernel test vehicle: do not polish it (owner, 12-04).
+1. Drain test result (1 h state 4), then flash + test 29 (fan, board sensor).
+2. 28w storage write proof (owner go for the write), 28e SVS log (raw results stable over boots incl. cold), then SVS
+   apply image; 30 charging (design first). Fold U11 into the next USB-touching image.
+3. Video out (owner: do it): research/dp-altmode.md staged plan; next S1a = DR swap with the PM1562 on 28 (no build),
+   S0 needs rooted stock (owner to say if boot_b is rooted). 4 images to a first picture.
+4. Sleep leftovers: state 4 as default or around suspend (decision), 26M off = stretch.
+5. Final re-check pass; ROCKNIX rebuild (floors + fan modes in userspace, power key = suspend ignoring the wake
+   press), first boot from the spare card.
+Floors stay userspace-only (owner 12-05). The Debian test userland is only a kernel test vehicle.
 
 ## Boot / netroot recipe
 - ACM helpers refuse unless the USB product is "RP4 Pro mainline console". `tools/acm/acm2.py '<cmd>' <secs>`.
@@ -163,8 +172,7 @@ The Debian test userland is only a kernel test vehicle: do not polish it (owner,
 - Follow-ups: voltage battery daemon still on, SM8250-copied emulator configs untested, no git hash in uname.
 
 ## Disk
-- /Volumes/rp4build + /Volumes/external2 share one 954 GB drive: 167 GB free at 01:20 on 12-05. obj trees kept: 23,
-  23s, 23u (= 27), 23z (= 27z), obj-mic (3.2 GB, deletable once 26 has passed). Keep /Volumes/rp4build/rom-sample (the owner's ROM reload set). Deletable after
+- /Volumes/rp4build + /Volumes/external2 share one 954 GB drive: 153 GB free at 11:15 on 12-05. obj trees: 23, 23s, 23u (28w agent), 23z (= 29), svs (28e agent), obj-mic (3.2 GB, deletable once 26 has passed). Keep /Volumes/rp4build/rom-sample (the owner's ROM reload set). Deletable after
   the ROCKNIX first boot: /Volumes/rp4build/rocknix-card/rocknix.img (2.2 GB; the glitch copy load uses it now) and
   /Volumes/rp4build/rocknix-mt6893-out (the provisional 21-kernel build).
 

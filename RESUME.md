@@ -1,35 +1,35 @@
 # Resume prompt (paste into a new thread)
 
 Continue the RP4 Pro mainline project in /Volumes/external2/rp4pro (call it "the handheld", never "phone").
-Read STATUS.md first, then PLAN.md (the order of the remaining kernel work; section 2, sleep, is next), TESTING.md
-(how we test), the tail of LOG.md, then memory (~/.claude/projects/-Volumes-external2-rp4pro/memory).
+Read STATUS.md first, then PLAN.md (order of the remaining work), TESTING.md (how we test), the tail of LOG.md, then
+memory (~/.claude/projects/-Volumes-external2-rp4pro/memory).
 Follow CLAUDE.md and the push rules: main -> skiretic/rp4pro (PUBLIC, standing OK after the remote check and a scan
 for secrets / firmware / binaries; do not push when the scan shows a hit you have not looked at), memory ->
 skiretic/rp4pro-memory (PRIVATE), never push the kernel tree.
-Subagents: Opus 5.5 at medium effort, no Fable agents. Long jobs: write a progress log, but only tell me the path
-when I ask. The Debian test userland is only a kernel test vehicle; the goal is ROCKNIX on this kernel, booting from
-the SD card, with all hardware working. Kernel work comes first. The internal drive is not to be wiped.
+Subagents: Opus 5.5 at medium effort, no Fable agents. Wall time is the scarcest resource: keep the handheld and the
+agents busy in parallel, never idle-wait. Long jobs: write a progress log, but only tell me the path when I ask. The
+Debian test userland is only a kernel test vehicle; the goal is ROCKNIX on this kernel, booting from the SD card, with
+all hardware working. The kernel will go to testers on other units: no per-unit tuned defaults. The internal drive is
+not to be wiped.
 
-State (2026-12-05 01:20, end of session 5): the blank / white screen at boot is FIXED. Cause: when the kernel took
-the panel over from the boot loader it reprogrammed the running display path and sometimes left its first stage
-stuck in reset (FINDINGS P42, research/display-adopt.md). Image 27 (f305494f, on boot_a) stops the panel link and
-resets the display stages before its first enable: 12 of 12 boots clean (warm and cold, cable out), 0 underflow
-lines on each, desktop up, fpcheck 0 events (P43). rp4pro-boot27 is the base for all new work. Image 26's leftovers
-are closed (no headset with a mic; playback and USB host were covered earlier). The handheld is powered off and
-unplugged.
+State (2026-12-05 ~11:15, session 6): sleep works. On 27z the whole ladder passed; image 28 (43ebbbd4, on boot_a)
+does the MCUPM handshake and enables the CPU-off idle states by itself, and suspend from the Debian desktop wakes on
+the power key with everything back (FINDINGS Z13-Z22). Full-load heat is a voltage question (P44): we run the nominal
+table, stock lowers it per chip (EEM). Fan: stock is userspace mode-driven (P45).
 
-Ready, not flashed: sleep test image 27z (dbae445b) = 27 + the sleep test aids, built and checked.
+In flight when this was written: a 1 h state-4 sleep drain test on 28 (cable out, RTC wake ~11:58, before 4.2332 V /
+97 %, after in /tmp/v_after.txt over Wi-Fi ssh 192.168.8.237); then I plug USB in and image 29 (13c44f7d, fan +
+board sensor; go given) gets flashed. Agents were building: 28w (storage write proof on init_boot_a), 28e (SVS
+compute-and-log), 30 (charging, design first). If they finished, their reports are in research/handoff-integrator.md
+and research/charging.md; review before offering a flash. U11 patch is ready (rp4pro-u11), not in an image yet.
 
-Next job (PLAN.md 2): sleep. Flash 27z (my go), check fpcheck and the screen, then the expdb cleanup (my go) so
-reboots stay warm and the crash log survives, then the ladder from research/suspend.md s9.5: step 0 (read MCUPM
-state), the runtime CPU-off / cluster-off steps R1a, R1b, R2 first (they are also the heat fix), then s2idle without
-SPM (S1, S2), the MCUPM handshake write M (my go), R3, S3, S4. After sleep, in order: a write proof for the internal
-drive that loses no data; fan steps as kernel defaults; then rebuild ROCKNIX on the final kernel and boot it from my
-spare card. Video out over USB-C is my decision to make later. Every flash, every expdb or MCUPM write and every
-storage write needs my go at that moment.
+Next after that: test 29; 28w write proof (my go at the write); 28e logs over several boots incl. a cold one, then
+the SVS apply image; charging image 30; video out per research/dp-altmode.md (S1a first: DR swap with my PM1562
+monitor on 28, powered from its second port; tell me if you need rooted stock for S0); sleep leftovers; final
+re-check; ROCKNIX rebuild + first boot from my spare card. Every flash, expdb/MCUPM write and storage write needs my
+go at that moment.
 
-Cards: my ROM card (RP4SD) is in the slot (SD system from an older image, ROM sample, GT4 ISO); my spare microSD in
-the USB-C reader holds a ROCKNIX image built on the old kernel (rebuild before booting it) and is the USB host test
-device.
+Cards: my ROM card (RP4SD) is in the slot; my spare microSD in the USB-C reader holds an old-kernel ROCKNIX image
+(rebuild before booting it) and is the USB host test device.
 
 Start by telling me the handheld's state and the first command you want to run.

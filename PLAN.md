@@ -61,6 +61,9 @@ and it does not work every time.
 
 ## 2. Sleep (the big one; research/suspend.md s9.4-9.6)
 
+UPDATE 12-05 11:15: image 28 (a) PASSED its first tests (Z22): handshake + deep states as defaults, suspend/resume
+from the desktop by power key in state 3 and 4. Left: drain result (b, 1 h test running), state-4 default decision,
+c (stretch).
 UPDATE 12-05 morning: steps 1-3 DONE on 27z, the whole ladder passed (FINDINGS Z13-Z21): after the MCUPM handshake,
 s2idle in state 4 wakes by timer, RTC and power key with the display back. Remaining, in order:
 a. Image 28 = 27z + handshake in the kernel + deep idle states 1-3 on by default (agent building; handoff-integrator
@@ -84,6 +87,15 @@ did the MCUPM handshake.
    the stretch goal; if S3/S4 stall, ship s2idle without SPM and record the power draw (s8.4).
 Then userspace: power key = suspend (rp4-powerkey, suspend.md s6) goes into ROCKNIX, not the test Debian.
 
+## 2b. Heat, fan, voltage, charging (12-05, owner)
+
+- Fan: image 29 (stock-like: 30 % from boot, userspace owns pwm1 below a 90 C emergency trip, board NTC zone).
+  ROCKNIX: fan modes off/quiet/sport/custom/smart + performance-mode coupling like stock (research/fan-thermal.md).
+- Voltage: SVS/EEM per chip inside the MCUPM cpufreq driver (research/svs-eem.md): 28e compute+log, then apply at boot,
+  then run-time updates (v2). Kernel goes to testers' units: no per-unit values, failures fall back to nominal.
+- Charging: image 30 = stock-equivalent MT6360 charging, never above stock values (research/charging.md).
+- Floors stay userspace (owner 12-05).
+
 ## 3. Internal storage: prove it works, wipe nothing (research/ufs-bringup.md s2, s7)
 
 OWNER RULING 12-04 night: "we can just boot from sd card, i am not ready to wipe the internal drive, i just want to
@@ -93,7 +105,8 @@ until the owner asks for it.
 
 State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal to the dumps, write guard on.
 1. Second read-only pass on a different boot of the passing image (same script, same hashes). No owner go needed.
-2. Write proof without data loss (design first, then owner go at that moment; it is a device write):
+2. Write proof without data loss: image 28w (agent building) = one compiled-in write window on init_boot_a (all
+   zeros, unused, D10) instead of boot_b; owner go at that moment. Original design:
    - target = a small window inside a partition we hold a verified full dump of and can restore with mtkclient
      (candidate boot_b; never userdata, never the boot LUs, never slot A's boot chain). The write guard window
      (ufshcd_core.wp_lun / wp_first_lba / wp_last_lba) is set to exactly that window, everything else stays refused.
@@ -113,9 +126,9 @@ State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal 
   not on 24 as flashed; an Opus agent (medium effort, owner's call for this one) started writing the patch on local
   branch rp4pro-mic (worktree /Volumes/rp4build/wt-mic, base rp4pro-boot24; patches-run23/mic/, tools/audio/
   mic-test.sh, audio-mic.md last section). Next image = passing base + the mic series.
-- **Video out over USB-C** (research/usb-host-dp.md s4.4): a large job (vendor DP TX driver unbuilt, SuperSpeed
-  mux/redriver without a mainline driver, second display pipeline). OWNER DECISION: do it before ROCKNIX, after, or
-  not at all. First step either way: confirm on stock Android that video out works on this unit (D15 is only INF).
+- **Video out over USB-C**: OWNER 12-05: do it. Works on stock (D15 EXT). Staged plan research/dp-altmode.md: S0 stock
+  capture (needs rooted stock), S1a DR swap with the PM1562 on 28 (no build), S1 altmode + typec_displayport, S2
+  GPIO112/113, S3 DP TX + 2nd pipeline, S4 HPD = first picture. Test monitor PM1562 powered from its second port.
 - Re-check on the final kernel, one pass, no new work expected: Wi-Fi, Bluetooth, audio out + jack, touch, controls,
   fan, thermal, charger, SD card, USB gadget + host, GPU (PSP 20 min, 0 faults).
 
