@@ -1,0 +1,364 @@
+# RP4 Pro: per-chip CPU voltage calibration (stock EEM / mainline SVS) on our MCUPM DVFS
+
+2026-12-05, design only (svs agent). No device commands, no kernel change, no build, nothing pushed.
+Tags as FINDINGS.md. Kernel source read from branch `rp4pro-boot28` (747cc0b27) of /Volumes/rp4build/wt-boot23z
+with `git show`; vendor source = werunplugged/UP01-Kernel kernel-4.19 `eem_v2/mt6893` (fetched 2026-12-05).
+
+## Summary
+
+- The fork's MT6893 SVS cannot work on our board as it is. It hands its result to the Linux OPP library
+  (`dev_pm_opp_adjust_voltage`) for mediatek-cpufreq and mtk-cci-devfreq, which set the MT6315 regulators directly. We
+  run neither driver. The SVS probe would fail on the disabled `cci` node. Enabling `cci` would bring up
+  mtk-cci-devfreq on the MT6315 rails, which M14 forbids. It also computes the B core on the L cluster's frequencies.
+- The calibration inputs are present and good on this unit (OBS):
+  - LK's `/chosen/atag,devinfo` (884 bytes) is captured and restored into our embedded tree.
+  - eFuse: FT_PGM 3, segment 0x10, calibrated (RES1 != 0).
+  - The preloader's Picachu step kept the raw eFuse (its RES0-13 equal ORIG_RES0-13).
+- Our MCUPM driver (boot28) writes the constant FY_26G26G table once and has no path for adjusted voltages. Branch
+  23v (c86fd6b09, never flashed) has the stock run-time update sequence (`mcupm_vmargin_apply`).
+- Recommended design:
+  - Port the fork's segmented INIT02 computation into the MCUPM cpufreq driver: four detectors, one per DVFS domain
+    (LL, L, B, CCI), as the vendor does.
+  - Write the result into the table that we hand the firmware at INIT_PTBL. The firmware path for the initial table
+    is proven on hardware. The stock run-time path (+0x300 flag) never has been.
+  - Each OPP is clamped to `max(floor, nominal - max_drop) <= v <= nominal`. Any failure or doubt leaves the nominal
+    table, which is exactly today's kernel.
+  - The run-time flag path comes second. It is needed for an on/off toggle within one boot and for temperature
+    bands, and it is tested on hardware first.
+- Estimate: 2 images minimum (A: compute and log only, plus a run-time apply through debugfs; B: apply at boot by
+  default), 3 likely (one fix round). 5-7 device sessions. Details in s5.
+
+## 1. What the fork's MT6893 SVS does (drivers/soc/mediatek/mtk-svs.c, merged "pr5-mt6893-svs" 48783d25a)
+
+- OBS, binding: `mediatek,mt6893-svs` -> `svs_mt6893_platform_data` (mtk-svs.c:3536):
+  - `use_atag_devinfo`, `segmented_init02`.
+  - Registers: svs_regs_v2 at `svs@11278c00` (mt6893.dtsi:3634, 0x400, IRQ SPI 0xa8, clock infracfg_ao 4 "main").
+  - The stock `eem_fsm@11278000` uses the same IRQ 0xa8 (live.dts).
+- OBS, eFuse source:
+  - The fork does not use nvmem. It reads `/chosen/atag,devinfo` (`svs_mt6893_read_atag_devinfo`, :2741):
+    - word 0 = count;
+    - data words 50..63 = 14 EEM words;
+    - data word 30 = segment.
+  - It refuses (-ENODEV, nominal) when:
+    - the tree carries `chopin,devinfo-static` (the static chopin fallback);
+    - the property is short;
+    - RES1 == 0 ("uncalibrated");
+    - FT_PGM < 2.
+  - It does not check the segment.
+- OBS, the devinfo source in our boot: the kernel swaps LK's FDT for our embedded tree.
+  - setup.c `chopin_save_lk_devinfo()` copies LK's `atag,devinfo` before the swap.
+  - The early_initcall `chopin_restore_lk_devinfo()` writes it into our `/chosen`.
+  - Our boots log "CHOPIN-DTB: captured LK /chosen/atag,devinfo (884 bytes)" (several captures) and "CHOPIN-DTB:
+    restored LK /chosen/atag,devinfo" (captures/run24/klog.txt, run25/klog.txt, run8a-dmesg.txt).
+- OBS, decoded on this unit (device-snapshot/live.dts atag,devinfo, little-endian words; the expdb preloader log of
+  boot 27z gives the same words):
+  - FT_PGM 3, FT_BIN 0, segment 0x10, RES1 != 0.
+  - The words the fork uses (RES 1-5, 7-13) are all non-zero; RES6 = 0 and is not used.
+  - Picachu: "target pgm:0x3 seg:0x10". Every line ends in "WARN: RollBa..." (DER: rollback), and the final RES0-13 =
+    ORIG_RES0-13. The fork's input therefore equals what stock EEM would have used on this boot.
+- OBS, banks (`svs_mt6893_cfgs`, :2382; `svs_mt6893_banks`, :2915):
+
+  | fork bank | OPP device it adjusts | subbanks (fuse words) | turn freqs MHz |
+  |---|---|---|---|
+  | 0 "CPU little" | cpu0 -> cpu_opp_table_ll (LL, 2000..500) | L (1, 2), 2 segments | 2000/1600 |
+  | 1 "CPU big" | cpu4 -> cpu_opp_table_bl (L table 2600..437; cpu4-7 all point at it) | BL (3, 4, 5) + B (7, 8, 9), per-OPP max | BL 2800/2600/1740, B 3000/2600/1820 |
+  | 2 "CCI" | `cci` device -> opp-table-cci (1700..520) | CCI (10, 11, 12) | 1700/1400/1200 |
+
+  - EXT: the vendor has four detectors, one per DVFS domain (mtk_eem_internal.c):
+    - EEM_DET_L = LL cluster, EEM_DET_BL = L cluster, EEM_DET_B = B core, EEM_DET_CCI.
+    - Each detector runs on its own cluster's frequencies (`detid_to_dvfsid`, `mt_cpufreq_get_freq_by_idx`).
+    - The same ctl0, turn frequencies, VCO 0x10, DVTFIXED 6, DETWINDOW 0xa28, DTHI/DTLO, AGECONFIG, DCCONFIG,
+      CHKSHIFT 0x87 and EEMEN 5 (SEC_MOD_SEL 0) as the fork.
+    - BL copies OPP14 to OPP15 (!SUPPORT_BL_ULV).
+    - FT_PGM >= 2 selects BL_MAX_FREQ_BASE_V2 2600.
+  - DER: the fork's register programming matches the vendor's. The fork deviates in two ways:
+    - It merges BL and B onto the L frequencies, so it never computes the B core's own 2600..659 table.
+    - It drops the vendor's MON phase (below).
+- OBS, modes: INIT02 only (`mode_support = SVSB_MODE_INIT02`), no INIT01 and no MON.
+  - Each subbank runs one INIT02 per frequency segment, slowest first (`svs_mt6893_run_subbank`, :2444): CORESEL,
+    DESCHAR/TEMPCHAR/DETCHAR from the fuses, FREQPCT30 = the segment's end points.
+  - It waits up to 5 s for the IRQ. `svs_mt6893_isr` takes INTSTS == F0_COMPLETE with SVSEN == INIT02 and reads
+    VDESIGN30.
+  - Each segment's two end voltages come from that read; the voltages between them are interpolated by frequency
+    percentage.
+  - EXT: the vendor's eem_init01() only calls eem_init02(). The vendor then enters MON (FEA_MON on all four CPU
+    detectors, live.dts eem-initmon-* = 0x0f). In MON the hardware tracks the LVTS sensors (MTS/BTS) and re-raises the
+    interrupt. eem_set_eem_volt() and get_volt_table_in_thread() then recompute the table with the current
+    temperature offset and push it again.
+- OBS, thermal input and result (`svs_mt6893_init02`, :2626):
+  - per OPP: `v = clamp(max(subbanks) + guardband, vmin 0x20 = 600 mV, vmax 0x99)`, then `min(v, DT nominal)`, then
+    non-rising.
+  - guardband = +3 steps (18.75 mV) always. It is +8 (50 mV) if the bank's zone (cpu-little0-thermal for LL and
+    CCI, cpu-big0-thermal for big) reads <= 18 C at probe.
+  - The temperature is read once, at probe. A failed read counts as warm (+3).
+  - EXT (P19): the vendor adds 0 between 18 and 85 C, +2/+3 steps from 85/95 C, and +8 at <= 18 C. At <= 18 C the
+    vendor also raises the clamp by 8 above the table. Its floor is VMIN 0x18 = 550 mV.
+  - DER: the fork is more conservative than stock above 18 C (+3 even when cool) and at the floor (600 mV). It is
+    less generous at <= 18 C: capped at nominal, while stock may go up to nominal + 50 mV.
+- OBS, how it applies:
+  - `svs_adjust_pm_opp_volts()` (:645) -> `dev_pm_opp_adjust_voltage(opp_dev, freq, v, v, nominal)` on the OPP
+    tables of cpu0, cpu4 and the `cci` device.
+  - `svs_bank_resource_setup` does `devm_pm_opp_of_add_table(opp_dev)` and reads the 16 nominal (freq, uV) pairs
+    from those tables.
+  - The fork writes no regulator and no MCUPM. The consumers are the OPP-notifier users: mediatek-cpufreq (direct
+    ARMPLL + MT6315) and mtk-cci-devfreq.
+  - `dry_run` (module parameter) computes and logs only.
+  - debugfs `/sys/kernel/debug/svs/{dump,<bank>/enable,status}`. `enable 0` restores nominal and `1` re-applies.
+  - Suspend restores nominal; resume re-runs INIT02.
+- DER, on our board:
+  - (a) Our board sets `&svs { status = "disabled"; }` and `&cci { status = "disabled"; }`
+    (mt6893-retroid-rp4pro-disabled.dtsi:61-63).
+  - (b) With svs enabled and cci disabled, `svs_mt6893_platform_probe` -> `svs_add_device_link(svsp, "cci")` ->
+    `of_find_device_by_node` = NULL -> -ENXIO. The probe fails ("failed to get OPP device for bank 2").
+  - (c) Enabling `cci` would bind mtk-cci-devfreq, which has proc/sram supplies on MT6315 vbuck3 / vsram_proc2
+    (mt6893.dtsi:6292): forbidden (M14).
+  - (d) Even if it probed, the OPP voltages it adjusts are read by nothing: our cpufreq driver uses its own
+    frequency tables, not the OPP library. The result would be logged and lost.
+  - So the fork assumes the kernel-driven path. "Just enable the node" is either useless or unsafe.
+- OBS config: CONFIG_MTK_SVS=y and NVMEM_MTK_EFUSE=y in the built obj-23z .config (/Volumes/rp4build/out-rp4pro/obj-23z).
+  CONFIG_ARM_MEDIATEK_CPUFREQ is off and ARM_MEDIATEK_CPUFREQ_MCUPM=y (rp4pro_defconfig:108-109).
+- UNK: whether the fork's MT6893 path was ever run on hardware (the PR does not say; chopin uses the direct path).
+
+## 2. How stock EEM hands its result to MCUPM; what our driver has
+
+- EXT (cpu-glitch.md s6.3, re-read here):
+  - Chain: eem get_volt_table_in_thread() -> set_volt_cpu() -> mt_cpufreq_update_volt(id, tbl, 16) ->
+    cpuhvfs_update_volt().
+  - For one domain (0 LL, 1 L, 2 B, 3 CCI):
+    `recordRef[36*id + i] = ((volt[i] & 0xfff) << 16) | (recordRef[...] & 0xffff)` for i = 0..15 (CSRAM
+    +0x10 + 0x90*id + 4*i, bits 27:16 = vproc in 6.25 mV PMIC steps, low 16 bits = MHz kept).
+  - Then `csram_write(0x300 + 4*id, 1)` (OFFS_EEM_S, "EEM Update Flag"). No IPI.
+  - The vendor skips the update if any voltage is 0 and only sends a non-rising table.
+- EXT: in MON the vendor repeats this on every MON interrupt. A temperature-band change rewrites the table at run
+  time.
+- OBS, our driver on boot28 (drivers/cpufreq/mediatek-cpufreq-mcupm.c):
+  - The table is `static const fy_26g26g[64][4]`.
+  - `mcupm_write_tables()` writes it once before INIT_PTBL.
+  - `table_sane()` and `csram_intact()` compare against the constant.
+  - There is no run-time voltage path, and the `mediatek,cpu-level` DT property is not checked against the eFuse
+    (it is hard-coded `<0>`; the probe only refuses level != 0).
+- OBS: branch rp4pro-boot23v (c86fd6b09, only that branch) adds:
+  - an "effective table" (nominal + margin, each OPP capped at its domain's OPP 0);
+  - `mcupm_vmargin_apply()` = the vendor sequence with mb() and read-back, refusing unless DVFS is running and the
+    CSRAM frequency fields are ours;
+  - `table_sane` extended to the effective table;
+  - debugfs `vmargin`;
+  - a boot-time parameter that bakes the margin into the initial table.
+  - It was tested in the VM only (tools/stress/vmargin-ut.sh) and never flashed: the glitch root cause was found
+    elsewhere (P32, LOG 2026-12-04 20:50).
+- UNK (firmware): whether MCUPM clears the +0x300 flag, re-reads at once or at the next OPP change, and whether the
+  flag changes anything else. Stock always sets it; mainline never has.
+- OBS (P20): the firmware does not always run the table voltage. LL OPP 0 (table 1000 mV) ran with vproc2 962.5 and
+  987.5 mV. The cause is UNK.
+  - INF: the firmware may already apply its own correction. An SVS-lowered table could stack with it, so every test
+    leg checks rail against table.
+
+## 3. Recommended design
+
+### 3.1 Shape
+1. Compute: port the fork's segmented INIT02 engine (fuse parse, `run_subbank`, segment split, interpolation, merge)
+   into the MCUPM cpufreq driver as a small `mcupm_eem` part, about 300 lines taken from mtk-svs.c.
+   - Four single-subbank detectors as the vendor has them: LL (fuse 1, 2; LL frequencies), L (3, 4, 5; L
+     frequencies; copy OPP14 to OPP15), B (7, 8, 9; **B frequencies 2600..659**), CCI (10, 11, 12; CCI frequencies).
+   - The nominal (MHz, uV) pairs come from the same `fy_26g26g` the driver writes, so the frequency list is the one
+     the firmware runs.
+   - Hardware: map `svs` 0x11278c00 (0x400) as a new reg-name of the cpufreq node and enable clock infracfg_ao 4.
+     Poll INTSTS/SVSEN with the ISR's exact completion test (F0_COMPLETE with SVSEN == INIT02), 5 s timeout, instead
+     of requesting IRQ 0xa8.
+   - The svs DT node stays disabled, so mtk-svs never binds and never touches the block.
+   - Why in the driver and not in mtk-svs:
+     - the CSRAM has one owner;
+     - the computation must happen before INIT_PTBL, which rules out cross-driver probe order and deferral
+       deadlocks;
+     - no OPP-library, cpu-device or `cci` dependencies.
+   - Alternative (not recommended): give mtk-svs an "MCUPM sink" mode (4 banks, no OPP lib, no cci link, results
+     pushed through an exported driver call). This works only with the run-time flag path (s3.3), because SVS can
+     probe after DVFS started.
+2. Apply (v1, at boot): build an effective table, per domain d and OPP i:
+   `eff[d][i] = min(nominal[d][i], max(svs[d][i] + guard, floor[d][i]))`, then make it non-rising, then
+   `table_sane()`, then `mcupm_write_tables()` with `eff`.
+   - INIT_PTBL, INIT_VOLT and DVFS_INIT are unchanged. This is the 23v boot-time path, and the firmware already
+     consumes whatever table we hand it (P10/P11).
+   - `guard` = +3 steps; +8 steps when the zone reads <= 18 C, or when the zone is not readable yet at probe (vendor:
+     invalid temperature = low-temperature band).
+   - `floor[d][i]` = max(600 mV, nominal - `max_drop`). `max_drop` is a module parameter, default 100 mV (INF; set it
+     from image A's numbers).
+     - It catches a decode or interpolation error. It is not a calibration limit.
+     - Stock's only datapoint, vproc1 618.75 mV, is 31.25 mV under the lowest L/B nominal of 650 mV.
+   - The CCI domain is in the same table (+0x1c0), so it needs no extra piece. The firmware picks the CCI OPP; vproc2
+     follows max(LL, CCI).
+   - Domain mask parameter `eem_mask` (default 0xf), so LL/L/B can be brought up before CCI if needed.
+3. Firmware hand-off checks:
+   - after write: read back the 64 table words against `eff` (existing csram_intact, retargeted);
+   - debugfs `state` prints nominal / svs-raw / effective per OPP and "csram matches";
+   - railwatch compares firmware rails (+0x32c) and PMIC read-back against max(eff) of the rail's two domains.
+4. Kill switch and modes, module parameters on the kernel command line:
+   - `mediatek_cpufreq_mcupm.eem=0` nominal (the default in image A), `1` compute and log only, `2` compute and apply.
+   - `eem_mask`, `max_drop`.
+   - Nothing is stored; a reboot without the parameter is today's kernel.
+
+### 3.2 Failure behaviour (every case = nominal table, one dev_warn with the reason)
+- No live devinfo (`chopin,devinfo-static`, short or missing property).
+- RES1 == 0.
+- FT_PGM < 2.
+- **Segment != 0x10**: FY_26G26G and the fork's constants are only known for 0x10, and the vendor special-cases
+  0x40.
+- Picachu signature 0xA5 at the DRAM base in EEMSPARE0 + 0x60000 with words that differ from devinfo: stock would use
+  Picachu's words.
+  - v1 stays nominal and logs both sets. Reading it needs the 0x5ff00000 reservation, which our board tree has
+    (rp4pro.dts:146).
+  - INF: optional in v1. Skipping Picachu is only safe while it rolls back, as it does here.
+- INIT02 timeout, HW error, CORESEL mismatch, or a zero VDESIGN30 for any segment of a detector: that domain stays
+  nominal, the others proceed.
+- Any computed OPP < floor, i.e. more than `max_drop` under nominal: that domain stays nominal (not clamped up: a
+  value that far off means a wrong decode).
+- Clock or register mapping missing: all nominal, and DVFS starts as today.
+- Any `table_sane` or read-back failure with `eff`: rewrite with nominal and continue. If that fails too: today's
+  abort path.
+
+### 3.3 v2: run-time path (needed for an in-boot on/off toggle and for temperature bands)
+- Port `mcupm_vmargin_apply()` from 23v, generalized from "nominal + N" to "any eff with floor <= eff <= nominal,
+  non-rising".
+- Every word stays within [final, nominal] during the ascending-index rewrite. DER from 23v: each OPP's voltage is
+  between the old and new value at every step.
+- Temperature bands (replaces the vendor MON offsets without MON): a 2 s delayed work reads cpu-little0 and cpu-big0
+  to cpu-big3.
+  - Band cold (<= 18 C, or the read fails) -> nominal.
+  - Band hot (>= 85 C) -> nominal (INF: covers the unknown MON VOP rise at heat; the 82 C passive trip throttles
+    first anyway).
+  - Otherwise eff.
+  - Hysteresis 3 C. Rewrite only on a band change.
+- Suspend: after resume, re-check CSRAM against eff and re-apply if it differs. UNK whether MCUPM CSRAM keeps its
+  contents across our suspend.
+- Gate: the flag semantics test (s4 step A3) has to pass on hardware first.
+
+### 3.4 GPU, CCI
+- CCI: included (s3.1). It needs nothing unbuilt.
+- GPU: left out.
+  - EXT: vendor mtk_eem_config.h `ENABLE_GPU (0)`: stock does not run GPU EEM on MT6893.
+  - The `eemgpu_fsm@1100b000` node shares its address with lvts_ap.
+  - Our GPU DVFS sets 7_vbuck1 directly with its own OPP table (rp4pro-gpu.dtsi).
+
+### 3.5 What has to be true on other units for this to be safe
+1. Segment 0x10 / cpu level 0. Our MCUPM driver also assumes it without checking.
+   - Recommendation, independent of SVS: the driver reads devinfo word 30 and refuses mode=1 on anything else. A
+     tester with another bin would otherwise get FY_26G26G voltages, nominal or not.
+2. Live LK devinfo restored (CHOPIN-DTB "captured"/"restored" lines); FT_PGM >= 2; RES1 != 0.
+3. Picachu either rolls back (as here) or its words equal devinfo.
+4. The same MCUPM firmware.
+   - UNK: no version read-out is known. Testers on another stock OTA could carry another tinysys-mcupm. The existing
+     liveness and "firmware follows request" checks are the only guard; log a CRC of CSRAM after INIT_PTBL as a
+     fingerprint.
+5. Results inside [nominal - max_drop, nominal] on every OPP of every applied domain.
+6. A kill switch that testers can use without rebuilding: `mediatek_cpufreq_mcupm.eem=0` on the command line.
+
+## 4. Test plan on the handheld (owner runs; flash = device write, owner's go first)
+
+Baseline first: the glitch root cause is fixed (P32, image 23f+), so a nominal-voltage run must be clean before SVS
+counts. Use the same image, `eem=0`.
+
+### Image A (eem default 0; `eem=1` logs only; debugfs `eem_apply` = the run-time path for the flag test)
+- A1 compute only (`eem=1`):
+  - `dmesg | grep -i -E "eem|svs|CHOPIN-DTB"` must show:
+    - devinfo restored;
+    - "EEM efuse: FT_PGM=3 FT_BIN=0 seg=0x10";
+    - Picachu state;
+    - per detector, per segment: OPP range, VDESIGN30, v_hi/v_lo;
+    - per OPP: nominal -> eff (delta) and the guard band with temperature;
+    - "table NOT applied (eem=1)".
+  - `cat /sys/kernel/debug/mtk-mcupm-cpufreq/state`: the CSRAM still matches nominal.
+  - Expectations (INF):
+    - every delta <= 0 and >= -max_drop;
+    - the deltas grow toward the higher OPPs within a segment;
+    - L or B at OPP 15 near 618.75 mV, the only stock datapoint (that OPP is UNK).
+  - Repeat on a second boot and on a cold boot (handheld off >= 30 min). VDESIGN30 must be identical from boot to
+    boot; only the guard may change.
+- A2 rail check, still `eem=1` (nominal): `railwatch.py` at fixed OPPs (`glitchctl.sh fix` low/mid/top plus
+  `gov performance`). This re-measures P20, the firmware's own deviation, as the reference.
+- A3 run-time flag test: `echo 1 > .../eem_apply` (one domain first: B, the most isolated).
+  - Read the +0x300..0x30c flags at once and after 20 ms / 1 s.
+  - Move the cluster through another OPP, then read the rails.
+  - Pass = the rail follows eff, and the flag behaviour is recorded (cleared or not). That is a FINDINGS line
+    either way.
+  - `echo 0` restores nominal: the rail returns.
+  - Then all domains, then the stability legs below at eff, with the same-boot nominal leg as the control.
+
+### Image B (eem default 2 = apply at boot; image A behaviour via `eem=0/1`)
+- B1: dmesg "table applied", `state` shows csram = eff, railwatch at the fixed OPPs: each rail = max(eff) of its two
+  domains, never below. A rail below eff means the P20 firmware correction stacks on ours. Stop, report, and lower
+  `max_drop` or apply no SVS to that rail.
+- Stability, eff vs nominal (nominal = reboot with `eem=0`; or, with v2, the in-boot toggle). Each leg is the
+  existing tool:
+  - `fpcheck` all cores 60 s (the 0-error baseline of 23f).
+  - tools/stress `cpucheck` and `glitchprobe -t 110 -m all` at fix-low / fix-mid / performance / schedutil, each
+    with `loginloop.sh 600`.
+  - The PS2 load (armsx2) 20 min.
+  - A suspend/resume cycle if suspend is in the image (check `state` after resume).
+  - Pass = the same zero counts as nominal; any event at eff and none at nominal = stop, eff off, report the leg and
+    the OPP.
+- Temperature corners: a cold boot (zone <= 18 C, guard +8 logged), and a sustained load to the 82 C trip with the
+  rails watched.
+
+### Heat A/B (eff vs nominal; alternate the order ABBA, two pairs)
+- Fan fixed (pwm1 128, fan trips disabled), the same room, cooled start: hottest zone < 40 C before each leg.
+- Leg = `fpcheck` all-core 60 s plus a logger every 2 s: hottest zone, per-cluster kHz, firmware vproc1/vproc2, and
+  battery power (current_now x voltage_now, discharging).
+- Metrics:
+  - time to the first 82 C passive trip;
+  - peak zone at 60 s;
+  - mean kHz of L/B over the leg (throttling);
+  - fpcheck windows completed;
+  - mean battery power.
+- Game sample: one PS2 title, the same scene, 10 min per leg, with the same logger and the fps counter.
+- Expected (INF): a few % lower power at the same kHz, or more kHz under the same trip. Effective-voltage deltas
+  from A1 give the prediction: dynamic power ~ V^2 (1050 -> 1000 mV = about -9 %).
+
+## 5. Risks, unknowns, estimate
+
+| # | Risk / unknown | Tag | Handling |
+|---|---|---|---|
+| 1 | Firmware semantics of the +0x300 EEM flag (never run on hardware) | UNK | v1 avoids it (bakes at boot); A3 measures it before v2 |
+| 2 | INIT02 only, no MON: at heat the vendor uses MON's VOP (temperature-tracked) + 2/3 steps; ours uses the static INIT02 + 3 | UNK | v1 always +3; v2 hot band -> nominal; trip at 82 C limits exposure |
+| 3 | <= 18 C: stock may exceed the table by 50 mV, we cap at nominal (same as today's kernel). Boot warm, then cold, keeps +3 in v1 | EXT/INF | v1: probe-time +8 when cold; v2: cold band -> nominal |
+| 4 | The firmware's own deviation (P20, 37.5 mV under the table at LL OPP 0) stacking with SVS | OBS/UNK | rail-vs-eff check in A2/B1; per-rail opt-out |
+| 5 | Fork code never run on hardware by us; the computation is a port | UNK | A1 logs raw VDESIGN30 per segment; boot-to-boot repeatability; max_drop plausibility window |
+| 6 | Picachu non-rollback on other units | EXT/UNK | detect signature; nominal if it differs (v1) |
+| 7 | Other bins (segment != 0x10) and other MCUPM firmware on tester units | INF | segment check in SVS and in the DVFS start; CSRAM fingerprint log |
+| 8 | Shared rails: LL with CCI, L with B; one domain's eff can be hidden by the other's need | DER | railwatch reads the rail; the mask isolates domains |
+| 9 | Suspend: CSRAM retention under our suspend path | UNK | v2 re-check after resume; v1's table is re-written only at boot (no change from today) |
+| 10 | Mild over-voltage relative to stock (+3 always) costs a little of the gain | DER | accepted; revisit after A1/heat data |
+
+Estimate (images and steps):
+- Code, no device, one step:
+  - the port into the MCUPM driver;
+  - the eem/eem_mask/max_drop parameters;
+  - the segment and Picachu checks;
+  - `state` extended;
+  - `eem_apply` debugfs from 23v.
+  Build and VM unit check (the existing vmargin-ut approach extended to eff tables), then image A.
+- Device, image A: A1 (2-3 boots incl. one cold), A2 (one session), A3 (one session).
+- Image B: apply at boot, plus fixes from A. B1 + stability (one long session), heat A/B (one session, ABBA), game
+  sample (one session).
+- v2 (bands + run-time toggle), only if A3 passes: image C plus one stability and one cold/hot session.
+- Total: 2 images minimum, 3 likely (B needs a fix), 4 with v2. 5-7 device sessions.
+
+## 6. Verified vs assumed
+- Verified by reading (OBS/EXT):
+  - the fork's code paths and constants;
+  - our board's svs/cci disabled lines;
+  - the devinfo capture and restore and its boot log lines;
+  - this unit's eFuse header (FT_PGM 3, segment 0x10, RES1 set);
+  - Picachu's rollback in the preloader log;
+  - the vendor's four detectors, offsets, ENABLE_GPU 0, and the update sequence;
+  - our boot28 driver has no voltage path;
+  - the 23v code exists only on rp4pro-boot23v.
+- Assumed (INF/UNK):
+  - INIT02 polling instead of the IRQ is equivalent;
+  - INIT02 needs no rail or clock state beyond the therm clock;
+  - `max_drop` 100 mV;
+  - the firmware treats a lowered initial table exactly like the nominal one;
+  - the +0x300 flag semantics;
+  - MON-vs-INIT02 behaviour at heat;
+  - Picachu on other units;
+  - the firmware version on tester units;
+  - the P20 interaction.
