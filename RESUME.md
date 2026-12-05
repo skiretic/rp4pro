@@ -1,7 +1,7 @@
 # Resume prompt (paste into a new thread)
 
 Continue the RP4 Pro mainline project in /Volumes/external2/rp4pro (call it "the handheld", never "phone").
-Read STATUS.md first, then the tail of LOG.md, then memory (~/.claude/projects/-Volumes-external2-rp4pro/memory).
+Read STATUS.md first, then PLAN.md (the order of the remaining kernel work), then the tail of LOG.md, then memory (~/.claude/projects/-Volumes-external2-rp4pro/memory).
 Follow CLAUDE.md and the push rules: main -> skiretic/rp4pro (PUBLIC, standing OK after checks + scan for
 secrets/firmware/binaries), memory -> skiretic/rp4pro-memory (PRIVATE), never push the kernel tree.
 Subagents: Opus 5.5 at high effort (no more Fable agents, owner 12-04 night). Long jobs: write a progress log, but only tell me the path when I ask. The Debian test userland is only a
