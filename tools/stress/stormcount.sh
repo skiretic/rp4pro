@@ -2,7 +2,7 @@
 # stormcount.sh N: warm-reboot the handheld N times (sysrq-b, USB cable in) and record for each boot whether the
 # display came up healthy or in the OVL0 underflow storm (FINDINGS P34). Busybox stage only, console only.
 # Progress: research/captures/storm1/warm-progress.txt
-cd /Volumes/external2/rp4pro; P=research/captures/storm1/warm-progress.txt; N=${1:-6}
+cd /Volumes/external2/rp4pro; P=${P:-research/captures/storm1/warm-progress.txt}; N=${1:-6}
 up() { ioreg -p IOUSB -l -w0 | grep -q '"USB Product Name" = "RP4 Pro mainline console"'; }
 for i in $(seq 1 $N); do
 	for t in $(seq 1 40); do up && break; sleep 3; done
