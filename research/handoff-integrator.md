@@ -2014,6 +2014,141 @@ Test plan on the handheld (owner go; read only):
    polarity as above. If CHRG_STAT = 01/10 and VREG = 4.40 V (0x88): S2 confirmed = keep the owner's rule (do not leave it on the
    charger unattended) until the SGM-off image exists.
 
+### Image 33 (2026-12-05, image-33 agent; built + checked, NOT flashed, nothing pushed)
+33 = the new base kernel = image 31 (30 + SVS/EEM applied at the DVFS start, eem=2; PASS + soak PASS on hardware) + the code of
+image 32dp (U11 + the USB-C side of DP alt mode; PASS both orientations, FINDINGS D17) + ONE new commit for D17's open point (no
+PR_Swap from the PM1562) + marker firstboot33. Branch rp4pro-boot33 (LOCAL ONLY, own worktree /Volumes/rp4build/wt-33, obj dir
+out-rp4pro/obj-33; series kernel/rp4pro-boot/patches-run23/33/0001-0005) = rp4pro-boot31 (f10bd2b44) + 5 commits:
+- fc4d22730 = cherry-pick of 32dp 5a660476c (U11, = rp4pro-u11 9fe59ce76 by patch-id): tcpci_mt6360 re-applies ALERT_MASK 0x007f
+  after a TCPC reset.
+- c005be37a = cherry-pick of 32dp b31b49e59 (rp4pro-dpxbar typec switch + mux for the i2c6 0x50 crossbar, Kconfig, Makefile).
+- bd85f7c57 = cherry-pick of 32dp cb0e589a6 (usbc dtsi: connector altmodes/displayport 0xff01 / 0x1c46, SS port graph, i2c6 on,
+  typec-mux@50). All three picks applied clean; patch-ids equal (checked).
+- 7bc9ad3cd NEW: usbc dtsi connector `source-pdos` 0x04019064 -> 0x26019064 (+ dual-role power, + dual-role data), comment updated.
+  Nothing else in DT or code.
+- c553a8a90 marker commit (rp4pro_33.config, below).
+- rp4pro_33.config = rp4pro_31.config's CONFIG lines with firstboot33 (`mediatek_cpufreq_mcupm.eem=2` kept) +
+  CONFIG_TYPEC_MUX_RP4PRO_DPXBAR=y. 32dp's marker commit 4b9ae84fe is NOT picked.
+
+The PR_Swap fix, and the evidence for it:
+- Ours (32dp, research/captures/run32dp/06): one source PDO, TCPM log "PD TX, header: 0x11a1" (Source_Capabilities, 1 object) of
+  `PDO_FIXED(5000, 1000, PDO_FIXED_USB_COMM)` = 0x04019064: dual-role power bit 29 = 0, dual-role data bit 25 = 0, USB comm 1,
+  externally powered 0. The PM1562 then sent Request (0x1082), took 5 V and answered every VDM, but never PR_Swap in 45 s.
+- Stock (OBS, both stock DP captures, raw logs NOT copied: serials/MACs): its MT6360 PD stack logs "dpm_caps = 0x0000e18b" at
+  5.47 s (the "dpm_caps: <name>" lines before it are printed for EVERY name, set or not: a missing-brace bug in UP01
+  pd_core_power_flags_init(), so only the hex value counts). 0xe18b = local_dr_power | local_dr_data | local_usb_comm |
+  local_no_suspend | local_vconn_supply | attemp_enter_dp_mode | attemp_discover_cable | attemp_discover_id; NOT local_ext_power,
+  NOT local_usb_suspend; pr_check 0, no PR reject flag. device-snapshot/live.dts dpm_caps node says the same (OBS).
+  "pd_parse_pdata src pdo 0: 0x00019096" (5 V 1.5 A, no flags in DT).
+- DER (EXT source: UP01 kernel-4.19 drivers/misc/mediatek/typec/tcpc/pd_core.c pd_core_power_flags_init, inc/tcpm.h DPM_CAP_*,
+  inc/pd_core.h PDO_FIXED_*): stock ORs DR_POWER -> PDO_FIXED_DUAL_ROLE, DR_DATA -> PDO_FIXED_DATA_SWAP, USB_COMM ->
+  PDO_FIXED_COMM_CAP into source PDO 0, so stock's Source_Capabilities = 0x26019096 = 5 V 1.5 A + dual-role power + USB comm +
+  dual-role data. Stock's own wire bytes are NOT in the capture (its PD log does not print PDOs): INF that the sent PDO is
+  local_src_cap_default[0] (no later mask found in the read code path).
+- Change: source-pdos = `PDO_FIXED(5000, 1000, PDO_FIXED_DUAL_ROLE | PDO_FIXED_USB_COMM | PDO_FIXED_DATA_SWAP)` = 0x26019064:
+  flag bits 29:24 = stock's (0x26), current stays 1 A (not a flag; the OTG boost limit is not raised). Nothing else: sink-pdos
+  (5 V 3 A, USB comm), op-sink-microwatt, data-role / power-role "dual", try-power-role "sink" unchanged; no TCPM code change.
+  TCPM already accepts PR_Swap on a DRP port (tcpm.c PD_CTRL_PR_SWAP -> PR_SWAP_ACCEPT; the PD2.0 Wait branch does not apply:
+  PD 3.0 negotiated) and keeps the data role.
+- Why this is the cause (INF, strong): a PD sink decides whether to ask for PR_Swap from the source's Dual-Role Power bit; ours
+  said "no swap". Stock with the same monitor and these flags got PR_Swap in every PM1562 session (2 in the first capture, 3 in
+  the flip capture) and NONE in any Mac session (Mac sessions stayed Attached.SNK) (OBS, counts from both captures).
+- Not done on purpose: no higher-voltage sink PDO (the SGM41513 is off; MT6360 alone; separate decision), so after the swap
+  expect 5 V from the PM1562 (it offered 5 V 0.5 A / 9 V 1.34 A / 20 V 1 A to stock), not stock's 9 V. Sink PDO flags left as
+  31/32dp (stock also sets DRP/DRD there; PD says the DRP bit should match in both: not needed for PR_Swap, and leaving it keeps
+  the Mac session identical to 31). If the PM1562 still sends no PR_Swap on 33, the remaining differences to stock are: source
+  current 1 A vs 1.5 A, the sink-PDO flags, stock's Get_Sink_Cap to the monitor right after SRC_READY (TCPM does not send one),
+  stock's cable (SOP') discovery, and TCPM's answer to the monitor's first 5-object VDM at 221.507 s (run32dp/06: TX header 0x9b0, which decodes as
+  Not_Supported, DER).
+
+Build: `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run31b.sh'` (baseline: rp4pro-boot31 built fresh in obj-33 by
+build33.sh 31b, release gf10bd2b44feb = 31's, cpio = initramfs-31.cpio embedded; tarball mods-31b/ (not served); controls ctl-31b-*
+by save-ctl-31b.sh: 4641 members, 4643 built-in files, 1646 modules), then the 5 commits, then `orb -m debian bash -c
+'/Volumes/rp4build/out-rp4pro/run33.sh'` = build33.sh 33 + pack16.sh 33 obj-33 initramfs-tiny.cpio + check33.sh 33 (check33.sh =
+check31.sh + variant 33; block check33-block.sh, made from check32dp-block.sh). The first check run stopped in the check itself (a
+quote in a Python print of check33-block.sh); only that line changed, the build and image are the 16:18 ones (rerun noted in
+run33.log). No new compiler warning (build33.log vs build31b.log). obj-31 / obj-32dp / their tarballs were only read; wt-31,
+wt-32dp and every other tree / obj dir untouched. Scripts copied to kernel/rp4pro-boot/ (build33.sh, run31b.sh, save-ctl-31b.sh,
+run33.sh, check33.sh, check33-block.sh).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-33.img sha256 323ad70e36d259988ac2f28ab92420276304e88d028e3986f1ef9e4f019efe66
+  (18116608 B, rel 7.3.4-rp4pro-gc553a8a9010f); kernel 0x1112405 + ramdisk 0x5a = 17900639 B = 17.071 MiB (8313761 B under 25 MiB).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-gc553a8a9010f.tar.gz (4074468 B) sha256
+  c4c191c28a22fdeac36b50309e01ec61c4e74632d9f4b24b26dbb6068d4445d9, copied with its .sha256 to /Volumes/rp4build/rootfs/v11/ (vendor
+  firmware inside: never in git). 39 modules in lib/modules (31's 38 + typec_displayport) + 4 in lib/ufs-ro.
+Check PASS (out-rp4pro/check33.log, copy research/captures/run32dp/check33.log, "== 33 checks PASS"; every FAIL line in it is a
+control failing as it should): all common checks (header vs stock, dtb section identical, FLG 0, tiny ramdisk, size, minimal cpio,
+cmdline with eem=2, tarball / vermagic / depmod -e, firmware sums, USB-C DT, idle states, SYST, sleep_guard) plus the 33 block:
+- release = HEAD c553a8a9010f, differs from 26..32dp; branch = 31 + exactly the 5 commits, each only its files, picks = 32dp's
+  5a660476c / b31b49e59 / cb0e589a6 by patch-id (and those are 32dp's three code commits) (control: base rp4pro-boot30 fails);
+  mux Makefile +1 / Kconfig +11; exported series patches-run23/33 = the commits; repo driver copy = committed file.
+- U11 in source and module (0x12=0x7f in mt6360_tcpc_init; control: 31's module lacks it); crossbar driver emulation (xbar-emu,
+  gcc -Werror) 14/14 scenarios exact, 8 mutants each fail; driver linkage whitelist (control: + request_threaded_irq fails).
+- DT source: the picked commit adds exactly 32dp's 48 code lines (control: enable on GPIO110 fails); the PDO commit changes exactly
+  the source-pdos line (controls: + EXTPOWER fails; a sink-pdos change fails); sink PDO still one 5 V 3 A PDO.
+- dtb (structured vs ctl-31b-board.dtb = 31's = 30's): 1165 -> 1175 nodes, 32dp's 10 new nodes and i2c6 properties, connector
+  source-pdos 0x04019064 -> 0x26019064 with flag bits = those derived from stock's dpm_caps 0xe18b, sink PDO / op-sink / roles /
+  try-power-role unchanged (controls: 31b's dtb as new, reg 0x56, enable 110, vdo 0x1c45, source PDO + EXTPOWER, sink PDO + DRP:
+  each fails). vs image 32dp's own dtb (obj-32dp): every node and property identical except source-pdos; 1 byte differs (control:
+  the enable-110 copy fails). Raw diff research/captures/run32dp/dt33-raw.diff.
+- fragment / .config / Image cmdline / cpio = 31's + marker 31 -> 33 (eem=2 kept) + TYPEC_MUX_RP4PRO_DPXBAR=y (controls: =m, eem=1
+  fragment, 30s's config: each fails).
+- objects vs 31b: vmlinux.a = 31b's 4641 + rp4pro-dpxbar.o; 4631 byte-identical WITH debug info, 11 differ, each explained
+  (chopin-dtb.o = the new dtb, .vmlinux.export.o + rp4pro_dpxbar aliases, cpio / configs / release / UTS / marker ones) (controls:
+  flipped sys.o .text, 31b's dtb named as 33's, flipped __ksymtab_strings). Byte-identical by name: 32dp's list (i2c, typec class /
+  mux / bus, tcpm, tcpci, mtu3, roles, gpiolib, pinctrl, IIC_WRAP clock, sgm41513, pwm-fan, mcupm-lp, cpuidle, timer, wdt, drm
+  crtc / dsi, base/core, of/property) + mediatek-cpufreq-mcupm.o and mediatek-cpufreq-mcupm-eem.o (31's SVS apply), mtk-svs.o,
+  lvts_thermal.o, thermal_core.o, mt6577_auxadc.o, ntc_thermistor.o.
+- 32dp parts = 32dp's: rp4pro-dpxbar.o = obj-32dp's after strip-debug (control: pwm-fan.o in its place fails); EVERY module of the
+  tarball (tcpci_mt6360.ko, typec_displayport.ko included) = image 32dp's tarball (ed7642bf), same file list, every section except
+  release / build-id (control: flipped panfrost copy fails).
+- modules vs 31b: 41 identical, file list + typec_displayport.ko, typec_displayport.ko = 31b's own build of it; modules.* = 31b's +
+  typec_displayport lines; builtin modinfo + rp4pro_dpxbar only; vs image 31's tarball (8cf32865): 41 identical.
+- baseline: 31b's built-in objects = image 31's (obj-31) after strip-debug except vdso build-id and timestamp (control: changed
+  sys.o fails); controls boot-rp4pro-31.img 050c26a1, boot-rp4pro-32dp.img 45743922, both tarballs verify.
+- FP/SIMD: rp4pro-dpxbar.o 0 (-mgeneral-regs-only), tcpci_mt6360.ko 0, typec_displayport.ko 0, every changed object = 31b's count
+  (0); simdscan 0; positive controls aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131 (control: aes vs pwm-fan fails).
+- vmlinux symbols = 31b's + the 20 of rp4pro-dpxbar.o (control: without them fails).
+- host tests rerun on 33's source: apply-ut31 34 cases PASS (28e raw codes applied), eem-ut31 UT PASS (controls: MAX_DROP_STEPS
+  32 -> 16 in the EEM object, EEM_MAX_DROP_STEPS 32 -> 16 in the driver: each fails); xbar-emu as above.
+Not shown: anything at run time; whether the PM1562 sends PR_Swap with these flags (INF, see above); TCPM's sink-side behaviour
+after the swap on this TCPC (vSafe0V / VBUS timing during the swap is untested on our side).
+
+How to test on the handheld (owner go to flash; nothing below writes anything by hand):
+0. Flash 33, install the gc553a8a9010f tarball. `uname -r` = 7.3.4-rp4pro-gc553a8a9010f, cmdline `rp4pro=firstboot33 ...
+   mediatek_cpufreq_mcupm.mode=1 mediatek_cpufreq_mcupm.eem=2`.
+1. Image 31's checks (handoff "Image 31"): `dmesg | grep -E "eem:|MCUPM CPU DVFS"`: INIT02 ok all 4, 3 INFO lines, "APPLIED:
+   calibrated table (4 domains, largest drop 168750 uV)" (warm), debugfs eem_table active CALIBRATED, csram == active yes, +0x300
+   flags 0; fpcheck 60 s 0 events; clocks reach 2.0 / 2.6 GHz; image 30's: sgm41513 "after" 01=8b 04=58, pwm1 77, board-thermal;
+   a 1800 s fansoak as on 31 (max under the 82 C trip).
+2. Image 32dp's checks (handoff "Image 32dp" steps 0-4): dpxbar probe lines, `state`/`regs`, Mac attach (sink/device, gadget,
+   power-on crossbar bytes), PM1562 both orientations: SRC attach -> host, Discover / Enter Mode / Configure ACK, partner altmode
+   ff01 pin_assignment [C], hpd 1, crossbar readback = stock bytes (normal 22 06 25x4 e0, reverse 32 06 25x4 f3), GPIO112 high;
+   detach -> GPIO112 low, safe bytes. Monitor "no signal" still expected (no DP TX).
+3. NEW, the PR_Swap check, PM1562 powered from a PD charger on its other port: within ~2 s of attach
+   - `cat /sys/kernel/debug/usb/tcpm-*/log`: after SRC_READY (and the VDM discovery, which may interleave) "PD RX" of a control
+     message PR_Swap, then "state change SRC_READY -> PR_SWAP_ACCEPT", PR_SWAP_START, PR_SWAP_SRC_SNK_TRANSITION_OFF,
+     PR_SWAP_SRC_SNK_SOURCE_OFF(_CC_DEBOUNCED), PR_SWAP_SRC_SNK_SINK_ON, SNK_STARTUP ... SNK_WAIT_CAPABILITIES, " PDO 0: ... PDO
+     1/2 ..." (the PM1562's 5 V / 9 V / 20 V), "Requesting PDO 0: 5000 mV ...", SNK_TRANSITION_SINK -> SNK_READY. No DR_SWAP.
+   - `cat /sys/class/typec/port0/power_role` = source [sink]; `data_role` = [host] device (unchanged by the swap).
+   - partner altmode still active, pin_assignment [C], hpd 1; crossbar regs unchanged ("now" bytes), GPIO112 high (the second
+     orientation set after the swap must not toggle it).
+   - power: `cat /sys/class/power_supply/*/online` tcpm-source-psy online 1, 5 V (the PM1562's 5 V offer; no 9 V by design);
+     battery status Charging or Full; SGM REG01 still 0x8b (`i2cget -f`, read only).
+   - Optional: plug-turned repeat; then unplug: detach as on 32dp.
+   - Save dmesg, the tcpm log, typec sysfs, regs, power_supply to captures/run33/.
+4. Mac again: as on 31 / 32dp (sink/device, gadget configured, no PR_Swap; the Mac now sees DRP in our Source_Capabilities only if
+   it asks for them: stock had the same flags and stayed sink with the Mac).
+Pass: 1 and 2 as on 31 / 32dp; 3: PR_SWAP_ACCEPT ... SNK_READY, power_role [sink], data_role [host], DP state kept.
+FAIL / report: no PR_Swap again (then the list of remaining differences above), a PR_Swap that ends in a hard reset or
+ERROR_RECOVERY, data_role flipping to device, the crossbar going to safe after the swap, any change with the Mac.
+Fallback: 31 (050c26a1) (32dp 45743922 for the DP side alone).
+
+Verified (OBS build / host test): everything in the check list. Taken from stock (OBS): dpm_caps 0x0000e18b in both stock DP
+captures, live.dts dpm_caps node, src pdo 0x00019096, PR_Swap only in PM1562 sessions (never with the Mac). DER (from the UP01
+source, EXT): stock's source PDO flags = DRP | USB comm | DRD. INFERRED: that the Dual-Role Power bit is what the PM1562 checks
+before sending PR_Swap; that TCPM completes the swap on the MT6360 TCPC; that stock's wire PDO is the computed one (its log never
+prints it). UNK: the PM1562's own rule; behaviour with other DRP partners.
+
 ### Image 32dp (2026-12-05, image-32dp agent; built + checked, NOT flashed, nothing pushed)
 32dp = image 30 + U11 + the USB-C side of DisplayPort alt mode (stages S1 + S2 of research/dp-altmode.md, as revised by
 stage 0 and the flip capture). No DP TX and no HPD glue (S3/S4): the monitor gets no picture from this image. What it shows

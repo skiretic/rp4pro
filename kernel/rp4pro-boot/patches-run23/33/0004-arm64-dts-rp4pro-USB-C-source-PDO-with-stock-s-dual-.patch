@@ -1,0 +1,73 @@
+From 7bc9ad3cd01d8d46bc9f10f8e3b599a398e5d21f Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 16:14:56 -0500
+Subject: [PATCH 4/5] arm64: dts: rp4pro: USB-C source PDO with stock's
+ dual-role flags, so a DRP partner can ask for PR_Swap (rp4pro local)
+
+Image 32dp with the PM1562 USB-C monitor (FINDINGS D17): the handheld
+attached as source/host, DP alt mode was entered and configured, but the
+monitor never sent PR_Swap, so the handheld stayed the source and powered
+the monitor.  Under stock Android the same monitor sent PR_Swap ~1.3 s
+after attach and the handheld became the sink (FINDINGS D16).
+
+The difference is in Source_Capabilities.  Ours (TCPM log PD TX header
+0x11a1: one PDO) was PDO_FIXED(5000, 1000, PDO_FIXED_USB_COMM) =
+0x04019064: no dual-role power bit, so the partner is told this port
+cannot swap power roles.  Stock's MT6360 TCPC stack (Richtek
+pd_core_power_flags_init()) ORs the flags of its type_c_port0 dpm_caps
+node into source PDO 0: stock logs "dpm_caps = 0x0000e18b" (both stock DP
+captures) = local_dr_power | local_dr_data | local_usb_comm (+ no_suspend,
+vconn_supply, discovery bits), no local_ext_power, no local_usb_suspend,
+which gives PDO_FIXED_DUAL_ROLE | PDO_FIXED_DATA_SWAP | PDO_FIXED_USB_COMM
+on its 5 V source PDO (0x26019096, 5 V 1.5 A).
+
+Advertise the same three flags on our unchanged 5 V 1 A source PDO
+(0x26019064).  TCPM already accepts PR_Swap on this port (power-role
+"dual": tcpm.c PD_CTRL_PR_SWAP -> PR_SWAP_ACCEPT) and keeps the data role
+(host) across the swap.  Not externally powered, no USB suspend bit, as
+stock.  Sink PDOs stay 5 V only (charging safety: the SGM41513 is off and
+the MT6360 charges alone; a 9 V sink PDO is a separate decision), so after
+the swap the handheld takes 5 V from the monitor, not stock's 9 V.  Stock
+ran with these flags against a Mac in the same captures and stayed the
+sink there (no PR_Swap in any Mac session).
+---
+ .../dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi | 16 ++++++++++++----
+ 1 file changed, 12 insertions(+), 4 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi
+index 6fee24561..a589c7b80 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-usbc.dtsi
+@@ -24,9 +24,17 @@
+  * descendant of the bus node for that property, so a vbus-supply anywhere
+  * below i2c5 makes the bus wait for the charger behind it (image 23u).
+  *
+- * PDOs as chopin's working TCPM node (5 V only, USB comm, no data-swap or
+- * dual-role flags advertised); try-power-role sink so a dual-role partner
+- * (a Mac's USB-C port) leaves this port in the device role.
++ * Sink PDO as chopin's working TCPM node (5 V only, USB comm).  Source
++ * PDO 5 V 1 A with stock's Source_Capabilities flags (image 33): dual-role
++ * power, USB comm, dual-role data.  Stock's type_c_port0 dpm_caps
++ * (live.dts; log "dpm_caps = 0x0000e18b") set local_dr_power,
++ * local_dr_data and local_usb_comm, not local_ext_power or
++ * local_usb_suspend, and its PD stack ORs exactly those flags into source
++ * PDO 0.  Without dual-role power the PM1562 monitor never asked for
++ * PR_Swap (image 32dp, FINDINGS D17) and the handheld kept powering it;
++ * TCPM accepts PR_Swap on this dual-role port and keeps the data role.
++ * try-power-role sink so a dual-role partner (a Mac's USB-C port) leaves
++ * this port in the device role.
+  *
+  * DisplayPort alt mode, USB-C side only (image 32dp = stages S1 + S2 of
+  * research/dp-altmode.md; no DP TX, no HPD yet):
+@@ -72,7 +80,7 @@ connector {
+ 			data-role = "dual";
+ 			power-role = "dual";
+ 			try-power-role = "sink";
+-			source-pdos = <PDO_FIXED(5000, 1000, PDO_FIXED_USB_COMM)>;
++			source-pdos = <PDO_FIXED(5000, 1000, PDO_FIXED_DUAL_ROLE | PDO_FIXED_USB_COMM | PDO_FIXED_DATA_SWAP)>;
+ 			sink-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_USB_COMM)>;
+ 			op-sink-microwatt = <15000000>;
+ 
+-- 
+2.56.1
+

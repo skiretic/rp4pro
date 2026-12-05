@@ -1,0 +1,7 @@
+2026-12-05 15:56:34 agent33 start: read handoff 30/31/32dp, D16/D17, S0, LOG; evidence: stock dpm_caps 0xe18b (live.dts dpm_caps node + both stock captures) => stock SrcCap flags DRP|USB_COMM|DRD (UP01 pd_core_power_flags_init), ours USB_COMM only
+2026-12-05 15:58:08 wt-33 created (rp4pro-boot33 = rp4pro-boot31 f10bd2b44); build33.sh written (copy of build31.sh, cases 31b/33); 31b same-tree baseline build started in obj-33
+2026-12-05 16:03:10 scripts drafted: build33.sh, run31b.sh, save-ctl-31b.sh, run33.sh, check33.sh (check31.sh + variant 33), check33-block.sh (from check32dp-block.sh: base 31b, + PDO commit test, + dtb/modules/dpxbar.o vs 32dp's build, + apply-ut31/eem-ut31 on 33 source); waiting for 31b
+2026-12-05 16:13:53 31b built (rel gf10bd2b44feb = 31's, cpio = initramfs-31.cpio), ctl-31b saved (4641 members, 1646 modules); committing 33
+2026-12-05 16:15:19 33 commits: fc4d22730 c005be37a bd85f7c57 (picks) 7bc9ad3cd (source PDO flags) c553a8a90 (marker); series exported; run33 started
+2026-12-05 16:20:38 run33: build 16:15-16:18, first check stopped on a quoting error in check33-block.sh (dt32.py print); fixed, check rerun alone: PASS. boot-rp4pro-33.img 323ad70e, tarball c4c191c2 served in rootfs/v11
+2026-12-05 16:21:23 handoff 'Image 33' + LOG written, project repo commit (local, not pushed)

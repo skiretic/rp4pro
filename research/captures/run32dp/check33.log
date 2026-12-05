@@ -1,0 +1,168 @@
+== 33 rel 7.3.4-rp4pro-gc553a8a9010f
+kernel_size            DIFF  stock=0xb2652d new=0x1112405
+ramdisk_size           DIFF  stock=0xe98ec9 new=0x5a
+id                     DIFF  stock='39387eae47a64a68a98fe5c2f6de3d5c3cfe2594000000000000000000000000' new='3295d47cd24042c322d49292fb519d97246d1ff1000000000000000000000000'
+dtb section bytes      IDENTICAL (sha256 7f17c472ed46b6cb)
+new kernel gzip FLG    0x00 (FNAME bit clear)
+new file size          18116608
+packed ramdisk MATCHES initramfs-tiny.cpio (512 B cpio, 90 B gz)
+kernel gz FLG 0x00 sha256 53ef918e99e52dbe
+kernel_size 0x1112405 + ramdisk_size 0x5a = 0x111245f = 17900639 B = 17.071 MiB; LK limit 26 MiB (0x1a00000) margin 9362337 B; rule 25 MiB (0x1900000) margin 8313761 B
+packed kernel = obj-33 Image
+embedded cpio = initramfs-33.cpio (2623488 B raw, 1309536 B gz)
+embedded cpio minimal: 16 files, no modules/firmware: ./bin/batt ./bin/busybox ./bin/fan-status ./bin/fan-test ./bin/gpu-test ./bin/netroot ./bin/netroot-switch ./bin/reboot-mode ./bin/reboot-to ./bin/rp4-fetch-mods ./bin/rp4-pstore-check ./bin/rp4-shot ./bin/rp4-ufs-ro ./bin/ufs-ro.sh ./bin/usbnet ./init 
+/init = init.v6 + VARIANT=33; usbnet, netroot.v6, netroot-switch, rp4-fetch-mods, rp4-ufs-ro.v6, rp4-pstore-check, ufs-ro.sh byte-identical to the repo
+Image cmdline: rp4pro=firstboot33 mode=1 mediatek_cpufreq_mcupm.eem=2 + UFS blacklist
+cmdline: no governor/trace override; .config: schedutil default, MCUPM cpufreq built in
+MCUPM driver: 30's = 28's = 21v's; 31's changes (the 28e/28a picks + the rule lines) are checked in the 31 block
+rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot33
+Image has the cpufreq20 'not settled' check
+rp4pro-mods-7.3.4-rp4pro-gc553a8a9010f.tar.gz: OK
+tarball: owners 0/0 , entries only lib/modules/7.3.4-rp4pro-gc553a8a9010f, lib/firmware, lib/ufs-ro
+tarball: 39 modules in lib/modules + 4 in lib/ufs-ro, all vermagic 7.3.4-rp4pro-gc553a8a9010f; ufs order ufshcd-core ufshcd-pltfrm phy-mtk-ufs ufs-mediatek 
+depmod -e clean; shipped modules.dep = regenerated
+depmod -e clean with the UFS stack too
+modules.alias lines: 77
+Wi-Fi/BT firmware in the tarball matches wifi-fw SHA256SUMS (11 files)
+aw87390_acf.bin sha256 d71e5941829e5551
+7 Wi-Fi/BT modules, no aliases
+wlan wifi19 RP4-REG strings present
+misc20 + touch + sound modules present
+usb-c modules tcpci_mt6360 + mt6360_charger present, no aliases
+panfrost params 0012-0016 + clk_switch/clk_trace/vgpu_boost_uv/vgpu_boost_min_mhz present
+built-in params present: clk_mt6893_topckgen.parm=mfg_park_parent clk_mt6893_apmixedsys.parm=mfgpll_vendor_postdiv retroid_pocket_gamepad.parm=invert_x retroid_pocket_gamepad.parm=invert_rx retroid_pocket_gamepad.parm=invert_y mtu3.parm=phy_host_mode
+embedded dtb: no MT6360 led-controller, no indicator LEDs (the handheld has none)
+embedded dtb: MT6360 TCPC + charger + usb-otg-vbus present
+embedded dtb: 800 mV GPU rail ceilings, ramoops@200000000, misc20 nodes, UFS host okay + ldo_vemc_1 (21n DT)
+embedded dtb: 6 idle states arm,idle-state + linux,cpuidle-default-off + linux,s2idle-state
+embedded dtb: sys_timer@10017000 = SYST broadcast (mt6765-timer compatible, 13 MHz rp4-clk13m)
+sleep: mtk_wdt.sleep_guard param, cpuidle-psci s2idle-state hook, MTK_TIMER/ARM_PSCI_CPUIDLE/PM_DEBUG/SUSPEND =y, mem_sleep_default=s2idle
+33 release = HEAD of rp4pro-boot33 (c553a8a9010f), differs from 26..32dp's
+branch: HEAD = rp4pro-boot31 (f10bd2b44) + fc4d22730 (U11 = 32dp 5a660476c = rp4pro-u11 by patch-id) + c005be37a (driver = 32dp b31b49e59 by patch-id) + bd85f7c57 (usbc dtsi = 32dp cb0e589a6 by patch-id) + 7bc9ad3cd (source PDO flags, usbc dtsi) + c553a8a90 (rp4pro_33.config); 32dp's marker commit 4b9ae84fe not picked; 6 files changed, 637 insertions(+), 5 deletions(-)
+  control: the same branch check with base rp4pro-boot30 fails (HEAD is rp4pro-boot30 + 9 commits, not + 5)
+mux Makefile: one added line (+obj-$(CONFIG_TYPEC_MUX_RP4PRO_DPXBAR)	+= rp4pro-dpxbar.o), nothing removed
+mux Kconfig: 11 added lines (one new symbol TYPEC_MUX_RP4PRO_DPXBAR, depends on I2C && OF && GPIOLIB), nothing removed
+tcpci_mt6360.c: U11 (1 line replaced, 31 added: irq_ready, re-applied ALERT_MASK at the end of mt6360_tcpc_init)
+tcpci_mt6360.ko (tarball) 2-byte register writes: mt6360_tcpc_init 0x12=0x0 0xa3=0x14a 0x80=0x3a70 0xca=0x3c60 0x12=0x7f; mt6360_tcpc_probe 0x12=0x7f
+  control: image 31's (31b) module: mt6360_tcpc_init 0x12=0x0 0xa3=0x14a 0x80=0x3a70 0xca=0x3c60; mt6360_tcpc_probe 0x12=0x7f (no 0x12=0x7f in mt6360_tcpc_init: the test tells them apart)
+tcpci_mt6360.ko carries the U11 log line, 31's does not
+driver emulation (gcc, the committed rp4pro-dpxbar.c against an emulated crossbar): 14 of 14 scenarios exact:
+  probe-nochip probe=0 g113=1 g112=0: minage=0 i2c=[| ] final=13 12 20 02 00 07 07 07 07 e0 fc fc 71 warn=0 err=0 badcmd=0 lockerr=0 retnz=0 regs=
+  lk-left-high probe=0 g113=1 g112=1:0 minage=0 i2c=[| ] final=13 12 20 02 00 07 07 07 07 e0 fc fc 71 warn=0 err=0 badcmd=0 lockerr=0 retnz=0 regs=
+  mac probe=0 g113=1 g112=0:10 minage=1000 i2c=[| R13 ] final=13 12 20 02 00 07 07 07 07 e0 fc fc 71 warn=0 err=0 badcmd=0 lockerr=0 retnz=0 regs={off (GPIO112 low, chip not addressed)}{13 12 20 02 00 07 07 07 07 e0 fc fc 71}{off (GPIO112 low, chip not addressed)}
+  pm1562 probe=0 g113=1 g112=0:10 minage=2000 i2c=[| R13 W[13 12 20 02 06 25 25 25 25 e0] W[13 12 20 22] R13 R13 R13 W[13 12 20 02 00 07 07 07 07 e0] R13 ] final=13 12 20 02 00 07 07 07 07 e0 fc fc 71 warn=0 err=0 badcmd=0 lockerr=0 retnz=0 regs={13 12 20 22 06 25 25 25 25 e0 fc fc 71}
+  pm1562-hold probe=0 g113=1 g112=0:101 minage=1000 i2c=[| R13 W[13 12 20 02 06 25 25 25 25 e0] W[13 12 20 22] R13 R13 W[13 12 20 02 00 07 07 07 07 e0] R13 R13 R13 ] final=13 12 20 02 00 07 07 07 07 e0 fc fc 71 warn=0 err=0 badcmd=0 lockerr=0 retnz=0 regs={13 12 20 02 00 07 07 07 07 e0 fc fc 71}{13 12 20 02 00 07 07 07 07 e0 fc fc 71}
+  reverse probe=0 g113=1 g112=0:10 minage=1000 i2c=[| R13 W[13 12 20 02 06 25 25 25 25 f3] W[13 12 20 32] R13 R13 ] final=13 12 20 32 06 25 25 25 25 f3 fc fc 71 warn=0 err=0 badcmd=0 lockerr=0 retnz=0 regs={13 12 20 32 06 25 25 25 25 f3 fc fc 71}
+  pin-d probe=0 g113=1 g112=0:10 minage=2000 i2c=[| R13 ] final=13 12 20 02 00 07 07 07 07 e0 fc fc 71 warn=1 err=0 badcmd=0 lockerr=0 retnz=0 regs={13 12 20 02 00 07 07 07 07 e0 fc fc 71}
+  pin-e probe=0 g113=1 g112=0:10 minage=1000 i2c=[| R13 W[13 12 20 02 06 25 25 25 25 e0] W[13 12 20 22] R13 R13 ] final=13 12 20 22 06 25 25 25 25 e0 fc fc 71 warn=0 err=0 badcmd=0 lockerr=0 retnz=0 regs={13 12 20 22 06 25 25 25 25 e0 fc fc 71}
+  early-dp probe=0 g113=1 g112=0:1 minage=21 i2c=[| R13 W[13 12 20 02 06 25 25 25 25 e0] W[13 12 20 22] R13 ] final=13 12 20 22 06 25 25 25 25 e0 fc fc 71 warn=0 err=0 badcmd=0 lockerr=0 retnz=0 regs=
+  dp-twice probe=0 g113=1 g112=0:1 minage=1000 i2c=[| R13 W[13 12 20 02 06 25 25 25 25 e0] W[13 12 20 22] R13 R13 W[13 12 20 02 00 07 07 07 07 e0] R13 R13 W[13 12 20 02 06 25 25 25 25 e0] W[13 12 20 22] R13 ] final=13 12 20 22 06 25 25 25 25 e0 fc fc 71 warn=0 err=0 badcmd=0 lockerr=0 retnz=0 regs=
+  detached-mux probe=0 g113=1 g112=0: minage=0 i2c=[| ] final=13 12 20 02 00 07 07 07 07 e0 fc fc 71 warn=0 err=0 badcmd=0 lockerr=0 retnz=0 regs=
+  chip-dead probe=0 g113=1 g112=0:10 minage=1000 i2c=[| NACK-R NACK-R NACK-R NACK-R ] final=13 12 20 02 00 07 07 07 07 e0 fc fc 71 warn=0 err=4 badcmd=0 lockerr=0 retnz=0 regs={read error -6}
+  writes-ignored probe=0 g113=1 g112=0:10 minage=1000 i2c=[| R13 W[13 12 20 02 06 25 25 25 25 e0] W[13 12 20 22] R13 R13 W[13 12 20 02 06 25 25 25 25 e0] W[13 12 20 22] R13 R13 W[13 12 20 02 06 25 25 25 25 e0] W[13 12 20 22] R13 ] final=13 12 20 02 00 07 07 07 07 e0 fc fc 71 warn=0 err=4 badcmd=0 lockerr=0 retnz=0 regs=
+  no-power-gpio probe=0 g113=0 g112=0:10 minage=1000 i2c=[| NACK-R NACK-R NACK-R ] final=13 12 20 02 00 07 07 07 07 e0 fc fc 71 warn=0 err=5 badcmd=0 lockerr=0 retnz=0 regs=
+  (probe: GPIO113 high, GPIO112 low, chip never addressed, probe 0 with the chip NACKing; attach -> GPIO112 high once, PR_Swap re-sets
+   keep it high; USB / safe at power-on defaults -> nothing written; DP pin C normal -> read 13, write bytes 0..9 = 13 12 20 02 06 25 25 25 25 e0
+   then bytes 0..3 = 13 12 20 22, read back = stock 13 12 20 22 06 25 25 25 25 e0 fc fc 71; reverse -> stock 13 12 20 32 06 25 25 25 25 f3 fc fc 71;
+   pin D -> nothing + warning; DP -> USB -> defaults (00 07 07 07 07 e0) written; first access >= 20 ms after
+   GPIO112 high; detach -> GPIO112 low, no access while off; dead chip / ignored writes -> 3 tries, errors logged, 0 returned to the
+   Type-C core; no power GPIO -> probe still 0; every read is the stock I2C-block read at command 0; lock never held on return)
+  control: mutant 1 fails (s/^#define XBAR_CONF_DP4\t\t2\t/#define XBAR_CONF_DP4\t\t3\t/)
+  control: mutant 2 fails (s/^static const u8 xbar_eq_dp\[XBAR_NEQ\] = { 0x06,/static const u8 xbar_eq_dp[XBAR_NEQ] = { 0x0d,/)
+  control: mutant 3 fails (s/^static const u8 xbar_eq_dp_flip\[XBAR_NEQ\] = { 0x06, 0x25, 0x25, 0x25, 0x25, 0xf3 };$/static con)
+  control: mutant 4 fails (s/^\t\tret = i2c_master_send(x->client, (const char \*)w, XBAR_NCONF);$/\t\tret = XBAR_NCONF;/)
+  control: mutant 5 fails (s/^#define XBAR_SETTLE_MS\t\t20\t/#define XBAR_SETTLE_MS\t\t0\t/)
+  control: mutant 6 fails (s/^\t\t\tgpiod_set_value_cansleep(x->enable, 0);$/\t\t\t;/)
+  control: mutant 7 fails (s/^\tw\[XBAR_B3\] = (conf << XBAR_CONF_SHIFT) | (b\[XBAR_B3\] \& 0x0f);$/\tw[XBAR_B3] = conf << XBAR)
+  control: mutant 8 fails (s/^#define XBAR_NWRITE\t\t10\t/#define XBAR_NWRITE\t\t13\t/)
+driver object: undefined symbols __dev_fwnode __stack_chk_fail _dev_err _dev_info _dev_warn dev_err_probe devm_gpiod_get devm_kmalloc gpiod_direction_output gpiod_get_direction gpiod_get_value_cansleep gpiod_set_value_cansleep i2c_del_driver i2c_register_driver i2c_smbus_read_i2c_block_data i2c_transfer_buffer_flags jiffies msleep mutex_init_generic mutex_lock mutex_unlock scnprintf sysfs_emit typec_mux_get_drvdata typec_mux_register typec_mux_unregister typec_switch_get_drvdata typec_switch_register typec_switch_unregister (whitelist: I2C-block read + raw send, GPIO consumer, typec switch/mux, sleep, log, sysfs, mutex); no SMBus write, regulator, IRQ, regmap or pinctrl call
+  control: the same test with request_threaded_irq added fails (FAIL: driver object: undefined symbols outside the whitelist: ['request_threaded_irq'], mi)
+driver strings (compatible, reverse-orientation line, attach / detach lines) in the object and in vmlinux; absent from 31b's vmlinux
+usbc dtsi: 0 comment lines replaced by 48; added code = exactly 48 lines: connector altmodes/displayport (svid 0xff01, vdo 0x1c46) + ports/port@1 endpoint -> the crossbar; &pio i2c6-pins (GPIO200/201 f1, RSEL 3 pull-up, 1000 uA); &i2c6 okay 400 kHz, clocks imp_iic_wrap_n I2C6 / APDMA / infra_ao I2C6, the pins, one child typec-mux@50 (retroid,rp4pro-dpxbar, enable GPIO112, power GPIO113, orientation-switch, mode-switch, port endpoint); no PDO line, nothing on GPIO110/111
+  control: the same dts test with enable-gpios on GPIO110 fails (FAIL: dts: added code lines differ from the expected list:)
+PDO commit: 3 comment lines replaced by 11; code: exactly "source-pdos = <PDO_FIXED(5000, 1000, PDO_FIXED_USB_COMM)>;" -> "source-pdos = <PDO_FIXED(5000, 1000, PDO_FIXED_DUAL_ROLE | PDO_FIXED_USB_COMM | PDO_FIXED_DATA_SWAP)>;" (same 5 V 1 A; + dual-role power, + dual-role data; no externally powered / suspend / unchunked bit; sink-pdos, roles, try-power-role untouched)
+  control: the same PDO commit test with PDO_FIXED_EXTPOWER added fails (FAIL: PDO commit: code lines removed ['source-pdos = <PDO_FIXED(5000, 1000, PDO_FIXED_USB_)
+  control: the same PDO commit test with a sink-pdos change added fails (FAIL: PDO commit: code lines removed ['source-pdos = <PDO_FIXED(5000, 1000, PDO_FIXED_USB_)
+usbc dtsi at 33: one sink PDO, 5 V 3 A USB comm (unchanged from 31 / 32dp; no higher-voltage sink PDO)
+rp4pro_33.config: rp4pro_31.config's CONFIG lines with the marker firstboot33 (eem=2 kept) + CONFIG_TYPEC_MUX_RP4PRO_DPXBAR=y, nothing else
+  control: the same fragment check on a copy with =m fails, and on a copy with eem=1 fails
+exported series /Volumes/external2/rp4pro/kernel/rp4pro-boot/patches-run23/33 = the 5 commits (patch-id); repo copy kernel/rp4pro-boot/rp4pro-dpxbar.c = the committed file
+controls: boot-rp4pro-31.img 050c26a1, boot-rp4pro-32dp.img 45743922, ctl-31b.sha256, ctl-31b-builtin.sha256 (4643 files), ctl-31b-ko.sha256 (1646 modules), 31's and 32dp's tarballs verify; 31b = 31 (obj-31, read only) in release, board dtb, builtin modinfo, .config (cpio path aside) and member list; obj-32dp = image 32dp (release, Image); 31's board dtb = 30's (ctl-30d, 32dp's base)
+.config = ctl-31b.config (10046 symbols) + CONFIG_TYPEC_MUX_RP4PRO_DPXBAR=y, except CONFIG_CMDLINE (marker firstboot31 -> firstboot33; eem=2 kept) and INITRAMFS_SOURCE; TYPEC_DP_ALTMODE =m, MT6360 TCPC / charger =m, TYPEC / TCPM / TCPCI / I2C_MT65XX / SGM41513 guard / IIC_WRAP clocks =y as 31
+  control: the same config check against ctl-30s.config (image 30, no eem) fails (FAIL: config: CONFIG_CMDLINE differs beyond the marker)
+Image cmdline = image 31's (from Image-31.gz, eem=2) with only the marker changed
+embedded cpio = image 31's except /init's two VARIANT lines (31 -> 33)
+dtb: 1165 nodes -> 1175; added exactly the 10 nodes (connector altmodes/displayport svid 0xff01 vdo 0x1c46; connector ports/port@1/endpoint <-> typec-mux@50/port/endpoint; /pinctrl i2c6-pins GPIO200/201 f1 1000 uA; i2c6@11F01000/typec-mux@50 retroid,rp4pro-dpxbar reg 0x50 enable <&pio 112 0> power <&pio 113 0> orientation-switch mode-switch); i2c6: status okay, clock-frequency 400 kHz, clocks imp_iic_wrap_n 1 / infracfg_ao 73 (APDMA) / infracfg_ao 63 (I2C6), names main/dma/arb, pinctrl i2c6-pins, typec-mux@50 the only child; connector source PDO 0x04019064 -> 0x26019064 (5 V 1 A, + dual-role power + dual-role data, flag bits = the stock dpm_caps 0xe18b ones: DRP | USB comm | DRD), sink PDOs / op-sink / roles / try-power-role unchanged; every other node and property equal (37 property values differ only by renumbered phandles to the same node path); no new pinmux of GPIO110..113 (old chopin pin states unchanged and unused), the only new <&pio 110..113> users = typec-mux@50 enable 112 / power 113
+dtb: raw dtc -O dts diff out-rp4pro/dt33-raw.diff (189 lines)
+  control: the same dt check with 31b's dtb as the new one fails (FAIL: dt: removed nodes [], added [] (expected ['/i2c5@11F00000/pmic@34/tcpc/connector/altmodes', '/)
+  control: the same dt check on a copy of 33's dtb with reg 0x50 -> 0x56 fails (FAIL: dt: typec-mux@50 properties: ['compatible', 'enable-gpios', 'mode-switch', 'orientation-switch)
+  control: the same dt check on a copy with enable-gpios 112 -> 110 fails (FAIL: dt: enable-gpios = [2, 110, 0])
+  control: the same dt check on a copy with vdo 0x1c46 -> 0x1c45 fails (FAIL: dt: altmodes/displayport: {'svid': b'\xff\x01', 'vdo': b'\x00\x00\x1cE'})
+  control: the same dt check on a copy with the source PDO 0x26019064 -> 0x2e019064 (+ externally powered) fails (FAIL: dt: connector source-pdos ['0x4019064'] -> ['0x2e019064'] (expected [0x04019064] -> [0x2601906)
+  control: the same dt check on a copy with the sink PDO's flag byte 0x04 -> 0x24 (+ dual-role power) fails (FAIL: dt: /i2c5@11F00000/pmic@34/tcpc/connector: sink-pdos changed)
+dtb vs image 32dp's (obj-32dp, read only): 1175 nodes, every node and property identical (phandles included) except /i2c5@11F00000/pmic@34/tcpc/connector source-pdos 0x04019064 -> 0x26019064
+dtb vs 32dp's: same size, 1 byte(s) differ (the source PDO's flag byte 0x04 -> 0x26)
+  control: the same compare on the copy with enable-gpios 112 -> 110 fails (FAIL: dt vs 32dp: differences ['/i2c5@11F00000/pmic@34/tcpc/connector source-pdos', '/i2c6)
+vmlinux.a: 4642 members = 31b's 4641 + drivers/usb/typec/mux/rp4pro-dpxbar.o
+objects: 4641 members (without the new one) + version-timestamp.o + .vmlinux.export.o: 4631 byte-identical to the base build's (same tree and obj dir, debug info included), 11 differ
+objects that differ, each explained:
+  usr/initramfs_data.o (.init.ramfs+.init.ramfs.info = the payload; only __irf_end may move)
+  arch/arm64/kernel/chopin-dtb.o (.rodata = the payload; only _binary_chopin_board_dtb_end may move)
+  .vmlinux.export.o (.modinfo + 2 alias strings of rp4pro_dpxbar (new, built in); 9463 __UNIQUE_ID_modinfo symbols renumbered; ksymtab sections, relocations by name and all other symbols equal)
+  kernel/configs.o (.rodata = IKCFG_ST + gzip of each build's .config + IKCFG_ED; the proc_ops tail, the relocations into it and the symbols after the payload moved by +8: $d (end of IKCFG_ED), config_gz_proc_ops, kernel_config_data_end)
+  arch/arm64/kernel/pi/idreg-override.pi.o (.init.rodata marker x1)
+  drivers/base/firmware_loader/main.o (.rodata.str1.8 release x2)
+  drivers/of/fdt.o (.rodata.str1.8 marker x1)
+  init/version-timestamp.o (.data release x1; .data UTS_VERSION x1; .rodata release x1; .rodata UTS_VERSION x1)
+  init/version.o (.data release x1; .rodata release x1)
+  kernel/module/main.o (.rodata release x1)
+  kernel/sys.o (.rodata.str1.8 release x1)
+objects: release 7.3.4-rp4pro-gf10bd2b44feb -> 7.3.4-rp4pro-gc553a8a9010f; UTS_VERSION "#1 SMP PREEMPT Sat Dec  5 16:10:20 EST 2026" -> "#2 SMP PREEMPT Sat Dec  5 16:17:58 EST 2026"; marker firstboot31 -> firstboot33
+  control: the same member test with one .text byte flipped in a copy of kernel/sys.o fails (FAIL: objects: kernel/sys.o: section .text differs beyond the release / UTS / marker strings)
+  control: the same member test with 31b's dtb named as 33's fails (FAIL: objects: chopin-dtb.o payload is not the dtb)
+  control: the same member test with one __ksymtab_strings byte flipped in a copy of .vmlinux.export.o fails (FAIL: objects: .vmlinux.export.o: section __ksymtab_strings differs)
+unchanged and byte-identical to 31b's: i2c-mt65xx.o, i2c-core-base/of/smbus.o, i2c-dev.o, typec class.o / mux.o / bus.o, tcpm.o, tcpci.o, mtu3_dr.o, mtu3_core.o, roles/class.o, gpiolib.o, gpiolib-of.o, pinctrl-paris.o, pinctrl-mt6893.o, clk-mt6893-imp_iic_wrap.o, rp4pro-sgm41513.o, power_supply_core.o, pwm-fan.o, mtk-mcupm-lp.o, cpuidle-psci.o, timer-mediatek.o, mtk_wdt.o, mtk_drm_crtc.o, mtk_dsi.o, mediatek-cpufreq-mcupm.o + mediatek-cpufreq-mcupm-eem.o (31's SVS/EEM apply), mtk-svs.o, lvts_thermal.o, thermal_core.o, mt6577_auxadc.o, ntc_thermistor.o, base/core.o (fw_devlink), of/property.o
+drivers/usb/typec/mux/rp4pro-dpxbar.o: 0 FP/SIMD/SVE instructions (encodings, 921 instructions)
+drivers/usb/typec/mux/rp4pro-dpxbar.o compiled with -mgeneral-regs-only (.cmd)
+tcpci_mt6360.ko and typec_displayport.ko (tarball): 0 FP/SIMD/SVE instructions
+  init/version.o: FP/SIMD instructions 0 = 31b's 0 (encodings)
+  usr/initramfs_data.o: no code
+  arch/arm64/kernel/pi/idreg-override.pi.o: FP/SIMD instructions 0 = 31b's 0 (encodings)
+  arch/arm64/kernel/chopin-dtb.o: no code
+  kernel/sys.o: FP/SIMD instructions 0 = 31b's 0 (encodings)
+  kernel/module/main.o: FP/SIMD instructions 0 = 31b's 0 (encodings)
+  kernel/configs.o: FP/SIMD instructions 0 = 31b's 0 (encodings)
+  drivers/base/firmware_loader/main.o: FP/SIMD instructions 0 = 31b's 0 (encodings)
+  drivers/of/fdt.o: FP/SIMD instructions 0 = 31b's 0 (encodings)
+  init/version-timestamp.o: no code
+  .vmlinux.export.o: no code
+  control: the same equality test on aes-neonbs-core.o (996) vs 31b's pwm-fan.o (0) fails; positive controls in the same run: aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131
+simdscan.py: rp4pro-dpxbar.o 0, tcpci_mt6360.ko 0, typec_displayport.ko 0, version.o 0, idreg-override.pi.o 0, sys.o 0, main.o 0, configs.o 0, main.o 0, fdt.o 0, positive controls aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131
+vmlinux symbol names = 31b's + 20 defined in rp4pro-dpxbar.o (linker veneers / __UNIQUE_ID aside: 2 gone, 20 new in all)
+  control: the same symbol test without the new object's names fails (FAIL: vmlinux symbols: gone [], unexpected new ['__initcall__kmod_rp4pro_dpxbar__667_468_rp4pro_dpxb)
+tarball file list = 31b's + lib/modules/7.3.4-rp4pro-gc553a8a9010f/kernel/drivers/usb/typec/altmodes/typec_displayport.ko
+modules: 41 compared, every section identical except .modinfo (release) and the build-id note; not compared here: tcpci_mt6360.ko, typec_displayport.ko
+  control: the same module test with one .text byte flipped in a copy of panfrost.ko fails (FAIL: panfrost.ko: sections ['.text'] differ from the old module)
+typec_displayport.ko: = the 31b build's installed (stripped) typec_displayport.ko, every section identical except .modinfo (release) and the build-id note; not compared here: none
+  control: the same compare with tcpci_mt6360.ko in typec_displayport.ko's place fails (FAIL: typec_displayport.ko: section list differs)
+typec_displayport.ko: no module dependencies (typec class and DRM built in); alias typec:idFF01 
+modules.dep = 31b's + 1 line(s) of typec_displayport
+modules.alias = 31b's + 1 line(s) of typec_displayport
+modules.symbols = 31b's + 2 line(s) of typec_displayport
+modules.softdep = 31b's + 0 line(s) of typec_displayport
+modules.order = 31b's
+modules.builtin = 31b's + rp4pro-dpxbar; modules.builtin.modinfo = 31b's + 5 lines, all rp4pro_dpxbar.*
+baseline: the 31b build's 4643 built-in objects = image 31's (obj-31) after objcopy --strip-debug (4635 differ only in debug info: tree / obj paths), except init/version-timestamp.o (build time) and vdso-wrap.o (its embedded vdso.so differs only in the 20-byte GNU build-id)
+  control: the same baseline test with a changed kernel/sys.o fails (FAIL: base: 31b vs 31 differ after strip-debug: ['arch/arm64/kernel/vdso-wrap.o', 'kernel/sys.o', 'init/version-timestam)
+modules vs image 31's tarball (mods/rp4pro-mods-7.3.4-rp4pro-gf10bd2b44feb.tar.gz, 8cf32865): 41 compared, every section identical except .modinfo (release) and the build-id note; not compared here: tcpci_mt6360.ko, typec_displayport.ko
+rp4pro-dpxbar.o = image 32dp's (obj-32dp) after strip-debug (16000 B)
+  control: the same compare with 32dp's pwm-fan.o in place of its crossbar object fails (FAIL: /Volumes/rp4build/out-rp4pro/obj-33/drivers/usb/typec/mux/rp4pro-dpxbar.o )
+modules vs image 32dp's tarball (mods/rp4pro-mods-7.3.4-rp4pro-g4b9ae84fea9c.tar.gz, ed7642bf; same file list), tcpci_mt6360.ko and typec_displayport.ko included: 43 compared, every section identical except .modinfo (release) and the build-id note; not compared here: none
+  control: the same 32dp module compare with the flipped panfrost.ko copy fails (FAIL: panfrost.ko: sections ['.text'] differ from the old module)
+host test apply-ut31.sh on 33's source (28e boot-1 raw codes): 34 cases pass, 0 FAIL, APPLY-UT31 PASS
+host test eem-ut31.sh on 33's source: UT PASS
+  control: apply-ut31 fails with the EEM object's MAX_DROP_STEPS 32 -> 16 and with the driver's EEM_MAX_DROP_STEPS 32 -> 16 (the 100 mV rule of 28a)
+33: image 31 + U11 in tcpci_mt6360.ko + rp4pro-dpxbar (built in) + the usbc DT change of 32dp + the source PDO flags + typec_displayport.ko shipped; every other object, the other modules and the rest of the DT = 31's; the 32dp parts = 32dp's
+323ad70e36d259988ac2f28ab92420276304e88d028e3986f1ef9e4f019efe66  boot-rp4pro-33.img
+-rw-r--r-- 1 anthony anthony 18116608 Dec  5 16:18 boot-rp4pro-33.img
+== 33 checks PASS
