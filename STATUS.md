@@ -111,7 +111,7 @@ PLAN.md is the ordered plan; short form:
 1. Blank screen (P34, P40, P41) is the first job: start from the two register dumps (storm vs good, run26/10-13),
    find what differs before the kernel adopts the panel, make the driver reset the path instead of adopting it
    blindly (PLAN 1). No flash needed to reproduce: reboot out of the Debian desktop until it storms.
-2. Still owed on 26: headset mic, headphone playback, one USB host attach/detach/attach.
+2. Image 26 leftovers closed 12-05 (owner): no headset with a mic (jack mic untested); playback + USB host covered earlier.
 3. Sleep: rebuild the sleep image on rp4pro-boot25+, run the ladder; the runtime CPU-off / cluster-off steps come
    first because they are also the heat fix (PLAN 2). Owner go for the flash, the expdb cleanup, the MCUPM write.
 4. Internal storage write proof without data loss (PLAN 3; owner go at that moment).

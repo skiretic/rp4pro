@@ -18,8 +18,9 @@ One untested hardware piece per image (bisect before combining); kernel + ramdis
 ## 0b. Image 26 (microphone) - flashed 12-04 23:16, microphone PASSED (A21)
 
 boot_a = boot-rp4pro-26.img d0d3da8d. Calibration done, mic on AIN0, speech 24 dB over the background at PGA 24 dB.
-Still owed on 26: `fpcheck -t 60`, headset mic (`sh mic-test.sh headset`), headphone playback, one USB host
-attach / detach / attach, a listening test. Userspace (ROCKNIX): PGA 4 plus about 12 dB software gain for capture.
+Closed 12-05 (owner): fpcheck 60 s done (run26/14); headset mic not testable (owner has no headset with a mic;
+the jack mic stays untested); headphone playback and USB host plug/unplug already covered on earlier images (26 adds
+only audio capture). Userspace (ROCKNIX): PGA 4 plus about 12 dB software gain for capture.
 26 showed the blank-panel storm on all 3 of its boots (P40): section 1 is now the first job.
 
 ## 0a. Testable on the running kernel, no new image
