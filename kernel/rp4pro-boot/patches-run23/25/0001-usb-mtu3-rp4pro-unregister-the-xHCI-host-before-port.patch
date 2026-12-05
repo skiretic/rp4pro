@@ -1,0 +1,268 @@
+From 25d6cb8d57609d7044ae5cd5751b584ecb1baf7a Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 22:11:15 -0500
+Subject: [PATCH 1/2] usb: mtu3: rp4pro: unregister the xHCI host before port0
+ leaves the host role (no dead HC after a detach)
+
+Image 24, USB-C card reader on the port (MT6360 TCPC + TCPM, mtu3
+dual-role, xhci-mtk as its child).  The first host session works.  On
+unplug:
+
+  443.246159 usb 1-1: USB disconnect, device number 2
+  443.247740 mt6360-tcpc: VBUS source off
+  443.248348 mtu3: set role : device
+  456.612515 xhci-mtk: Abort failed to stop command ring: -110
+  456.612654 xhci-mtk: xHCI host controller not responding, assume dead
+  456.613283 xhci-mtk: Timeout while waiting for configure endpoint command
+
+and every later attach ends with role host, VBUS on, PORTSC 0x202e1
+(connected, powered, polling) and no enumeration: the HCD is dead until
+a reboot.
+
+The hub driver sees the disconnect and TCPM sees CC open within 2 ms of
+each other.  usb_disconnect() then unbinds usb-storage and drops the
+endpoints with a Configure Endpoint command (usb_disable_device() ->
+usb_hcd_alloc_bandwidth() -> xhci_check_bandwidth()), and frees the slot
+with Disable Slot.  Meanwhile the role work forces IDDIG to device, sets
+the PHY to device mode and runs ssusb_port0_switch(): U2 port0 PDN|DIS,
+then enabled again with HOST_SEL cleared.  port0 is the only port of this
+xHC.  The command queued at 443.25 is not completed; 5 s later
+xhci_handle_command_timeout() writes CMD_RING_ABORT and polls CRR for
+5,000,000 reads with xhci->lock held and interrupts off (8.4 s of wall
+time, which is where the display's CMDQ timeouts on that CPU come from);
+CRR never clears, so the command engine is stopped, and xhci_hc_died()
+ends it.  After the next switch to host the registers answer again
+(PORTSC shows the new connection), but nothing revives a dead HCD.
+
+Mainline keeps the xHCI platform device registered for the life of the
+mtu3 and switches the port under it.  The vendor kernel of this SoC
+does not: with "mediatek,clk-mgr" (set in the stock device tree) it
+calls of_platform_depopulate() before it switches port0 to device, and
+ssusb_host_enable() + of_platform_populate() for every host session.
+
+Do the same in the role work:
+ - leaving a host session: ssusb_host_unregister() first, before any
+   IPPC or PHY write.  usb_remove_hcd() waits for the hub work (root
+   hub device lock), disconnects whatever is still on the bus and halts
+   and resets the controller, all with port0 still in host mode.
+ - entering host: ssusb_host_register() last, after
+   switch_port_to_host() has seen the clocks stable.  The new HCD resets
+   the controller, so a controller that died for any reason is back on
+   the next attach.
+ - probe is unchanged.  The host registered there stays through the
+   boot-time switch to the resting device role of a role switch with
+   role-switch-default-mode = "peripheral" (otg_sx->host_session): no
+   device has been on the bus, so no command can be pending, and boot,
+   the gadget bring-up and the first host session stay exactly as they
+   were.  It is unregistered when that first host session ends.
+
+mtu3.host_unregister (0644, default 1): 0 keeps a registered host
+forever, the old behavior, for an A/B on the device.
+
+The gadget path is untouched: after the unregister the switch to device
+is the same sequence as before (force mode, PHY mode, port switch,
+mtu3_start() with the pullup request kept by mtu3_stop()).
+---
+ drivers/usb/mtu3/mtu3.h      |  4 +++
+ drivers/usb/mtu3/mtu3_dr.c   | 28 ++++++++++++++-
+ drivers/usb/mtu3/mtu3_dr.h   | 10 ++++++
+ drivers/usb/mtu3/mtu3_host.c | 70 ++++++++++++++++++++++++++++++++++++
+ 4 files changed, 111 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/usb/mtu3/mtu3.h b/drivers/usb/mtu3/mtu3.h
+index a7cd0fdae..0dd60c752 100644
+--- a/drivers/usb/mtu3/mtu3.h
++++ b/drivers/usb/mtu3/mtu3.h
+@@ -213,6 +213,9 @@ struct mtu3_gpd_ring {
+ * @is_u3_drd: whether port0 supports usb3.0 dual-role device or not
+ * @manual_drd_enabled: it's true when supports dual-role device by debugfs
+ *		to switch host/device modes depending on user input.
++* @phy_host_set: rp4pro: the port0 PHY was put in host mode by the role work
++* @host_session: rp4pro: port0 has been in the host role for more than the
++*		probe default, so the xHCI host may have had devices
+ */
+ struct otg_switch_mtk {
+ 	struct regulator *vbus;
+@@ -226,6 +229,7 @@ struct otg_switch_mtk {
+ 	bool is_u3_drd;
+ 	bool manual_drd_enabled;
+ 	bool phy_host_set;
++	bool host_session;
+ };
+ 
+ /**
+diff --git a/drivers/usb/mtu3/mtu3_dr.c b/drivers/usb/mtu3/mtu3_dr.c
+index f71ee57f0..940d77df9 100644
+--- a/drivers/usb/mtu3/mtu3_dr.c
++++ b/drivers/usb/mtu3/mtu3_dr.c
+@@ -175,8 +175,12 @@ static void ssusb_mode_sw_work(struct work_struct *work)
+ 			desired_role = USB_ROLE_DEVICE;
+ 	}
+ 
+-	if (current_role == desired_role)
++	if (current_role == desired_role) {
++		/* rp4pro: host was asked for: no longer just the probe default */
++		if (desired_role == USB_ROLE_HOST)
++			otg_sx->host_session = true;
+ 		return;
++	}
+ 
+ 	dev_info(ssusb->dev, "set role : %s (phy_host_mode %d)\n",
+ 		 usb_role_string(desired_role), phy_host_mode);
+@@ -194,8 +198,19 @@ static void ssusb_mode_sw_work(struct work_struct *work)
+ 		switch_port_to_host(ssusb);
+ 		ssusb_set_vbus(otg_sx, 1);
+ 		ssusb->is_host = true;
++		/* rp4pro: port0 is host and clocked, now the xHCI may run */
++		otg_sx->host_session = true;
++		ssusb_host_register(ssusb);
+ 		break;
+ 	case USB_ROLE_DEVICE:
++		/*
++		 * rp4pro: first of all, while port0 is still in host mode:
++		 * the xHCI goes away with every device it had (see
++		 * mtu3_host.c).  Nothing below may run under an xHCI that
++		 * has had a device.
++		 */
++		if (otg_sx->host_session)
++			ssusb_host_unregister(ssusb);
+ 		ssusb_set_force_mode(ssusb, MTU3_DR_FORCE_DEVICE);
+ 		ssusb->is_host = false;
+ 		ssusb_set_vbus(otg_sx, 0);
+@@ -353,6 +368,17 @@ int ssusb_otg_switch_init(struct ssusb_mtk *ssusb)
+ 
+ 	INIT_WORK(&otg_sx->dr_work, ssusb_mode_sw_work);
+ 
++	/*
++	 * rp4pro: a role switch that rests in the device role leaves the
++	 * probe-time host state at once, before any device can have been on
++	 * the bus: that switch keeps the xHCI host registered at probe, as
++	 * it always did.  Every later switch away from host, and the first
++	 * one on any other setup, ends a host session.
++	 */
++	otg_sx->host_session = !(otg_sx->role_sw_used &&
++		usb_get_role_switch_default_mode(ssusb->dev) ==
++			USB_DR_MODE_PERIPHERAL);
++
+ 	if (otg_sx->manual_drd_enabled)
+ 		ssusb_dr_debugfs_init(ssusb);
+ 	else if (otg_sx->role_sw_used)
+diff --git a/drivers/usb/mtu3/mtu3_dr.h b/drivers/usb/mtu3/mtu3_dr.h
+index e325508bd..16320b213 100644
+--- a/drivers/usb/mtu3/mtu3_dr.h
++++ b/drivers/usb/mtu3/mtu3_dr.h
+@@ -14,6 +14,8 @@
+ 
+ int ssusb_host_init(struct ssusb_mtk *ssusb, struct device_node *parent_dn);
+ void ssusb_host_exit(struct ssusb_mtk *ssusb);
++int ssusb_host_register(struct ssusb_mtk *ssusb);
++void ssusb_host_unregister(struct ssusb_mtk *ssusb);
+ int ssusb_wakeup_of_property_parse(struct ssusb_mtk *ssusb,
+ 				struct device_node *dn);
+ int ssusb_host_resume(struct ssusb_mtk *ssusb, bool p0_skipped);
+@@ -32,6 +34,14 @@ static inline int ssusb_host_init(struct ssusb_mtk *ssusb,
+ static inline void ssusb_host_exit(struct ssusb_mtk *ssusb)
+ {}
+ 
++static inline int ssusb_host_register(struct ssusb_mtk *ssusb)
++{
++	return 0;
++}
++
++static inline void ssusb_host_unregister(struct ssusb_mtk *ssusb)
++{}
++
+ static inline int ssusb_wakeup_of_property_parse(
+ 	struct ssusb_mtk *ssusb, struct device_node *dn)
+ {
+diff --git a/drivers/usb/mtu3/mtu3_host.c b/drivers/usb/mtu3/mtu3_host.c
+index 8138b3f30..83d1b566b 100644
+--- a/drivers/usb/mtu3/mtu3_host.c
++++ b/drivers/usb/mtu3/mtu3_host.c
+@@ -11,6 +11,7 @@
+ #include <linux/irq.h>
+ #include <linux/kernel.h>
+ #include <linux/mfd/syscon.h>
++#include <linux/moduleparam.h>
+ #include <linux/of.h>
+ #include <linux/of_platform.h>
+ #include <linux/regmap.h>
+@@ -361,6 +362,75 @@ static void ssusb_host_cleanup(struct ssusb_mtk *ssusb)
+ 	ssusb_host_disable(ssusb);
+ }
+ 
++/*
++ * rp4pro: the xHCI host does not outlive a host session.
++ *
++ * Mainline registers the xHCI platform device once at probe and keeps it
++ * while the role switch moves port0 between host and device.  When a device
++ * is unplugged from the Type-C port, the hub driver (disconnect on the bus)
++ * and TCPM (CC open -> role none) react within the same 2 ms.  The role
++ * work then took port0 away from the xHC (ssusb_port0_switch(): U2 port
++ * PDN/DIS, HOST_SEL cleared; IDDIG and the PHY forced to device) while the
++ * hub driver was still tearing the device down.  The Configure Endpoint
++ * command of that teardown never completed, the abort did not stop the
++ * command ring either, and xhci declared the controller dead for the rest of
++ * the boot: role host, VBUS on, port connected, nothing enumerates.
++ *
++ * The vendor kernel of this SoC ("mediatek,clk-mgr") unregisters the xHCI
++ * platform device before it switches port0 to device and registers it again
++ * for every host session.  Do the same.  usb_remove_hcd() disconnects
++ * whatever is still on the bus and halts the controller while port0 still
++ * belongs to it, so no command can be pending when the port goes away, and
++ * every host session starts with a freshly reset controller: one that died
++ * anyway is back on the next attach.
++ *
++ * The host registered at probe is left alone until the first host session
++ * ends (see ssusb_otg_switch_init()), so boot and the first attach are
++ * unchanged.
++ *
++ * host_unregister=0 is the old behavior (registered once, kept forever) for
++ * an A/B on the device.
++ */
++static bool host_unregister = true;
++module_param(host_unregister, bool, 0644);
++MODULE_PARM_DESC(host_unregister, "rp4pro: unregister the xHCI host before port0 leaves the host role");
++
++/* port0 is in host mode and its clocks are stable: (re)create the xHCI host */
++int ssusb_host_register(struct ssusb_mtk *ssusb)
++{
++	struct device *dev = ssusb->dev;
++	int ret;
++
++	if (of_node_check_flag(dev->of_node, OF_POPULATED_BUS))
++		return 0;
++
++	ret = of_platform_populate(dev->of_node, NULL, NULL, dev);
++	if (ret) {
++		dev_err(dev, "xHCI host register failed: %d\n", ret);
++		return ret;
++	}
++
++	dev_info(dev, "xHCI host registered\n");
++
++	return 0;
++}
++
++/*
++ * Call it while port0 is still in host mode: the xHC has to complete the
++ * commands of the device teardown.
++ */
++void ssusb_host_unregister(struct ssusb_mtk *ssusb)
++{
++	struct device *dev = ssusb->dev;
++
++	if (!host_unregister ||
++	    !of_node_check_flag(dev->of_node, OF_POPULATED_BUS))
++		return;
++
++	of_platform_depopulate(dev);
++	dev_info(dev, "xHCI host unregistered\n");
++}
++
+ /*
+  * If host supports multiple ports, the VBUSes(5V) of ports except port0
+  * which supports OTG are better to be enabled by default in DTS.
+-- 
+2.56.1
+

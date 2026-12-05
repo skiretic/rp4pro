@@ -1091,3 +1091,53 @@ more images from this branch: a fragment each (rp4pro_23v4.config / rp4pro_23vma
 own marker and `mediatek_cpufreq_mcupm.vmargin=4` / `=64` appended at the END of the cmdline, since the scripts grep
 the "rp4pro=firstboot<V> mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=..." sequence), one commit each (own
 release + tarball), and a build23.sh / check23x.sh case that allows vmargin on the cmdline (the 23v case refuses it).
+
+### Image 25 (2026-12-04, USB agent; built + checked, NOT flashed, nothing pushed)
+25 = 24 + one mtu3 fix for FINDINGS U17 (image 24: the xHCI host controller died on the first USB-C detach, no
+later attach enumerated; captures/run24/04-09). Cause, fix, sequences and the device test: research/usb-host-dp.md s9.
+Branch rp4pro-boot25 (LOCAL ONLY, checked out in the SAME worktree /Volumes/rp4build/wt-boot23u; series
+kernel/rp4pro-boot/patches-run23/25/0001-0002) = rp4pro-boot24 (2903472ba) + 2 commits:
+- 25d6cb8d5 drivers/usb/mtu3 (mtu3.h, mtu3_dr.c, mtu3_dr.h, mtu3_host.c): the role work unregisters the xHCI
+  platform device (of_platform_depopulate) as the first step of every switch away from a host session, while port0
+  is still host, and registers it again (of_platform_populate) as the last step of every switch to host. 24 switched
+  port0 to device (IDDIG, PHY mode, U2 port PDN/DIS, HOST_SEL) 2 ms after the unplug, under the hub driver's
+  teardown: its Configure Endpoint command never completed, the abort failed, HC dead until reboot. The stock kernel
+  unregisters the xHCI the same way (mediatek,clk-mgr). The host registered at probe is kept until the first host
+  session ends, so boot and the first attach are as on 24. New parameter mtu3.host_unregister (0644, default Y;
+  N = 24's behavior for an A/B). Built in (mtu3 = y).
+- a1a8f3811 rp4pro_25.config (= rp4pro_24.config with marker rp4pro=firstboot25).
+Nothing else changed: .config = 24's except CMDLINE + INITRAMFS_SOURCE, board dtb byte-identical, cpio = 24's except
+VARIANT, all 42 modules' code byte-identical to 24's tarball (new release in vermagic only), xhci / USB core / TCPM /
+PHY sources untouched. Modules still without modalias, loaded by hand.
+Build (no new tree or obj dir): `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run25.sh'` = build23.sh 25
+(K=wt-boot23u, O=obj-23u rebuilt in place, incremental, under 2 min) + pack16.sh 25 obj-23u initramfs-tiny.cpio +
+check23x.sh 25; log run25.log from the first second, check25.log. build23.sh and check23x.sh got a 25 case (additive;
+check23x.sh's 24 branch checks now name rp4pro-boot24 explicitly so they also run for 25, same output for 24).
+obj-23u now holds 25: check23x.sh 24 can no longer be rerun; boot-rp4pro-24.img, Image-24.gz, modstage-24 and 24's
+tarball are untouched. Controls saved from the 24 build before the rebuild: out-rp4pro/ctl-24-mtu3_dr.o,
+ctl-24-mtu3_host.o, ctl-24.config, ctl-24-board.dtb, ctl-24-modules.builtin.modinfo.
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-25.img sha256 832198a4ca6930a152458e042ed02ab3f8a80ef2fcf865f59a8d9bbb13e28723
+  (18089984 B, rel 7.3.4-rp4pro-ga1a8f38115a8); kernel 0x110bf5c + ramdisk 0x5a = 17874870 B = 17.047 MiB
+  (8339530 B under 25 MiB, 9388106 B under the 26 MiB LK limit).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-ga1a8f38115a8.tar.gz (4065553 B) sha256
+  7161e47785b8a5cd46e172d1d34fdd443c965208d89eb363cb40ec68e36b62c1, also copied with its .sha256 to
+  /Volumes/rp4build/rootfs/v11/ (vendor firmware inside: never in git).
+Check PASS (out-rp4pro/check25.log): every 24 check (header vs fw167 boot_a, dtb section IDENTICAL, FLG 0, tiny
+ramdisk, size rule, minimal 16-file cpio, cmdline firstboot25 mode=1, 21v driver, tarball sha256, 38 + 4 modules all
+vermagic, depmod -e clean with and without UFS, firmware sums, no aliases, DT checks, ALERT_MASK 0x007f, mtu3_stop
+pullup fix, no SIMD in mtk_drm_crtc.o, capacities) plus the 25 checks: release = HEAD a1a8f38115a8; branch = 24 + 2
+commits touching only the four mtu3 files and rp4pro_25.config; exported patches = the commits (patch-id); in
+vmlinux ssusb_mode_sw_work()'s device branch is __pm_runtime_resume, the host_session test, ssusb_host_unregister,
+then ssusb_set_force_mode ... mtu3_start, and its host branch is mtu3_stop ... ssusb_check_clocks ... host_session
+set, ssusb_host_register, __pm_runtime_idle (control-flow walk of the disassembly); the two functions call
+of_platform_depopulate / of_platform_populate; ssusb_host_init() still registers at probe; mtu3.host_unregister in
+the builtin modinfo and 1 as built; the 24 build's objects, kernel and modinfo have none of it (controls); the
+"nothing else changed" list above. The two changed files compile without a warning (recompiled to a scratch object,
+identical to the built ones); the build log's only mtu3 warning is the old unused label in mtu3_plat.c.
+Not verified (needs the handheld): everything at run time. In particular that a re-registered xHCI enumerates
+(sessions 2+; the xhci-mtk remove path has never run on this board), that the gadget comes back with the xHCI
+unregistered, and which of the port0 writes froze the command engine on 24 (inference; the fix does not depend on
+it). s2idle not looked at (after the first host session there is no xhci-mtk device in the device role).
+Test: flash 25 instead of 24, rp4-modules with the ga1a8f38115a8 tarball, then usb-host-dp.md s9.5 (T0-T10).
+Fallback 24 (46bcc167). Two earlier 25 builds of this session (ga763bdf57dcd, gdbe39f2b56b9: first shape of the fix,
+superseded) were removed again; only ga1a8f38115a8 exists.

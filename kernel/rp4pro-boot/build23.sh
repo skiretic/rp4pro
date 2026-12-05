@@ -32,6 +32,13 @@
 #         again, Msync 46.1 fps check in integers: the file used SIMD registers in kernel context and zeroed v31 of
 #         user tasks at 60 Hz = the compute glitch, research/cpu-glitch.md s7) + rp4pro_23f.config (firstboot23f).
 #         Same tree and obj dir (branch rp4pro-boot23f in wt-boot23u, obj-23u rebuilt in place).  run23f.sh.
+#   24  = rp4pro-boot24 = 23u3 + the display driver fix of 23f (cherry-pick) + CPU capacities from the stock DT
+#         (capacity-dmips-mhz 227/876/1024 in mt6893-retroid-rp4pro-cpufreq.dtsi) + rp4pro_24.config (firstboot24).
+#         Same tree and obj dir (branch rp4pro-boot24 in wt-boot23u, obj-23u rebuilt in place).  run24.sh.
+#   25  = rp4pro-boot25 = 24 + mtu3: the xHCI host is unregistered before port0 leaves the host role and registered
+#         again per host session (FINDINGS U17: on image 24 the host controller died on the first USB-C detach, the
+#         role work took port0 away under the device teardown; research/usb-host-dp.md s9) + rp4pro_25.config (firstboot25).  Same tree and obj dir (branch rp4pro-boot25 in
+#         wt-boot23u, obj-23u rebuilt in place: it no longer matches 24; the 24 control files are ctl-24-*).  run25.sh.
 # Option B: the EMBEDDED initramfs is minimal (init.v6, busybox, usbnet, netroot.v6, netroot-switch,
 # rp4-* tools, ufs-ro.sh; no modules, no firmware), the boot image packs the 512-byte tiny ramdisk
 # (pack16.sh <V> obj-<V> initramfs-tiny.cpio), and modules + firmware + the UFS ro stack go into
@@ -52,7 +59,9 @@ case "$V" in
 23u3) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23u3.config rp4pro_ufs_mod.config" ;;
 23v) USB=1; KV=23u; OV=23u; VM=1; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23v.config rp4pro_ufs_mod.config" ;;
 23f) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23f.config rp4pro_ufs_mod.config" ;;
-*) echo "variant must be 23, 23u, 23u2, 23u3, 23v, 23f or 23z"; exit 1 ;;
+24) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_24.config rp4pro_ufs_mod.config" ;;
+25) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_25.config rp4pro_ufs_mod.config" ;;
+*) echo "variant must be 23, 23u, 23u2, 23u3, 23v, 23f, 24, 25 or 23z"; exit 1 ;;
 esac
 VM=${VM:-0}
 R=/Volumes/rp4build/out-rp4pro

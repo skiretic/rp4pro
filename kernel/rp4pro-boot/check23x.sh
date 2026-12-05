@@ -25,6 +25,18 @@
 #         built, parameters + strings present (control object of the 23u3 build has none), exported patches = the two
 #         commits, tools/stress/vmargin-ut.sh on the driver source (N = 0 writes image 23u2's table words).
 #         research/cpu-glitch.md s6)
+#   24  = image 23u3 + the display driver fix of 23f + CPU capacities (build23.sh 24; branch rp4pro-boot24 in wt-boot23u,
+#         obj-23u rebuilt in place; all 23u3 checks, branch = 23u3 + 3, no SIMD/FP register in mtk_drm_crtc.o)
+#   25  = image 24 + mtu3: the xHCI host is unregistered before port0 leaves the host role and registered again per host
+#         session (build23.sh 25; branch rp4pro-boot25 in wt-boot23u, obj-23u rebuilt in place, own release + tarball; all
+#         24 checks, and the 25 checks: branch = 24 + 2 commits touching only mtu3.h, mtu3_dr.c, mtu3_dr.h, mtu3_host.c
+#         and rp4pro_25.config, exported patches = the two commits, cmdline = 24's with the marker, .config = the saved 24
+#         one except CMDLINE + INITRAMFS_SOURCE, board dtb byte-identical to 24's, cpio = 24's except VARIANT, every
+#         module's code = image 24's, vmlinux: ssusb_mode_sw_work() calls ssusb_host_unregister() before any other call
+#         of the device branch and ssusb_host_register() after the host branch's port switch, the two functions call
+#         of_platform_depopulate() / of_platform_populate(), ssusb_host_init() is 24's (host registered at probe),
+#         mtu3.host_unregister exists and is 1 as built (controls: the mtu3_dr.o / mtu3_host.o / builtin modinfo of the
+#         24 build have none of it).  FINDINGS U17, research/usb-host-dp.md s9)
 # Everything below is check23.sh's list:
 #   CPU DVFS mode=1, no governor/trace on the cmdline, schedutil default, the 21v driver strings, NO MT6360 led-controller.
 #   header vs stock (only kernel_size/ramdisk_size/id differ, dtb section IDENTICAL, kernel gzip FLG 0),
@@ -41,9 +53,11 @@ case "$V" in
 23u3) USB=1; SD=0; SLEEP=0; FIX=1; ALERT=1; NC=5; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=23u3; OV=23u ;;
 23v) USB=1; SD=0; SLEEP=0; FIX=1; VM=1; NC=4; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=23v; OV=23u ;;
 23f) USB=1; SD=0; SLEEP=0; FIX=1; NC=4; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=23f; OV=23u ;;
-*) echo "variant must be 23s, 23z, 23u2, 23u3, 23v or 23f"; exit 1 ;;
+24) USB=1; SD=0; SLEEP=0; FIX=1; ALERT=1; NC=8; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=24; OV=23u ;;
+25) USB=1; SD=0; SLEEP=0; FIX=1; ALERT=1; HOSTREG=1; NC=10; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=25; OV=23u ;;
+*) echo "variant must be 23s, 23z, 23u2, 23u3, 23v, 23f, 24 or 25"; exit 1 ;;
 esac
-ALERT=${ALERT:-0}; NC=${NC:-2}; VM=${VM:-0}
+ALERT=${ALERT:-0}; NC=${NC:-2}; VM=${VM:-0}; HOSTREG=${HOSTREG:-0}
 cd $R
 O=$R/obj-$OV
 REL=$(cat rel-$V.txt)
@@ -66,14 +80,55 @@ if [ $FIX = 1 ]; then
 fi
 if [ $ALERT = 1 ]; then
 	test "$REL" != "$(cat rel-23u2.txt)" || { echo "FAIL: $V release equals image 23u2's"; exit 1; }
-	test "$(git -C $K rev-list --count rp4pro-boot23u2..HEAD)" = 3 && test "$(git -C $K merge-base rp4pro-boot23u2 HEAD)" = "$(git -C $K rev-parse rp4pro-boot23u2)" \
-		|| { echo "FAIL: branch is not 23u2 + 3"; exit 1; }
-	FL=$(git -C $K diff --name-only rp4pro-boot23u2 HEAD | LC_ALL=C sort | tr '\n' ' ')
-	test "$FL" = "arch/arm64/configs/rp4pro_23u3.config drivers/usb/mtu3/mtu3_core.c drivers/usb/typec/tcpm/tcpci_mt6360.c " || { echo "FAIL: 23u2..23u3 touches: $FL"; exit 1; }
-	echo "rp4pro-boot23u3 = rp4pro-boot23u2 + 3 commits, files: $FL($(git -C $K diff --stat rp4pro-boot23u2 HEAD | tail -1 | sed 's/^ *//'))"
-	test "$(git -C $K show rp4pro-boot23u2:arch/arm64/configs/rp4pro_23u2.config | grep '^CONFIG_CMDLINE=' | sed 's/rp4pro=firstboot23u2 /rp4pro=firstboot23u3 /')" = "$(grep '^CONFIG_CMDLINE=' $K/arch/arm64/configs/rp4pro_23u3.config)" \
-		&& test "$(grep -c '^CONFIG_' $K/arch/arm64/configs/rp4pro_23u3.config)" = 1 \
-		&& echo "rp4pro_23u3.config: only CONFIG_CMDLINE, = 23u2's with the marker firstboot23u3" || { echo "FAIL: rp4pro_23u3.config differs from 23u2's by more than the marker"; exit 1; }
+	if [ $V = 23u3 ]; then
+		test "$(git -C $K rev-list --count rp4pro-boot23u2..HEAD)" = 3 && test "$(git -C $K merge-base rp4pro-boot23u2 HEAD)" = "$(git -C $K rev-parse rp4pro-boot23u2)" \
+			|| { echo "FAIL: branch is not 23u2 + 3"; exit 1; }
+		FL=$(git -C $K diff --name-only rp4pro-boot23u2 HEAD | LC_ALL=C sort | tr '\n' ' ')
+		test "$FL" = "arch/arm64/configs/rp4pro_23u3.config drivers/usb/mtu3/mtu3_core.c drivers/usb/typec/tcpm/tcpci_mt6360.c " || { echo "FAIL: 23u2..23u3 touches: $FL"; exit 1; }
+		echo "rp4pro-boot23u3 = rp4pro-boot23u2 + 3 commits, files: $FL($(git -C $K diff --stat rp4pro-boot23u2 HEAD | tail -1 | sed 's/^ *//'))"
+		test "$(git -C $K show rp4pro-boot23u2:arch/arm64/configs/rp4pro_23u2.config | grep '^CONFIG_CMDLINE=' | sed 's/rp4pro=firstboot23u2 /rp4pro=firstboot23u3 /')" = "$(grep '^CONFIG_CMDLINE=' $K/arch/arm64/configs/rp4pro_23u3.config)" \
+			&& test "$(grep -c '^CONFIG_' $K/arch/arm64/configs/rp4pro_23u3.config)" = 1 \
+			&& echo "rp4pro_23u3.config: only CONFIG_CMDLINE, = 23u2's with the marker firstboot23u3" || { echo "FAIL: rp4pro_23u3.config differs from 23u2's by more than the marker"; exit 1; }
+	else
+		# 24 = 23u3 + the display driver fix (cherry-pick of 23f's e2c3a5ba4) + CPU capacities + the marker
+		B24=HEAD; [ $HOSTREG = 1 ] && B24=rp4pro-boot24
+		test "$(git -C $K rev-list --count rp4pro-boot23u3..$B24)" = 3 && test "$(git -C $K merge-base rp4pro-boot23u3 $B24)" = "$(git -C $K rev-parse rp4pro-boot23u3)" \
+			|| { echo "FAIL: branch is not 23u3 + 3"; exit 1; }
+		FL=$(git -C $K diff --name-only rp4pro-boot23u3 $B24 | LC_ALL=C sort | tr '\n' ' ')
+		test "$FL" = "arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-cpufreq.dtsi arch/arm64/configs/rp4pro_24.config drivers/gpu/drm/mediatek/mediatek_v2/Makefile drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.c drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.h " || { echo "FAIL: 23u3..24 touches: $FL"; exit 1; }
+		test "$(git -C $K show rp4pro-boot23f~1 | git patch-id --stable | cut -d' ' -f1)" = "$(git -C $K show $B24~2 | git patch-id --stable | cut -d' ' -f1)" || { echo "FAIL: display fix is not 23f's commit"; exit 1; }
+		echo "rp4pro-boot24 = rp4pro-boot23u3 + 3 commits (display fix = 23f's by patch-id, capacities, marker), files: $FL"
+		test "$(git -C $K show rp4pro-boot23u3:arch/arm64/configs/rp4pro_23u3.config | grep '^CONFIG_CMDLINE=' | sed "s/rp4pro=firstboot23u3 /rp4pro=firstboot$V /")" = "$(grep '^CONFIG_CMDLINE=' $K/arch/arm64/configs/rp4pro_$V.config)" \
+			&& test "$(grep -c '^CONFIG_' $K/arch/arm64/configs/rp4pro_$V.config)" = 1 \
+			&& echo "rp4pro_$V.config: only CONFIG_CMDLINE, = 23u3's with the marker firstboot$V" || { echo "FAIL: rp4pro_$V.config differs from 23u3's by more than the marker"; exit 1; }
+		if [ $HOSTREG = 1 ]; then
+			# 25 = 24 + the xHCI host registered only for the host role (mtu3) + the marker
+			test "$(git -C $K rev-list --count rp4pro-boot24..HEAD)" = 2 && test "$(git -C $K merge-base rp4pro-boot24 HEAD)" = "$(git -C $K rev-parse rp4pro-boot24)" \
+				|| { echo "FAIL: branch is not 24 + 2"; exit 1; }
+			FL=$(git -C $K diff --name-only rp4pro-boot24 HEAD | LC_ALL=C sort | tr '\n' ' ')
+			test "$FL" = "arch/arm64/configs/rp4pro_$V.config drivers/usb/mtu3/mtu3.h drivers/usb/mtu3/mtu3_dr.c drivers/usb/mtu3/mtu3_dr.h drivers/usb/mtu3/mtu3_host.c " || { echo "FAIL: 24..$V touches: $FL"; exit 1; }
+			test "$(git -C $K diff --name-only rp4pro-boot24 HEAD~1 | LC_ALL=C sort | tr '\n' ' ')" = "drivers/usb/mtu3/mtu3.h drivers/usb/mtu3/mtu3_dr.c drivers/usb/mtu3/mtu3_dr.h drivers/usb/mtu3/mtu3_host.c " \
+				&& test "$(git -C $K diff --name-only HEAD~1 HEAD)" = "arch/arm64/configs/rp4pro_$V.config" || { echo "FAIL: the two commits are not fix + marker"; exit 1; }
+			echo "rp4pro-boot$V = rp4pro-boot24 ($(git -C $K rev-parse --short=9 rp4pro-boot24)) + 2 commits (mtu3 fix, marker), files: $FL($(git -C $K diff --stat rp4pro-boot24 HEAD | tail -1 | sed 's/^ *//'))"
+			test "$(git -C $K show rp4pro-boot24:arch/arm64/configs/rp4pro_24.config | grep '^CONFIG_CMDLINE=' | sed "s/rp4pro=firstboot24 /rp4pro=firstboot$V /")" = "$(grep '^CONFIG_CMDLINE=' $K/arch/arm64/configs/rp4pro_$V.config)" \
+				&& echo "rp4pro_$V.config: CONFIG_CMDLINE = 24's with the marker firstboot$V" || { echo "FAIL: rp4pro_$V.config differs from 24's by more than the marker"; exit 1; }
+			PD=$P/kernel/rp4pro-boot/patches-run23/$V
+			test "$(ls $PD/*.patch | wc -l)" = 2 || { echo "FAIL: $PD does not hold 2 patches"; exit 1; }
+			i=0
+			for c in $(git -C $K rev-list --reverse rp4pro-boot24..HEAD); do
+				i=$((i + 1)); f=$(ls $PD/000$i-*.patch)
+				test "$(git -C $K show $c | git patch-id --stable | cut -d' ' -f1)" = "$(git patch-id --stable < $f | cut -d' ' -f1)" || { echo "FAIL: $f is not commit $c"; exit 1; }
+			done
+			echo "exported series $PD = the 2 commits (patch-id)"
+		fi
+		! grep -q "general-regs-only" $K/drivers/gpu/drm/mediatek/mediatek_v2/Makefile || { echo "FAIL: mediatek_v2/Makefile still removes -mgeneral-regs-only"; exit 1; }
+		NS=$(objdump -d --no-show-raw-insn $O/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o | grep -c -E "[[:space:],\[(]([vqd]([0-9]|[12][0-9]|3[01]))([ .,\])]|$)" || true)
+		test "$NS" = 0 && echo "mtk_drm_crtc.o: no instruction touches a SIMD/FP register" || { echo "FAIL: mtk_drm_crtc.o has $NS SIMD/FP register uses"; exit 1; }
+		for n in 0:227 1:227 2:227 3:227 4:876 5:876 6:876 7:1024; do
+			grep -q "^&cpu${n%%:*} { capacity-dmips-mhz = <${n##*:}>; };$" $K/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-cpufreq.dtsi || { echo "FAIL: capacity of cpu${n%%:*}"; exit 1; }
+		done
+		echo "capacity-dmips-mhz 227 x4, 876 x3, 1024 in the board dtsi (stock live.dts values)"
+	fi
 fi
 if [ $VM = 1 ]; then
 	DRV=drivers/cpufreq/mediatek-cpufreq-mcupm.c
@@ -313,8 +368,8 @@ if [ $ALERT = 1 ]; then
 	mkdir $X/cpio2 && (cd $X/cpio2 && cpio -id --quiet --nonmatching 'dev/*' < $R/initramfs-23u2.cpio)
 	DC=$(diff -rq $X/cpio2 $X/cpio | tr '\n' ';')
 	test "$DC" = "Files $X/cpio2/init and $X/cpio/init differ;" && test "$(diff $X/cpio2/init $X/cpio/init | grep -c '^[<>]')" = 4 \
-		&& ! diff $X/cpio2/init $X/cpio/init | grep '^[<>]' | grep -v 'VARIANT=23u[23]' \
-		&& echo "embedded cpio = image 23u2's except /init's two VARIANT lines (23u2 -> 23u3)" || { echo "FAIL: cpio differs from 23u2's: $DC"; exit 1; }
+		&& ! diff $X/cpio2/init $X/cpio/init | grep '^[<>]' | grep -v -E 'VARIANT=(23u[23]|24|25)' \
+		&& echo "embedded cpio = image 23u2's except /init's two VARIANT lines (23u2 -> $V)" || { echo "FAIL: cpio differs from 23u2's: $DC"; exit 1; }
 	KO=$(find $X/t -name tcpci_mt6360.ko)
 	KO2=$R/modstage-23u2/lib/modules/$(cat rel-23u2.txt)/kernel/drivers/usb/typec/tcpm/tcpci_mt6360.ko
 	cmp $KO $R/modstage-$V/lib/modules/$REL/kernel/drivers/usb/typec/tcpm/tcpci_mt6360.ko || { echo "FAIL: tarball tcpci_mt6360.ko != modstage-$V"; exit 1; }
@@ -371,7 +426,9 @@ PYALERT
 		&& sed -n '/^void mtu3_stop/,/^}/p' $M/mtu3_core.c | grep -q '^		mtu->softconnect = 1;$' \
 		&& sed -n '/^void mtu3_start/,/^}/p' $M/mtu3_core.c | grep -A1 '^	if (mtu->softconnect)$' | grep -q 'mtu3_dev_on_off(mtu, 1);' \
 		|| { echo "FAIL: mtu3_core.c does not carry the pullup fix (or mtu3_dev_on_off/mtu3_start changed)"; exit 1; }
-	test "$(git -C $K diff --name-only rp4pro-boot23u HEAD -- drivers/usb/mtu3 | tr '\n' ' ')" = "drivers/usb/mtu3/mtu3_core.c " || { echo "FAIL: mtu3 files changed since 23u"; exit 1; }
+	MF="drivers/usb/mtu3/mtu3_core.c "; [ $HOSTREG = 1 ] && MF="drivers/usb/mtu3/mtu3.h drivers/usb/mtu3/mtu3_core.c drivers/usb/mtu3/mtu3_dr.c drivers/usb/mtu3/mtu3_dr.h drivers/usb/mtu3/mtu3_host.c "
+	test "$(git -C $K diff --name-only rp4pro-boot23u HEAD -- drivers/usb/mtu3 | LC_ALL=C sort | tr '\n' ' ')" = "$MF" || { echo "FAIL: mtu3 files changed since 23u"; exit 1; }
+	[ $HOSTREG = 1 ] && { git -C $K diff --quiet rp4pro-boot24 HEAD -- drivers/usb/mtu3/mtu3_core.c drivers/usb/host drivers/usb/core drivers/usb/typec drivers/usb/roles drivers/phy || { echo "FAIL: mtu3_core.c / xhci / usb core / typec / phy changed since 24"; exit 1; }; }
 	grep -q '^CONFIG_USB_MTU3=y' $O/.config && grep -q '^CONFIG_USB_MTU3_DUAL_ROLE=y' $O/.config || { echo "FAIL: mtu3 not built in / not dual role"; exit 1; }
 	objdump -d --no-show-raw-insn --disassemble=mtu3_stop $O/vmlinux > $X/stop-vmlinux.txt
 	objdump -d --no-show-raw-insn --disassemble=mtu3_stop $O/drivers/usb/mtu3/mtu3_core.o > $X/stop-obj.txt
@@ -400,6 +457,209 @@ if c[2]:
     sys.exit('FAIL: control: the 23u2 object already restores softconnect (the check cannot tell the two apart)')
 PYSTOP
 	echo "fix: mtu3_stop() (built in) keeps the gadget's pullup request across the host role; mtu3_dev_on_off()/mtu3_start() as in 23u2"
+fi
+if [ $HOSTREG = 1 ]; then
+	# FINDINGS U17: image 24's role work took port0 away from the xHC (IDDIG, PHY mode, U2 port PDN/DIS + HOST_SEL) while
+	# the hub driver was still tearing the unplugged device down; the Configure Endpoint command never completed and the
+	# HCD was dead for the rest of the boot.  25 unregisters the xHCI platform device first and registers it per host session.
+	M=$K/drivers/usb/mtu3
+	sed -n '/^	case USB_ROLE_DEVICE:$/,/^		break;$/p' $M/mtu3_dr.c | grep -v '^		[/ ]\*' > $X/case-dev.txt
+	sed -n '/^	case USB_ROLE_HOST:$/,/^		break;$/p' $M/mtu3_dr.c | grep -v '^		[/ ]\*' > $X/case-host.txt
+	test "$(sed -n 2p $X/case-dev.txt)" = "		if (otg_sx->host_session)" && test "$(sed -n 3p $X/case-dev.txt)" = "			ssusb_host_unregister(ssusb);" \
+		&& test "$(sed -n 4p $X/case-dev.txt)" = "		ssusb_set_force_mode(ssusb, MTU3_DR_FORCE_DEVICE);" && test "$(grep -c 'ssusb_host_' $X/case-dev.txt)" = 1 \
+		&& test "$(tail -n 2 $X/case-host.txt | head -n 1)" = "		ssusb_host_register(ssusb);" && test "$(grep -c 'ssusb_host_' $X/case-host.txt)" = 1 \
+		&& test "$(tail -n 3 $X/case-host.txt | head -n 1)" = "		otg_sx->host_session = true;" \
+		&& test "$(grep -n 'switch_port_to_host(ssusb);' $X/case-host.txt | cut -d: -f1)" -lt "$(grep -n 'ssusb_host_register(ssusb);' $X/case-host.txt | cut -d: -f1)" \
+		&& echo "source: ssusb_mode_sw_work(): device case starts with ssusb_host_unregister() (if a host session was entered), host case ends with host_session = true + ssusb_host_register() (after switch_port_to_host())" \
+		|| { echo "FAIL: mtu3_dr.c role cases do not carry the fix"; cat $X/case-dev.txt $X/case-host.txt; exit 1; }
+	test "$(grep -c 'host_session' $M/mtu3_dr.c)" = 4 && test "$(grep -c 'host_session = true;' $M/mtu3_dr.c)" = 2 \
+		&& sed -n '/^int ssusb_otg_switch_init/,/^}/p' $M/mtu3_dr.c | grep -A2 'otg_sx->host_session = !(otg_sx->role_sw_used &&$' | tr -d '\n\t' | grep -q 'usb_get_role_switch_default_mode(ssusb->dev) ==USB_DR_MODE_PERIPHERAL);' \
+		&& sed -n '/^static void ssusb_mode_sw_work/,/^	dev_info/p' $M/mtu3_dr.c | grep -A1 'if (desired_role == USB_ROLE_HOST)$' | grep -q 'otg_sx->host_session = true;' \
+		&& echo "source: host_session starts false only for a role switch resting in the device role (the probe-time host survives the boot-time switch, as on 24), true once host is entered or asked for" \
+		|| { echo "FAIL: host_session handling in mtu3_dr.c"; exit 1; }
+	grep -q '^static bool host_unregister = true;$' $M/mtu3_host.c && grep -q '^module_param(host_unregister, bool, 0644);$' $M/mtu3_host.c \
+		&& sed -n '/^void ssusb_host_unregister/,/^}/p' $M/mtu3_host.c | grep -q 'of_platform_depopulate(dev);' \
+		&& sed -n '/^int ssusb_host_register/,/^}/p' $M/mtu3_host.c | grep -q 'of_platform_populate(dev->of_node, NULL, NULL, dev);' \
+		&& test "$(sed -n '/^int ssusb_host_init/,/^}/p' $M/mtu3_host.c)" = "$(git -C $K show rp4pro-boot24:drivers/usb/mtu3/mtu3_host.c | sed -n '/^int ssusb_host_init/,/^}/p')" \
+		|| { echo "FAIL: mtu3_host.c does not carry the fix (or ssusb_host_init changed)"; exit 1; }
+	# the objects of this build against the objects of the 24 build (saved before obj-23u was rebuilt)
+	for f in ctl-24-mtu3_dr.o ctl-24-mtu3_host.o ctl-24.config ctl-24-board.dtb ctl-24-modules.builtin.modinfo Image-24.gz initramfs-24.cpio; do
+		test -s $R/$f || { echo "FAIL: control file $f missing"; exit 1; }
+	done
+	test "$(nm $O/drivers/usb/mtu3/mtu3_dr.o | grep -E ' U ssusb_host_(un)?register$' | wc -l)" = 2 \
+		&& test "$(nm $O/drivers/usb/mtu3/mtu3_host.o | grep -E ' T ssusb_host_(un)?register$' | wc -l)" = 2 \
+		&& nm $O/drivers/usb/mtu3/mtu3_host.o | grep -q ' U of_platform_depopulate$' \
+		|| { echo "FAIL: mtu3_dr.o / mtu3_host.o of this build lack the register/unregister symbols"; exit 1; }
+	nm $R/ctl-24-mtu3_dr.o $R/ctl-24-mtu3_host.o | grep -E 'ssusb_host_(un)?register|host_unregister' \
+		&& { echo "FAIL: control: the 24 objects already have the symbols"; exit 1; }
+	NR=$(objdump -dr $O/drivers/usb/mtu3/mtu3_dr.o | grep -c 'R_AARCH64_CALL26.*usb_get_role_switch_default_mode' || true)
+	NR24=$(objdump -dr $R/ctl-24-mtu3_dr.o | grep -c 'R_AARCH64_CALL26.*usb_get_role_switch_default_mode' || true)
+	test "$NR" = $((NR24 + 1)) && test "$NR24" -ge 1 || { echo "FAIL: mtu3_dr.o calls usb_get_role_switch_default_mode $NR times, 24's $NR24 (want one more: host_session)"; exit 1; }
+	nm $R/ctl-24-mtu3_dr.o | grep -q ' t ssusb_mode_sw_work$' && nm $R/ctl-24-mtu3_host.o | grep -q ' T ssusb_host_init$' || { echo "FAIL: control objects are not mtu3_dr.o / mtu3_host.o"; exit 1; }
+	echo "objects: mtu3_dr.o calls ssusb_host_register/unregister and asks the role switch's default mode $NR times (24: $NR24), mtu3_host.o defines them; the 24 build's objects (ctl-24-mtu3_dr.o, ctl-24-mtu3_host.o): none"
+	for f in ssusb_mode_sw_work ssusb_host_register ssusb_host_unregister ssusb_host_init; do
+		objdump -d --no-show-raw-insn --disassemble=$f $O/vmlinux > $X/dis-$f.txt
+	done
+	nm $O/vmlinux > $X/nm.txt
+	python3 -I - $X $O/vmlinux <<'PYHOST'
+import re, subprocess, sys
+X, v = sys.argv[1], sys.argv[2]
+def load(fn):
+    ins = []
+    for l in open('%s/dis-%s.txt' % (X, fn)):
+        m = re.match(r'\s*([0-9a-f]+):\t(.*)$', l)
+        if m:
+            ins.append((int(m.group(1), 16), ' '.join(m.group(2).split('//')[0].split())))
+    if not ins:
+        sys.exit('FAIL: no %s in vmlinux' % fn)
+    return ins
+def call(t):
+    m = re.match(r'bl [0-9a-f]+ <([^>+]+)>$', t)
+    return m.group(1) if m else None
+def calls(fn):
+    return [call(t) for a, t in load(fn) if call(t)]
+ins = load('ssusb_mode_sw_work')
+at = {a: i for i, (a, t) in enumerate(ins)}
+def ubr(t):          # unconditional branch inside the function -> target address
+    m = re.match(r'b ([0-9a-f]+) <ssusb_mode_sw_work\+', t)
+    return int(m.group(1), 16) if m else None
+def cbr(t):          # conditional branch -> target address
+    m = re.match(r'(?:b\.\w+|cbn?z \w+,|tbn?z \w+, #\d+,) ([0-9a-f]+) <ssusb_mode_sw_work\+', t)
+    return int(m.group(1), 16) if m else None
+def walk(i, stop):   # forward from instruction i, following unconditional branches, not taking conditional ones
+    seen = []
+    while True:
+        a, t = ins[i]
+        if t == 'ret':
+            sys.exit('FAIL: reached ret before %s: %r' % (stop, seen))
+        c = call(t)
+        if c:
+            seen.append(c)
+            if c == stop:
+                return seen, i
+        i = at[ubr(t)] if ubr(t) is not None else i + 1
+def back(i):         # previous call in straight-line code before instruction i (no branch may intervene)
+    i -= 1
+    while not call(ins[i][1]):
+        if ubr(ins[i][1]) is not None or cbr(ins[i][1]) is not None or ins[i][1] == 'ret':
+            return None, i
+        i -= 1
+    return call(ins[i][1]), i
+U = [i for i, (a, t) in enumerate(ins) if call(t) == 'ssusb_host_unregister']
+R = [i for i, (a, t) in enumerate(ins) if call(t) == 'ssusb_host_register']
+if len(U) != 1 or len(R) != 1:
+    sys.exit('FAIL: ssusb_mode_sw_work does not call unregister and register exactly once')
+U, R = U[0], R[0]
+# device branch: after the unregister the first call is ssusb_set_force_mode(DEVICE), then the port switch, mtu3_start()
+dev, e = walk(U + 1, 'mtu3_start')
+if dev[0] != 'ssusb_set_force_mode' or 'ssusb_check_clocks' not in dev or 'readl' not in dev or 'ssusb_host_register' in dev:
+    sys.exit('FAIL: device branch after the unregister: %r' % dev)
+# the unregister is conditional on one byte (host_session); the test sits between __pm_runtime_resume and ssusb_set_force_mode
+blk = U
+while blk > 0 and not call(ins[blk - 1][1]) and ubr(ins[blk - 1][1]) is None and cbr(ins[blk - 1][1]) is None and ins[blk - 1][1] != 'ret':
+    blk -= 1
+tests = [i for i, (a, t) in enumerate(ins) if re.match(r'tbnz w\d+, #0,', t) and cbr(t) is not None and ins[blk][0] <= cbr(t) <= ins[U][0]]
+if len(tests) != 1:
+    sys.exit('FAIL: no single "tbnz wN, #0" branch into the unregister block (%d found)' % len(tests))
+C = tests[0]
+m = re.match(r'ldrb (w\d+), \[(x\d+), #(\d+)\]$', ins[C - 1][1])
+if not m or not ins[C][1].startswith('tbnz %s, #0,' % m.group(1)):
+    sys.exit('FAIL: the branch into the unregister block does not test a byte loaded just before it: %r %r' % (ins[C - 1], ins[C]))
+flag = (m.group(2), m.group(3))
+nxt, j = walk(C + 1, 'ssusb_set_force_mode')
+if nxt != ['ssusb_set_force_mode'] or walk(j, 'mtu3_start')[1] != e:
+    sys.exit('FAIL: the not-taken path of the host_session test does not go straight to the device switch: %r' % nxt)
+prev = [back(C - 1)[0]]
+for i, (a, t) in enumerate(ins):          # every branch that joins between the runtime-PM call and the test
+    tgt = ubr(t) if ubr(t) is not None else cbr(t)
+    if tgt is not None and back(C - 1)[1] < at[tgt] <= C and i != C:
+        prev.append(back(i)[0])
+if any(p != '__pm_runtime_resume' for p in prev):
+    sys.exit('FAIL: calls before the host_session test: %r' % prev)
+print('vmlinux ssusb_mode_sw_work, device branch: __pm_runtime_resume (%d entries), test of byte [%s, #%s] (host_session), ssusb_host_unregister, %s'
+      % (len(prev), flag[0], flag[1], ', '.join(dev)))
+# host branch: mtu3_stop(), the port switch, host_session = 1, the register, then the runtime-PM put
+st = [i for i in range(R) if call(ins[i][1]) == 'mtu3_stop']
+if len(st) != 1:
+    sys.exit('FAIL: mtu3_stop calls before the register: %d' % len(st))
+host, r2 = walk(st[0], 'ssusb_host_register')
+pc, pi = back(R)
+stores = [ins[i][1] for i in range(pi + 1, R) if re.match(r'strb w\d+, \[%s, #%s\]$' % flag, ins[i][1])]
+if r2 != R or 'ssusb_check_clocks' not in host or 'readl' not in host or 'ssusb_host_unregister' in host or pc != 'ssusb_set_vbus' or len(stores) != 1 \
+   or walk(R + 1, '__pm_runtime_idle')[0] != ['__pm_runtime_idle']:
+    sys.exit('FAIL: host branch: %r, before the register %r, stores %r' % (host, pc, stores))
+print('vmlinux ssusb_mode_sw_work, host branch: %s (after "%s" = host_session set), __pm_runtime_idle' % (', '.join(host), stores[0]))
+if 'of_platform_depopulate' not in calls('ssusb_host_unregister') or 'of_platform_populate' not in calls('ssusb_host_register'):
+    sys.exit('FAIL: ssusb_host_unregister/register do not call of_platform_depopulate/populate')
+i = calls('ssusb_host_init')
+if 'usb_get_role_switch_default_mode' in i or 'of_platform_populate' not in i or 'ssusb_host_register' in i:
+    sys.exit('FAIL: ssusb_host_init: %r' % i)
+print('vmlinux: ssusb_host_unregister -> of_platform_depopulate, ssusb_host_register -> of_platform_populate, ssusb_host_init -> of_platform_populate unconditionally (host registered at probe, as on 24)')
+syms = {}
+for l in open(X + '/nm.txt'):
+    f = l.split()
+    if len(f) == 3 and f[2] in ('host_unregister', 'phy_host_mode'):
+        syms.setdefault(f[2], []).append((int(f[0], 16), f[1]))
+if sorted(syms) != ['host_unregister', 'phy_host_mode'] or any(len(x) != 1 for x in syms.values()):
+    sys.exit('FAIL: parameter symbols in vmlinux: %r' % syms)
+def byte(addr):
+    o = subprocess.run(['objdump', '-s', '--start-address=0x%x' % addr, '--stop-address=0x%x' % (addr + 1), v],
+                       capture_output=True, text=True, check=True).stdout
+    m = re.search(r'^ %x ([0-9a-f]{2})' % addr, o, re.M)
+    return int(m.group(1), 16) if m else None
+for n in ('host_unregister', 'phy_host_mode'):
+    a, t = syms[n][0]
+    b = byte(a)
+    print('vmlinux: %s at 0x%x, section type %r, initial value %r' % (n, a, t, b))
+    if t not in 'dD' or b != 1:
+        sys.exit('FAIL: %s is not 1 as built' % n)
+PYHOST
+	tr '\0' '\n' < $BI | grep -q '^mtu3.parm=host_unregister:' && tr '\0' '\n' < $BI | grep -q '^mtu3.parmtype=host_unregister:bool$' || { echo "FAIL: builtin modinfo lacks mtu3.host_unregister"; exit 1; }
+	tr '\0' '\n' < $R/ctl-24-modules.builtin.modinfo | grep -q 'host_unregister' && { echo "FAIL: control: 24's builtin modinfo has host_unregister"; exit 1; }
+	tr '\0' '\n' < $R/ctl-24-modules.builtin.modinfo | grep -q '^mtu3.parm=phy_host_mode:' || { echo "FAIL: control modinfo is not a 23u-line one"; exit 1; }
+	for s in 'xHCI host registered' 'xHCI host unregistered' 'xHCI host register failed: %d'; do
+		strings $O/arch/arm64/boot/Image | grep -q -F "$s" || { echo "FAIL: Image lacks '$s'"; exit 1; }
+		gzip -dc $R/Image-24.gz | strings | grep -q -F "$s" && { echo "FAIL: control: image 24's kernel has '$s'"; exit 1; }
+	done
+	echo "mtu3.host_unregister (bool, 0644) in the builtin modinfo, 1 as built; the three xHCI host log strings in the Image; image 24's kernel and modinfo (controls): none"
+	# nothing else differs from image 24
+	test "$(echo "$CL" | sed "s/rp4pro=firstboot$V /rp4pro=firstboot24 /")" = "$(gzip -dc $R/Image-24.gz | strings | grep 'rp4pro=firstboot24 ' | head -1)" \
+		&& echo "Image cmdline = image 24's (from Image-24.gz) with only the marker changed" || { echo "FAIL: cmdline differs from 24's beyond the marker"; exit 1; }
+	WANT=$(printf '< CONFIG_CMDLINE\n< CONFIG_INITRAMFS_SOURCE\n> CONFIG_CMDLINE\n> CONFIG_INITRAMFS_SOURCE\n' | sort -u)
+	D=$(diff $R/ctl-24.config $O/.config | grep '^[<>]' | sed 's/=.*//' | sort -u)
+	test "$D" = "$WANT" && test "$(diff $R/ctl-24.config $O/.config | grep -c '^[<>]')" = 4 \
+		&& echo ".config = the saved 24 build's (ctl-24.config) except CONFIG_CMDLINE (marker) + CONFIG_INITRAMFS_SOURCE (4 diff lines)" || { echo "FAIL: .config diff vs ctl-24.config: $D"; exit 1; }
+	B=$O/arch/arm64/kernel/rp4pro-drm-gpu-audio-board.dtb
+	cmp $B $R/ctl-24-board.dtb && echo "embedded board dtb byte-identical to the 24 build's (ctl-24-board.dtb, $(stat -c %s $B) B, sha256 $(sha256sum $B | cut -c1-16))" || { echo "FAIL: board dtb differs from 24's"; exit 1; }
+	mkdir $X/cpio24 && (cd $X/cpio24 && cpio -id --quiet --nonmatching 'dev/*' < $R/initramfs-24.cpio)
+	DC=$(diff -rq $X/cpio24 $X/cpio | tr '\n' ';')
+	test "$DC" = "Files $X/cpio24/init and $X/cpio/init differ;" && test "$(diff $X/cpio24/init $X/cpio/init | grep -c '^[<>]')" = 4 \
+		&& ! diff $X/cpio24/init $X/cpio/init | grep '^[<>]' | grep -v -E "VARIANT=(24|$V)" \
+		&& echo "embedded cpio = image 24's except /init's two VARIANT lines (24 -> $V)" || { echo "FAIL: cpio differs from 24's: $DC"; exit 1; }
+	# modules: same code as image 24's tarball (only the release in vermagic / the module directory changes)
+	R24=$(cat $R/rel-24.txt); TB24=$R/mods/rp4pro-mods-$R24.tar.gz
+	test -s $TB24 || { echo "FAIL: image 24's tarball missing"; exit 1; }
+	mkdir $X/t24 && tar xzf $TB24 -C $X/t24
+	test "$(cd $X/t && find lib -name '*.ko' | sed "s#lib/modules/$REL/#lib/modules/REL/#" | LC_ALL=C sort)" = "$(cd $X/t24 && find lib -name '*.ko' | sed "s#lib/modules/$R24/#lib/modules/REL/#" | LC_ALL=C sort)" \
+		|| { echo "FAIL: module list differs from 24's tarball"; exit 1; }
+	nm=0
+	for m in $(cd $X/t && find lib -name '*.ko'); do
+		m24=$(echo $m | sed "s#lib/modules/$REL/#lib/modules/$R24/#")
+		for sec in .text .init.text .exit.text .text.unlikely .rodata; do
+			rm -f $X/a.bin $X/b.bin
+			objcopy -O binary --only-section=$sec $X/t/$m $X/a.bin 2>/dev/null; objcopy -O binary --only-section=$sec $X/t24/$m24 $X/b.bin 2>/dev/null
+			test -e $X/a.bin || : > $X/a.bin; test -e $X/b.bin || : > $X/b.bin
+			cmp -s $X/a.bin $X/b.bin || { echo "FAIL: $m section $sec differs from image 24's module"; exit 1; }
+		done
+		nm=$((nm + 1))
+	done
+	objcopy -O binary --only-section=.text $(find $X/t -name tcpci_mt6360.ko) $X/a.bin && objcopy -O binary --only-section=.text $R/modstage-23u2/lib/modules/$(cat $R/rel-23u2.txt)/kernel/drivers/usb/typec/tcpm/tcpci_mt6360.ko $X/b.bin \
+		&& test -s $X/a.bin && ! cmp -s $X/a.bin $X/b.bin || { echo "FAIL: control: tcpci_mt6360.ko .text equals image 23u2's (the comparison cannot tell modules apart)"; exit 1; }
+	(cd $X/t && find lib/firmware lib/ufs-ro/order -type f | LC_ALL=C sort | xargs sha256sum) > $X/fw25.txt
+	(cd $X/t24 && find lib/firmware lib/ufs-ro/order -type f | LC_ALL=C sort | xargs sha256sum) > $X/fw24.txt
+	cmp $X/fw25.txt $X/fw24.txt || { echo "FAIL: firmware / ufs order differs from 24's tarball"; exit 1; }
+	echo "tarball vs image 24's: same $nm modules, .text/.init.text/.exit.text/.text.unlikely/.rodata byte-identical; firmware and ufs order identical ($(wc -l < $X/fw25.txt) files); control: tcpci_mt6360.ko .text differs from image 23u2's"
+	echo "fix: the xHCI host is unregistered before port0 leaves a host session and registered again for the next one; nothing else differs from image 24"
 fi
 if [ $VM = 1 ]; then
 	# research/cpu-glitch.md s6: the diagnostic must be OFF as built, and nothing but the driver, the marker and the release may differ from 23u2

@@ -393,3 +393,186 @@ T7 optional, own boot each: (a) `modprobe tcpci_mt6360` WITHOUT the charger: exp
   devices_deferred, console + ECM unchanged; then `modprobe mt6360_charger`: port0 and "alert mask" appear by
   themselves. (b) Mac attached, `rmmod tcpci_mt6360`: usb-otg-vbus use count 0, console alive; modprobe again.
 Not pass/fail, please record: time "vbus:=1" -> "VBUS on"; time "VBUS source off" -> "VBUS off" on an empty port.
+
+## 9. Image 25: the dead host controller after the first detach (2026-12-04, build agent)
+
+Offline work (no device access). Tree wt-boot23u, branch rp4pro-boot25 = rp4pro-boot24 + 2 commits (local only):
+25d6cb8d5 (the fix, drivers/usb/mtu3 only), a1a8f3811 (marker). Captures: research/captures/run24/ (04-09, klog.txt).
+Line numbers: "24:" = rp4pro-boot24, otherwise rp4pro-boot25. FINDINGS U17.
+
+### 9.1 What killed the HC on image 24
+
+- OBS (09-dmesg-usb-sessions-filtered.txt): 443.246159 "usb 1-1: USB disconnect", 443.247175 TCPM "CC2: 2 -> 0 ...
+  disconnected", 443.247740 "VBUS source off", 443.248348 "set role : device", 443.248411 "pullup D+"; CMDQ "SW timeout"
+  dumps from 448.686 (packet submitted at 448.479) to 456.58; 456.612515 "Abort failed to stop command ring: -110",
+  "assume dead", "HC died", 456.613283 "Timeout while waiting for configure endpoint command". Second attach 464.44:
+  role host, VBUS on, PORTSC 0x000202e1 (CCS, PP, CSC, link Polling), no enumeration (06-T5-no-enum.txt).
+- DER which command: "Timeout while waiting for configure endpoint command" is xhci_configure_endpoint_result()
+  (xhci.c:2126). In a disconnect it comes from usb_disconnect() (hub.c:2325) -> usb_disable_device() (hub.c:2355) ->
+  usb_hcd_alloc_bandwidth(dev, NULL, NULL, NULL) (message.c:1438) -> xhci_check_bandwidth() (xhci.c:3078): the command
+  that drops the reader's endpoints, issued after usb-storage is unbound. Disable Slot would follow (hub_free_dev(),
+  hub.c:2401 -> xhci_free_dev(), xhci.c:4105).
+- DER the times: a command gets 5 s (XHCI_CMD_DEFAULT_TIMEOUT, xhci.h:1323). xhci_handle_command_timeout()
+  (xhci-ring.c:1725) takes xhci->lock with interrupts off (1736), finds CRR still set and calls xhci_abort_cmd_ring()
+  (1782), which writes CMD_RING_ABORT and polls CRR with xhci_handshake(..., 5 * 1000 * 1000) (xhci-ring.c:524). That
+  poll counts 5,000,000 reads with udelay(1), not wall time (iopoll.h:85-117), under the lock, interrupts off. So:
+  command queued at about 443.25-443.48, timeout work at 448.25-448.48, poll until 456.61 = 8.1-8.4 s for 5,000,000
+  reads. INF: the CMDQ timeouts are that CPU not taking interrupts for those 8 s (they start and stop with the poll).
+- DER the command engine was stopped, not just an event lost: the handshake polls the CRR bit itself; it never
+  cleared after the abort, and the register did not read all-ones (that returns -ENODEV, xhci.c:95; the log has
+  -110). Afterwards the registers still answer: PORTSC shows the second attach.
+- DER what the role work did in those 2 ms (24: mtu3_dr.c:198-208, work queued by TCPM's tcpm_reset_port() ->
+  tcpm_mux_set(USB_ROLE_NONE), tcpm.c:5190, 1229; role none = device, 24: mtu3_dr.c:171-176):
+  1. 24:199 ssusb_set_force_mode(DEVICE): IPPC U2_CTRL(0) |= FORCE_IDDIG | RG_IDDIG (24: mtu3_dr.c:287).
+  2. 24:203 phy_set_mode(DEVICE), our patch: tphy DTM1 |= FORCE_IDDIG | RG_IDDIG (phy-mtk-tphy.c:980-981).
+  3. 24:206 switch_port_to_device() -> ssusb_port0_switch(): U2_CTRL(0) |= PORT_PDN | PORT_DIS (mtu3_dr.c:73-75), then
+     PDN/DIS cleared with HOST_SEL (= VBUSVALID | HOST, mtu3_hw_regs.h:535) cleared (78-82).
+  4. 24:207 mtu3_start(): device IP powered, device MAC reset and started, pullup.
+  No clock, regulator or PHY power is switched: runtime PM is forbidden for both devices (mtu3_plat.c:437,
+  xhci-mtk.c:674), mtu3 only gates clocks and PHY power in mtu3_suspend_common(). So the cause is among these IPPC /
+  PHY writes: port0 is the only port of this xHC (OBS klog "hub 1-0:1.0: 1 port detected", "USB0 root hub has no
+  ports"), and after step 3 the xHC has no port at all.
+- INF which write stops it (step 3's PDN/DIS pulse, HOST_SEL going away, or step 1/2's IDDIG) and why (the U2 MAC
+  and its clocks moving to the device controller). Not provable offline, and the fix does not depend on it.
+  T10 below (host_unregister=0) reproduces it on purpose if anyone wants to narrow it down.
+- DER why nothing recovered: xhci_hc_died() sets XHCI_STATE_DYING (xhci-ring.c:1400) and usb_hc_died() marks the HCD
+  dead; nothing in the kernel resets and restarts a dead xHCI. The later switch to host gives the port back to a
+  controller whose driver no longer talks to it. The gadget is a different controller: unaffected (08-T6-mac-again).
+- DER why the first session's start and the boot do not hit it: on the way INTO host the port is switched first and a
+  device is seen afterwards, so no command is pending during the switch. At boot (OBS klog.txt: "set role : device"
+  0.7098 s, xhci-mtk probe 0.7119-0.718 s) the xHCI was even probed after port0 had gone to device: halt, reset and
+  run work, and no command is issued while there is no device. Only a detach issues commands while the port leaves.
+- EXT mainline (torvalds master 2076c0591c1f, fetched 2026-12-04): mtu3_dr.c is image 23's file except one line in
+  ssusb_otg_switch_exit(); mtu3_host.c is identical to 24's. So the sequence is mainline's, not ours or chopin's
+  (ours only adds step 2 and the log line): mainline registers the xHCI once at probe (ssusb_host_init()) and switches
+  port0 under it. Boards whose role event comes with the unplug have the same race.
+- EXT stock (werunplugged/UP01-Kernel kernel-4.19 drivers/usb/mtu3/mtu3_dr.c ssusb_role_sw_set(), mtu3_host.c): with
+  "mediatek,clk-mgr" (OBS stock DT: device-snapshot/live.dts:7131) leaving host is mdelay(200) ("add delay 200ms for
+  plugout"), force mode device, of_platform_depopulate(dev) = the xHCI device unregistered, and only then
+  ssusb_set_mailbox(MTU3_ID_FLOAT) = VBUS off + switch_port_to_device(); then IP sleep, PHY off, clocks off. Entering
+  host: clocks, PHY mode host, PHY on, ssusb_ip_sw_reset(), ssusb_host_enable(), of_platform_populate(), then the
+  port switch. OBS stock dmesg.txt:3164-3166: "xHCI platform device register success" 4.2116 s, "mailbox ID_FLOAT"
+  4.2133 s, no xhci-hcd line at boot. The vendor never switches port0 under a registered xHCI.
+
+### 9.2 Fix (25d6cb8d5, built in: mtu3 = y)
+
+The xHCI host no longer outlives a host session (the stock order, without the vendor's clock/PHY/IP-reset handling):
+- Leaving host (mtu3_dr.c:212-213): ssusb_host_unregister() (mtu3_host.c:422, of_platform_depopulate()) is the first
+  statement of the device case, before any IPPC or PHY write (214-222). xhci_mtk_remove() (xhci-mtk.c:706) ->
+  usb_remove_hcd() (hcd.c:3028): usb_disconnect() of the root hub (hcd.c:3059) takes the root hub's device lock,
+  which hub_event() holds for a teardown in progress (hub.c:5917), so it waits for that; then it disconnects whatever
+  is still attached, and xhci_stop() (xhci.c:690) halts and resets the controller. All of it with port0 in host mode.
+- Entering host (mtu3_dr.c:202-203): ssusb_host_register() (mtu3_host.c:399, of_platform_populate()) is the last
+  statement, after switch_port_to_host() has seen the clocks stable (ssusb_check_clocks()). A new xhci-mtk probe:
+  halt, reset, run, root hub, enumeration of the device that is already attached. A controller that died for any
+  reason is replaced by this, so a dead HC is gone after the next detach and attach.
+- Boot is unchanged on purpose: the host registered at probe stays through the boot-time switch to the resting
+  device role (otg_sx->host_session, mtu3_dr.c:378, false only for a role switch with role-switch-default-mode =
+  "peripheral"). No device can have been on the bus then, and this keeps boot, the gadget bring-up and the FIRST host
+  session exactly as on 24 (hardware-proven). The flag is set when host is entered (202) or asked for (181); the
+  first detach unregisters, every later session runs on a fresh registration.
+- mtu3.host_unregister (/sys/module/mtu3/parameters/host_unregister, 0644, default Y): N = never unregister = image
+  24's behavior, for an A/B.
+- Gadget path: after the unregister the device case is 24's sequence (force mode, PHY mode, port switch,
+  mtu3_start() with the 23u3 pullup request). TCPC module, tcpci.c, tcpm.c, xhci, USB core, PHY: not touched.
+
+### 9.3 Sequences on paper with 25 (DER from source unless marked)
+
+- Detach: hub work and role work race as before, but the role work now blocks in usb_remove_hcd() until the hub work
+  has finished (root hub lock), with port0 still host, so the Configure Endpoint / Disable Slot of the teardown
+  complete. If the role work wins the race it disconnects the device itself (xhci_check_bandwidth() skips the
+  command once XHCI_STATE_REMOVING is set, xhci.c:3093; Disable Slot still runs). Only then steps 1-4 of 9.1.
+  The failing order of 24 (port switched while a command of a registered xHCI is pending) cannot occur: in the
+  device case nothing precedes the unregister (check25.log shows the same from the vmlinux disassembly), and nothing
+  else takes port0 from the host in the host role: the other writers of U2_CTRL(0) / HOST_PDN / the PHY mode are
+  probe and remove, system suspend (ssusb_host_suspend(), after the xHCI child is suspended), mtu3_stop() on the way
+  INTO host (mtu3_core.c:401, before the port switch; in the first session the HCD of the boot is running then, with
+  no device, as on 24) and the gadget start/stop and suspend paths, which return early in dual-role mode / while the
+  device controller is inactive (mtu3_gadget.c:537, 592; mtu3_core.c:406).
+- Reattach: role host -> mtu3_stop() (pullup D-), PHY host, port to host, clocks stable, xHCI registered, hub
+  activated, the attached device enumerates as device number 2 on a new bus 1.
+- Role requests that change nothing (replug faster than TCPM's detach, or none -> host coalesced in the work):
+  current == desired, the work returns, the xHCI stays and the hub driver handles the replug with port0 host all along.
+- Host -> device -> host with the device still attached (role sysfs, rmmod tcpci_mt6360): the unregister disconnects
+  the device first; the next host role registers and enumerates it again.
+- host_unregister=N and back to Y: the dead HCD of the N phase is unregistered by the next switch to device (one
+  attach without enumeration, then detach), the attach after that is fresh.
+- Cost: the gadget pullup now waits for the teardown (INF tens to hundreds of ms; an unplug under I/O waits for
+  usb-storage / SCSI to give up first).
+
+### 9.4 Not verified (needs the handheld), risks
+
+- UNK whether a re-registered xHCI enumerates: sessions 2+ run on a probe done with port0 in host mode after a
+  controller reset that follows a finished session. Stock does this for every session (EXT 9.1); mainline on this
+  board has only ever probed it once, at boot, with port0 in device mode. T5 is the test.
+- UNK the xhci-mtk remove path on this board (first time it runs): usb_remove_hcd(), xhci_stop(), clock and
+  regulator release (shared with mtu3: counted), platform device destroyed and created again from the same DT node.
+- INF the gadget works with the xHCI unregistered (controller halted and reset): on 24 it worked with the dead,
+  halted HC (08-T6), and stock runs the device role with no xHCI at all. T8 is the test.
+- UNK s2idle: after the first host session there is no xhci-mtk device to suspend in the device role (before it: as
+  24). Not looked at here.
+- INF the cause of the frozen command engine (9.1). If the HC still dies with 25, the captures of 9.5 say whether
+  the unregister ran before it.
+- Not changed: one failed xHCI command still means 5 s + 8 s with interrupts off on one CPU (xhci core).
+
+### 9.5 Device test, image 25 (netroot Debian, Wi-Fi ssh; owner go needed to flash)
+
+Image boot-rp4pro-25.img 832198a4..., rel 7.3.4-rp4pro-ga1a8f38115a8, modules tarball
+rp4pro-mods-7.3.4-rp4pro-ga1a8f38115a8.tar.gz (rootfs/v11 and out-rp4pro/mods). Nothing autoloads. Fallback 24 (46bcc167).
+Helpers: L/T/snap, regs and st from 8.5 (use T=/root/tcpm-25.log), plus:
+```
+hc() { echo "HC died $(dmesg | grep -c 'HC died') / cmd errors $(dmesg | grep -c -E 'Abort failed|not responding|Timeout while waiting')" \
+            "/ CMDQ timeouts $(dmesg | grep -c 'SW timeout Pre-dump')" \
+            "/ registered $(dmesg | grep -c 'xHCI host registered') unregistered $(dmesg | grep -c 'xHCI host unregistered')"
+       ls /sys/bus/platform/devices | grep 11200000.usb || echo "no xhci device"; lsusb -t; }
+ippc() { cat /sys/kernel/debug/usb/11201000.usb/regs/reg-ippc; }
+RS=$(ls -d /sys/class/usb_role/*)/role
+```
+T0 boot (Mac attached): `uname -r` = 7.3.4-rp4pro-ga1a8f38115a8; /proc/cmdline has rp4pro=firstboot25;
+  `cat /sys/module/mtu3/parameters/host_unregister` = Y; `dmesg | grep -E 'mtu3|xhci-mtk|hub 1-0'` = as image 24
+  (register success, "set role : device", xhci-mtk probe, 1 port), no "xHCI host unregistered"; console + ECM as on 24.
+T1, T2 as 8.5 (modprobe mt6360_charger, modprobe tcpci_mt6360, sink with the Mac, "alert mask 0x007f"). `hc; ippc`.
+T3 first attach: `dmesg -w` in a second ssh. Unplug the Mac, wait for "VBUS off", plug the USB-C reader. After 10 s:
+  `snap T3; st; hc; ippc; lsblk`. PASS as 8.5 T3 (one "VBUS source on", "set role : host", "usb 1-1: new high-speed
+  USB device number 2", sda); NO "xHCI host registered" line (this session still uses the HCD of the boot).
+  `dd if=/dev/sda of=/dev/null bs=1M count=300 iflag=direct`.
+T4 detach (the image 24 failure): unplug the reader. `sleep 3; snap T4; st; dmesg | tail -n 14`, then `sleep 20; hc`.
+  PASS: "USB disconnect, device number 2", "VBUS source off", "set role : device", then NEW "xhci-mtk 11200000.usb:
+  remove, state N", "usb usb1: USB disconnect, device number 1", "USB bus 1 deregistered", "mtu3 11201000.usb: xHCI
+  host unregistered", then "gadget (high-speed) pullup D+". After 20 s: `dmesg | grep -c "HC died"` = 0, cmd errors 0,
+  CMDQ timeouts 0 (run24's boot had none before the detach), "no xhci device", lsusb shows no bus. Note the time
+  "set role : device" -> "pullup D+".
+T5 second and third attach: plug the reader, after 10 s `snap T5; st; hc; lsblk`. PASS: "VBUS source on", "set role :
+  host", "pullup D-", "xhci-mtk 11200000.usb: xHCI Host Controller", "new USB bus registered, assigned bus number 1",
+  "hub 1-0:1.0: 1 port detected", "mtu3 11201000.usb: xHCI host registered", "usb 1-1: new high-speed USB device
+  number 2", usb-storage, sda; `dd ... count=50`. Unplug: lines as T4. Wait 5 s. Plug again (third attach), `hc`:
+  registered 2, unregistered 2, HC died 0, sda back. Leave the reader in for T6.
+T6 quick replug: with the reader enumerated, unplug and replug within 1 s; 3 times, `hc` after each. PASS either way:
+  (a) TCPM saw the detach: an unregistered / registered pair and "new high-speed USB device number 2", or (b) no role
+  change: "USB disconnect" and "new high-speed USB device number 3" on the same bus. sda back within 10 s, HC died 0.
+T7 detach under I/O: `dd if=/dev/sda of=/dev/null bs=1M count=4000 iflag=direct &`, unplug after 3 s. PASS: I/O errors,
+  "xHCI host unregistered" and "pullup D+" within a few seconds (note the time), HC died 0; plug again: enumerates.
+T8 Mac again (8.5 T6): unplug the reader, wait for "pullup D+", plug the Mac. `sleep 8; snap T8; st; hc`. PASS: power
+  [sink], data [device], SNK_READY, udc configured, ACM + ECM back with no rebind and no reboot; "no xhci device".
+T9 host -> device -> host without unplugging (reader attached and enumerated, Mac unplugged):
+  `echo device > $RS; sleep 3; st; hc; echo host > $RS; sleep 8; hc; lsblk`. PASS: first "set role : device", "USB
+  disconnect", "xHCI host unregistered", "pullup D+" (TCPM is not told: VBUS stays on, typec still says host); then
+  "set role : host", "xHCI host registered", the reader enumerates again, HC died 0. Then unplug: as T4.
+T10 optional, last, ends with a reboot (A/B, kills the HC on purpose; the screen may stall for 8 s as on 24):
+  `echo N > /sys/module/mtu3/parameters/host_unregister`; plug the reader (enumerates), unplug, `sleep 20; hc`.
+  EXPECTED = image 24: no "xHCI host unregistered", after about 14 s "Abort failed", "HC died". Then
+  `echo Y > /sys/module/mtu3/parameters/host_unregister`; plug (role host, no enumeration: the dead HCD is still
+  registered), unplug (now "xHCI host unregistered"), plug: "xHCI host registered", the reader enumerates. That is the
+  recovery of a dead HC without a reboot. `ippc` once in the dead state.
+Not pass/fail, please record: `ippc` in device role (T2), host role (T3) and device role without the xHCI (T4):
+  IP_PW_STS1 bit 11 (xHCI reset released) and IP_PW_STS2 bit 0 (U2 MAC clock) per role narrow down 9.1's INF.
+If it fails, capture before anything else: the whole `dmesg` since the attach (not filtered), `snap`, `regs`, `st`,
+  `hc`, `ippc`, `cat /sys/kernel/debug/usb/xhci/11200000.usb/ports/port01/portsc` (exists only while registered).
+  - HC died again: is "xHCI host unregistered" before or after "USB disconnect"? is there a "remove, state" line?
+  - second attach does not enumerate but HC died = 0: the lines from "set role : host" on ("xHCI host register failed",
+    "can't setup", "Host halt failed", "Host not halted", a reset timeout), portsc, `ippc`. No run-time way back
+    then: the HCD of the boot only returns with a reboot (host_unregister=N written before the first host session
+    keeps it = image 24's behavior, dead HC after the first detach included), or fall back to 24.
+  - "pullup D+" does not come (role work stuck in the unregister): `echo w > /proc/sysrq-trigger; dmesg | tail -n 120`
+    (blocked tasks: the kworker in ssusb_mode_sw_work and what it waits for), again 30 s later.
+  - the Mac does not enumerate in T8: `st`, udc state, then 8.5 T6's PHY A/B.

@@ -1,16 +1,20 @@
 # Kernel completion plan (written 2026-12-04 night, for the next thread)
 
-Goal: finish the kernel, then ROCKNIX with all hardware including internal storage. This file is the order of work;
+Goal: finish the kernel, then ROCKNIX with all hardware. Internal storage: shown to work (read + write) but not
+wiped or used; ROCKNIX boots from the SD card (owner 12-04 night). This file is the order of work;
 STATUS.md has the live state, FINDINGS.md the evidence, the research/ files the details. Tags as in FINDINGS.
 
 ## 0. Gate: image 25 (second USB host session, U17)
 
-Not done when this was written. The Fable agent's image 25 (rp4pro-boot25 = rp4pro-boot24 + xHCI host unregistered
-before port0 leaves the host role) was built but its own check still failed on the call order in the unplug path.
-- When it reports: review the fix and research/usb-host-dp.md s9, commit kernel/rp4pro-boot/{build23.sh,check23x.sh,
-  run25.sh,patches-run23/25}, flash 25 (owner go), run the test with the USB-C reader over Wi-Fi ssh.
-- Pass = attach, read, detach, attach again, read again, then the Mac gadget (ACM + ECM) back, with fpcheck 0 events.
-- If 25 fails: image 24 stays the base and U17 becomes step 5 below (one host session per boot works on 24).
+Built and checked 12-04 night, NOT yet run on hardware: boot-rp4pro-25.img 832198a4, release
+7.3.4-rp4pro-ga1a8f38115a8, branch rp4pro-boot25 = rp4pro-boot24 + 25d6cb8d5 (the xHCI host is unregistered before
+port0 leaves the host role and registered again for every host session, as the stock kernel does; run-time switch
+/sys/module/mtu3/parameters/host_unregister, N = old behavior) + marker. Cause and fix: research/usb-host-dp.md s9
+(U18, U19).
+- Flash 25 (owner go), run T0-T10 of usb-host-dp.md s9.5 with the USB-C reader over Wi-Fi ssh.
+- Pass = attach, read, detach, attach again, read again, then the Mac gadget (ACM + ECM) back, no "HC died", and
+  fpcheck 0 events. Not proven until then: that a re-registered xHCI enumerates, and that the gadget returns.
+- If 25 fails: image 24 stays the base and U17 becomes a carry-over in 5 (one host session per boot works on 24).
 
 **Base rule:** every new image is built on the newest passing branch (rp4pro-boot25, else rp4pro-boot24). Nothing older:
 all earlier images carry the display-driver SIMD bug (P32). Quick check on any image: `fpcheck -t 60` = 0 events.
@@ -47,18 +51,26 @@ did the MCUPM handshake. The image 23z2 test aids exist but 23z2 lacks the SIMD 
    the stretch goal; if S3/S4 stall, ship s2idle without SPM and record the power draw (s8.4).
 Then userspace: power key = suspend (rp4-powerkey, suspend.md s6) goes into ROCKNIX, not the test Debian.
 
-## 3. Internal storage writes (research/ufs-bringup.md s5, s7.4)
+## 3. Internal storage: prove it works, wipe nothing (research/ufs-bringup.md s2, s7)
+
+OWNER RULING 12-04 night: "we can just boot from sd card, i am not ready to wipe the internal drive, i just want to
+know if it works." So: Android's data stays, ROCKNIX boots and lives on the SD card, and this step only shows that
+the kernel can read AND write the internal drive. The old stage 2 (Linux on userdata, ufs-bringup.md s5) is shelved
+until the owner asks for it.
 
 State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal to the dumps, write guard on.
-1. Second read-only pass on a different boot of the passing image (same script, same hashes).
-2. OWNER DECISION before any write: stage 2 gives Linux the userdata partition and wipes Android's data. Stock Android
-   boot images stay restorable from dumps/, but the Android install would need a factory reset afterwards.
-3. With the go: write window = userdata only (ufshcd_core.wp_lun / wp_first_lba / wp_last_lba from the stage 1
-   numbers), format from the Mac side, mount by label with nodiscard, check start/size before every mount. Writes
-   anywhere else on the main LU and to the boot LUs stay refused.
-4. Test: write + read back a few GiB with sha256, fpcheck clean, three clean boots. Only then decide on power
-   features (runtime PM, auto-hibern8, WriteBooster), one at a time, and on UNMAP.
-5. ROCKNIX use: its storage partition on userdata. Layout decision belongs to the ROCKNIX step.
+1. Second read-only pass on a different boot of the passing image (same script, same hashes). No owner go needed.
+2. Write proof without data loss (design first, then owner go at that moment; it is a device write):
+   - target = a small window inside a partition we hold a verified full dump of and can restore with mtkclient
+     (candidate boot_b; never userdata, never the boot LUs, never slot A's boot chain). The write guard window
+     (ufshcd_core.wp_lun / wp_first_lba / wp_last_lba) is set to exactly that window, everything else stays refused.
+   - step a: read N MiB, write the SAME bytes back, flush, drop caches, read again: sha256 equal (write path proven,
+     content never changes).
+   - step b: write a known pattern, flush, drop caches, read back equal; then write the original bytes back and
+     compare the whole partition with the dump hash.
+   - after it: fpcheck clean, no UFS errors in dmesg, and the next boot's read-only pass still equals the dumps.
+3. Not done: formatting, mounting Android partitions read-write, power features (runtime PM, auto-hibern8,
+   WriteBooster), UNMAP. Internal storage for ROCKNIX is a later owner decision.
 
 ## 4. Untested hardware
 
@@ -87,7 +99,8 @@ State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal 
 
 1. Rebuild the kernel package + image on the final branch (the prepared boot_a ada5beaf has the SIMD bug; about 45 min
    on lolbook, research/rocknix.md s4.5-4.6).
-2. Add: the performance profiles (5), power key = suspend (2), the storage layout (3).
+2. Add: the performance profiles (5), power key = suspend (2). ROCKNIX runs from the SD card; the internal drive
+   is not touched (owner 12-04, see 3).
 3. First boot: owner swaps the slot card for the spare (ROCKNIX image), flash the ROCKNIX boot_a (owner go).
 
 ## Working rules for the next thread

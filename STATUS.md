@@ -39,7 +39,7 @@
   shows v31 zeroed at 60 Hz; 23f: 0 events on two boots, 3600 logins 0 failures.
 - Image 24: capacities live (174/876/1024); fpcheck 0 events; USB-C host: attach without manual mask, read 300 MiB,
   detach, gadget back to the Mac all PASS (U15, U16). FAIL: second host session in one boot, xHCI HC dies 13 s after
-  the first unplug (U17) -> Fable agent building image 25.
+  the first unplug (U17) -> image 25 (832198a4) built + checked, NOT yet flashed (U18, U19; test usb-host-dp.md s9.5).
 - Emulation drops: schedutil lets the big clusters idle at their lowest OPPs; stock-like floors fix most of it (P35, P36).
 - Blank-panel storm (P34): follows a sysrq-b out of the running Debian desktop; reboots from the busybox stage are fine.
 
@@ -92,8 +92,8 @@ The ordered plan for the remaining kernel work is PLAN.md (written 12-04 night);
 1. Glitch SOLVED (P30-P33): fix e2c3a5ba4 (23f) = 0d9a1a139 on rp4pro-boot24. Images WITHOUT it: 22, 23, 23s, 23u2, 23u3,
    23z, 23z2, 23v, ROCKNIX boot_a ada5beaf. Build everything new on rp4pro-boot24 or later. Quick check on any image:
    /Volumes/rp4build/out-rp4pro/glitch/fpcheck -t 60 = 0 events.
-1a. USB host second session (U17): take the agent's image 25 when it reports (research/usb-host-dp.md s9), flash (owner
-   go), run its test with the USB-C reader over Wi-Fi ssh.
+1a. USB host second session (U17): image 25 (832198a4, rel ga1a8f38115a8, tarball in rootfs/v11) is ready: flash (owner
+   go), run T0-T10 of research/usb-host-dp.md s9.5 with the USB-C reader over Wi-Fi ssh.
 1b. CPU floors as the default with the screen on (P36): decide kernel default vs userspace policy (ROCKNIX has its own
    performance modes), then test a GPU floor the same way (owner 12-04: 'probably worth setting a floor on the gpu too', after
    compaction; devfreq min_freq, steps 350..836 MHz; tools/stress/gamesample.sh).
@@ -101,7 +101,8 @@ The ordered plan for the remaining kernel work is PLAN.md (written 12-04 night);
    hook or stop using sysrq-b from the desktop.
 1d. Rebuild the daily SD-boot image (23s successor) and the sleep image (23z2) on top of rp4pro-boot24.
 3. Sleep ladder on 23z/23z2 (owner go for each flash, for the expdb header cleanup and for the MCUPM handshake write).
-4. UFS stage 2 design (writes) after a second read-only pass on another boot.
+4. Internal storage: second read-only pass, then a write proof that loses nothing (PLAN.md 3). Owner 12-04 night: no
+   wipe of the internal drive, ROCKNIX boots from SD; stage 2 (Linux on userdata) is shelved.
 5. ROCKNIX: rebuild its kernel package + image on rp4pro-boot24 or later FIRST (the prepared boot_a ada5beaf has the glitch
    bug; about 45 min), then first boot: owner swaps the slot card for the spare, flash the new ROCKNIX boot_a (owner go).
 The Debian test userland is only a kernel test vehicle: do not polish it (owner, 12-04).

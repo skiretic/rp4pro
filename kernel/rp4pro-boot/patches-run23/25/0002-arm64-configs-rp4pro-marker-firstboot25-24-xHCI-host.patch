@@ -1,0 +1,29 @@
+From a1a8f38115a8801f42c1a8d29bcfb7a70948edce Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 22:11:15 -0500
+Subject: [PATCH 2/2] arm64: configs: rp4pro: marker firstboot25 (24 + xHCI
+ host unregistered before port0 leaves the host role)
+
+---
+ arch/arm64/configs/rp4pro_25.config | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+ create mode 100644 arch/arm64/configs/rp4pro_25.config
+
+diff --git a/arch/arm64/configs/rp4pro_25.config b/arch/arm64/configs/rp4pro_25.config
+new file mode 100644
+index 000000000..78fbf5243
+--- /dev/null
++++ b/arch/arm64/configs/rp4pro_25.config
+@@ -0,0 +1,9 @@
++# Image 25: image 24 (23u3 + display driver without SIMD + CPU capacities)
++# + mtu3: the xHCI host is unregistered before port0 leaves the host role and
++#   registered again for the next host session (image 24: the host controller
++#   died on the first USB-C detach and no later attach enumerated;
++#   research/usb-host-dp.md s9),
++# marker firstboot25.  The command line is 24's with only the marker changed.
++# make rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config \
++#      rp4pro_misc.config rp4pro_usb.config rp4pro_25.config rp4pro_ufs_mod.config
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot25 mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0"
+-- 
+2.56.1
+
