@@ -122,7 +122,8 @@ The Debian test userland is only a kernel test vehicle: do not polish it (owner,
 
 ## Boot / netroot recipe
 - ACM helpers refuse unless the USB product is "RP4 Pro mainline console". `tools/acm/acm2.py '<cmd>' <secs>`.
-- Busybox: `usbnet ecmlog` (the console re-enumerates; wait for it), Mac: en9 gets 10.55.0.2, http.server as above
+- Busybox: `usbnet ecmlog` (the console re-enumerates; wait until TWO /dev/cu.usbmodem* ports exist before starting
+  acmklog.py, or it takes the only console port and swallows all output), Mac: en9 gets 10.55.0.2, http.server as above
   (never bind 0.0.0.0), `python3 tools/acm/acmklog.py research/captures/runNN/klog.txt`; then `rp4-modules`, then
   `netroot` (rootfs v11) or `netroot http://10.55.0.2:8000/rootfs-v12.squashfs` (v12). `tools/acm/acmlogin.py '<cmd>'`
   (root/rp4pro). Optional before netroot: `rp4-ufs-ro` + the 12 hashes (TESTING.md 5).
