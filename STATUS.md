@@ -3,16 +3,14 @@
 Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test), RESUME.md (prompt for a new thread).
 
 ## Device now
-- boot_a = **boot-rp4pro-25.img** (832198a4; image 24 + the USB host fix 25d6cb8d5; release
-  7.3.4-rp4pro-ga1a8f38115a8, init v6 = netroot, no SD boot), flashed 12-04 22:24, proven on hardware (U20).
-  boot_b = STOCK Android. Active slot a. Fallbacks: 24 46bcc167, 23f 32470d91 (both have the glitch fix).
-- Left running at the end of the session: netroot Debian (rootfs v11 in RAM), Wi-Fi up (address: `ip -4 addr show
-  wlan0` on the console; config copied on the device from the card's persist.img), `rp4-perf normal` applied by
-  hand (CPU minimums 1350000/1335000/1370000, GPU 492 MHz, fan steps 65/73/80 C). All of that is gone after a reboot;
-  rootfs v12 applies it at boot.
-- NEXT image: **26 = 25 + microphone capture** (boot-rp4pro-26.img d0d3da8d, release 7.3.4-rp4pro-g999c52ec49ea,
-  branch rp4pro-boot26, tarball in rootfs/v11; built + checked 12-04 23:03, A20). First job of the next session: flash
-  it (owner go) and run the mic test. Fallback 25.
+- boot_a = **boot-rp4pro-26.img** (d0d3da8d; image 25 + microphone capture; release 7.3.4-rp4pro-g999c52ec49ea,
+  init v6 = netroot, no SD boot), flashed 12-04 23:16. Microphone WORKS (A21). boot_b = STOCK Android. Active slot a.
+  Fallbacks: 25 832198a4 (USB host fix, proven), 24 46bcc167, 23f 32470d91.
+- PROBLEM on 26: the blank-panel storm on 3 of 3 boots (white / black / white), not cured by a power-key start with
+  the cable out, a screen off/on, or a kiosk restart (P40). The system runs normally behind it. Unknown whether 26
+  makes it worse or it is the old P34 problem: needs the A/B in PLAN.md 1 (25 vs 26 under the same boot conditions).
+- Left running: netroot Debian from rootfs v12 (rp4-perf applied normal + fan steps at boot by itself: PASS), Wi-Fi up
+  (address: `ip -4 addr show wlan0` on the console), kiosk running behind the white screen.
 - Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
   + persist.img (4 GiB) + boot.conf + bootstate.bin (the SD-boot system of image 23s, not used by 24/25); /Roms = the
   200-file sample plus Roms/PS2/ Gran Turismo 4 Spec II ISO (copied 12-04 night, sha256 verified). Wi-Fi config
@@ -48,7 +46,10 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
   is the owner's current choice. Idle cores never power down on this kernel (cpuidle: only WFI used): a likely heat
   source, tied to the sleep work.
 - **rp4-perf** (tools/rootfs-overlay): modes normal / performance / high / off + fan steps, default normal; all modes
-  tested live. Rootfs v12 (7e716775) carries it with the boot service; v12 not booted yet.
+  tested live. Rootfs v12 (7e716775) carries it with the boot service: booted on 26, applied by itself (PASS).
+- **Image 26 (d0d3da8d): microphone PASS** (A21): calibration done (phase 1/0/0), mic on AIN0, speech 24 dB over the
+  background at PGA 24 dB; raw level is low, use PGA 4 plus about 12 dB software gain. Headset mic and headphone
+  playback on 26 not tested. Display storm on all 3 boots (P40).
 
 ## Tested on hardware 12-04 (session 3)
 - **23 (cd5ae8ad): PASS** cpufreq (LL 2000, L/B 2600 MHz, bench 5.76 s), N64 demo, no LED nodes (P14).
@@ -67,8 +68,6 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
 ## Built, checked, NOT yet run on hardware
 | Image | sha256 | What | Test |
 |---|---|---|---|
-| **26** | d0d3da8d | 25 + mic capture: DT mic types, Capture_1 front end, MTKAIF calibration (branch rp4pro-boot26; series = rp4pro-mic, patches-run23/mic) | research/audio-mic.md s5, tools/audio/mic-test.sh |
-| rootfs v12 | 7e716775 | v11 + rp4-perf at boot (default normal, fan steps 65/73/80) | `netroot http://10.55.0.2:8000/rootfs-v12.squashfs`, then `rp4-perf status` |
 | 23z2 | c918de66 | sleep test aids on the OLD base (has the glitch bug): rebuild on rp4pro-boot25+ before use | research/suspend.md s9.5 |
 | 23v | 2be8a7e3 | voltage-margin diagnostic, moot (the glitch was not voltage), has the glitch bug | - |
 | ROCKNIX boot_a | ada5beaf | ROCKNIX-MT6893 on the plain 23 kernel: has the glitch bug, no USB host fixes: rebuild first | research/rocknix.md s4.5 |
@@ -99,8 +98,8 @@ All images <= 25 MiB kernel+ramdisk.
   push-files.py, write-usb-image.py do); never run a long test inside one ssh session, use nohup on the handheld.
 - SD install: persist.img needs one extent; on a used card it fragments (SD1): stage on a fresh format. The
   initramfs /mnt/sd mount stays pinned after netroot (SD3): umount it in busybox before netroot to format.
-- Untested: deep sleep beyond the failed run, mic capture (image 26), boot logo, PipeWire, video out over USB-C,
-  internal storage writes, ROCKNIX boot, rootfs v12 at boot.
+- Untested: deep sleep beyond the failed run, headset mic, boot logo, PipeWire, video out over USB-C,
+  internal storage writes, ROCKNIX boot.
 - Fan: kernel default steps 50/60/70 C are too eager (owner); 65/73/80 only via rp4-perf so far. PS2 runs hot (see above).
 - The SD-boot system on the card is still rootfs v11 + image 23's modules (image 23s): rebuild on the current kernel.
 - An unexplained `git push` of this repo to origin (PUBLIC) happened at 19:15:53 on 12-04 (reflog "update by push",
@@ -108,8 +107,9 @@ All images <= 25 MiB kernel+ramdisk.
 
 ## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 high, no Fable agents)
 PLAN.md is the ordered plan; short form:
-1. Image 26: review the agent's report, flash (owner go), `fpcheck -t 60`, mic test (audio-mic.md s5), boot rootfs v12.
-2. Blank-screen count: clean reboot vs sysrq-b out of the desktop (PLAN 1).
+1. Blank screen (P34, P40) is now the first job: A/B image 25 vs 26 under the same boot conditions, then find what
+   state the boot loader leaves the display in on a bad boot (PLAN 1). Owner go for each flash.
+2. Still owed on 26: `fpcheck -t 60`, headset mic, headphone playback, one USB host attach/detach/attach.
 3. Sleep: rebuild the sleep image on rp4pro-boot25+, run the ladder; the runtime CPU-off / cluster-off steps come
    first because they are also the heat fix (PLAN 2). Owner go for the flash, the expdb cleanup, the MCUPM write.
 4. Internal storage write proof without data loss (PLAN 3; owner go at that moment).

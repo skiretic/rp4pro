@@ -15,19 +15,12 @@ On hardware: 9 reader sessions in one boot, unplug under I/O, software role swit
 all earlier images carry the display-driver SIMD bug (P32). Quick check on any image: `fpcheck -t 60` = 0 events.
 One untested hardware piece per image (bisect before combining); kernel + ramdisk <= 25 MiB (M18).
 
-## 0b. FIRST JOB of the next session: image 26 (microphone)
+## 0b. Image 26 (microphone) - flashed 12-04 23:16, microphone PASSED (A21)
 
-boot-rp4pro-26.img d0d3da8d, release 7.3.4-rp4pro-g999c52ec49ea (A20), fallback 25.
-1. Flash 26 (owner go). Bring-up as in STATUS.md; boot the test system with rootfs v12
-   (`netroot http://10.55.0.2:8000/rootfs-v12.squashfs`) so the rp4-perf boot service gets its first run too.
-2. `uname -r`, marker firstboot26, `fpcheck -t 60` = 0 events, `rp4-perf status` = normal + fan steps 65/73/80.
-3. `dmesg | grep -iE 'mic-type|mtkaif|Invalid pull'`: one "mtkaif calibration done: chosen phase a/b/c" line, no
-   "failed to read mic-type", no "Invalid pull argument".
-4. Playback still fine (speakers + headphones): the pull change in commit 2 is new behavior.
-5. `sh mic-test.sh` (tools/audio, copy over ssh) while the owner speaks at the pinhole next to the D-pad; verdict
-   line, then `aplay` over headphones. `PGA=0..4` for gain, `sh mic-test.sh headset` with a 4-pole headset.
-   Failure meanings: research/audio-mic.md s5.4.
-6. USB host quick re-check (one attach / detach / attach), since 26 becomes the new base if it passes.
+boot_a = boot-rp4pro-26.img d0d3da8d. Calibration done, mic on AIN0, speech 24 dB over the background at PGA 24 dB.
+Still owed on 26: `fpcheck -t 60`, headset mic (`sh mic-test.sh headset`), headphone playback, one USB host
+attach / detach / attach, a listening test. Userspace (ROCKNIX): PGA 4 plus about 12 dB software gain for capture.
+26 showed the blank-panel storm on all 3 of its boots (P40): section 1 is now the first job.
 
 ## 0a. Testable on the running kernel, no new image
 
@@ -36,13 +29,22 @@ boot-rp4pro-26.img d0d3da8d, release 7.3.4-rp4pro-g999c52ec49ea (A20), fallback 
 - Second read-only storage pass (3.1): busybox stage of the next boot, before netroot.
 - The hardware re-check list at the end of 4.
 
-## 1. Blank screen after a warm reboot (P34) - no new image
+## 1. Blank / white screen at boot (P34, P40) - FIRST JOB
 
-On the passing image, from the running Debian desktop: 5 x clean `reboot` (userspace shuts the display down), then
-5 x sysrq-b, counted with tools/stress/stormcount.sh.
-- Clean reboot fine, sysrq-b not: the kernel is fine; stop using sysrq-b from the desktop in our tools, done.
-- Both blank: the display driver needs a shutdown hook (panel off + display path stopped in .shutdown), then repeat.
-A cold start (cable out, power off, power key) always recovers.
+What is known: the storm (OVL0 frame underflow, RDMA0 abnormal, panel white or black) starts 1.2 s into boot, right
+after the kernel adopts the panel the boot loader left on, and never recovers (kiosk restart and backlight off/on do
+not help). Good boots show the same adopt line and exactly 2 underflow lines. On 12-04 night image 26 stormed on 3
+of 3 boots, including two power-key starts after a power-off with the cable out, so "clean reboot" and "cold start"
+are not reliable cures (they looked like cures on 23f/24/25 with one sample each).
+1. A/B first (owner go per flash): flash 25, boot it the same way (clean reboot into the flash, power hold); if it
+   is clean, flash 26 again; repeat until each image has 3 boots. Record for every boot: cable in or out, how it was
+   started, underflow count at 30 s, the pmic-poweroff line (TOPSTATUS was 0x6 on good boots, 0x2 on a bad one).
+2. If both storm: it is state the boot loader leaves behind. Compare the display registers (OVL, RDMA, DSI, mutex)
+   early in a good and a bad boot (devmem from the busybox stage), and what LK drew (logo or not). Then fix in the
+   kernel: do not adopt blindly; reset and re-initialize the display path when it is found underflowing (a full
+   disable / enable of the CRTC from the driver, or a hardware reset of OVL/RDMA before the first commit).
+3. If only 26 storms: bisect its 4 mic commits (the two device tree ones first).
+A way out that works today is not known; the system is usable over the console and ssh behind the white screen.
 
 ## 2. Sleep (the big one; research/suspend.md s9.4-9.6)
 

@@ -1,0 +1,9 @@
+== level (16-bit samples after the 44-byte WAV header)
+frames 480000 (10.00 s)
+ch1: peak  4094 ( -18.1 dBFS)  rms     65.7 ( -54.0 dBFS, DC removed)  dc     -0.5
+     -> signal present
+ch2: peak  4094 ( -18.1 dBFS)  rms     65.7 ( -54.0 dBFS, DC removed)  dc     -0.5
+     -> signal present
+== listen (over headphones, NOT the speakers: the mic is next to them)
+  plug headphones in (the jack switches the speakers off), keep them away
+  from your ears for the first second, then:

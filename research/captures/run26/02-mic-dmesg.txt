@@ -1,0 +1,19 @@
+dmesg | grep -i -e "mic-type" -e "mtkaif" -e "Invalid pull" -e "mt6893-r
+p4pro" -e "mt6359" | grep -v underflow | tail -14 | cut -c1-170; cat /proc/asoun
+d/pcm; for p in /sys/class/power_supply/*; do echo "$(basename $p) $(cat $p/capa
+city 2>/dev/null) $(cat $p/status 2>/dev/null)"; done
+[    0.730108] input: mtk-pmic-keys as /devices/platform/10026000.pwrap/10026000.pwrap:mt6359-pmic/mt6359-keys/input/input0
+[    0.806426] mt6397-rtc mt6359-rtc: registered as rtc0
+[    0.807671] mt6397-rtc mt6359-rtc: setting system clock to 2070-01-01T00:26:03 UTC (3155761563)
+[    0.841845] mt6359-pwrc pmic-poweroff: PONSTS=0x0 POFFSTS=0x0 PPCCTL0=0x1 [0xa12]=0x21e0 TOPSTATUS=0x2
+[    0.978786] mtk-mcupm-cpufreq 11bc00.cpufreq: pmic hwcid 0x5930 (MT6359P)
+[   97.196801] rp4pro-init: [97.19] audio: modprobe snd-soc-mt6359 (BEGIN)
+[   97.202702] mt6359-sound mt6359-sound: mt6359_parse_dt() failed to read dmic-mode, use default (0)
+[   97.204944] rp4pro-init: [97.20] audio: modprobe mt6359-accdet (BEGIN)
+[   97.209322] pmic-codec-accdet mt6359-accdet: accdet caps=125
+[   97.222633] rp4pro-init: [97.21] audio: modprobe mt6893-rp4pro (BEGIN)
+[   97.240559] mt8192-audio 11210000.syscon:audio-controller: mtkaif calibration done: chosen phase 1/0/0, cycle 3/3/3 (swept 0..2, last monitor 0xf1555444)
+00-00: Playback_1 (*) :  : playback 1
+00-01: Capture_1 (*) :  : capture 1
+*  
+rp4pro# [6n

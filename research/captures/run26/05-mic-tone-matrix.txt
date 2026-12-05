@@ -1,0 +1,6 @@
+0
+silent  builtin PGA1: ch1: peak 1581 ( -26.3 dBFS) rms 31.9 ( -60.2 dBFS, DC removed) dc -0.6
+1k tone builtin PGA1: ch1: peak 3600 ( -19.2 dBFS) rms 106.3 ( -49.8 dBFS, DC removed) dc -0.6
+1k tone builtin PGA4: ch1: peak 1299 ( -28.0 dBFS) rms 224.1 ( -43.3 dBFS, DC removed) dc -0.6
+1k tone headset(AIN1) PGA4: ch1: peak 27589 ( -1.5 dBFS) rms 1002.1 ( -30.3 dBFS, DC removed) dc -0.6
+silent  builtin PGA4: ch1: peak 10075 ( -10.2 dBFS) rms 192.1 ( -44.6 dBFS, DC removed) dc -0.6

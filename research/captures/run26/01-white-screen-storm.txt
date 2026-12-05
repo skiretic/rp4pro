@@ -1,0 +1,12 @@
+dmesg | head -400 | grep -i -e "DISP" -e "panel" -e "dsi" | head -30
+[    0.000000] OF: reserved mem: 0x000000007cfc0000..0x000000007d3affff (4032 KiB) nomap non-reusable lk-display-others-logo-fb@7cfc0000
+[    0.014305] mtk-logstore: [mtk-fb] disp_rdma4+0x0f00 = 0x00000000
+[    0.291638] /dsi@1400e000/panel@0: Fixed dependency cycle(s) with /dsi@1400e000
+[    0.291755] /dsi@1400e000: Fixed dependency cycle(s) with /dsi@1400e000/panel@0
+[    0.294346] /dispsys_config@14116000: Fixed dependency cycle(s) with /dispsys_config@14116000
+[    0.641606] mi_disp_core:[mi_disp_core_init:148] mi disp_core driver initialized!
+[    0.641714] mi_disp_core:[mi_disp_cdev_register:54] cdev name = disp_feature, dev_id = (510:0)
+[    0.641827] mi_disp_log:[mi_disp_feature_init:499] mi disp_feature driver initialized!
+[    0.641984] mi_disp_core:[mi_disp_cdev_register:54] cdev name = disp_log, dev_id = (509:0)
+[    0.642054] mi_disp_log:[mi_disp_log_init:641] mi disp_log driver initialized!
+rp4pro# [6n

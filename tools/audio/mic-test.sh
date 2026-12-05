@@ -7,7 +7,7 @@
 #   mic-test.sh            # built-in mic (pinhole next to the D-pad), AIN0
 #   mic-test.sh headset    # headset mic of a 4-pole headset, AIN1
 #
-#   PGA=2 mic-test.sh      # preamp gain index 0..4 = 0/6/12/18/24 dB (default 1)
+#   PGA=2 mic-test.sh      # preamp gain index 0..4 = 0/6/12/18/24 dB (default 4: speech needs it, FINDINGS A21)
 #   SECS=10 mic-test.sh    # record length in seconds (default 5)
 #
 # Only ALSA mixer controls are changed (amixer cset), no register writes.  The
@@ -23,7 +23,7 @@
 set -u
 CARD=rp4pro
 MIC=${1:-builtin}
-PGA=${PGA:-1}
+PGA=${PGA:-4}
 SECS=${SECS:-5}
 OUT=/tmp/m.wav
 

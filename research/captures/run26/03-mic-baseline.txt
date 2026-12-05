@@ -1,0 +1,27 @@
+  AIF Out Mux                = Normal Path
+  PGA1 Volume                = 1
+  ADDA_UL_Mux                = MTKAIF
+  UL1_CH1 ADDA_UL_CH1        = 1
+  UL1_CH2 ADDA_UL_CH1        = 1
+== recording 3 s at 48 kHz to /tmp/m.wav: speak at the mic now
+Recording WAVE '/tmp/m.wav' : Signed 16 bit Little Endian, Rate 48000 Hz, Stereo
+-rw-r--r-- 1 root root 576044 Apr 13 19:40 /tmp/m.wav
+== level (16-bit samples after the 44-byte WAV header)
+frames 144000 (3.00 s)
+ch1: peak  4187 ( -17.9 dBFS)  rms    185.6 ( -44.9 dBFS, DC removed)  dc     -0.6
+     -> signal present
+ch2: peak  4187 ( -17.9 dBFS)  rms    185.6 ( -44.9 dBFS, DC removed)  dc     -0.6
+     -> signal present
+== listen (over headphones, NOT the speakers: the mic is next to them)
+  plug headphones in (the jack switches the speakers off), keep them away
+  from your ears for the first second, then:
+    aplay -D hw:rp4pro,0 /tmp/m.wav
+  (hw:rp4pro,0 = Playback_1, 48 kHz S16_LE 2 ch matches the file; use
+   plughw:rp4pro,0 if aplay complains.)  Or copy it off the handheld:
+    scp root@<handheld>:/tmp/m.wav .
+  Too quiet: PGA=2 (or 3) /root/mic-test.sh builtin.  Clipping or distorted: PGA=0.
+[   97.202702] mt6359-sound mt6359-sound: mt6359_parse_dt() failed to read dmic-mode, use default (0)
+[   97.204944] rp4pro-init: [97.20] audio: modprobe mt6359-accdet (BEGIN)
+[   97.209322] pmic-codec-accdet mt6359-accdet: accdet caps=125
+[   97.240559] mt8192-audio 11210000.syscon:audio-controller: mtkaif calibration done: chosen phase 1/0/0, cycle 3/3/3 (swept 0..2, last monitor 0xf15
+[  203.081209] Get Index(8-CONN_AFE_CTL_REG) phy(0x18003000) baseAddr=(0xffff800083e6b000) size=(0x1000)
