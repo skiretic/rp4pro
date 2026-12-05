@@ -1,0 +1,5 @@
+2026-12-05 14:25:09 agent32dp start: worktree /Volumes/rp4build/wt-32dp branch rp4pro-boot32dp off rp4pro-boot30 (a07b446cc), obj /Volumes/rp4build/out-rp4pro/obj-32dp
+2026-12-05 14:33:14 build32dp.sh/run30d.sh/save-ctl-30d.sh written; starting 30d baseline (rp4pro-boot30 in wt-32dp/obj-32dp)
+2026-12-05 14:51:36 30d baseline built (rel ga07b446cce8d = 30's) and saved as ctl-30d-*; coordinator flip capture folded in: reverse = CONF 3 + B9 0xf3 (stock), no untested warning
+2026-12-05 14:53:42 rp4pro-boot32dp = 30 + 5a660476c (U11) + b31b49e59 (driver) + cb0e589a6 (DT) + 4b9ae84fe (marker); starting run32dp.sh
+2026-12-05 15:01:16 32dp built + checked: boot-rp4pro-32dp.img 45743922 (rel g4b9ae84fea9c, 17.062 MiB), check32dp PASS (3 check-script-only reruns), tarball ed7642bf in rootfs/v11; handoff 'Image 32dp' written; NOT flashed

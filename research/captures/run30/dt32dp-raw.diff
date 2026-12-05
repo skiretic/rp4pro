@@ -1,0 +1,559 @@
+--- /tmp/tmp.JVY714ocmq/d30.dts	2026-12-05 14:58:44.763082102 -0500
++++ /tmp/tmp.JVY714ocmq/d32.dts	2026-12-05 14:58:44.772082124 -0500
+@@ -1675,8 +1675,18 @@
+ 			};
+ 		};
+ 
++		i2c6-pins {
++			phandle = <0x27>;
++
++			pins-bus {
++				pinmux = <0xc801 0xc901>;
++				bias-pull-up = <0xcb>;
++				drive-strength-microamp = <0x3e8>;
++			};
++		};
++
+ 		aud-clk-mosi-off {
+-			phandle = <0xc9>;
++			phandle = <0xcc>;
+ 
+ 			pins-mosi-clk {
+ 				pinmux = <0xd600 0xd700>;
+@@ -1686,7 +1696,7 @@
+ 		};
+ 
+ 		aud-clk-mosi-on {
+-			phandle = <0xca>;
++			phandle = <0xcd>;
+ 
+ 			pins-mosi-clk {
+ 				pinmux = <0xd601 0xd701>;
+@@ -1696,7 +1706,7 @@
+ 		};
+ 
+ 		aud-dat-mosi-off {
+-			phandle = <0xcb>;
++			phandle = <0xce>;
+ 
+ 			pins-mosi-dat {
+ 				pinmux = <0xd800 0xd900>;
+@@ -1706,7 +1716,7 @@
+ 		};
+ 
+ 		aud-dat-mosi-on {
+-			phandle = <0xcc>;
++			phandle = <0xcf>;
+ 
+ 			pins-mosi-dat {
+ 				pinmux = <0xd801 0xd901>;
+@@ -1716,7 +1726,7 @@
+ 		};
+ 
+ 		aud-dat-mosi-ch34-off {
+-			phandle = <0xcd>;
++			phandle = <0xd0>;
+ 
+ 			pins-mosi-ch34 {
+ 				pinmux = <0xc400>;
+@@ -1726,7 +1736,7 @@
+ 		};
+ 
+ 		aud-dat-mosi-ch34-on {
+-			phandle = <0xce>;
++			phandle = <0xd1>;
+ 
+ 			pins-mosi-ch34 {
+ 				pinmux = <0xc401>;
+@@ -1736,7 +1746,7 @@
+ 		};
+ 
+ 		aud-dat-miso-off {
+-			phandle = <0xcf>;
++			phandle = <0xd2>;
+ 
+ 			pins-miso-dat0 {
+ 				pinmux = <0xda00>;
+@@ -1752,7 +1762,7 @@
+ 		};
+ 
+ 		aud-dat-miso-on {
+-			phandle = <0xd0>;
++			phandle = <0xd3>;
+ 
+ 			pins-miso-dat {
+ 				pinmux = <0xda01 0xdb01>;
+@@ -1762,7 +1772,7 @@
+ 		};
+ 
+ 		aud-dat-miso-ch34-off {
+-			phandle = <0xd1>;
++			phandle = <0xd4>;
+ 
+ 			pins-miso-ch34 {
+ 				pinmux = <0xc700>;
+@@ -1772,7 +1782,7 @@
+ 		};
+ 
+ 		aud-dat-miso-ch34-on {
+-			phandle = <0xd2>;
++			phandle = <0xd5>;
+ 
+ 			pins-miso-ch34 {
+ 				pinmux = <0xc701>;
+@@ -2497,7 +2507,7 @@
+ 				mediatek,eint-use-ext-res = <0x00>;
+ 				mediatek,key-mode = <0x00>;
+ 				mediatek,three-key-thr = <0x00 0x50 0xdc 0x190>;
+-				phandle = <0xc8>;
++				phandle = <0xcb>;
+ 			};
+ 
+ 			audio-codec {
+@@ -3992,7 +4002,7 @@
+ 		pinctrl-names = "default";
+ 		pinctrl-0 = <0x16>;
+ 		status = "okay";
+-		phandle = <0xb2>;
++		phandle = <0xc7>;
+ 	};
+ 
+ 	svs@11278c00 {
+@@ -6422,7 +6432,7 @@
+ 			interrupt-names = "IRQB";
+ 			interrupt-controller;
+ 			#interrupt-cells = <0x01>;
+-			phandle = <0xc7>;
++			phandle = <0xca>;
+ 
+ 			regulator {
+ 				compatible = "mediatek,mt6360-regulator";
+@@ -6479,6 +6489,28 @@
+ 					source-pdos = <0x4019064>;
+ 					sink-pdos = <0x401912c>;
+ 					op-sink-microwatt = <0xe4e1c0>;
++
++					altmodes {
++
++						displayport {
++							svid = [ff 01];
++							vdo = <0x1c46>;
++						};
++					};
++
++					ports {
++						#address-cells = <0x01>;
++						#size-cells = <0x00>;
++
++						port@1 {
++							reg = <0x01>;
++
++							endpoint {
++								remote-endpoint = <0x26>;
++								phandle = <0x28>;
++							};
++						};
++					};
+ 				};
+ 			};
+ 		};
+@@ -6489,8 +6521,8 @@
+ 		id = <0x06>;
+ 		reg = <0x00 0x11f01000 0x00 0x1000 0x00 0x11000580 0x00 0x80>;
+ 		interrupts = <0x00 0x76 0x04>;
+-		clocks = <0x3c 0x3f 0x3c 0x49>;
+-		clock-names = "main", "dma";
++		clocks = <0xb8 0x01 0x3c 0x49 0x3c 0x3f>;
++		clock-names = "main", "dma", "arb";
+ 		clock-div = <0x05>;
+ 		scl-gpio-id = <0xc8>;
+ 		sda-gpio-id = <0xc9>;
+@@ -6501,11 +6533,30 @@
+ 		rsel_cfg = <0xe0>;
+ 		aed = <0x1a>;
+ 		phandle = <0x1ad>;
+-		status = "disabled";
++		status = "okay";
+ 		#address-cells = <0x01>;
+ 		#size-cells = <0x00>;
+ 		clock-frequency = <0x61a80>;
+ 		mediatek,use-open-drain;
++		pinctrl-names = "default";
++		pinctrl-0 = <0x27>;
++
++		typec-mux@50 {
++			compatible = "retroid,rp4pro-dpxbar";
++			reg = <0x50>;
++			enable-gpios = <0x02 0x70 0x00>;
++			power-gpios = <0x02 0x71 0x00>;
++			orientation-switch;
++			mode-switch;
++
++			port {
++
++				endpoint {
++					remote-endpoint = <0x28>;
++					phandle = <0x26>;
++				};
++			};
++		};
+ 	};
+ 
+ 	i2c7@11D03000 {
+@@ -6537,7 +6588,7 @@
+ 			#sound-dai-cells = <0x00>;
+ 			awinic,audio-channel = <0x00>;
+ 			sound-name-prefix = "Spk0";
+-			phandle = <0xd3>;
++			phandle = <0xd6>;
+ 		};
+ 
+ 		audio-codec@5a {
+@@ -6546,7 +6597,7 @@
+ 			#sound-dai-cells = <0x00>;
+ 			awinic,audio-channel = <0x01>;
+ 			sound-name-prefix = "Spk1";
+-			phandle = <0xd4>;
++			phandle = <0xd7>;
+ 		};
+ 	};
+ 
+@@ -6911,12 +6962,12 @@
+ 		interrupts = <0x00 0x60 0x04>;
+ 		clocks = <0x3a 0x7b 0x3c 0x25 0x3c 0x3b>;
+ 		clock-names = "sys_ck", "ref_ck", "xhci_ck";
+-		phys = <0x26 0x03>;
++		phys = <0x29 0x03>;
+ 		dr_mode = "otg";
+ 		usb-role-switch;
+ 		role-switch-default-mode = "peripheral";
+ 		maximum-speed = "high-speed";
+-		vusb33-supply = <0x27>;
++		vusb33-supply = <0x2a>;
+ 		status = "okay";
+ 		phandle = <0xf2>;
+ 
+@@ -7329,7 +7380,7 @@
+ 					temperature = <0x15f90>;
+ 					hysteresis = <0x4e20>;
+ 					type = "active";
+-					phandle = <0x28>;
++					phandle = <0x2b>;
+ 				};
+ 			};
+ 
+@@ -7351,8 +7402,8 @@
+ 				};
+ 
+ 				map-fan-emergency {
+-					trip = <0x28>;
+-					cooling-device = <0x29 0x03 0x03>;
++					trip = <0x2b>;
++					cooling-device = <0x2c 0x03 0x03>;
+ 				};
+ 
+ 				map-b-alert {
+@@ -7416,7 +7467,7 @@
+ 					temperature = <0x15f90>;
+ 					hysteresis = <0x4e20>;
+ 					type = "active";
+-					phandle = <0x2a>;
++					phandle = <0x39>;
+ 				};
+ 			};
+ 
+@@ -7438,8 +7489,8 @@
+ 				};
+ 
+ 				map-fan-emergency {
+-					trip = <0x2a>;
+-					cooling-device = <0x29 0x03 0x03>;
++					trip = <0x39>;
++					cooling-device = <0x2c 0x03 0x03>;
+ 				};
+ 
+ 				map-b-alert {
+@@ -7503,7 +7554,7 @@
+ 					temperature = <0x15f90>;
+ 					hysteresis = <0x4e20>;
+ 					type = "active";
+-					phandle = <0x2b>;
++					phandle = <0x51>;
+ 				};
+ 			};
+ 
+@@ -7525,8 +7576,8 @@
+ 				};
+ 
+ 				map-fan-emergency {
+-					trip = <0x2b>;
+-					cooling-device = <0x29 0x03 0x03>;
++					trip = <0x51>;
++					cooling-device = <0x2c 0x03 0x03>;
+ 				};
+ 
+ 				map-b-alert {
+@@ -7590,7 +7641,7 @@
+ 					temperature = <0x15f90>;
+ 					hysteresis = <0x4e20>;
+ 					type = "active";
+-					phandle = <0x2c>;
++					phandle = <0x52>;
+ 				};
+ 			};
+ 
+@@ -7612,8 +7663,8 @@
+ 				};
+ 
+ 				map-fan-emergency {
+-					trip = <0x2c>;
+-					cooling-device = <0x29 0x03 0x03>;
++					trip = <0x52>;
++					cooling-device = <0x2c 0x03 0x03>;
+ 				};
+ 
+ 				map-b-alert {
+@@ -7656,14 +7707,14 @@
+ 					temperature = <0x15f90>;
+ 					hysteresis = <0x1388>;
+ 					type = "passive";
+-					phandle = <0x39>;
++					phandle = <0x6e>;
+ 				};
+ 			};
+ 
+ 			cooling-maps {
+ 
+ 				map-ll-passive {
+-					trip = <0x39>;
++					trip = <0x6e>;
+ 					cooling-device = <0x0b 0xffffffff 0xffffffff>;
+ 				};
+ 			};
+@@ -7692,14 +7743,14 @@
+ 					temperature = <0x15f90>;
+ 					hysteresis = <0x1388>;
+ 					type = "passive";
+-					phandle = <0x51>;
++					phandle = <0x6f>;
+ 				};
+ 			};
+ 
+ 			cooling-maps {
+ 
+ 				map-ll-passive {
+-					trip = <0x51>;
++					trip = <0x6f>;
+ 					cooling-device = <0x0b 0xffffffff 0xffffffff>;
+ 				};
+ 			};
+@@ -7728,14 +7779,14 @@
+ 					temperature = <0x15f90>;
+ 					hysteresis = <0x1388>;
+ 					type = "passive";
+-					phandle = <0x52>;
++					phandle = <0x73>;
+ 				};
+ 			};
+ 
+ 			cooling-maps {
+ 
+ 				map-ll-passive {
+-					trip = <0x52>;
++					trip = <0x73>;
+ 					cooling-device = <0x0b 0xffffffff 0xffffffff>;
+ 				};
+ 			};
+@@ -7764,14 +7815,14 @@
+ 					temperature = <0x15f90>;
+ 					hysteresis = <0x1388>;
+ 					type = "passive";
+-					phandle = <0x6e>;
++					phandle = <0x98>;
+ 				};
+ 			};
+ 
+ 			cooling-maps {
+ 
+ 				map-ll-passive {
+-					trip = <0x6e>;
++					trip = <0x98>;
+ 					cooling-device = <0x0b 0xffffffff 0xffffffff>;
+ 				};
+ 			};
+@@ -7812,14 +7863,14 @@
+ 					temperature = <0x15f90>;
+ 					hysteresis = <0x4e20>;
+ 					type = "active";
+-					phandle = <0x73>;
++					phandle = <0x9d>;
+ 				};
+ 
+ 				trip-alert {
+ 					temperature = <0x14c08>;
+ 					hysteresis = <0x1388>;
+ 					type = "passive";
+-					phandle = <0x6f>;
++					phandle = <0x99>;
+ 				};
+ 
+ 				trip-hot {
+@@ -7838,13 +7889,13 @@
+ 			cooling-maps {
+ 
+ 				map-gpu {
+-					trip = <0x6f>;
++					trip = <0x99>;
+ 					cooling-device = <0x35 0xffffffff 0xffffffff>;
+ 				};
+ 
+ 				map-fan-emergency {
+-					trip = <0x73>;
+-					cooling-device = <0x29 0x03 0x03>;
++					trip = <0x9d>;
++					cooling-device = <0x2c 0x03 0x03>;
+ 				};
+ 			};
+ 		};
+@@ -7860,14 +7911,14 @@
+ 					temperature = <0x15f90>;
+ 					hysteresis = <0x4e20>;
+ 					type = "active";
+-					phandle = <0x99>;
++					phandle = <0xb3>;
+ 				};
+ 
+ 				trip-alert {
+ 					temperature = <0x14c08>;
+ 					hysteresis = <0x1388>;
+ 					type = "passive";
+-					phandle = <0x98>;
++					phandle = <0xb2>;
+ 				};
+ 
+ 				trip-hot {
+@@ -7886,13 +7937,13 @@
+ 			cooling-maps {
+ 
+ 				map-gpu {
+-					trip = <0x98>;
++					trip = <0xb2>;
+ 					cooling-device = <0x35 0xffffffff 0xffffffff>;
+ 				};
+ 
+ 				map-fan-emergency {
+-					trip = <0x99>;
+-					cooling-device = <0x29 0x03 0x03>;
++					trip = <0xb3>;
++					cooling-device = <0x2c 0x03 0x03>;
+ 				};
+ 			};
+ 		};
+@@ -7960,7 +8011,7 @@
+ 		board-thermal {
+ 			polling-delay-passive = <0x00>;
+ 			polling-delay = <0x1388>;
+-			thermal-sensors = <0x9d>;
++			thermal-sensors = <0xb4>;
+ 		};
+ 	};
+ 
+@@ -8204,7 +8255,7 @@
+ 		regulator-min-microvolt = <0x325aa0>;
+ 		regulator-max-microvolt = <0x325aa0>;
+ 		regulator-always-on;
+-		phandle = <0x27>;
++		phandle = <0x2a>;
+ 	};
+ 
+ 	t-phy@11e40000 {
+@@ -8225,7 +8276,7 @@
+ 			mediatek,discth = <0x07>;
+ 			mediatek,force-session-valid;
+ 			status = "okay";
+-			phandle = <0x26>;
++			phandle = <0x29>;
+ 		};
+ 	};
+ 
+@@ -8250,7 +8301,7 @@
+ 		pullup-ohm = <0x186a0>;
+ 		pulldown-ohm = <0x00>;
+ 		#thermal-sensor-cells = <0x00>;
+-		phandle = <0x9d>;
++		phandle = <0xb4>;
+ 	};
+ 
+ 	regulator-fan-vdd {
+@@ -8258,16 +8309,16 @@
+ 		regulator-name = "fan-vdd";
+ 		gpio = <0x02 0x12 0x00>;
+ 		enable-active-high;
+-		phandle = <0xb3>;
++		phandle = <0xc8>;
+ 	};
+ 
+ 	pwm-fan {
+ 		compatible = "pwm-fan";
+-		pwms = <0xb2 0x01 0x9c40>;
+-		fan-supply = <0xb3>;
++		pwms = <0xc7 0x01 0x9c40>;
++		fan-supply = <0xc8>;
+ 		cooling-levels = <0x4d 0x80 0xbf 0xff>;
+ 		#cooling-cells = <0x02>;
+-		phandle = <0x29>;
++		phandle = <0x2c>;
+ 	};
+ 
+ 	cpufreq@11bc00 {
+@@ -8298,15 +8349,15 @@
+ 		constant-charge-voltage-max-microvolt = <0x426030>;
+ 		ocv-capacity-celsius = <0x19>;
+ 		ocv-capacity-table-0 = <0x421dc8 0x64 0x403d50 0x5f 0x3f5ac0 0x5a 0x3e87d0 0x55 0x3dbcb0 0x50 0x3d0900 0x4b 0x3c3228 0x46 0x3b99d0 0x41 0x3b0948 0x3c 0x3a8478 0x37 0x3a1330 0x32 0x39ada0 0x2d 0x396368 0x28 0x391d18 0x23 0x38ea50 0x1e 0x38afb8 0x19 0x387520 0x14 0x382ae8 0x0f 0x37d110 0x0a 0x374470 0x05 0x3642a0 0x00>;
+-		phandle = <0xb4>;
++		phandle = <0xc9>;
+ 	};
+ 
+ 	battery-monitor {
+ 		compatible = "retroid,rp4pro-adc-battery";
+ 		io-channels = <0x10b 0x00>;
+ 		io-channel-names = "vbat";
+-		monitored-battery = <0xb4>;
+-		retroid,charger = <0xc7>;
++		monitored-battery = <0xc9>;
++		retroid,charger = <0xca>;
+ 		retroid,charge-offset-microvolt = <0x186a0>;
+ 		retroid,discharge-offset-microvolt = <0xc350>;
+ 	};
+@@ -8427,19 +8478,19 @@
+ 		compatible = "retroid,rp4pro-sound";
+ 		model = "rp4pro";
+ 		mediatek,platform = <0x282>;
+-		mediatek,accdet = <0xc8>;
++		mediatek,accdet = <0xcb>;
+ 		pinctrl-names = "aud_clk_mosi_off", "aud_clk_mosi_on", "aud_dat_mosi_off", "aud_dat_mosi_on", "aud_dat_mosi_ch34_off", "aud_dat_mosi_ch34_on", "aud_dat_miso_off", "aud_dat_miso_on", "aud_dat_miso_ch34_off", "aud_dat_miso_ch34_on";
+-		pinctrl-0 = <0xc9>;
+-		pinctrl-1 = <0xca>;
+-		pinctrl-2 = <0xcb>;
+-		pinctrl-3 = <0xcc>;
+-		pinctrl-4 = <0xcd>;
+-		pinctrl-5 = <0xce>;
+-		pinctrl-6 = <0xcf>;
+-		pinctrl-7 = <0xd0>;
+-		pinctrl-8 = <0xd1>;
+-		pinctrl-9 = <0xd2>;
+-		aux-devs = <0xd3 0xd4>;
++		pinctrl-0 = <0xcc>;
++		pinctrl-1 = <0xcd>;
++		pinctrl-2 = <0xce>;
++		pinctrl-3 = <0xcf>;
++		pinctrl-4 = <0xd0>;
++		pinctrl-5 = <0xd1>;
++		pinctrl-6 = <0xd2>;
++		pinctrl-7 = <0xd3>;
++		pinctrl-8 = <0xd4>;
++		pinctrl-9 = <0xd5>;
++		aux-devs = <0xd6 0xd7>;
+ 		audio-routing = "Headphones", "Headphone L", "Headphones", "Headphone R", "Spk0 IN", "Headphone L Ext Spk Amp", "Spk1 IN", "Headphone R Ext Spk Amp", "Speakers", "Spk0 OUT", "Speakers", "Spk1 OUT";
+ 
+ 		dai-link-0 {

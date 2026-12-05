@@ -2014,6 +2014,162 @@ Test plan on the handheld (owner go; read only):
    polarity as above. If CHRG_STAT = 01/10 and VREG = 4.40 V (0x88): S2 confirmed = keep the owner's rule (do not leave it on the
    charger unattended) until the SGM-off image exists.
 
+### Image 32dp (2026-12-05, image-32dp agent; built + checked, NOT flashed, nothing pushed)
+32dp = image 30 + U11 + the USB-C side of DisplayPort alt mode (stages S1 + S2 of research/dp-altmode.md, as revised by
+stage 0 and the flip capture). No DP TX and no HPD glue (S3/S4): the monitor gets no picture from this image. What it shows
+on the handheld, without a picture: attach as source/host, PR_Swap accepted, Discover / Enter Mode / Configure pin C, the
+crossbar programmed with stock's bytes, GPIO112 high while attached. Branch rp4pro-boot32dp (LOCAL ONLY, own tree
+/Volumes/rp4build/wt-32dp, obj dir out-rp4pro/obj-32dp; series kernel/rp4pro-boot/patches-run23/32dp/0001-0004) =
+rp4pro-boot30 (a07b446cc) + 4 commits:
+- 5a660476c U11 = rp4pro-u11 9fe59ce76 (same patch-id): tcpci_mt6360 sets irq_ready in probe and, once set, re-applies
+  ALERT_MASK 0x007f at the end of mt6360_tcpc_init() (the TCPC-reset path), log "TCPC re-init: alert mask 0x007f restored".
+- b31b49e59 new drivers/usb/typec/mux/rp4pro-dpxbar.c (copy kernel/rp4pro-boot/rp4pro-dpxbar.c) + Kconfig
+  TYPEC_MUX_RP4PRO_DPXBAR + 1 Makefile line. Typec orientation switch + mode switch for the crossbar at i2c6 0x50:
+  - probe: GPIO113 output high (static, stock "dp_pwr_high"), GPIO112 output low (stock detached level); logs both pins'
+    boot state; the chip is NOT addressed at probe (it NACKs while GPIO112 is low: that is why stock's probe fails), so probe
+    never depends on it. GPIO errors other than -EPROBE_DEFER are logged and leave that pin unused (probe still registers).
+  - orientation normal/reverse (TCPM attach): GPIO112 high once per attach (a second set, e.g. after PR_Swap or a hard
+    reset, does not toggle it); none (detach): GPIO112 low.
+  - mode DP pin C (or E, same lane map in the reference driver): normal = B3 0x22 (CONF 2), B4 0x06, B5..B8 0x25, B9 0xe0;
+    reverse = B3 0x32 (CONF 3), same lane bytes, B9 0xf3. Both are stock readbacks (stage 0 + the flip capture: picture in
+    both orientations). Written as stock orders them: bytes 0..9 with CONF cleared, then bytes 0..3 with CONF; B0..B2 and
+    B3's low nibble written back as read, B10..B12 never written; read back and compared (13-byte I2C-block read at command
+    0 = stock's read). Up to 3 tries.
+  - safe / USB / pin D / other: the power-on defaults (CONF 0, B4..B9 00 07 07 07 07 e0). Nothing is written while the chip
+    is known to hold them (fresh power-on), as stock writes nothing on a plain attach. Pin D: warning, no DP lanes (no stock
+    bytes for it; the PM1562 offers C only).
+  - errors are logged and never returned to the Type-C core (a crossbar fault cannot abort an attach).
+  - sysfs on the i2c device: `state` (GPIO112/113, orientation, mode, CONF, at_default) and root-only `regs` (the stock
+    13-byte read, only while GPIO112 is high, else "off").
+- cb0e589a6 mt6893-retroid-rp4pro-usbc.dtsi: connector altmodes/displayport (svid 0xff01, vdo 0x1c46 = DFP_D, DP1.3,
+  receptacle, pins C|D|E; stock's node) + connector ports/port@1 (SuperSpeed) <-> typec-mux@50 endpoint; &i2c6 okay 400 kHz,
+  clocks imp_iic_wrap_n AP_I2C6 / infra_ao APDMA / infra_ao I2C6 ("arb"; the i2c3 recipe), pins GPIO200/201 f1 with stock's
+  pad values (RSEL 3 pull-up, 1000 uA); its only child typec-mux@50 "retroid,rp4pro-dpxbar" (enable-gpios GPIO112,
+  power-gpios GPIO113, orientation-switch, mode-switch). Nothing else on i2c6 is described (UFS buck 0x56, DRAM buck 0x51,
+  panel bias 0x3e, amp 0x34): no driver binds to them and the kernel never addresses them. GPIO110/111, fusb304, ptn36241g
+  untouched. Sink PDOs UNCHANGED (5 V only, charging safety): stock took 9 V 1.34 A from the PM1562 (dp-altmode.md S0.5);
+  under 32dp expect 5 V at the PM1562's 5 V offer (0.5 A). A 9 V sink PDO is separate work.
+- 4b9ae84fe rp4pro_32dp.config = rp4pro_30.config with marker firstboot32dp + CONFIG_TYPEC_MUX_RP4PRO_DPXBAR=y (built in: the
+  TCPC port registration defers until its switch exists, so the switch must not depend on a module load).
+- typec_displayport.ko (CONFIG_TYPEC_DP_ALTMODE=m, unchanged) is now in the modules tarball. It carries the alias typec:idFF01,
+  so with udev it autoloads when a DP partner altmode appears (only possible after tcpci_mt6360 is loaded by hand); load it by
+  hand before plugging the monitor anyway. It has no "displayport" phandle to a DRM connector: HPD goes nowhere in 32dp.
+Build: `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run30d.sh'` (baseline: rp4pro-boot30 built FRESH in obj-32dp by
+build32dp.sh 30d, release ga07b446cce8d = 30's, tarball mods-30d/ 1c94e8ab, not served; controls saved by save-ctl-30d.sh as
+ctl-30d-*: 4640 members, 4642 built-in files, 1646 modules), then `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run32dp.sh'`
+= build32dp.sh 32dp + pack16.sh 32dp obj-32dp initramfs-tiny.cpio + check32dp.sh 32dp (check32dp.sh = check30.sh + the 32dp
+variant; block in check32dp-block.sh). Logs out-rp4pro run30d.log, run32dp.log, build32dp.log (no compiler warning; dtc
+warnings = image 30's exactly), check32dp.log (copy research/captures/run30/check32dp.log). The first check run stopped on
+the new driver's symbol whitelist (__dev_fwnode, mutex_init_generic missing), then twice on the DT tests themselves (git
+-U0 pairs the file's last closing braces with either block: braces now compared by count; GPIO110..113 invariants were
+absolute and hit chopin leftovers present in 30 too, e.g. the unused xmusb350 pin states: now relative to 30d's dtb); only
+check32dp-block.sh changed between runs, the build and image are the 14:57 ones. obj-chg (image 30) read only; wt-31 /
+obj-31 / wt-boot23z / wt-boot23u / wt-svs / wt-chg not used. Scripts copied to kernel/rp4pro-boot/ (build32dp.sh, run30d.sh,
+save-ctl-30d.sh, run32dp.sh, check32dp.sh, check32dp-block.sh); host test kernel/rp4pro-boot/xbar-emu/ (emu.c, stub.h,
+expect.txt).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-32dp.img sha256 457439228a6ff75c5265b591282d19e53d219933757e50a3024520db16b65af2
+  (18106368 B, rel 7.3.4-rp4pro-g4b9ae84fea9c); kernel 0x110fe50 + ramdisk 0x5a = 17890986 B = 17.062 MiB (8323414 B under
+  25 MiB).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-g4b9ae84fea9c.tar.gz sha256 ed7642bf0c4234b9a5a893df8d42f680d285d0477c29e720c8a7d1b2de7906f1,
+  copied with its .sha256 to /Volumes/rp4build/rootfs/v11/ (vendor firmware inside: never in git). 39 modules in lib/modules
+  (30's 38 + typec_displayport) + 4 in lib/ufs-ro.
+Check PASS ("== 32dp checks PASS"; every FAIL line in the log is a control failing as it should): all common checks of
+check30.sh (header vs stock, dtb section identical, FLG 0, tiny ramdisk, size, minimal cpio, cmdline, tarball / vermagic /
+depmod -e, firmware sums, USB-C DT, idle states, SYST, sleep_guard) plus the 32dp block, each new test with a control:
+- release = HEAD 4b9ae84fea9c, differs from 26..31; branch = 30 + exactly the 4 commits, each only its files, commit 1 =
+  rp4pro-u11 by patch-id (control: base 29i fails); mux Makefile +1 line, Kconfig +11 (one symbol), nothing removed;
+  exported series = the commits; repo driver copy = committed file.
+- U11 in source (1 line replaced) and in the module: mt6360_tcpc_init 2-byte writes 0x12=0x0 ... 0x12=0x7f, probe 0x12=0x7f
+  (control: 30's module has no 0x12=0x7f in init); log string present only in 32dp's module.
+- driver behaviour: the committed .c compiled (gcc -Werror) against an emulated crossbar (answers only with GPIO112 and
+  GPIO113 high and >= 5 ms after power-on; power-on bytes = stock's; no register pointer): 14 scenarios exact (probe with
+  the chip NACKing; LK left GPIO112 high -> driven low; Mac attach; PM1562 attach + PR_Swap + DP C + exit; hard-reset path;
+  reverse -> 13 12 20 32 06 25 25 25 25 f3 fc fc 71; pin D; pin E; DP 0 ms after attach (first access at 21 ms); DP twice;
+  mux while detached; dead chip; chip ignoring writes; no power GPIO). Controls: 8 one-line mutants each fail (CONF 2->3,
+  B4 0x06->0x0d, reverse B9 f3->e0, CONF write dropped, settle 0, GPIO112 not dropped on detach, B3 low nibble lost,
+  13-byte write).
+- linkage: undefined symbols on a whitelist (I2C-block read + raw send, GPIO consumer, typec switch/mux, sleep, log, sysfs,
+  mutex): no SMBus write, regulator, IRQ, regmap, pinctrl (control: + request_threaded_irq fails); strings in object and
+  vmlinux, absent from 30d's.
+- DT source: added code = exactly the 48 expected lines, no PDO line, nothing on GPIO110/111 (control: enable on 110 fails).
+  dtb (structured vs ctl-30d-board.dtb): 1165 -> 1175 nodes, exactly the 10 new nodes; i2c6 changes only status / clocks /
+  clock-names / pinctrl; typec-mux@50 its only child; endpoints point at each other; connector PDOs / roles unchanged; no
+  new pinmux of GPIO110..113, the only new <&pio 110..113> users are the crossbar's enable 112 / power 113 (controls: 30d's
+  dtb as new, reg 0x50->0x56, enable 112->110, vdo 0x1c46->0x1c45 each fail). Raw diff out-rp4pro/dt32dp-raw.diff (copy
+  research/captures/run30/).
+- fragment / .config = 30's + the one symbol except CMDLINE (marker) and INITRAMFS_SOURCE (control: 29is's config fails);
+  TYPEC_DP_ALTMODE=m, TCPC / charger =m, TYPEC / TCPM / TCPCI / I2C_MT65XX / SGM guard =y; Image cmdline = 30's with the
+  marker; cpio = 30's except VARIANT.
+- objects: vmlinux.a = 30d's 4640 + rp4pro-dpxbar.o; 4630 byte-identical WITH debug info, 11 differ, each explained
+  (chopin-dtb.o = the new dtb; .vmlinux.export.o = + rp4pro_dpxbar alias; cpio, configs, release / UTS / marker strings)
+  (controls: flipped sys.o .text, 30d's dtb named as 32dp's, flipped __ksymtab_strings fail). Byte-identical by name:
+  i2c-mt65xx, i2c-core-*, i2c-dev, typec class / mux / bus, tcpm, tcpci, mtu3_dr / mtu3_core, roles/class, gpiolib(-of),
+  pinctrl-paris / -mt6893, clk-mt6893-imp_iic_wrap, rp4pro-sgm41513, power_supply_core, pwm-fan, mtk-mcupm-lp, cpuidle-psci,
+  timer-mediatek, mtk_wdt, mtk_drm_crtc, mtk_dsi, mediatek-cpufreq-mcupm, base/core (fw_devlink), of/property.
+- FP/SIMD: rp4pro-dpxbar.o 0 (built with -mgeneral-regs-only), tcpci_mt6360.ko 0, typec_displayport.ko 0, every changed
+  object = 30d's count; simdscan.py 0; positive controls aes-neonbs-core.o, image 23's pre-fix mtk_drm_crtc.o.
+- vmlinux symbols = 30d's + the new object's (control fails without them); modules: file list = 30d's + typec_displayport.ko,
+  41 others identical to 30d's AND to image 30's tarball (e7fef9c1) except release / build-id (control: flipped panfrost);
+  typec_displayport.ko = the 30d build's own (control: another module in its place fails), no dependencies;
+  modules.dep / alias / symbols = 30d's + typec_displayport lines only; modules.builtin + rp4pro-dpxbar.
+- baseline: 30d's built-in objects = image 30's (obj-chg) after strip-debug except vdso build-id and timestamp.
+Not shown: anything at run time (i2c6 probing with these clocks, fw_devlink handling the connector <-> crossbar graph cycle
+as upstream Genio does, the chip ACKing 20 ms after GPIO112 high, the PM1562 completing discovery with mainline TCPM).
+
+How to test on the handheld (owner go to flash; nothing below writes to the crossbar or the TCPC by hand):
+0. Flash 32dp, install the g4b9ae84fea9c tarball (rp4-fetch-mods), boot to Debian netroot; access over Wi-Fi SSH (the Mac
+   comes off the port in step 2). `uname -r` = 7.3.4-rp4pro-g4b9ae84fea9c, cmdline rp4pro=firstboot32dp; otherwise as 30
+   (sgm41513 "after" line, pwm1 77, 0 underflow).
+   - `dmesg | grep -i 'dpxbar\|11f01000'`: "power-gpios: boot state ... -> output 1 (0)", "enable-gpios: boot state ... ->
+     output 0 (0)", "ready: orientation switch + mode switch ...". `B=$(basename $(ls -d /sys/devices/platform/11f01000.i2c6/i2c-*) | cut -d- -f2)`;
+     `D=/sys/bus/i2c/devices/$B-0050; readlink $D/driver` -> rp4pro-dpxbar; `cat $D/state` -> enable(GPIO112)=0 power(GPIO113)=1;
+     `cat $D/regs` -> off. `cat /sys/kernel/debug/devices_deferred` empty (after step 1 too).
+1. R with the Mac (as image 30 step 5): modprobe mt6360_charger, tcpci_mt6360 (+ `modprobe typec_displayport`): TCPM PD
+   contract, sink/device, udc configured, ACM/ECM up, "alert mask 0x007f (power status on)". New lines: "attached,
+   orientation normal|reverse: GPIO112 high, crossbar on (power-on defaults)", "mode usb: crossbar at its power-on defaults,
+   nothing written". `cat $D/state` enable=1; `cat $D/regs` and `i2cget -f -y $B 0x50 0x00 i 13` (the stock driver's own
+   13-byte read: I2C-block read at command 0; never i2cset): 0x13 0x12 0x20 0x02 0x00 0x07 0x07 0x07 0x07 0xe0 0xfc 0xfc
+   0x71. `grep -E 'gpio-11[23] ' /sys/kernel/debug/gpio`: 112 out hi, 113 out hi.
+2. DP (S1a-style): unplug the Mac (Wi-Fi SSH stays). Power the PM1562 from a PD charger on its second port, use the known-good
+   video cable, plug it into the handheld. Save `dmesg`, `cat /sys/kernel/debug/usb/tcpm-*/log`, and for each command
+   below its output, at about 10 s and again at 60 s.
+   - expected tcpm log order (stock did the same): CC Rd seen -> SRC_ATTACH_WAIT -> SNK_TRY (Try.SNK fails: Rp, no VBUS)
+     -> SRC_TRYWAIT -> SRC_ATTACHED, "Requesting mux state 1, usb-role 1, orientation 1|2", VBUS source on (5 V to the
+     monitor for ~1.3 s, as stock) -> SRC_SEND_CAPABILITIES -> SRC_READY; VDM Discover Identity / SVIDs (ff01) / Modes (VDO
+     0x405) ACK; Enter Mode ACK; DP Status Update; Configure ACK; PR_Swap from the monitor -> PR_SWAP_ACCEPT ...
+     PR_SWAP_SRC_SNK_SINK_ON -> SNK_STARTUP ... SNK_READY. No DR_SWAP anywhere. (Discovery and PR_Swap may interleave.)
+   - `cat /sys/class/typec/port0/data_role` = [host] device; `power_role` = source [sink] (after PR_Swap).
+   - `ls /sys/bus/typec/devices/`: port0.0 (port altmode), port0-partner, port0-partner.0; `cat
+     /sys/bus/typec/devices/port0-partner.0/{svid,vdo,active}` = ff01, 0x00000405, yes;
+     `cat /sys/bus/typec/devices/port0-partner.0/displayport/{configuration,pin_assignment,hpd}` = "USB [source] ..." (current bracketed), "[C] ...", 1.
+   - dmesg rp4pro-dpxbar: "attached, orientation normal|reverse ...", "mode usb/safe: ... nothing written", then
+     "dp-c: CONF 2, B3..B9 = 22 06 25 25 25 25 e0 written; was 13 12 20 02 00 07 07 07 07 e0 fc fc 71, now 13 12 20 22 06 25
+     25 25 25 e0 fc fc 71" (reverse: "dp-c, orientation reverse: CONF 3, B9 0xf3 (stock flip capture)" + "B3..B9 = 32 06 25 25
+     25 25 f3 ... now 13 12 20 32 06 25 25 25 25 f3 fc fc 71"). Note the plug orientation (orientation 1/2 in the tcpm log).
+   - `cat $D/state` enable=1 conf=2|3; `cat $D/regs` and `i2cget -f -y $B 0x50 0x00 i 13` = the "now" bytes above.
+   - `grep -E 'gpio-11[23] ' /sys/kernel/debug/gpio`: 112 out hi, 113 out hi.
+   - power: `cat /sys/class/power_supply/*/online` (tcpm-source-psy online 1; expect 5 V at <= 0.5 A, not stock's 9 V).
+   - monitor: "no signal" is EXPECTED (no DP TX in 32dp).
+   - If the port lands in SNK/device first (no SRC_ATTACHED, data_role device): record it; `echo host >
+     /sys/class/typec/port0/data_role` (DR_Swap) is the fallback, owner's call.
+   - Optional, same session: unplug, turn the plug at the handheld end, plug again: reverse expected as above.
+3. Unplug the PM1562: "detached: GPIO112 low, crossbar off"; `cat $D/regs` = off; state enable=0; port0-partner gone;
+   data_role device; gpio-112 out lo.
+4. Back to the Mac: as step 1 (sink/device, gadget configured, regs = power-on bytes), R T6/T8 of usb-host-dp.md s9.5.
+5. U11 (optional, needs an owner go: it WRITES the TCPC): as LOG 10:48, `i2cset 0x14 0xff` on the TCPC + replug the reader,
+   expect "TCPC re-init: alert mask 0x007f restored" and a host session.
+Pass criteria: step 0/1 lines as stated and R unchanged from 30 with the Mac; step 2: SRC attach -> host, PR_Swap accepted ->
+sink, no DR_SWAP, Discover / Enter Mode / Configure ACK, partner altmode ff01 pin_assignment [C], hpd 1 within ~2 s of
+Configure, crossbar readback = stock's bytes for the orientation, GPIO112 high; step 3 GPIO112 low + partner gone; step 4
+Mac back. FAIL = a probe error / deferred TCPC, any crossbar err line, a mismatch in the readback, attach flapping, the Mac
+or charging behaving differently from 30.
+Fallback: image 30 (e8f60180).
+Verified (OBS build / host test): everything in the check list above. Taken from stock captures (OBS): pin C, CONF 2 / 3 and
+the B3..B9 bytes for both orientations, GPIO112 / 113 behaviour, PR_Swap, no DR_Swap. INFERRED: the chip is a PI3DPX1205A or
+compatible; B9 0xf3 is written by stock rather than set by the chip (written by 32dp either way); 20 ms is enough after
+GPIO112 high (stock: < 50 ms); the i2c6 clock recipe (as i2c3, proven there); mainline TCPM ends as stock did with the
+PM1562 (S0.7). UNK: pin D / other monitors' EQ needs.
+
 ### Image 30 (2026-12-05, image-30 agent; built + checked, NOT flashed, nothing pushed)
 30 = image 29i + the second charger SGM41513 (i2c3 0x1a) put into a fixed SAFE state at every boot; the MT6360 does all
 charging (as on 29i after the owner's 12:14 hand write REG01 0x9b -> 0x8b). Branch rp4pro-boot30 (LOCAL ONLY, own tree

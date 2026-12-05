@@ -1,0 +1,38 @@
+From 4b9ae84fea9c75cc82cb55f204ee6be906c91dce Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 14:53:17 -0500
+Subject: [PATCH 4/4] arm64: configs: rp4pro: marker firstboot32dp (30 + U11 +
+ DP alt mode S1/S2)
+
+rp4pro_30.config with the marker firstboot32dp and CONFIG_TYPEC_MUX_RP4PRO_DPXBAR=y (built in: the TCPC port defers until its switch exists).
+---
+ arch/arm64/configs/rp4pro_32dp.config | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+ create mode 100644 arch/arm64/configs/rp4pro_32dp.config
+
+diff --git a/arch/arm64/configs/rp4pro_32dp.config b/arch/arm64/configs/rp4pro_32dp.config
+new file mode 100644
+index 000000000..28704c031
+--- /dev/null
++++ b/arch/arm64/configs/rp4pro_32dp.config
+@@ -0,0 +1,17 @@
++# Image 32dp: image 30 + U11 (tcpci_mt6360 re-applies the alert mask after a
++# TCPC reset) + the USB-C side of DisplayPort alt mode, stages S1 + S2 of
++# research/dp-altmode.md: connector altmodes (DP 0xff01, VDO 0x1c46), i2c6 on,
++# the rp4pro-dpxbar crossbar driver (i2c6 0x50, GPIO112 enable, GPIO113 power)
++# built in, typec_displayport.ko shipped in the modules tarball (=m already).
++# No DP TX, no HPD: video is not expected yet (research/handoff-integrator.md
++# "Image 32dp").  Marker firstboot32dp.  The command line is 30's with only the
++# marker changed; every other line = rp4pro_30.config +
++# CONFIG_TYPEC_MUX_RP4PRO_DPXBAR=y.
++# make rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config \
++#      rp4pro_misc.config rp4pro_usb.config rp4pro_32dp.config rp4pro_ufs_mod.config
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot32dp mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0"
++CONFIG_MTK_MCUPM_LP=y
++CONFIG_MEDIATEK_MT6577_AUXADC=y
++CONFIG_SENSORS_NTC_THERMISTOR=y
++CONFIG_CHARGER_RP4PRO_SGM41513=y
++CONFIG_TYPEC_MUX_RP4PRO_DPXBAR=y
+-- 
+2.56.1
+
