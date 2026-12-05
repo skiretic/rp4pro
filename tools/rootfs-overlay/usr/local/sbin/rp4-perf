@@ -1,0 +1,97 @@
+#!/bin/sh
+# rp4-perf [boot|normal|performance|high|off|status]
+# CPU and GPU minimum clocks plus the fan steps, as in /etc/rp4pro/perf.conf.
+# "boot" (rp4-perf.service) applies PERF_MODE from the file; a mode name applies that mode
+# now without changing the file; "status" prints what is set.
+# Only minimums are written: the governors still raise the clocks under load, and thermal
+# throttling can still lower the maximum.
+CONF=/etc/rp4pro/perf.conf
+G=/sys/class/devfreq/13000000.mali
+C=/sys/devices/system/cpu/cpufreq
+PERF_MODE=normal
+FAN_TRIPS=
+[ -r $CONF ] && . $CONF
+log() { echo "rp4-perf: $*"; echo "rp4-perf: $*" > /dev/kmsg 2>/dev/null; }
+
+status() {
+	for p in $C/policy*; do
+		[ -r $p/scaling_min_freq ] && echo "$(basename $p) cpus $(cat $p/affected_cpus | tr ' ' ,) min $(cat $p/scaling_min_freq) cur $(cat $p/scaling_cur_freq) max $(cat $p/scaling_max_freq) kHz"
+	done
+	[ -r $G/min_freq ] && echo "gpu min $(cat $G/min_freq) cur $(cat $G/cur_freq) max $(cat $G/max_freq) Hz"
+	for z in /sys/class/thermal/thermal_zone*; do
+		t=
+		for q in $z/trip_point_*_type; do
+			[ -r $q ] && [ "$(cat $q)" = active ] && t="$t $(cat ${q%_type}_temp)"
+		done
+		[ -n "$t" ] && echo "$(cat $z/type) $(cat $z/temp) fan steps:$t"
+	done
+	return 0
+}
+
+top() { cat $C/$1/cpuinfo_max_freq 2>/dev/null; }
+
+setmin() { # policy kHz
+	[ -w $C/$1/scaling_min_freq ] || { log "$1 not present"; return 0; }
+	echo "$2" > $C/$1/scaling_min_freq 2>/dev/null || log "$1 min $2 refused"
+}
+
+gpumin() { # Hz, or "top" / "low"
+	i=0
+	until [ -w $G/min_freq ]; do
+		i=$((i + 1)); [ $i -ge 20 ] && { log "no GPU devfreq device, GPU minimum not set"; return 0; }
+		sleep 0.5
+	done
+	v=$1
+	case "$v" in
+	top|low)
+		lo=; hi=
+		for f in $(cat $G/available_frequencies 2>/dev/null); do
+			case "$f" in ''|*[!0-9]*) continue ;; esac
+			{ [ -z "$lo" ] || [ "$f" -lt "$lo" ]; } && lo=$f
+			{ [ -z "$hi" ] || [ "$f" -gt "$hi" ]; } && hi=$f
+		done
+		[ "$v" = top ] && v=$hi || v=$lo
+		[ -n "$v" ] || { log "no GPU frequency list"; return 0; } ;;
+	esac
+	i=0
+	until echo "$v" > $G/min_freq 2>/dev/null; do
+		i=$((i + 1)); [ $i -ge 10 ] && { log "GPU min $v refused"; return 0; }
+		sleep 0.5
+	done
+}
+
+fan() {
+	[ -n "$FAN_TRIPS" ] || return 0
+	set -- $FAN_TRIPS
+	[ $# = 3 ] || { log "FAN_TRIPS needs three values, fan steps left alone"; return 0; }
+	for v in "$@"; do
+		case "$v" in ''|*[!0-9]*) log "FAN_TRIPS '$FAN_TRIPS' is not numeric, fan steps left alone"; return 0 ;; esac
+	done
+	for z in /sys/class/thermal/thermal_zone*; do
+		n=0
+		for q in $(ls $z/trip_point_*_type 2>/dev/null | sort -t_ -k3 -n); do
+			[ "$(cat $q)" = active ] || continue
+			n=$((n + 1))
+			eval "v=\${$n}"
+			[ -n "$v" ] && echo "$v" > ${q%_type}_temp 2>/dev/null
+		done
+	done
+}
+
+apply() {
+	case "$1" in
+	normal)      setmin policy0 1350000; setmin policy4 1335000; setmin policy7 1370000; gpumin 492000000 ;;
+	performance) setmin policy0 1725000; setmin policy4 2507000; setmin policy7 "$(top policy7)"; gpumin 675000000 ;;
+	high)        setmin policy0 2000000; setmin policy4 "$(top policy4)"; setmin policy7 "$(top policy7)"; gpumin top ;;
+	off)         for p in policy0 policy4 policy7; do setmin $p "$(cat $C/$p/cpuinfo_min_freq 2>/dev/null)"; done; gpumin low ;;
+	*) log "unknown mode '$1' (normal, performance, high, off)"; return 1 ;;
+	esac
+	fan
+	log "mode $1: cpu min $(cat $C/policy*/scaling_min_freq 2>/dev/null | tr '\n' ' ')kHz, gpu min $(cat $G/min_freq 2>/dev/null) Hz, fan steps ${FAN_TRIPS:-kernel default}"
+}
+
+case "${1:-status}" in
+status) status ;;
+boot) apply "$PERF_MODE" ;;
+*) apply "$1" ;;
+esac

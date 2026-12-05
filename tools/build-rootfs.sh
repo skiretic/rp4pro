@@ -244,7 +244,7 @@ echo 'LANG=C.UTF-8' > /etc/default/locale
 : > /etc/machine-id
 systemctl enable systemd-networkd.service ssh.service seatd.service \
 	rp4-kiosk.service rp4-growfs.service rp4-powerkey.service rp4-volkeys.service \
-	rp4-wireless.service rp4-jack.service rp4-charge.service serial-getty@ttyGS0.service
+	rp4-wireless.service rp4-jack.service rp4-charge.service rp4-perf.service serial-getty@ttyGS0.service
 # cfg80211 only trusts the upstream (sforshee/wens) regulatory.db signature, not Debian's.
 update-alternatives --set regulatory.db /lib/firmware/regulatory.db-upstream
 systemctl disable systemd-networkd-wait-online.service 2>/dev/null || true

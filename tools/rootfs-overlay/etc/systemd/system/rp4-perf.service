@@ -1,0 +1,13 @@
+[Unit]
+Description=RP4 Pro CPU/GPU minimum clocks and fan steps (/etc/rp4pro/perf.conf)
+# After rp4-gpu-cap, which resets the GPU minimum to the lowest step when it lifts a cap.
+After=rp4-gpu-cap.service systemd-modules-load.service
+ConditionPathExists=/sys/devices/system/cpu/cpufreq/policy0
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/rp4-perf boot
+
+[Install]
+WantedBy=multi-user.target

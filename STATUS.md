@@ -43,6 +43,9 @@
 - Image 25 = boot_a now (flashed 22:24). Also on that boot: clean 'systemctl reboot' out of the desktop -> panel fine
   (P34 data point); second read-only internal-storage pass PASS (12 hashes: 11 equal to UFS2, boot_a = image 25).
 - Emulation drops: schedutil lets the big clusters idle at their lowest OPPs; stock-like floors fix most of it (P35, P36).
+  Default from rootfs v12 on (7e716775, not booted yet; `netroot http://10.55.0.2:8000/rootfs-v12.squashfs`): rp4-perf
+  mode normal (1350/1335/1370 MHz, GPU 492) + fan steps 65/73/80 C; `rp4-perf performance` for PS2 (GT4 mostly full
+  speed, die 73-81 C, fan loud).
 - Blank-panel storm (P34): follows a sysrq-b out of the running Debian desktop; reboots from the busybox stage are fine.
 
 ## Built, checked, NOT yet run on hardware

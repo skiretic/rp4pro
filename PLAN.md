@@ -95,9 +95,12 @@ State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal 
   the dumps) before moving our 82 C passive trip.
 - PS2 needs the stock Performance CPU minimums (1725/2507/2600 MHz): with the Normal floors the emulator threads
   wait on each other and schedutil keeps the clocks down (captures/run25/30-gt4-sample-1.txt).
-- CPU/GPU floors are userspace, not kernel: ROCKNIX performance profiles mirroring stock (P1): Normal = CPU floors
-  1350/1335/1370 MHz + GPU 492 MHz, Performance = CPU fixed 1725/2507/top + GPU 675, High = CPU fixed top + GPU max
-  (836 on this unit); floors released with the screen off. Owner 12-04: floors made PSP and N64 "much better".
+- Clock minimums and fan steps are userspace: test system = tools/rootfs-overlay rp4-perf + /etc/rp4pro/perf.conf
+  (rootfs v12 on; default mode normal, owner 12-04 night: "a more sane minimum as the default", "keep the fan
+  steps"). Modes mirror stock (P1): normal = CPU minimums 1350/1335/1370 MHz + GPU 492; performance = 1725/2507/top
+  + GPU 675 (PS2); high = 2000/top/top + GPU max. Fan steps 65/73/80 C in every mode. ROCKNIX: the same three
+  profiles in its own performance-mode hooks, minimums released with the screen off; kernel: move the fan trip
+  defaults in mt6893-retroid-rp4pro-fan-pwm.dtsi from 50/60/70 to 65/73/80 with the next image that touches the DT.
 - PS2 (owner 12-04: may work now that the clocks are dealt with): the core is in the test image, the Gran Turismo 4
   Spec II ISO goes on the ROM card under Roms/PS2 (copy started 12-04 night; see LOG for the verify line). Try with the floors set; GPU floor 675 if it struggles.
 
