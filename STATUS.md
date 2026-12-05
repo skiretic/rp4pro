@@ -1,21 +1,21 @@
-# STATUS (current state only) - 2026-12-05 ~16:10, session 6
+# STATUS (current state only) - 2026-12-05 ~16:45, session 6
 
 Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test), RESUME.md (prompt for a new thread).
 
 ## Device now
-- boot_a = **boot-rp4pro-32dp.img** (45743922; 30 + U11 + DP alt-mode USB-C side; release 7.3.4-rp4pro-g4b9ae84fea9c),
-  busybox stage, cable on the Mac. boot_b = STOCK Android (unrooted). Rooted stock boot =
-  dumps/fw167/magisk_patched-31100_7CY1b.img (de495aa9; flash to boot_a for stock captures, su = /debug_ramdisk/su).
-- Tested images today, newest first: 32dp (USB-C side PASS both orientations, D17), 31 (050c26a1, SVS applied, soak
+- boot_a = **boot-rp4pro-33.img** (323ad70e; NEW BASE = 31 SVS + U11 + DP alt-mode USB-C side + source PDO dual-role
+  flags; release 7.3.4-rp4pro-gc553a8a9010f), busybox stage, cable on the Mac. boot_b = STOCK Android (unrooted). Rooted
+  stock boot = dumps/fw167/magisk_patched-31100_7CY1b.img (de495aa9; flash to boot_a for stock captures, su =
+  /debug_ramdisk/su).
+- Tested images today, newest first: 33 (SVS applied, SGM off, PR_Swap with the PM1562 -> sink + host: D18), 32dp (USB-C side PASS both orientations, D17), 31 (050c26a1, SVS applied, soak
   PASS, cooler: P46), 30 (e8f60180, SGM41513 kept off at boot, fan test PASS), 28w (bb5e0c38, UFS write proof ALL PASS:
   UFS4), 28e (721b2d38, EEM log; raw = stock's), 29i, 29, 28 (43ebbbd4).
-- Building: **image 33** = 31 + 32dp + a PR_Swap fix (new base; agent in wt-33) and **34dp** = 32dp + DP TX + SW HPD
-  (first picture; agent in wt-34dp, later rebased on 33).
+- Building: **34dp** = DP TX + SW HPD (first external picture); agent in wt-34dp, told to deliver it on rp4pro-boot33.
 - CHARGING: the SGM41513 second charger is switched off at every boot by images 30+ (CHG_CONFIG 0, watchdog off, VREG
   4.208 V); fallback images before 30 leave it as the last OS set it (stock re-enables it at 4.40 V). Stock itself sits
   at 4.375 V at Full on the Mac cable. Dual-charging design: research/dual-charging-design.md.
-- Flashing: tools/flash-boot2.sh (write + read-back verify + DA reboot packet). Try 1 (timeout 0) left the handheld
-  OFF: owner power hold. Next tries: RB2_TIMEOUT=3000, then RB2_MODE=swrst (research/handsfree-flash.md).
+- Flashing: tools/flash-boot2.sh IMG SHA8 LOG (write + read-back verify). The DA reboot packet (timeout 0 and 3000) left
+  the handheld OFF both times; OWNER 12-05: hands-free reboot dropped, the owner powers it up after each flash.
 - expdb kedump header CLEANED (12-05, Z13); backup /Volumes/rp4build/expdb-27z-before.bin (8ad253f4).
 - Raw stock logs with serials/MACs live OUT of git in /Volumes/rp4build/captures/ (stock-dp, stock-dp-flip, stockref).
 - Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
@@ -37,7 +37,7 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
   steps: big cores 1050 -> 931 mV at top OPP; fpcheck 0 in 80+ runs; load avg 73.7 vs 77.2 C, peak 79.3 vs 83.7 C.
 - **UFS write proof** (28w, UFS4): ALL PASS.
 - **DP** (D16/D17): stock 1080p60 both orientations, SW HPD, crossbar at i2c6 0x50 (GPIO112 enable); 32dp reproduces
-  the USB-C side exactly (pin C, Configure, hpd 1, crossbar bytes) but gets no PR_Swap (stays source).
+  the USB-C side exactly (pin C, Configure, hpd 1, crossbar bytes) but got no PR_Swap; 33 fixes that (D18).
 - **Stock reference** (stockref.sh): backlight 0-255 -> disp_pwm 10-bit, linear (x4).
 
 ## Tested on hardware 12-05 (session 6)

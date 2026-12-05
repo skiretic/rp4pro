@@ -44,6 +44,9 @@ run once against something that must fail it.
 - `mtk w boot_a <img>` (mtkclient, preloader mode) is started on the Mac, then the handheld is rebooted; the write
   starts when it passes through the preloader. The owner then holds power 10-15 s to boot. The flash log is kept as
   runNN/00-flashNN.log.
+- Preferred since 12-05: `tools/flash-boot2.sh IMG SHA8 runNN/00-flashNN.log` (hash check, one mtkclient session: write,
+  read boot_a back, compare, then the DA reboot packet). The reboot packet does not bring the handheld up (two tries,
+  owner ruling: dropped); the owner powers it up. From stock Android use REBOOT=adb (see the script).
 - Console helpers (tools/acm) write to the serial port only when the USB product string is "RP4 Pro mainline
   console", so a preloader or other device on the same port name is never written to.
 - Bring-up: `usbnet ecmlog`, start tools/acm/acmklog.py (kernel log to klog.txt), `rp4-modules` (modules + firmware
@@ -68,6 +71,12 @@ run once against something that must fail it.
 - stormcount.sh: N warm reboots, counting boots that come up in the blank-panel underflow storm (P34).
 - tools/acm/rp4-cpufreq-test: clock steps, benchmarks and loads with an 80 C guard that drops all clusters to minimum.
 - idleheat.sh SECS: idle temperature A/B at the busybox stage, deep idle states 1-3 off then on, every thermal zone
+- chgro.sh [SECS]: read-only charger snapshot (GPIO5/127, MT6360 regmap 0x11-0x1d/0x4a, power_supply, voltage watch).
+- fan29.sh (FAN_VALUES="..."): fan test steps 3-5 (pwm1 holds idle + under fpcheck, en=3, emergency trip and release).
+- fansoak.sh SECS: pwm1 / cooling state / hottest zone / board every 5 s while fpcheck runs 60 s on, 120 s off.
+- dp32cap.sh SECS: read-only USB-C DP capture (typec roles, altmode, crossbar state/regs, GPIO112/113, tcpm log).
+- Stock Android (rooted boot, read-only): eemcap.sh (EEM volts idle + load), dpcap.sh (DP stage 0), stockref.sh
+  (backlight, charger, thermal, display). Raw stock logs hold serials/MACs: keep them in /Volumes/rp4build/captures.
   each 5 s (/tmp/idleheat.txt); same cable state and stage in both phases.
 - zidle.sh, zmcupm.sh, ztest.sh: sleep ladder steps (research/suspend.md s9.5); every step has a pass line, a
   meaning for each failure, and stop rules.

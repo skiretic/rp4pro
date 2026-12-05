@@ -12,16 +12,17 @@ Debian test userland is only a kernel test vehicle; the goal is ROCKNIX on this 
 all hardware working. The kernel will go to testers on other units: no per-unit tuned defaults. The internal drive is
 not to be wiped.
 
-State (2026-12-05 ~16:10, session 6): sleep works (28). Images 30 (second charger kept off), 31 (SVS per-chip voltages,
-= stock's values + 18.75 mV; cooler, stable), 28w (UFS write proof) and 32dp (USB-C DP alt-mode side, both orientations)
-all PASSED on hardware today; boot_a = 32dp. Building: image 33 = new base (31 + 32dp + PR_Swap fix) and 34dp = first
-DP picture (DP TX + SW HPD). Hands-free flash script tools/flash-boot2.sh needs its next try (RB2_TIMEOUT=3000).
+State (2026-12-05 ~16:45, session 6): boot_a = image 33 (323ad70e), the NEW BASE: sleep (28), second charger kept off
+(30), SVS per-chip voltages = stock's + 18.75 mV (31; cooler, stable), DP alt-mode USB-C side with PR_Swap -> sink (32dp/33,
+FINDINGS D16-D18). 28w proved UFS writes. Building: 34dp = first external picture (DP TX + SW HPD) on top of 33. Hands-free
+reboot after a flash does not work: I power it up (tools/flash-boot2.sh still does write + read-back verify).
 
-Next: review 33, flash + check (SVS applied, SGM off, crossbar, PR_Swap with the PM1562 -> sink); rebase 34dp on 33,
-test the picture; then the README refresh (owner wants it once the new base has everything that works); then faster
-charging (research/dual-charging-design.md: GPIO127 polarity, per-charger current), 9 V sink PDOs (decision), sleep
-leftovers, final re-check, ROCKNIX rebuild + first boot from the spare card (userspace: power key ignores the wake press,
-fan modes, floors, brightness curve x4). Every flash, expdb/MCUPM write and storage write needs my go at that moment.
+Next: review 34dp, flash + test with the PM1562 (and that the internal panel did not regress). Then, required before the
+kernel is done: SVS run-time temperature bands like stock (<=18 C +8, 18-85 C +0, >=85 C +3); faster charging
+(research/dual-charging-design.md: GPIO127 polarity, per-charger current) and the 9 V sink PDO decision; deepest idle
+state default; final re-check; then ROCKNIX rebuild + first boot from the spare card (userspace: power key ignores the
+wake press, fan modes, floors, brightness x4). README.md Status gets updated with every meaningful change. Every flash,
+expdb/MCUPM write and storage write needs my go at that moment.
 
 Cards: my ROM card (RP4SD) is in the slot; my spare microSD in the USB-C reader holds an old-kernel ROCKNIX image
 (rebuild before booting it) and is the USB host test device.
