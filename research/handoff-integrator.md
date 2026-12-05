@@ -1013,3 +1013,81 @@ VBUS decay time on an empty port, and the sink path with the alert now live (exp
 Test: flash 23u3 instead of 23u2, rp4-modules with the g27f391f8a060 tarball, then usb-host-dp.md s8.5 (T0-T7).
 Fallback 23u2 (cafe73bb) or 23 (cd5ae8ad). The first 23u3 builds of this session (g99b94d44c78e, g6cc95f5ae0d1:
 mask fix only, superseded) were removed again; only g27f391f8a060 exists.
+
+### Image 23v (2026-12-04, vmargin agent; built + checked, NOT flashed, nothing pushed)
+23v = 23u2 (1555fa8b6, the kernel all of today's glitch baselines come from; NOT 23u3) + the MCUPM cpufreq
+voltage-margin DIAGNOSTIC for the compute glitch. What it does, the stock function it copies, the device A/B and how
+to read it: research/cpu-glitch.md s6. Run-time switching exists (debugfs mtk-mcupm-cpufreq/vmargin), so ONE image;
+the two-image boot-time fallback (23v4 / 23vmax) was not needed and not built.
+Branch rp4pro-boot23v (LOCAL ONLY, checked out in the SAME worktree /Volumes/rp4build/wt-boot23u; series
+kernel/rp4pro-boot/patches-run23/23v/0001-0002) = rp4pro-boot23u2 + 2 commits:
+- c86fd6b09 mediatek-cpufreq-mcupm.c: parameters vmargin (N steps of 6.25 mV, 0..64, default 0) and vmargin_mask
+  (bit 0 LL, 1 L, 2 B, 3 CCI, default 0xf), both 0444; each selected OPP = min(table + N, that domain's OPP 0
+  voltage). Boot: the table written at start carries the margin. Run time: debugfs file `vmargin`, write
+  "N [MASK] [force]" = the vendor EEM update sequence (cpuhvfs_update_volt(): voltage field of the 16 table words of
+  a domain, then 1 to CSRAM +0x300 + 4 * domain; no IPI), refused unless the driver runs DVFS and the CSRAM table is
+  ours, read back after writing. table_sane() extended; `state` and `vmargin` show margin, mask, EEM flags, update
+  counts and MHz:uV of every OPP; dev_warn "DIAGNOSTIC vmargin ..." while a margin is active. Built in (=y).
+- ef8c92ad3 rp4pro_23v.config (= rp4pro_23u2.config with marker rp4pro=firstboot23v; no vmargin on the cmdline).
+Nothing else changed: no DT change, same fragments as 23u2, tcpci_mt6360 / mtu3 as 23u2 (the two 23u3 fixes are NOT in).
+Build (no new tree or obj dir): `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run23v.sh'` = build23.sh 23v
+(K=wt-boot23u, O=obj-23u rebuilt in place, incremental, 2.5 min with pack and check; LIVELOG=1 puts the compiler
+output into run23v.log too, so `tail -f run23v.log` follows it) + pack16.sh 23v obj-23u initramfs-tiny.cpio +
+check23x.sh 23v. build23.sh and check23x.sh got a 23v case (additive; the "driver = 21v's" test became "23u2's driver
+= 21v's and the branch adds only the driver commit + its fragment" for 23v, unchanged for the others). obj-23u now
+holds 23v: check23x.sh 23u3 can no longer be rerun; boot-rp4pro-23u3.img (82ec942d), Image-23u3.gz, modstage-23u3
+and both older tarballs are untouched (sha256 re-checked after the build). Controls saved from the 23u3 build before
+the rebuild: out-rp4pro/ctl-23u3.config, ctl-23u3-board.dtb, ctl-23u3-mcupm.o. Embedded initramfs = 23u2's except
+VARIANT (init v6, VARIANT=23v, own cpio initramfs-23v.cpio).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-23v.img sha256 2be8a7e37a6e0e5bea5aa01bc6d748d97fb0588c931ca84b06ddaee4927cbd6b
+  (18094080 B, rel 7.3.4-rp4pro-gef8c92ad3486; .sha256 beside it); kernel 0x110ca57 + ramdisk 0x5a = 17877681 B =
+  17.049 MiB (8336719 B under 25 MiB, 9385295 B under the 26 MiB LK limit).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-gef8c92ad3486.tar.gz (4066086 B) sha256
+  bda638e56836b07de5da7e37077370f1964ea89c5d7a84b5d2e395392f3ee75d, also copied with its .sha256 to
+  /Volumes/rp4build/rootfs/v11/ (vendor firmware inside: never in git).
+Check PASS (out-rp4pro/check23v.log; the whole run in run23v.log): every 23u2 check (header vs fw167 boot_a: only
+kernel_size, ramdisk_size, id differ; dtb section IDENTICAL; FLG 0; tiny ramdisk; size rule; minimal 16-file cpio;
+cmdline firstboot23v mode=1, no governor/trace; 21v diagnostics strings; tarball sha256, 38 + 4 modules all vermagic
+7.3.4-rp4pro-gef8c92ad3486, depmod -e clean with and without UFS, firmware sums, no aliases; DT: TCPC + charger + OTG,
+no LED, no vbus-supply, otg-vbus-supply -> usb-otg-vbus) plus the 23v checks:
+- release = HEAD ef8c92ad3486; branch = 23u2 + 2 commits, not on 23u3, touching only the driver and rp4pro_23v.config;
+  23u2's driver = 21v's; exported patches = the two commits (patch-id).
+- fragment and Image cmdline = 23u2's (taken from Image-23u2.gz) with only the marker changed, no vmargin.
+- .config = 23u2's except CONFIG_CMDLINE + CONFIG_INITRAMFS_SOURCE (4 diff lines; 23u2's .config regenerated in a
+  temp dir from the same tree with the 23u2 fragment list, the way build23.sh does), and = the saved 23u3 .config
+  except the same two lines.
+- DT: no source change under arch/arm64/boot/dts between 23u2, 23u3 and 23v; the embedded board dtb (173160 B) is
+  byte-identical to the 23u3 build's and found byte-identical inside image 23u2's kernel and inside the new Image.
+- embedded cpio = 23u2's except /init's two VARIANT lines.
+- diagnostic off as built: vmlinux has vmargin in .bss (0) and vmargin_mask in .data = 0xf; parameters
+  mediatek_cpufreq_mcupm.vmargin / .vmargin_mask in modules.builtin.modinfo; vmargin strings in the Image and none in
+  the control object of the 23u3 build; DEBUG_FS=y.
+- tools/stress/vmargin-ut.sh on the driver source (table + opp_vproc() + opp_word() extracted and compiled natively):
+  with N = 0 (any mask) or mask 0 (any N) all 64 table words equal the expression image 23u2 writes; for every N 0..64
+  and mask 0..15 each OPP = min(stock + N, OPP 0), OPP 0 unchanged, non-rising, frequency field untouched; N = 64
+  saturates; N > 64 acts as 64; every intermediate table of a rewrite stays within [stock, OPP 0 voltage].
+Also checked by hand: build log has the same 4 modpost warnings as 23u3 and the dtc warnings of 23u2, none from the
+driver (a W=1 compile of the driver object was clean before the last one-line change to the force rule; not
+repeated after it, to leave obj-23u as built); checkpatch (long lines ignored) reports only the missing Signed-off-by; the request
+path functions (fast_switch, target_index, get, ipi, notify irq, cpu_init) have the same instruction counts as in the
+control object (differences: .bss offsets and register choice only, where any).
+"Diagnostic at 0 = 23u2" argued from the code: mcupm_write_tables() and csram_intact() now use opp_word(), which the
+unit test shows equal to the old expression when vmargin is 0; table_sane() adds conditions that are false for the
+stock table (unit test: stock voltages non-rising, eff = stock); the run-time path writes nothing while every table
+word already matches (so `glitchctl.sh restore` on a fresh boot writes no CSRAM word); mcupm_start() only adds a
+range clamp + warning that need a non-zero parameter. The rest of the driver is textually unchanged.
+Not verified (needs the device): everything at run time, first of all what the MCUPM firmware does with the EEM
+update flag (UNK: when it re-reads the table, whether it clears the flag, whether the flag changes anything else).
+The plan checks the rails with railwatch.py before each leg for that reason. glitchctl.sh vmargin / vkick, the new
+railwatch.py and t6v.sh were only run against fake debugfs files / syntax-checked (dash in the VM).
+Tools changed for it (tools/stress/): glitchctl.sh (vmargin, vkick; status shows it through `state`; restore sets
+vmargin 0), railwatch.py (table = the voltage field of the CSRAM table words, i.e. the effective table; says how it
+differs from stock; --all), t6v.sh (the A/B from the Mac, T12-style legs), vmargin-ut.sh + vmargin-ut.c,
+mcupm-vmargin-diag.patch marked superseded.
+Test: flash 23v instead of 23u2 (owner's go), rp4-modules with the gef8c92ad3486 tarball, confirm it behaves as 23u2
+with the margin at 0 (leg mid-off), then cpu-glitch.md s6.4 (`bash tools/stress/t6v.sh` or by hand). Fallback 23u2
+(cafe73bb). If the firmware turns out to ignore run-time updates (cpu-glitch.md s6.5), the boot-time fallback is two
+more images from this branch: a fragment each (rp4pro_23v4.config / rp4pro_23vmax.config = rp4pro_23v.config with its
+own marker and `mediatek_cpufreq_mcupm.vmargin=4` / `=64` appended at the END of the cmdline, since the scripts grep
+the "rp4pro=firstboot<V> mediatek_cpufreq_mcupm.mode=1 modprobe.blacklist=..." sequence), one commit each (own
+release + tarball), and a build23.sh / check23x.sh case that allows vmargin on the cmdline (the 23v case refuses it).

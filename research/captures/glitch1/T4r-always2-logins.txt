@@ -1,0 +1,17 @@
+  50 logins, 0 failures
+  100 logins, 0 failures
+  150 logins, 0 failures
+20:08:49 login 156: root@10.55.0.1: Permission denied (publickey). 
+  200 logins, 1 failures
+  250 logins, 1 failures
+  300 logins, 1 failures
+  350 logins, 1 failures
+20:09:19 login 370: root@10.55.0.1: Permission denied (publickey). 
+  400 logins, 2 failures
+  450 logins, 2 failures
+  500 logins, 2 failures
+20:09:38 login 507: root@10.55.0.1: Permission denied (publickey). 
+  550 logins, 3 failures
+  600 logins, 3 failures
+RESULT port 2222: 3 failures of 600 logins
+   3 root@10.55.0.1: Permission denied (publickey). 

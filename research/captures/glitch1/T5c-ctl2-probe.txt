@@ -1,0 +1,16 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 110 s
+  p0 ? trans -1; p4 ? trans -1; p7 ? trans -1; thp [always] madvise never; MemFree 5971936 kB Cached 1781944 kB Dirty 0 kB
+EVENT 19:42:37.129 mono=420.473 w4 pin=4 cpu=4 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=54442
+EVENT 19:43:09.963 mono=453.307 w4 pin=4 cpu=4 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=54704
+EVENT 19:43:32.731 mono=476.075 w5 pin=5 cpu=5 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=55382
+w0 cpu0: 35745 bursts, evp 571920 sig 35745 ctx 571920 mem 35745 fresh 9496 spawn 0, EVENTS 0
+w1 cpu1: 35425 bursts, evp 566800 sig 35425 ctx 566800 mem 35425 fresh 9411 spawn 0, EVENTS 0
+w2 cpu2: 35521 bursts, evp 568336 sig 35521 ctx 568336 mem 35521 fresh 9437 spawn 0, EVENTS 0
+w3 cpu3: 35523 bursts, evp 568368 sig 35523 ctx 568368 mem 35523 fresh 9437 spawn 0, EVENTS 0
+w4 cpu4: 36100 bursts, evp 577600 sig 36100 ctx 577600 mem 36100 fresh 9590 spawn 0, EVENTS 2
+w5 cpu5: 36298 bursts, evp 580768 sig 36298 ctx 580768 mem 36298 fresh 9643 spawn 0, EVENTS 1
+w6 cpu6: 36772 bursts, evp 588352 sig 36772 ctx 588352 mem 36772 fresh 9768 spawn 0, EVENTS 0
+w7 cpu7: 36397 bursts, evp 582352 sig 36397 ctx 582352 mem 36397 fresh 9669 spawn 0, EVENTS 0
+vmstat delta: thp_fault_alloc 9036 pgfault 4459216
+  p0 ? trans -1; p4 ? trans -1; p7 ? trans -1; thp [always] madvise never; MemFree 5936296 kB Cached 1799300 kB Dirty 0 kB
+TOTAL 110 s: 287781 bursts, evp 4604496 sig 287781 ctx 4604496 mem 287781 fresh 76451 spawn 0, EVENTS 3

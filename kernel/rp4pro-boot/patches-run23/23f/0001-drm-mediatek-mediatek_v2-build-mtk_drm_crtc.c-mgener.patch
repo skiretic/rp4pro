@@ -1,0 +1,77 @@
+From e2c3a5ba47c233b36c86e732da14779ac00430bb Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 20:51:25 -0500
+Subject: [PATCH 1/2] drm/mediatek: mediatek_v2: build mtk_drm_crtc.c
+ -mgeneral-regs-only again
+
+The Makefile removed -mgeneral-regs-only from mtk_drm_crtc.o because one
+Msync helper compares against MSYNC_MIN_FPS = 46.1.  Without the flag GCC
+is free to use the SIMD registers anywhere in the file, and it does: 26
+functions, among them mtk_crtc_vblank_irq(), mtk_drm_crtc_atomic_begin()
+and mtk_drm_crtc_atomic_flush(), clear structures with
+"movi v31.4s, #0; stp q31, q31, ..." or copy through q31.  The kernel
+does not save the user FPSIMD state on kernel entry, so whatever task
+is running on that CPU gets v31 zeroed behind its back, 60 times per
+second with the panel on.
+
+Seen on the rp4pro as transient wrong results in user space: OpenSSL
+Ed25519 verify failing (sshd "incorrect signature", about 1 % of the
+logins), EVP SHA-512 errors, one 16-byte chunk of a glibc memcpy reading
+zero.  A user-space test that loads v0-v31, spins and compares shows
+v31 = 0 about 3600 times per minute on the CPU the display work runs on
+(image 22, CPU DVFS off).
+
+Do the comparison in integers: floor(10^10 / 461) = 21691973 ns, and
+"1e9 / 46.1 < time_diff" for an integer time_diff is the same as
+"21691973 < time_diff".  With that the file builds with the flag and
+its object uses no SIMD or FP register.
+---
+ drivers/gpu/drm/mediatek/mediatek_v2/Makefile       | 2 --
+ drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.c | 4 ++--
+ drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.h | 5 ++++-
+ 3 files changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/gpu/drm/mediatek/mediatek_v2/Makefile b/drivers/gpu/drm/mediatek/mediatek_v2/Makefile
+index 2c6954da5..aa81b5c4f 100644
+--- a/drivers/gpu/drm/mediatek/mediatek_v2/Makefile
++++ b/drivers/gpu/drm/mediatek/mediatek_v2/Makefile
+@@ -96,5 +96,3 @@ ccflags-y += -DNOT_SUPPORT_CABC_HW
+ ccflags-y += -DDISP_MDP_COLOR_ON
+ ccflags-y += -DCCORR_SUPPORT
+ 
+-# one vendor helper uses floating point; arm64 builds are -mgeneral-regs-only
+-CFLAGS_REMOVE_mtk_drm_crtc.o := -mgeneral-regs-only
+diff --git a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.c b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.c
+index 3cce060fc..49b52ae26 100644
+--- a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.c
++++ b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.c
+@@ -7101,8 +7101,8 @@ static void msync_add_frame_time(struct mtk_drm_crtc *mtk_crtc,
+ 		fps = drm_mode_vrefresh(mode);
+ 		time_diff = msync_dy->record[msync_dy->record_index].time -
+ 			msync_dy->record[last_msync_idx].time;
+-		DDPDBG("[Msync] min fps:%d, fps:%d, time_diff:%d\n", (int)(MSYNC_MIN_FPS * 100), fps, time_diff);
+-		if (1000 * 1000 * 1000 / MSYNC_MIN_FPS < time_diff) {
++		DDPDBG("[Msync] min fps:%d, fps:%d, time_diff:%d\n", MSYNC_MIN_FPS_X10 * 10, fps, time_diff);
++		if (MSYNC_MIN_FPS_FRAME_NS < time_diff) {
+ 			msync_dy->record[msync_dy->record_index].low_frame = true;
+ 			DDPDBG("[Msync] low_frame = true\n");
+ 		} else {
+diff --git a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.h b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.h
+index bf70d9ab0..76b3317db 100644
+--- a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.h
++++ b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.h
+@@ -626,7 +626,10 @@ struct mtk_cwb_info {
+ 
+ #define MSYNC_MAX_RECORD 5
+ #define MSYNC_LOWFRAME_THRESHOLD 3
+-#define MSYNC_MIN_FPS 46.1
++/* 46.1 fps, in tenths: the kernel has no floating point (-mgeneral-regs-only) */
++#define MSYNC_MIN_FPS_X10 461
++/* longest frame time at that rate, ns: floor(1e9 / 46.1) = 21691973 */
++#define MSYNC_MIN_FPS_FRAME_NS (10ULL * 1000 * 1000 * 1000 / MSYNC_MIN_FPS_X10)
+ 
+ enum MSYNC_RECORD_TYPE {
+ 	INVALID,
+-- 
+2.56.1
+

@@ -21,6 +21,17 @@
 #         rp4pro_23u3.config (firstboot23u3).  Same tree and obj dir as 23u2 (branch rp4pro-boot23u3 checked out in
 #         wt-boot23u, obj-23u rebuilt in place: it no longer matches 23u2).  run23u3.sh = build + pack16.sh 23u3
 #         obj-23u initramfs-tiny.cpio + check23x.sh 23u3.
+#   23v = rp4pro-boot23v = 23u2 (NOT 23u3) + the MCUPM cpufreq voltage-margin DIAGNOSTIC (vmargin, research/cpu-glitch.md
+#         s6: off by default = stock table at boot, switched at run time through debugfs mtk-mcupm-cpufreq/vmargin) +
+#         rp4pro_23v.config (firstboot23v, cmdline = 23u2's with the marker).  Same tree and obj dir (branch
+#         rp4pro-boot23v checked out in wt-boot23u, obj-23u rebuilt in place: it no longer matches 23u3).  The driver is
+#         no longer 21v's: the check below wants 23u2's driver = 21v's and the branch = 23u2 + driver + fragment.
+#         run23v.sh = build (LIVELOG=1: compiler output also in run23v.log) + pack16.sh 23v obj-23u
+#         initramfs-tiny.cpio + check23x.sh 23v.
+#   23f = rp4pro-boot23f = 23u2 (NOT 23u3, NOT 23v) + the display driver fix (mtk_drm_crtc.c built -mgeneral-regs-only
+#         again, Msync 46.1 fps check in integers: the file used SIMD registers in kernel context and zeroed v31 of
+#         user tasks at 60 Hz = the compute glitch, research/cpu-glitch.md s7) + rp4pro_23f.config (firstboot23f).
+#         Same tree and obj dir (branch rp4pro-boot23f in wt-boot23u, obj-23u rebuilt in place).  run23f.sh.
 # Option B: the EMBEDDED initramfs is minimal (init.v6, busybox, usbnet, netroot.v6, netroot-switch,
 # rp4-* tools, ufs-ro.sh; no modules, no firmware), the boot image packs the 512-byte tiny ramdisk
 # (pack16.sh <V> obj-<V> initramfs-tiny.cpio), and modules + firmware + the UFS ro stack go into
@@ -39,8 +50,11 @@ case "$V" in
 23z) USB=0; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_23z.config rp4pro_ufs_mod.config" ;;
 23u2) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23u2.config rp4pro_ufs_mod.config" ;;
 23u3) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23u3.config rp4pro_ufs_mod.config" ;;
-*) echo "variant must be 23, 23u, 23u2, 23u3 or 23z"; exit 1 ;;
+23v) USB=1; KV=23u; OV=23u; VM=1; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23v.config rp4pro_ufs_mod.config" ;;
+23f) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23f.config rp4pro_ufs_mod.config" ;;
+*) echo "variant must be 23, 23u, 23u2, 23u3, 23v, 23f or 23z"; exit 1 ;;
 esac
+VM=${VM:-0}
 R=/Volumes/rp4build/out-rp4pro
 K=/Volumes/rp4build/wt-boot${KV:-$V}
 P=/Volumes/external2/rp4pro
@@ -107,9 +121,18 @@ done
 grep -E -q 'cpufreq.default_governor|mediatek_cpufreq_mcupm.trace' $O/.config && { echo "cmdline sets a governor or a trace budget (23: neither)"; exit 1; }
 grep -q '^CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y' $O/.config || { echo "default governor is not schedutil"; exit 1; }
 grep -q '^CONFIG_ARM_MEDIATEK_CPUFREQ_MCUPM=y' $O/.config || { echo "MCUPM cpufreq not built in"; exit 1; }
-cmp $K/drivers/cpufreq/mediatek-cpufreq-mcupm.c /Volumes/rp4build/wt-boot21v/drivers/cpufreq/mediatek-cpufreq-mcupm.c || { echo "MCUPM driver differs from 21v's (the tested one)"; exit 1; }
+if [ $VM = 1 ]; then
+	# 23v: the tested driver (21v's = 23u2's) + the vmargin diagnostic, and nothing else on top of 23u2
+	git -C $K show rp4pro-boot23u2:drivers/cpufreq/mediatek-cpufreq-mcupm.c | cmp - /Volumes/rp4build/wt-boot21v/drivers/cpufreq/mediatek-cpufreq-mcupm.c || { echo "23u2's MCUPM driver differs from 21v's"; exit 1; }
+	test "$(git -C $K diff --name-only rp4pro-boot23u2 HEAD | LC_ALL=C sort | tr '\n' ' ')" = "arch/arm64/configs/rp4pro_$V.config drivers/cpufreq/mediatek-cpufreq-mcupm.c " || { echo "rp4pro-boot$V touches more than the driver and its fragment"; exit 1; }
+	grep -q 'vmargin' $O/.config && { echo "cmdline carries a vmargin ($V boots with the stock table)"; exit 1; }
+	grep -q '^static unsigned int vmargin;$' $K/drivers/cpufreq/mediatek-cpufreq-mcupm.c || { echo "vmargin default is not 0"; exit 1; }
+else
+	cmp $K/drivers/cpufreq/mediatek-cpufreq-mcupm.c /Volumes/rp4build/wt-boot21v/drivers/cpufreq/mediatek-cpufreq-mcupm.c || { echo "MCUPM driver differs from 21v's (the tested one)"; exit 1; }
+fi
 grep -q 'cpufreq_table_find_index_l(policy, target_freq, false)' $K/drivers/cpufreq/mediatek-cpufreq-mcupm.c || { echo "fast-switch fix missing"; exit 1; }
-echo "cpufreq: mode=$MODE, schedutil default, no trace, driver = 21v's (fix + diagnostics)"
+if [ $VM = 1 ]; then echo "cpufreq: mode=$MODE, schedutil default, no trace, driver = 21v's (fix + diagnostics) + vmargin diagnostic (default 0, not on the cmdline)"
+else echo "cpufreq: mode=$MODE, schedutil default, no trace, driver = 21v's (fix + diagnostics)"; fi
 grep -q '^CONFIG_PM_SLEEP_DEBUG=y' $O/.config || { echo "PM_SLEEP_DEBUG off: CHOPIN gate would compile to false"; exit 1; }
 for o in USB_MTU3_DUAL_ROLE USB_XHCI_MTK TYPEC_TCPM TYPEC_TCPCI USB_ROLE_SWITCH USB_CONFIGFS_ACM USB_CONFIGFS_ECM SQUASHFS BLK_DEV_LOOP OVERLAY_FS RD_GZIP; do
 	grep -q "^CONFIG_$o=y" $O/.config || { echo "CONFIG_$o is not =y (busybox/netroot path needs it built in)"; exit 1; }
@@ -123,7 +146,13 @@ else
 	echo "23: no MT6360 charger / TCPC drivers (as 21n)"
 fi
 # --- build (single pass: the cpio is final already)
-make O=$O ARCH=arm64 -j11 Image modules mediatek/mt6893-retroid-rp4pro-drm-gpu-audio.dtb > $R/build$V.log 2>&1
+if [ -n "$LIVELOG" ]; then
+	# compiler output on stdout too (run23v.sh: the owner follows run<V>.log with tail -f)
+	make O=$O ARCH=arm64 -j11 Image modules mediatek/mt6893-retroid-rp4pro-drm-gpu-audio.dtb 2>&1 | tee $R/build$V.log
+	test "${PIPESTATUS[0]}" = 0 || { echo "kernel build failed"; exit 1; }
+else
+	make O=$O ARCH=arm64 -j11 Image modules mediatek/mt6893-retroid-rp4pro-drm-gpu-audio.dtb > $R/build$V.log 2>&1
+fi
 REL=$(cat $O/include/config/kernel.release)
 echo "rel $REL"
 case "$REL" in *-dirty|*+) echo "release $REL is dirty"; exit 1 ;; esac

@@ -1,0 +1,22 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 110 s
+  p0 userspace trans 431588; p4 userspace trans 267470; p7 userspace trans 110212; thp [always] madvise never; MemFree 2168780 kB Cached 5459068 kB Dirty 113340 kB
+EVENT 20:08:54.864 mono=2232.601 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=63997
+EVENT 20:09:06.065 mono=2243.802 w1 pin=1 cpu=1 ctx-bad: copy of the context: 16 bytes differ, offsets 32..47 (all zero), addr 0x18fadb60 (line off 0, page off 2944), second read still bad | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=66524
+EVENT 20:09:06.729 mono=2244.466 w1 pin=1 cpu=1 evp-fail: sha512 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy FAILS | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=65122
+EVENT 20:09:09.506 mono=2247.244 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=65985
+EVENT 20:09:20.406 mono=2258.144 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=66571
+EVENT 20:09:22.690 mono=2260.427 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=66031
+EVENT 20:09:26.060 mono=2263.797 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=64459
+EVENT 20:09:29.624 mono=2267.361 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=65615
+EVENT 20:09:31.108 mono=2268.845 w1 pin=1 cpu=1 evp-fail: sha256 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy ok | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=67018
+EVENT 20:09:33.757 mono=2271.494 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=64583
+EVENT 20:09:38.106 mono=2275.844 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=63704
+EVENT 20:09:38.640 mono=2276.377 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=63119
+EVENT 20:09:39.594 mono=2277.331 w1 pin=1 cpu=1 ctx-bad: copy of the context: 16 bytes differ, offsets 32..47 (all zero), addr 0x18fadb60 (line off 0, page off 2944), second read still bad | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=62903
+EVENT 20:10:04.424 mono=2302.161 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=63088
+EVENT 20:10:09.074 mono=2306.812 w1 pin=1 cpu=1 ctx-bad: context after init: 16 bytes differ, offsets 32..47 (all zero), addr 0x18fadb60 (line off 0, page off 2944), second read still bad | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=67218
+EVENT 20:10:09.078 mono=2306.816 w1 pin=1 cpu=1 ctx-bad: copy of the context: 16 bytes differ, offsets 32..47 (all zero), addr 0x18fada80 (line off 32, page off 2720), second read still bad | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=67727
+EVENT 20:10:09.082 mono=2306.820 w1 pin=1 cpu=1 ctx-bad: context after the copy: 16 bytes differ, offsets 32..47 (all zero), addr 0x18fadb60 (line off 0, page off 2944), second read still bad | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=67665
+EVENT 20:10:20.796 mono=2318.533 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=63643
+EVENT 20:10:22.342 mono=2320.079 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=65569
+EVENT 20:10:22.591 mono=2320.328 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1350/1350 p4=1740/1740 p7=1632/1632 maxT=62995

@@ -259,3 +259,212 @@ Prep (H): `chmod +x /tmp/glitchprobe; sh /tmp/glitchctl.sh status | tee /tmp/gli
   `mediatek_cpufreq_mcupm.vmargin=4` (L and B OPPs +25 mV, never above the stock 1050 mV) and repeat that leg.
   Clean = voltage margin; then the real fix is EEM-like calibration or a voltage floor, to be designed.
 Save /tmp/gp-*.log, /tmp/glitch/sshd.log, /tmp/railwatch.txt, /tmp/glitch-status.txt to research/captures/.
+
+## 6. Image 23v: the voltage-margin diagnostic (2026-12-04 evening, vmargin agent)
+Built and checked in the VM only. NOT flashed, nothing run on the handheld, nothing pushed. Tags as FINDINGS.md.
+Image, branch, checks: research/handoff-integrator.md "Image 23v". Replaces tools/stress/mcupm-vmargin-diag.patch
+(L and B only, boot time only, never built): today's results put the faults on the other rail.
+
+### 6.1 Why it changed (main session, 23u2, captures/glitch1/T12-progress.txt)
+OBS: every load variant fails, also no load; almost all probe events on cpu1-3 (LL, rail vproc2), a few on cpu5 at the
+lowest L OPP, none on cpu0/4/6/7; still failing with every cluster pinned (performance: 2 events + 4 login failures;
+fix 1350/1740/1632 MHz: 20 events; fix 500/437/659: 5). So transitions are not needed and the question left for
+voltage is: does it depend on the vproc of the OPPs below the top one, on the LL/CCI rail first?
+OBS (same table): the one `thp never` leg had 0 events and 0 login failures. Keep THP at `always` for this A/B
+(`glitchctl.sh restore` does), or the voltage answer is void.
+
+### 6.2 What the diagnostic does (driver commit c86fd6b09 on rp4pro-boot23v)
+- vmargin = N steps of 6.25 mV added to the vproc of every OPP of the DVFS domains in a mask (bit 0 LL, 1 L, 2 B,
+  3 CCI), each OPP capped at the voltage of its own domain's OPP 0: eff = min(table + N, table[0]). No OPP ever asks
+  for more than the stock maximum of its cluster (LL/CCI 1000 mV, L/B 1050 mV), every OPP keeps at least its stock
+  voltage, the table stays non-rising. N <= 64; N = 64 ("max") puts every OPP of a selected domain at the top voltage
+  (LL 500 MHz 650 -> 1000 mV). OPP 0 never changes. vsram is not ours: the firmware derives it (P20).
+- Default N = 0, mask 0xf: the stock table byte for byte. Image 23v has no vmargin on its command line.
+- Run time: write "N [MASK] [force]" to debugfs mtk-mcupm-cpufreq/vmargin (glitchctl.sh vmargin). Read it (or
+  `state`) for the margin, the mask, the EEM flag words, the update counts and the effective MHz:uV of every OPP,
+  with "csram matches / DIFFERS". dmesg: one dev_warn "DIAGNOSTIC vmargin ..." per activation, "vmargin off" when
+  back at 0, and a line with the tables rewritten, the flags and the firmware's rail words 20 ms later.
+- Boot time (fallback, needs another image): mediatek_cpufreq_mcupm.vmargin=N [.vmargin_mask=M]; the table handed
+  to the firmware at start then carries the margin (the path the old patch used).
+- Effective steps, all domains (tools/stress/vmargin-ut.sh DRIVER.c -p prints them):
+  | N | LL idx 6 (1350) | L idx 6 (1740) | B idx 9 (1632) | LL idx 15 (500) | L idx 15 (437) | B idx 15 (659) |
+  |---|---|---|---|---|---|---|
+  | 0 | 837.5 mV | 868.75 | 831.25 | 650 | 650 | 650 |
+  | 4 | 862.5 | 893.75 | 856.25 | 675 | 675 | 675 |
+  | 8 | 887.5 | 918.75 | 881.25 | 700 | 700 | 700 |
+  | 64 | 1000 | 1050 | 1050 | 1000 | 1050 | 1050 |
+  A rail runs the highest need of its two domains (vproc1 = L + B, vproc2 = LL + CCI; the CCI OPP is the firmware's
+  choice, so read vproc2 from railwatch, do not compute it).
+
+### 6.3 The run-time path: what is read from the stock source, what is not
+EXT (werunplugged/UP01-Kernel kernel-4.19, read 2026-12-04): the stock AP-side EEM changes table voltages while DVFS
+runs through one function chain: eem_v2/mt6893 mtk_eem.c get_volt_table_in_thread() -> mtk_eem_platform.c
+set_volt_cpu() (and restore_default_volt_cpu() with the original table) -> cpufreq_v1 mtk_cpufreq_api.c
+mt_cpufreq_update_volt(id, tbl, 16) -> mtk_cpufreq_hybrid.c cpuhvfs_update_volt():
+```
+for (i = 0; i < nr_volt_tbl; i++) {
+	index = (cluster_id * 36) + i;
+	recordRef[index] = ((volt_tbl[i] & 0xFFF) << 16) | (recordRef[index] & 0xFFFF);
+}
+csram_write((OFFS_EEM_S + (cluster_id * 4)), 1);      /* OFFS_EEM_S 0x0300, "EEM Update Flag" */
+```
+- One domain per call (id 0 LL, 1 L, 2 B, 3 CCI -> flag words +0x300, +0x304, +0x308, +0x30c); the voltage field of
+  its 16 table words in ascending index, frequency field kept as read; then 1 to the flag word. No IPI, no other
+  word (with CONFIG_HYBRID_CPU_DVFS the MT_CPU_DVFS_EEM_UPDATE request only refreshes the AP-side copy).
+  The update is skipped if any voltage is 0; EEM hands over PMIC steps (CPU_PMIC_BASE_6315 0, CPU_PMIC_STEP 625 =
+  the table's unit) and only non-rising tables ("Check volt" loop).
+- mcupm_vmargin_apply() in the driver is that sequence, per domain, with mb() where the vendor has
+  mt_reg_sync_writel(). Added around it: refuse unless this driver runs MCUPM DVFS (-ENODEV) and unless every table
+  word in CSRAM still has our frequency and clear top bits (-EIO, nothing written); skip a domain whose words already
+  hold the wanted values unless `force`; read every word back (-EIO on a mismatch).
+- Other driver paths with a changed table: table_sane() (at start and before every change) now also wants each
+  effective voltage inside [stock, OPP 0 of the domain] and a non-rising table, besides the vendor 600..1120 mV;
+  csram_intact() runs only during start and compares against the boot-time effective table (stock on 23v), so a
+  run-time change cannot trip it; the 250 ms monitor compares OPP indexes only; mcupm_get() and the cpufreq tables use
+  MHz only; `state` keeps its "ABOVE THE VENDOR MAXIMUM" check (1120 mV) on the PMIC read-back.
+- DER: while a table is being lowered the 16 words pass through tables that are not monotonic (ascending write order,
+  as the vendor); every word stays inside [stock, OPP 0 voltage] at every step (vmargin-ut: all 4 x 65 x 65
+  rewrites). Raising never passes through a rising table.
+- UNK (firmware, not in any kernel source): whether the firmware clears the flag, re-reads the table at once or at
+  the next OPP change of that domain, and whether having seen the flag changes anything else in its behaviour. Stock
+  sets these flags on every boot (EEM init), mainline never has; so "margin 0 after a margin" is not provably the
+  same firmware state as a fresh boot. The plan below measures all three instead of assuming them.
+- EXT/DER: above 18 C the stock EEM result is at or below the table (P19), so stock does not run these raised voltages
+  at these OPPs; each of them is a voltage the stock table itself uses at a faster OPP of the same cluster, and at
+  <= 18 C stock goes up to 50 mV above the table.
+
+### 6.4 Device test (main session; flash = device write, owner's go first; fallback boot-rp4pro-23u2.img cafe73bb)
+After the flash: modules from rp4pro-mods-7.3.4-rp4pro-gef8c92ad3486.tar.gz (rootfs/v11, as usual), netroot Debian.
+M = Mac, H = handheld root shell. Stop rule as 5.6 (hottest zone > 80 C: `sh /tmp/glitchctl.sh restore; sh
+/tmp/glitchctl.sh gov userspace`).
+Prep (M): `scp -i ~/.ssh/rp4pro_ed25519 /Volumes/rp4build/out-rp4pro/glitch/glitchprobe tools/stress/glitchctl.sh
+tools/stress/railwatch.py tools/stress/sigloop.sh root@10.55.0.1:/tmp/` (glitchctl.sh and railwatch.py are NEW versions).
+Prep (H): `chmod +x /tmp/glitchprobe; sh /tmp/glitchctl.sh sshd2 start; sh /tmp/glitchctl.sh vmargin`
+ -> expected: "vmargin 0 mask 0xf (stock table; ...); eem update flags 0 0 0 0; run-time updates 0 0 0 0" and four
+ "vtable ..." lines ending "0 OPPs above stock; csram matches"; `dmesg | grep -i vmargin` -> nothing. Anything
+ else (flags not 0 at boot, "csram DIFFERS"): stop and report before any vmargin write.
+Whole A/B from the Mac (8 legs of about 2 min: setup, 12 s, glitchprobe 110 s + 600 logins; results in
+research/captures/glitch1/T6V-progress.txt and T6V-<leg>-*.txt):
+`bash tools/stress/t6v.sh` (no extra load; today's T1-none: 4 events + 5 login failures) or
+`bash tools/stress/t6v.sh copy` (the copy load of T12; fix-mid gave 20 events). Single legs: `bash tools/stress/t6v.sh
+none mid-max`. Run mid-off FIRST after a boot (before any margin).
+The same by hand (H), one leg after the other; ALWAYS margin first, then every cluster through another OPP, then the
+rail check, then the probe:
+```
+# leg mid-off (baseline; margin never touched since boot)
+sh /tmp/glitchctl.sh fix 500000 437000 659000; sh /tmp/glitchctl.sh fix 1350000 1740000 1632000
+python3 /tmp/railwatch.py 5 20 --all
+/tmp/glitchprobe -t 110 -m all -l /tmp/gp-Vmid-off.log | tee /tmp/gp-Vmid-off.txt
+# leg mid-4 (+25 mV on every OPP of all four domains)
+sh /tmp/glitchctl.sh vmargin 4 all
+sh /tmp/glitchctl.sh fix 500000 437000 659000; sh /tmp/glitchctl.sh fix 1350000 1740000 1632000
+python3 /tmp/railwatch.py 5 20 --all
+/tmp/glitchprobe -t 110 -m all -l /tmp/gp-Vmid-4.log | tee /tmp/gp-Vmid-4.txt
+# leg mid-max (every OPP at its cluster's top voltage)
+sh /tmp/glitchctl.sh vmargin max all        # then the same three lines, log names gp-Vmid-max
+# leg mid-maxlittle (LL + CCI only = rail vproc2; `big` = L + B = vproc1)
+sh /tmp/glitchctl.sh vmargin off all; sh /tmp/glitchctl.sh vmargin max little   # then the same three lines
+# leg mid-off2 (margin back to 0)
+sh /tmp/glitchctl.sh vmargin off all        # then the same three lines
+# legs perf-off / perf-max
+sh /tmp/glitchctl.sh vmargin off all; sh /tmp/glitchctl.sh fix 500000 437000 659000; sh /tmp/glitchctl.sh gov performance
+python3 /tmp/railwatch.py 5 20 --all; /tmp/glitchprobe -t 110 -m all -l /tmp/gp-Vperf-off.log | tee /tmp/gp-Vperf-off.txt
+sh /tmp/glitchctl.sh vmargin max all; sh /tmp/glitchctl.sh fix 500000 437000 659000; sh /tmp/glitchctl.sh gov performance
+python3 /tmp/railwatch.py 5 20 --all; /tmp/glitchprobe -t 110 -m all -l /tmp/gp-Vperf-max.log | tee /tmp/gp-Vperf-max.txt
+# end
+sh /tmp/glitchctl.sh restore          # vmargin 0, schedutil, limits, THP always
+```
+With each probe leg the Mac runs `sh tools/stress/loginloop.sh 600 2222` (t6v.sh does). Save the T6V files,
+/tmp/gp-V*.log and `dmesg | grep -i vmargin` under research/captures/glitch1/.
+
+### 6.5 Reading the result
+First the rail check of each leg (railwatch, before the probe counts mean anything):
+- "table: CSRAM differs from stock ... (vmargin active)" plus steady margins >= +0 on both rails = the firmware runs
+  the effective table. Expected at mid: vproc1 868.75 -> 893.75 (N 4) -> 1050 mV (max); LL's own need 837.5 -> 862.5
+  -> 1000 mV, vproc2 at least that. At max the firmware's rule gives vsram1 = vproc1 = 1050 and vsram2 = vproc2 =
+  1000 mV, the state of the top OPPs.
+- steady margin still negative by N steps ("BELOW") after the OPP change, rails as in mid-off = the firmware did not
+  take the run-time update (flags that stay 1 point the same way). Then the run-time A/B is void: stop, restore,
+  report; the boot-time parameter is the fallback (handoff "Image 23v", two more images).
+- flags back at 0 = the firmware consumed the update [INF, the natural handshake; worth a FINDINGS line either way].
+Then the counts (probe EVENT lines + login failures per leg; with about 5-20 events expected per leg, 0 is
+significant, 1-2 is not: repeat the leg):
+| Result | Meaning |
+|---|---|
+| mid-off fails, mid-4 and mid-max clean, mid-off2 fails again | voltage margin at the OPPs below the top one. mid-maxlittle clean = the LL/CCI rail (vproc2) alone; then the fix to design is an EEM-like floor / calibration for that rail, and the performance-governor failures need their own explanation (LL OPP 0, 6.6) |
+| mid-4 fails, mid-max clean | margin is needed but more than 25 mV: bisect with `bash tools/stress/t6v.sh none mid-n8 mid-n16 mid-n32` (leg mid-n<N> = vmargin N all) |
+| same rate in mid-off, mid-4, mid-max, with the rails confirmed raised | the vproc of the sub-top OPPs is not the cause at fixed OPPs. Voltage is then left only with what this cannot touch (6.6); the kernel mm line (THP, T4) gains weight |
+| mid-off2 clean (or clearly unlike mid-off) although the table is stock again | the EEM flag / table re-read itself changes the firmware's behaviour. Confirm on a fresh boot with `t6v.sh none mid-off mid-flag` (mid-flag = `vmargin 0 all force`, the flag alone); a finding of its own: stock always sets the flag, mainline never did |
+| perf-max unlike perf-off | only CCI OPPs below its OPP 0 can have changed there: CCI voltage matters (check the CCI idx and vproc2 in railwatch) |
+| more events with a margin | unexpected; restore and report |
+railwatch at perf-off also re-measures P20 (vproc2 below the table at LL OPP 0: "BELOW" lines for LL idx 0).
+
+### 6.6 Limits
+- It cannot raise OPP 0 of any domain: LL 2000 MHz stays at 1000 mV, L and B 2600 MHz at 1050 mV, CCI rows 0-2 at
+  1000 mV. So it says nothing about the failures under the performance governor (except through CCI), and it cannot
+  correct the firmware's own 962.5 / 987.5 mV at LL OPP 0 (P20).
+- vsram cannot be set: the firmware keeps min(vproc + 100 mV, 1050 / 1000 mV).
+- The rails are shared: a margin on LL also lifts CCI's supply and the other way round (same for L and B); the mask
+  selects table rows, the rail follows the highest need.
+- The firmware side of the run-time update is UNK and untested (6.3); every leg therefore checks the rail first.
+- One boot is not a clean A/B in one respect: after the first change the firmware has seen the EEM flag (6.3). Order
+  the legs as above and compare mid-off2 with mid-off.
+- With `max` the clusters idle at 1.0 / 1.05 V at low frequency: more heat, shorter battery; watch maxT in the
+  progress line. A diagnostic for supervised runs, not a setting. `glitchctl.sh restore` or a reboot ends it
+  (nothing is stored; Linux writes no PMIC register).
+- Not a fix. If margin turns out to matter, the per-OPP voltages have to come from something like the stock EEM
+  (efuse calibration + temperature), not from a blanket offset.
+
+## 7. Root cause found: the display driver uses SIMD registers in kernel context (2026-12-04 night, main session)
+Status: cause OBS + DER (proved by a direct test and by the disassembly); fix built as image 23f, hardware result
+below when it is in.
+
+### 7.1 What ruled the rest out (all on hardware, captures/glitch1/)
+- T1/T2/T4 on 23u2 (T12-progress.txt): fails with no load and with every load; fails pinned at top (performance),
+  mid and low; one clean `thp never` leg.
+- T4 repeat (T4r-progress.txt): THP never fails like THP always, 3 legs each. The clean leg was chance.
+- T5 control on image 22 (mediatek_cpufreq_mcupm.mode=0, no cpufreq, LK clocks; T5c-progress.txt): 6 of 6 no-load legs
+  fail (3-9 probe events, 0-6 login failures of 600), on cpu2, cpu3, cpu4, cpu5. So not our DVFS, not the rails the
+  firmware sets, not transitions. Section 6 (vmargin) is moot for this fault.
+
+### 7.2 The observation that pointed at the registers
+glitchprobe ctx-bad events (T5c-all-probe-logs.txt): always exactly 16 bytes, all zero, at offsets 32..47 of a 64-byte
+copy, i.e. one q register of glibc's memcpy (ldp q0,q1 / ldp q2,q3 ... stp). `mem` (integer code) never failed.
+
+### 7.3 The direct test: tools/stress/fpcheck.c
+One pinned worker per CPU loads a pattern into v0-v31, spins about 1 ms in a register-only loop (no memory access,
+no syscall), stores v0-v31 and compares; FPCR/FPSR too. Binary /Volumes/rp4build/out-rp4pro/glitch/fpcheck (static).
+Image 22, no load, 60 s, all CPUs (captures/run22c/03-fpcheck-60s.txt):
+- cpu2: 3588 events in 101214 windows, every one "v31 got 0000...0000"; all other CPUs 0 events.
+- 3588 / 60 s = 59.8 per second = the panel refresh rate.
+The CPU is the one the earlier glitchprobe legs of that boot had moved to (ctl5, ctl6: cpu2).
+
+### 7.4 The code
+drivers/gpu/drm/mediatek/mediatek_v2/Makefile (as it came with the mt6891-linux tree we forked):
+`# one vendor helper uses floating point; arm64 builds are -mgeneral-regs-only` /
+`CFLAGS_REMOVE_mtk_drm_crtc.o := -mgeneral-regs-only`.
+The helper: mtk_drm_crtc.c Msync code, `if (1000 * 1000 * 1000 / MSYNC_MIN_FPS < time_diff)` with
+`#define MSYNC_MIN_FPS 46.1` (2 ucvtf + 2 fcmpe in mtk_drm_crtc_atomic_begin). Without the flag GCC uses SIMD
+registers for struct clears and copies anywhere in the file: 26 functions in vmlinux of image 23, among them
+mtk_crtc_vblank_irq, mtk_drm_crtc_atomic_begin, mtk_drm_crtc_atomic_flush, mtk_crtc_gce_flush, mostly
+`movi v31.4s, #0` + `stp q31, q31` (scan: objdump, every function touching v/q/d registers; the rest of vmlinux
+is arch crypto/NEON code inside kernel_neon_begin, and el0_svc's SVE flush). The 42 modules of the 23u2 tarball
+(vendor Wi-Fi/BT included): no SIMD use at all.
+Mechanism [DER]: the kernel does not save the user FPSIMD state on kernel entry (it is saved lazily, on a context
+switch away from the task), so kernel code that writes v31 in IRQ or kthread context changes v31 of the user task
+that owns the registers on that CPU. A zeroed v31 gives a zero 16-byte chunk in a memcpy, a wrong SHA-512 /
+Ed25519 intermediate, a zero md_len: all the symptoms of section 1. The affected CPU is wherever the display
+work runs, which moves over time (the per-leg CPU clustering).
+
+### 7.5 The fix (image 23f)
+Branch rp4pro-boot23f (local only) = rp4pro-boot23u2 + e2c3a5ba4 (Makefile: flag removal dropped; MSYNC_MIN_FPS
+46.1 -> MSYNC_MIN_FPS_X10 461 and MSYNC_MIN_FPS_FRAME_NS = floor(1e10 / 461) = 21691973 ns; for an integer
+time_diff `1e9 / 46.1 < time_diff` and `21691973 < time_diff` are the same condition) + 2603f9029 (firstboot23f).
+The rebuilt mtk_drm_crtc.o has no SIMD/FP instruction. Every other branch built from this tree has the bug:
+23, 23s, 23u2, 23u3, 23z, 23z2, 23v, 22, and the ROCKNIX boot_a (ada5beaf); cherry-pick e2c3a5ba4 into whatever
+is built next.
+
+### 7.6 Acceptance test
+`/tmp/fpcheck -t 60` on all CPUs: 0 events (baseline about 3600 per minute on one CPU), repeated on at least two
+boots and with the panel busy (RetroArch running); then t5ctl.sh-style legs: 0 probe events and 0 login failures
+over at least 6 legs (baseline: every 6-leg set had events in 5-6 legs).

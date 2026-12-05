@@ -1,0 +1,18 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 110 s
+  p0 userspace trans 431594; p4 userspace trans 267471; p7 userspace trans 110213; thp [always] madvise never; MemFree 2289400 kB Cached 5375152 kB Dirty 8788 kB
+EVENT 20:11:04.864 mono=2362.601 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=500/500 p4=437/437 p7=659/659 maxT=51807
+EVENT 20:11:14.511 mono=2372.249 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=500/500 p4=437/437 p7=659/659 maxT=51807
+EVENT 20:11:24.125 mono=2381.863 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=500/500 p4=437/437 p7=659/659 maxT=51606
+EVENT 20:11:58.809 mono=2416.546 w5 pin=5 cpu=5 evp-fail: EVP_Digest(sha512, 96 B) returned 0, err 0x0 | MHz asked/hw p0=500/500 p4=437/437 p7=659/659 maxT=51498
+EVENT 20:12:27.089 mono=2444.826 w5 pin=5 cpu=5 evp-fail: sha512 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy FAILS | MHz asked/hw p0=500/500 p4=437/437 p7=659/659 maxT=51190
+w0 cpu0: 14352 bursts, evp 229632 sig 14352 ctx 229632 mem 14352 fresh 3813 spawn 0, EVENTS 0
+w1 cpu1: 19114 bursts, evp 305824 sig 19114 ctx 305824 mem 19114 fresh 5078 spawn 0, EVENTS 0
+w2 cpu2: 18703 bursts, evp 299248 sig 18703 ctx 299248 mem 18703 fresh 4969 spawn 0, EVENTS 3
+w3 cpu3: 19300 bursts, evp 308800 sig 19300 ctx 308800 mem 19300 fresh 5127 spawn 0, EVENTS 0
+w4 cpu4: 26908 bursts, evp 430528 sig 26908 ctx 430528 mem 26908 fresh 7148 spawn 0, EVENTS 0
+w5 cpu5: 26634 bursts, evp 426144 sig 26634 ctx 426144 mem 26634 fresh 7076 spawn 0, EVENTS 2
+w6 cpu6: 27095 bursts, evp 433520 sig 27095 ctx 433520 mem 27095 fresh 7198 spawn 0, EVENTS 0
+w7 cpu7: 31293 bursts, evp 500688 sig 31293 ctx 500688 mem 31293 fresh 8313 spawn 0, EVENTS 0
+vmstat delta: pgmigrate_success 4643 pgmigrate_fail 72 thp_fault_alloc 8607 thp_collapse_alloc 7 pgfault 8182515
+  p0 userspace trans 431594; p4 userspace trans 267471; p7 userspace trans 110213; thp [always] madvise never; MemFree 1253008 kB Cached 6291032 kB Dirty 283656 kB
+TOTAL 110 s: 183399 bursts, evp 2934384 sig 183399 ctx 2934384 mem 183399 fresh 48722 spawn 0, EVENTS 5

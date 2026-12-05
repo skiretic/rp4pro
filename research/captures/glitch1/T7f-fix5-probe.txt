@@ -1,0 +1,13 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 110 s
+  p0 schedutil trans 185453; p4 schedutil trans 133392; p7 schedutil trans 65745; thp [always] madvise never; MemFree 5873020 kB Cached 1882092 kB Dirty 0 kB
+w0 cpu0: 32572 bursts, evp 521152 sig 32572 ctx 521152 mem 32572 fresh 8652 spawn 0, EVENTS 0
+w1 cpu1: 32556 bursts, evp 520896 sig 32556 ctx 520896 mem 32556 fresh 8648 spawn 0, EVENTS 0
+w2 cpu2: 33224 bursts, evp 531584 sig 33224 ctx 531584 mem 33224 fresh 8826 spawn 0, EVENTS 0
+w3 cpu3: 33144 bursts, evp 530304 sig 33144 ctx 530304 mem 33144 fresh 8804 spawn 0, EVENTS 0
+w4 cpu4: 39235 bursts, evp 627760 sig 39235 ctx 627760 mem 39235 fresh 10423 spawn 0, EVENTS 0
+w5 cpu5: 39278 bursts, evp 628448 sig 39278 ctx 628448 mem 39278 fresh 10434 spawn 0, EVENTS 0
+w6 cpu6: 39550 bursts, evp 632800 sig 39550 ctx 632800 mem 39550 fresh 10506 spawn 0, EVENTS 0
+w7 cpu7: 37077 bursts, evp 593232 sig 37077 ctx 593232 mem 37077 fresh 9850 spawn 0, EVENTS 0
+vmstat delta: thp_fault_alloc 8996 pgfault 4560511
+  p0 schedutil trans 217556; p4 schedutil trans 168396; p7 schedutil trans 82064; thp [always] madvise never; MemFree 5854536 kB Cached 1897896 kB Dirty 0 kB
+TOTAL 110 s: 286636 bursts, evp 4586176 sig 286636 ctx 4586176 mem 286636 fresh 76143 spawn 0, EVENTS 0

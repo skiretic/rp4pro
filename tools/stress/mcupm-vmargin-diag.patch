@@ -1,3 +1,6 @@
+SUPERSEDED 2026-12-04 by image 23v (branch rp4pro-boot23v c86fd6b09 = kernel/rp4pro-boot/patches-run23/23v/0001: all four
+domains, mask, N up to 64, run-time switch; research/cpu-glitch.md section 6).  Kept for the record; do not apply.
+
 cpufreq: mediatek-mcupm: optional vproc margin for the L and B OPPs (DIAGNOSTIC, not applied)
 
 Status: proposal for the cpu-glitch hunt (research/cpu-glitch.md section 5, step T6). NOT in any

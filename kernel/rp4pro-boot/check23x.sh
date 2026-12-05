@@ -16,6 +16,15 @@
 #         (0x12) = 0x7f in mt6360_tcpc_probe (disassembly; 23u2's module writes 0x7d: control) and carries the "alert mask"
 #         log string, mtu3_stop() in vmlinux and in mtu3_core.o sets the softconnect bit again after mtu3_dev_on_off()
 #         (disassembly; control = ctl-23u2-mtu3_core.o, the object of the 23u2 build).  FINDINGS U4/U5 + the gadget loss)
+#   23v = image 23u2 (NOT 23u3) + the MCUPM cpufreq vmargin DIAGNOSTIC (build23.sh 23v; branch rp4pro-boot23v in wt-boot23u,
+#         obj-23u rebuilt in place, own release + tarball; all 23u2 checks except "driver = 21v's", and the 23v checks:
+#         branch = 23u2 + 2 commits touching only the driver and rp4pro_23v.config, 23u2's driver = 21v's, fragment and
+#         Image cmdline = 23u2's with the marker and no vmargin, .config = 23u2's (regenerated from the same tree) and
+#         = the saved 23u3 one except CMDLINE + INITRAMFS_SOURCE, board dtb byte-identical to the 23u3 build's and found
+#         inside image 23u2's kernel, cpio = 23u2's except VARIANT, vmlinux: vmargin = 0 and vmargin_mask = 0xf as
+#         built, parameters + strings present (control object of the 23u3 build has none), exported patches = the two
+#         commits, tools/stress/vmargin-ut.sh on the driver source (N = 0 writes image 23u2's table words).
+#         research/cpu-glitch.md s6)
 # Everything below is check23.sh's list:
 #   CPU DVFS mode=1, no governor/trace on the cmdline, schedutil default, the 21v driver strings, NO MT6360 led-controller.
 #   header vs stock (only kernel_size/ramdisk_size/id differ, dtb section IDENTICAL, kernel gzip FLG 0),
@@ -30,9 +39,11 @@ case "$V" in
 23z) USB=0; SD=0; SLEEP=1; FIX=0; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=23z; OV=23z ;;
 23u2) USB=1; SD=0; SLEEP=0; FIX=1; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=23u2; OV=23u ;;
 23u3) USB=1; SD=0; SLEEP=0; FIX=1; ALERT=1; NC=5; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=23u3; OV=23u ;;
-*) echo "variant must be 23s, 23z, 23u2 or 23u3"; exit 1 ;;
+23v) USB=1; SD=0; SLEEP=0; FIX=1; VM=1; NC=4; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=23v; OV=23u ;;
+23f) USB=1; SD=0; SLEEP=0; FIX=1; NC=4; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=23f; OV=23u ;;
+*) echo "variant must be 23s, 23z, 23u2, 23u3, 23v or 23f"; exit 1 ;;
 esac
-ALERT=${ALERT:-0}; NC=${NC:-2}
+ALERT=${ALERT:-0}; NC=${NC:-2}; VM=${VM:-0}
 cd $R
 O=$R/obj-$OV
 REL=$(cat rel-$V.txt)
@@ -63,6 +74,30 @@ if [ $ALERT = 1 ]; then
 	test "$(git -C $K show rp4pro-boot23u2:arch/arm64/configs/rp4pro_23u2.config | grep '^CONFIG_CMDLINE=' | sed 's/rp4pro=firstboot23u2 /rp4pro=firstboot23u3 /')" = "$(grep '^CONFIG_CMDLINE=' $K/arch/arm64/configs/rp4pro_23u3.config)" \
 		&& test "$(grep -c '^CONFIG_' $K/arch/arm64/configs/rp4pro_23u3.config)" = 1 \
 		&& echo "rp4pro_23u3.config: only CONFIG_CMDLINE, = 23u2's with the marker firstboot23u3" || { echo "FAIL: rp4pro_23u3.config differs from 23u2's by more than the marker"; exit 1; }
+fi
+if [ $VM = 1 ]; then
+	DRV=drivers/cpufreq/mediatek-cpufreq-mcupm.c
+	test "$REL" != "$(cat rel-23u2.txt)" && test "$REL" != "$(cat rel-23u3.txt)" || { echo "FAIL: $V release equals image 23u2's or 23u3's"; exit 1; }
+	test "$(git -C $K rev-list --count rp4pro-boot23u2..HEAD)" = 2 && test "$(git -C $K merge-base rp4pro-boot23u2 HEAD)" = "$(git -C $K rev-parse rp4pro-boot23u2)" \
+		&& ! git -C $K merge-base --is-ancestor rp4pro-boot23u3 HEAD || { echo "FAIL: branch is not 23u2 + 2 (or contains 23u3)"; exit 1; }
+	FL=$(git -C $K diff --name-only rp4pro-boot23u2 HEAD | LC_ALL=C sort | tr '\n' ' ')
+	test "$FL" = "arch/arm64/configs/rp4pro_$V.config $DRV " || { echo "FAIL: 23u2..$V touches: $FL"; exit 1; }
+	echo "rp4pro-boot$V = rp4pro-boot23u2 ($(git -C $K rev-parse --short=9 rp4pro-boot23u2)) + 2 commits, not on 23u3; files: $FL($(git -C $K diff --stat rp4pro-boot23u2 HEAD | tail -1 | sed 's/^ *//'))"
+	test "$(git -C $K show rp4pro-boot23u2:arch/arm64/configs/rp4pro_23u2.config | grep '^CONFIG_CMDLINE=' | sed "s/rp4pro=firstboot23u2 /rp4pro=firstboot$V /")" = "$(grep '^CONFIG_CMDLINE=' $K/arch/arm64/configs/rp4pro_$V.config)" \
+		&& test "$(grep -c '^CONFIG_' $K/arch/arm64/configs/rp4pro_$V.config)" = 1 && ! grep '^CONFIG_' $K/arch/arm64/configs/rp4pro_$V.config | grep -q vmargin \
+		&& echo "rp4pro_$V.config: only CONFIG_CMDLINE, = 23u2's with the marker firstboot$V, no vmargin" || { echo "FAIL: rp4pro_$V.config differs from 23u2's by more than the marker"; exit 1; }
+	git -C $K show rp4pro-boot23u2:$DRV | cmp - /Volumes/rp4build/wt-boot21v/$DRV && echo "23u2's MCUPM driver = 21v's (the tested one); $V adds only the vmargin commit to it" || { echo "FAIL: 23u2 driver != 21v"; exit 1; }
+	git -C $K diff --quiet rp4pro-boot23u2 HEAD -- arch/arm64/boot/dts && git -C $K diff --quiet rp4pro-boot23u2 rp4pro-boot23u3 -- arch/arm64/boot/dts \
+		&& echo "no DT source change: 23u2 = 23u3 = $V under arch/arm64/boot/dts" || { echo "FAIL: DT sources differ"; exit 1; }
+	PD=$P/kernel/rp4pro-boot/patches-run23/$V
+	test "$(ls $PD/*.patch | wc -l)" = 2 || { echo "FAIL: $PD does not hold 2 patches"; exit 1; }
+	i=0
+	for c in $(git -C $K rev-list --reverse rp4pro-boot23u2..HEAD); do
+		i=$((i + 1)); f=$(ls $PD/000$i-*.patch)
+		test "$(git -C $K show $c | git patch-id --stable | cut -d' ' -f1)" = "$(git patch-id --stable < $f | cut -d' ' -f1)" || { echo "FAIL: $f is not commit $c"; exit 1; }
+	done
+	echo "exported series $PD = the 2 commits (patch-id)"
+	sh $P/tools/stress/vmargin-ut.sh $K/$DRV || { echo "FAIL: vmargin unit test"; exit 1; }
 fi
 TB=$R/mods/rp4pro-mods-$REL.tar.gz
 echo "== $V rel $REL"
@@ -107,8 +142,12 @@ grep -q '^CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y' $O/.config && grep -q '^CONFI
 for s in 'trace budget used up' 'NOT FOLLOWED' 'ABOVE THE VENDOR MAXIMUM' 'target policy%u: %u -> %u kHz, idx %u'; do
 	strings $O/arch/arm64/boot/Image | grep -q "$s" || { echo "FAIL: Image lacks the 21v diagnostics string '$s'"; exit 1; }
 done
+if [ $VM = 1 ]; then
+	echo "MCUPM driver source = 21v's + the vmargin commit (checked above; Image carries the 21v diagnostics strings)"
+else
 cmp $K/drivers/cpufreq/mediatek-cpufreq-mcupm.c /Volumes/rp4build/wt-boot21v/drivers/cpufreq/mediatek-cpufreq-mcupm.c \
 	&& echo "MCUPM driver source = 21v's (fast-switch fix + diagnostics; Image carries the diagnostics strings)" || { echo "FAIL: driver differs from 21v"; exit 1; }
+fi
 strings $O/arch/arm64/boot/Image | grep -o 'rdinit=/init[^"]*firstboot[^ ]*' | head -1
 if [ $SD = 1 ]; then
 	cmp $X/cpio/bin/rp4-sdboot $I/rp4-sdboot || { echo "FAIL: /bin/rp4-sdboot differs from the repo"; exit 1; }
@@ -361,6 +400,73 @@ if c[2]:
     sys.exit('FAIL: control: the 23u2 object already restores softconnect (the check cannot tell the two apart)')
 PYSTOP
 	echo "fix: mtu3_stop() (built in) keeps the gadget's pullup request across the host role; mtu3_dev_on_off()/mtu3_start() as in 23u2"
+fi
+if [ $VM = 1 ]; then
+	# research/cpu-glitch.md s6: the diagnostic must be OFF as built, and nothing but the driver, the marker and the release may differ from 23u2
+	echo "$CL" | grep -q 'vmargin' && { echo "FAIL: Image cmdline carries a vmargin"; exit 1; }
+	test "$(echo "$CL" | sed "s/rp4pro=firstboot$V /rp4pro=firstboot23u2 /")" = "$(gzip -dc Image-23u2.gz | strings | grep 'rp4pro=firstboot23u2 ' | head -1)" \
+		&& echo "Image cmdline = image 23u2's (from Image-23u2.gz) with only the marker changed; no vmargin on it" || { echo "FAIL: cmdline differs from 23u2's beyond the marker"; exit 1; }
+	# .config: 23u2's, regenerated from this tree (the 23u2 fragment is on the branch) exactly as build23.sh does
+	C2=$X/cfg23u2; mkdir $C2
+	make -C $K O=$C2 ARCH=arm64 rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23u2.config rp4pro_ufs_mod.config > $X/cfg23u2.log 2>&1 \
+		&& $K/scripts/config --file $C2/.config --set-str INITRAMFS_SOURCE $R/initramfs-23u2.cpio && make -C $K O=$C2 ARCH=arm64 olddefconfig >> $X/cfg23u2.log 2>&1 \
+		|| { tail -5 $X/cfg23u2.log; echo "FAIL: could not regenerate the 23u2 .config"; exit 1; }
+	WANT=$(printf '< CONFIG_CMDLINE\n< CONFIG_INITRAMFS_SOURCE\n> CONFIG_CMDLINE\n> CONFIG_INITRAMFS_SOURCE\n' | sort -u)
+	D=$(diff $C2/.config $O/.config | grep '^[<>]' | sed 's/=.*//' | sort -u)
+	test "$D" = "$WANT" && test "$(diff $C2/.config $O/.config | grep -c '^[<>]')" = 4 \
+		&& echo ".config = 23u2's (regenerated: same fragments, 23u2 marker) except CONFIG_CMDLINE (marker) + CONFIG_INITRAMFS_SOURCE (4 diff lines)" || { echo "FAIL: .config diff vs 23u2: $D"; exit 1; }
+	test "$(diff $C2/.config $O/.config | grep '^[<>] CONFIG_CMDLINE' | sed -e 's/^[<>] //' -e 's/firstboot23u2 /firstbootX /' -e "s/firstboot$V /firstbootX /" | sort -u | wc -l)" = 1 || { echo "FAIL: CONFIG_CMDLINE differs beyond the marker"; exit 1; }
+	D=$(diff ctl-23u3.config $O/.config | grep '^[<>]' | sed 's/=.*//' | sort -u)
+	test "$D" = "$WANT" && echo ".config = the saved 23u3 build's (ctl-23u3.config) except the same two lines" || { echo "FAIL: .config diff vs ctl-23u3.config: $D"; exit 1; }
+	# DT: the board dtb the kernel embeds
+	B=$O/arch/arm64/kernel/rp4pro-drm-gpu-audio-board.dtb
+	cmp $B ctl-23u3-board.dtb && echo "embedded board dtb byte-identical to the 23u3 build's (ctl-23u3-board.dtb, $(stat -c %s $B) B, sha256 $(sha256sum $B | cut -c1-16))" || { echo "FAIL: board dtb differs from the 23u3 build's"; exit 1; }
+	python3 -I - $B Image-23u2.gz $O/arch/arm64/boot/Image <<'PYDTB'
+import gzip, sys
+d = open(sys.argv[1], 'rb').read()
+old = gzip.open(sys.argv[2], 'rb').read()
+new = open(sys.argv[3], 'rb').read()
+a, b = old.find(d), new.find(d)
+if a < 0 or b < 0:
+    sys.exit('FAIL: board dtb not found inside the 23u2 Image (%d) or the new Image (%d)' % (a, b))
+print("embedded board dtb found byte-identical inside image 23u2's kernel (offset 0x%x) and inside this Image (offset 0x%x): DT unchanged" % (a, b))
+PYDTB
+	mkdir $X/cpio2 && (cd $X/cpio2 && cpio -id --quiet --nonmatching 'dev/*' < $R/initramfs-23u2.cpio)
+	DC=$(diff -rq $X/cpio2 $X/cpio | tr '\n' ';')
+	test "$DC" = "Files $X/cpio2/init and $X/cpio/init differ;" && test "$(diff $X/cpio2/init $X/cpio/init | grep -c '^[<>]')" = 4 \
+		&& ! diff $X/cpio2/init $X/cpio/init | grep '^[<>]' | grep -v -E "VARIANT=(23u2|$V)" \
+		&& echo "embedded cpio = image 23u2's except /init's two VARIANT lines (23u2 -> $V)" || { echo "FAIL: cpio differs from 23u2's: $DC"; exit 1; }
+	# the diagnostic as built
+	for p in vmargin vmargin_mask; do tr '\0' '\n' < $BI | grep -q "^mediatek_cpufreq_mcupm.parm=$p:" || { echo "FAIL: builtin modinfo lacks mediatek_cpufreq_mcupm.$p"; exit 1; }; done
+	for s in 'DIAGNOSTIC vmargin %u mask 0x%x' 'vmargin off (%u mask 0x%x): stock table' 'not touching it' 'vtable %s'; do
+		strings $O/arch/arm64/boot/Image | grep -q -F "$s" || { echo "FAIL: Image lacks the vmargin string '$s'"; exit 1; }
+		strings -a ctl-23u3-mcupm.o | grep -q -F "$s" && { echo "FAIL: control: the 23u3 driver object has '$s'"; exit 1; }
+	done
+	strings -a ctl-23u3-mcupm.o | grep -q 'NOT FOLLOWED' || { echo "FAIL: control object is not the MCUPM driver"; exit 1; }
+	echo "Image: parameters mediatek_cpufreq_mcupm.vmargin + .vmargin_mask and the vmargin strings present; control (driver object of the 23u3 build = 23u2's source): none"
+	python3 -I - $O/vmlinux <<'PYVM'
+import re, subprocess, sys
+v = sys.argv[1]
+syms = {}
+for l in subprocess.run(['nm', v], capture_output=True, text=True, check=True).stdout.split('\n'):
+    f = l.split()
+    if len(f) == 3 and f[2] in ('vmargin', 'vmargin_mask'):
+        syms.setdefault(f[2], []).append((int(f[0], 16), f[1]))
+if sorted(syms) != ['vmargin', 'vmargin_mask'] or any(len(x) != 1 for x in syms.values()):
+    sys.exit('FAIL: vmargin symbols in vmlinux: %r' % syms)
+def word(addr):
+    o = subprocess.run(['objdump', '-s', '--start-address=0x%x' % addr, '--stop-address=0x%x' % (addr + 4), v],
+                       capture_output=True, text=True, check=True).stdout
+    m = re.search(r'^ %x ([0-9a-f]{8})' % addr, o, re.M)
+    return int.from_bytes(bytes.fromhex(m.group(1)), 'little') if m else None
+(a0, t0), (a1, t1) = syms['vmargin'][0], syms['vmargin_mask'][0]
+w1 = word(a1)
+print('vmlinux: vmargin at 0x%x in section type %r (bss = 0 at boot), vmargin_mask at 0x%x type %r initial value 0x%x' % (a0, t0, a1, t1, -1 if w1 is None else w1))
+if t0 not in 'bB' or t1 not in 'dD' or w1 != 0xf:
+    sys.exit('FAIL: vmargin is not zero-initialised or vmargin_mask is not 0xf as built')
+PYVM
+	grep -q '^CONFIG_DEBUG_FS=y' $O/.config || { echo "FAIL: DEBUG_FS off (no run-time switch)"; exit 1; }
+	echo "vmargin diagnostic: off as built (vmargin 0, mask 0xf, not on the cmdline), run-time switch = debugfs mtk-mcupm-cpufreq/vmargin"
 fi
 sha256sum boot-rp4pro-$V.img
 ls -l boot-rp4pro-$V.img

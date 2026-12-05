@@ -1,0 +1,13 @@
+  50 logins, 0 failures
+  100 logins, 0 failures
+  150 logins, 0 failures
+  200 logins, 0 failures
+  250 logins, 0 failures
+  300 logins, 0 failures
+  350 logins, 0 failures
+  400 logins, 0 failures
+  450 logins, 0 failures
+  500 logins, 0 failures
+  550 logins, 0 failures
+  600 logins, 0 failures
+RESULT port 2222: 0 failures of 600 logins

@@ -2,14 +2,28 @@
 # glitchctl.sh - knobs, synthetic loads and a local login loop for the cpu-glitch hunt
 # (research/cpu-glitch.md section 5).  Runs ON THE HANDHELD as root (netroot or SD-boot Debian).
 # Writes: cpufreq sysfs (governor, min, setspeed), the THP switch, files under /tmp/glitch.
-# Nothing on the SD card, no PMIC, no firmware word.  `restore` puts the knobs back.
+# Nothing on the SD card, no PMIC.  The only firmware words are written by `vmargin` (image 23v, through
+# the driver's debugfs file: OPP table voltages in the MCUPM CSRAM, never above the stock table's top
+# voltage of each cluster).  `restore` puts the knobs back.
 #
-#   status                      governors, OPPs, THP, cpuidle, memory, swap, vmstat, IRQ CPUs
+#   status                      governors, OPPs, THP, cpuidle, memory, swap, vmstat, IRQ CPUs, driver state
+#                               (on image 23v the state has the vmargin and the effective table)
 #   gov NAME                    all policies: schedutil | performance | userspace
 #   fix LL L B                  userspace governor at fixed kHz, e.g. fix 1350000 1740000 1632000
 #   floors | nofloors           stock "Normal" mode minimum (1350000 1335000 1370000) / table minimum
 #   thp always|madvise|never    transparent hugepages (system wide)
-#   restore                     schedutil, table minimum and maximum, THP always
+#   restore                     vmargin 0 (23v), schedutil, table minimum and maximum, THP always
+#   vmargin                     image 23v, research/cpu-glitch.md s6: show the margin, the effective table
+#                               (MHz:uV per OPP), the EEM flags and the firmware's rail words
+#   vmargin N|off|max [MASK] [force]   N extra 6.25 mV steps on every OPP of the domains in MASK, capped at
+#                               that domain's OPP 0 voltage (off = 0 = stock table, max = 64 = every OPP at
+#                               the top voltage).  MASK: all (default, 0xf) | little (LL+CCI = rail vproc2,
+#                               0x9) | big (L+B = rail vproc1, 0x6) | ll | l | b | cci | a number (bit 0 LL,
+#                               1 L, 2 B, 3 CCI).  force: rewrite the tables in MASK even when unchanged
+#                               (with N = 0: the EEM update flag alone, stock table).
+#                               AFTER a change make every cluster change OPP once (vkick, or `fix` to another
+#                               frequency and back) and check the rails with railwatch.py before a test leg.
+#   vkick                       userspace-governed policies: one OPP change and back (100 ms away)
 #   sshd2 start|stop|log        second sshd on port 2222, LogLevel DEBUG3 -> /tmp/glitch/sshd.log,
 #                               PerSourcePenalties off, extra key file /tmp/glitch/ak
 #   selflogin N [SLEEP_MS]      N logins handheld -> 127.0.0.1:2222 (no USB, no network RX)
@@ -23,11 +37,18 @@
 P=/sys/devices/system/cpu/cpufreq
 T=/sys/kernel/mm/transparent_hugepage
 G=/tmp/glitch
+M=${GLITCHCTL_MCUPM:-/sys/kernel/debug/mtk-mcupm-cpufreq}
 cmd=$1
 [ $# -gt 0 ] && shift
 
 govs() { for p in $P/policy*; do printf '%s ' "$(cat $p/scaling_governor)"; done; echo; }
 setgov() { for p in $P/policy*; do echo "$1" > $p/scaling_governor || exit 1; done; }
+# the firmware's own words, one csram read: rails (10 uV) and the current OPP index per domain
+vmrails() {
+	cs=$(cat $M/csram 2>/dev/null) || { echo "no $M/csram"; return 1; }
+	w() { x=$(echo "$cs" | grep "^$1 = " | cut -d' ' -f3); echo $((x)); }
+	echo "fw rails: vproc1 $(( $(w 0330) * 10 )) vsram1 $(( $(w 0338) * 10 )) uV (L idx $(w 0358), B idx $(w 035c)); vproc2 $(( $(w 032c) * 10 )) vsram2 $(( $(w 0334) * 10 )) uV (LL idx $(w 0354), CCI idx $(w 0360)); eem flags $(w 0300) $(w 0304) $(w 0308) $(w 030c)"
+}
 hot() {
 	m=0; n=none
 	for z in /sys/class/thermal/thermal_zone*; do
@@ -59,7 +80,8 @@ status)
 	echo
 	echo "IRQ counts per CPU (usb, sd, mcupm):"
 	grep -E 'CPU0|mtu3|usb|msdc|mmc|mcupm' /proc/interrupts | cut -c1-140
-	[ -r /sys/kernel/debug/mtk-mcupm-cpufreq/state ] && cat /sys/kernel/debug/mtk-mcupm-cpufreq/state
+	[ -r $M/state ] && cat $M/state
+	[ -e $M/vmargin ] || echo "vmargin: not in this kernel (image 23v has it)"
 	;;
 gov)
 	[ -n "$1" ] || { echo "gov NAME"; exit 2; }
@@ -86,7 +108,36 @@ nofloors)
 thp)
 	case "$1" in always|madvise|never) echo "$1" > $T/enabled; cat $T/enabled ;; *) echo "thp always|madvise|never"; exit 2 ;; esac
 	;;
+vmargin)
+	[ -e $M/vmargin ] || { echo "no $M/vmargin: not image 23v (or debugfs not mounted)"; exit 2; }
+	if [ $# -eq 0 ]; then cat $M/vmargin; vmrails; exit 0; fi
+	n=$1; m=$2; f=
+	case "$n" in off) n=0 ;; max) n=64 ;; esac
+	[ "$m" = force ] && { m=; f=" force"; }
+	[ "$3" = force ] && f=" force"
+	case "$m" in ''|all) m=0xf ;; little) m=0x9 ;; big) m=0x6 ;; ll|LL) m=0x1 ;; l|L) m=0x2 ;; b|B) m=0x4 ;; cci|CCI) m=0x8 ;; esac
+	echo "before: $(head -n 1 $M/vmargin | cut -d';' -f1); $(vmrails)"
+	echo "$n $m$f" > $M/vmargin || { echo "vmargin '$n $m$f' refused: $(dmesg | grep -i vmargin | tail -n 1)"; exit 1; }
+	sleep 0.3
+	cat $M/vmargin
+	echo "after:  $(vmrails)"
+	dmesg | grep 'vmargin' | tail -n 2
+	echo "now change the OPP of every cluster once (vkick or fix), then: python3 railwatch.py 5 20 --all"
+	;;
+vkick)
+	for p in $P/policy*; do
+		b=$(basename $p)
+		[ "$(cat $p/scaling_governor)" = userspace ] || { echo "$b: governor $(cat $p/scaling_governor), not kicked"; continue; }
+		s=$(cat $p/scaling_setspeed); o=$(cat $p/cpuinfo_min_freq)
+		if [ "$s" = "$o" ]; then case "$b" in policy0) o=600000 ;; policy4) o=700000 ;; policy7) o=921000 ;; esac; fi
+		echo "$o" > $p/scaling_setspeed; sleep 0.1; echo "$s" > $p/scaling_setspeed
+		echo "$b: $s -> $o -> $s kHz"
+	done
+	sleep 0.3
+	vmrails
+	;;
 restore)
+	if [ -e $M/vmargin ]; then echo "0 0xf" > $M/vmargin && echo "$(head -n 1 $M/vmargin | cut -d';' -f1)"; fi
 	for p in $P/policy*; do
 		cat $p/cpuinfo_max_freq > $p/scaling_max_freq
 		cat $p/cpuinfo_min_freq > $p/scaling_min_freq
@@ -218,6 +269,6 @@ back()
 EOF
 	;;
 *)
-	sed -n '2,24p' "$0"
+	sed -n '2,36p' "$0"
 	;;
 esac

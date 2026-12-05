@@ -1,0 +1,10 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 110 s
+  p0 schedutil trans 288169; p4 schedutil trans 203649; p7 schedutil trans 66406; thp [always] madvise never; MemFree 2092428 kB Cached 5579876 kB Dirty 0 kB
+EVENT 19:58:58.111 mono=1635.848 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1525/1525 p4=2200/2200 p7=1108/1108 maxT=57386
+EVENT 19:59:05.979 mono=1643.716 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=1985/1985 p7=659/659 maxT=58834
+EVENT 19:59:21.429 mono=1659.166 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=437/437 p7=659/659 maxT=59219
+EVENT 19:59:21.595 mono=1659.332 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1525/1525 p4=1335/1335 p7=659/659 maxT=58742
+EVENT 19:59:30.311 mono=1668.048 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=700/700 p7=921/921 maxT=58618
+EVENT 19:59:32.311 mono=1670.048 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1625/1625 p4=437/437 p7=1258/1258 maxT=58618
+EVENT 19:59:33.061 mono=1670.798 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1625/1625 p4=700/700 p7=1938/1938 maxT=59219
+EVENT 19:59:40.345 mono=1678.082 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=1855/1855 p7=659/659 maxT=61007

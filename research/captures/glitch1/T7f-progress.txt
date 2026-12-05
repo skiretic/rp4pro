@@ -1,0 +1,8 @@
+21:04:50 T7 fix check start on 7.3.4-rp4pro-g2603f9029710, image 23f, no load
+21:06:59 fix1         load=none      logins: 0 failures of 600 logins     probe events: 0    | schedutil/schedutil/schedutil/ thp=[always] maxT=52577
+21:09:16 fix2         load=none      logins: 0 failures of 600 logins     probe events: 0    | schedutil/schedutil/schedutil/ thp=[always] maxT=51652
+21:11:34 fix3         load=none      logins: 0 failures of 600 logins     probe events: 0    | schedutil/schedutil/schedutil/ thp=[always] maxT=50435
+21:13:54 fix4         load=none      logins: 0 failures of 600 logins     probe events: 0    | schedutil/schedutil/schedutil/ thp=[always] maxT=50666
+21:16:13 fix5         load=none      logins: 0 failures of 600 logins     probe events: 0    | schedutil/schedutil/schedutil/ thp=[always] maxT=52454
+21:18:34 fix6         load=none      logins: 0 failures of 600 logins     probe events: 0    | schedutil/schedutil/schedutil/ thp=[always] maxT=52485
+21:18:39 T7f DONE

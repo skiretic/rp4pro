@@ -1,12 +1,12 @@
 # STATUS (current state only) - 2026-12-04, session 3 (evening)
 
 ## Device now
-- boot_a = **boot-rp4pro-23u2.img** (cafe73bb; 23 + USB host with the i2c5 fix; init v6 = netroot, no SD boot). Running
-  netroot Debian over USB ECM while the glitch tests run (tools/stress/t12.sh, progress in
-  research/captures/glitch1/T12-progress.txt). boot_b = STOCK Android. Active slot a.
+- boot_a = **boot-rp4pro-23f.img** (32470d91; 23u2 + the display driver fix e2c3a5ba4 = the compute glitch fix;
+  release 7.3.4-rp4pro-g2603f9029710, init v6 = netroot, no SD boot), flashed 12-04 21:00, verified on two boots.
+  boot_b = STOCK Android. Active slot a. Fallback 23u2 (cafe73bb, has the glitch).
 - Slot card = the owner's ROM card (label RP4SD, exFAT, WIPED and restaged 12-04 with the owner's go): /rp4pro/ =
   rootfs-v11.squashfs + 23's modules tarball + persist.img (4 GiB, contiguous) + boot.conf + bootstate.bin; /Roms = the
-  200-file sample (8.9 GB). Temp dir /mnt/sd/glitchtmp exists only while the glitch tests run. Wi-Fi config saved in
+  200-file sample (8.9 GB). Wi-Fi config saved in
   the card's persistent /etc/wpa_supplicant (SD-boot system; passphrase never in the repo).
 - Spare card = a second 128 GB microSD in the owner's USB-C reader: **ROCKNIX-MT6893 image written and verified**
   (3aba6d06), debug console hook enabled (/post-flash.sh). Not booted yet. Both cards are the same size and model:
@@ -37,8 +37,10 @@
 |---|---|---|---|---|
 | **23u3** | 82ec942d | 23u2 + TCPC ALERT_MASK 0x007f + mtu3 keeps the gadget pullup request | rp4pro-mods-7.3.4-rp4pro-g27f391f8a060.tar.gz | research/usb-host-dp.md s8.5 |
 | **23z2** | c918de66 | 23z + two default-off test aids (cpuidle_psci.s2idle_trace, timer_mediatek.s2idle_wake_ms) | rp4pro-mods-7.3.4-rp4pro-g65266e09c5cc.tar.gz | research/suspend.md s9.5 (ladder R1a..S4; steps 0-S2 also run on 23z) |
+| **23v** | 2be8a7e3 | 23u2 + run-time voltage-margin diagnostic (debugfs mtk-mcupm-cpufreq/vmargin; off = stock table) | rp4pro-mods-7.3.4-rp4pro-gef8c92ad3486.tar.gz | research/cpu-glitch.md s6, tools/stress/t6v.sh |
 | ROCKNIX boot_a | ada5beaf | ROCKNIX-MT6893 on the plain 23 kernel (no USB host fixes), 19.01 MiB | in SYSTEM | research/rocknix.md s4.5 |
-Kernel branches (local only, never push): rp4pro-boot23, 23u, 23u2, 23u3 (wt-boot23u; obj-23u now holds 23u3),
+All four rows above still carry the glitch bug (need e2c3a5ba4). Kernel branches (local only, never push):
+rp4pro-boot23, 23u, 23u2, 23u3, 23v, 23f (wt-boot23u on 23f; obj-23u now holds 23f),
 23z, 23z2 (wt-boot23z; obj-23z now holds 23z2). All images <= 25 MiB kernel+ramdisk.
 
 ## Solved
@@ -51,24 +53,35 @@ Kernel branches (local only, never push): rp4pro-boot23, 23u, 23u2, 23u3 (wt-boo
 - **schedutil works too (agent, from 21v dmesg):** it drove all clusters to top; the "minimum for 30 s" was the
   cft helper's own 80 C guard (8 threads pass 82 C in ~1 s; kernel trips 82/90/96 C, critical 110 C). Helper fixed
   (logs guard trips, pinning, per-second samples). FINDINGS P9 confirmed, P11-P13; cpufreq-fan.md s8.
+- **Compute/crypto glitch (ssh 'incorrect signature', OpenSSL errors; FINDINGS P32/P33, cpu-glitch.md s7):** the
+  display driver file mtk_drm_crtc.c was built with SIMD allowed and zeroed v31 of user tasks at 60 Hz. Fixed by
+  e2c3a5ba4 (image 23f): fpcheck 0 events on two boots, 3600 logins 0 failures. Detector: tools/stress/fpcheck.c.
 - Hardware verified: sticks, battery %, vibration, headphone jack, GPU, audio, 5 GHz Wi-Fi. No LED exists.
 
 ## Open
 - Flashing needs one power-button hold after an mtkclient write; with the handheld sitting on the preloader, start
   `mtk w` first and have the owner hold power (resets into the preloader, write starts), then one more hold to boot.
 - The handheld powers on by itself when USB power is attached after a poweroff.
-- ssh to the handheld fails about 3-4 % under heavy I/O (the glitch): wrap ssh in retries (tools/sd-install/
+- ssh to the handheld failed about 1 % (3-4 % under heavy I/O) on every image before 23f (the glitch, P32): on those, wrap ssh in retries (tools/sd-install/
   push-files.py, write-usb-image.py do); never run a long test inside one ssh session, use nohup on the handheld.
 - SD install: persist.img needs one extent; on a used card it fragments (SD1): stage on a fresh format. The
   initramfs /mnt/sd mount stays pinned after netroot (SD3): umount it in busybox before netroot to format.
 - Untested: deep sleep beyond the failed run, mic capture (research/audio-mic.md), boot logo, PipeWire, video out,
   UFS writes (stage 2), ROCKNIX boot.
+- Emulation stutter (owner 12-04: audio drifts out of sync and the frame rate drops in emulation): suspects are the
+  missing capacity-dmips-mhz on every CPU (P22; scheduler treats A55 and A78 as equal; owner: "definitely needs to
+  be dealt with") and schedutil ramping where stock pins/floors (P1, P2). Test after the glitch: same game with all
+  clusters pinned at top (no flash). Fix = device tree capacity values + governor tuning.
 - An unexplained `git push` of this repo to origin (PUBLIC) happened at 19:15:53 on 12-04 (reflog "update by push",
   up to 87c54a7); not run by the main session and not found in any subagent transcript. Ask the owner.
 
 ## Next steps (owner: kernel first, then ROCKNIX; subagents = Fable 5.2 high)
-1. Finish T1/T2/T4, hand the table + probe logs to a Fable agent with a specific target; control image 22s (mode=0) if
-   the table does not separate DVFS from the rest.
+1. Glitch SOLVED (P30-P33): mtk_drm_crtc.c was built without -mgeneral-regs-only and zeroed v31 of user tasks at
+   60 Hz. Fix e2c3a5ba4 on rp4pro-boot23f. EVERY other image has the bug (22, 23, 23s, 23u2, 23u3, 23z, 23z2, 23v,
+   ROCKNIX boot_a ada5beaf): cherry-pick e2c3a5ba4 into whatever is built next (23s for daily use, 23u3, 23z2,
+   ROCKNIX). Quick check on any image: /Volumes/rp4build/out-rp4pro/glitch/fpcheck -t 60 = 0 events.
+1b. Blank-panel underflow storm (P34): count storms over several boots, USB in vs out, on 23f.
+1a. Next kernel item: capacity-dmips-mhz in the board tree + the pinned-governor stutter test (see Open).
 2. Flash **23u3** (owner go): usb-host-dp.md s8.5 (host attach without the manual mask, detach, Mac back as gadget).
 3. Sleep ladder on 23z/23z2 (owner go for each flash, for the expdb header cleanup and for the MCUPM handshake write).
 4. UFS stage 2 design (writes) after a second read-only pass on another boot.

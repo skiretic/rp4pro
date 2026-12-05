@@ -1,0 +1,3 @@
+policy0: userspace cur 500000 hw 500000
+policy4: userspace cur 437000 hw 437000
+policy7: userspace cur 659000 hw 659000

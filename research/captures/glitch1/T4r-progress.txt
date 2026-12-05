@@ -1,0 +1,15 @@
+20:02:21 T4 repeat start on 7.3.4-rp4pro-g1555fa8b6e3a, no load
+20:02:21 vmstat pgmigrate_success 159144 compact_stall 3239 thp_fault_alloc 186976 thp_collapse_alloc 97 
+20:04:14 never1       load=none      logins: 1 failures of 600 logins     probe events: 5    1 cpu=1, 4 cpu=3, | schedutil/schedutil/schedutil/ thp=[never] maxT=56661
+20:04:19 vmstat pgmigrate_success 159144 compact_stall 3239 thp_fault_alloc 186976 thp_collapse_alloc 97 
+20:06:15 always1      load=none      logins: 2 failures of 600 logins     probe events: 7    7 cpu=1, | schedutil/schedutil/schedutil/ thp=[always] maxT=58125
+20:06:20 vmstat pgmigrate_success 159144 compact_stall 3239 thp_fault_alloc 196118 thp_collapse_alloc 97 
+20:08:10 never2       load=none      logins: 4 failures of 600 logins     probe events: 3    3 cpu=2, | schedutil/schedutil/schedutil/ thp=[never] maxT=57586
+20:08:15 vmstat pgmigrate_success 159144 compact_stall 3239 thp_fault_alloc 196132 thp_collapse_alloc 97 
+20:10:04 always2      load=none      logins: 3 failures of 600 logins     probe events: 0    | schedutil/schedutil/schedutil/ thp=[always] maxT=57185
+20:10:09 vmstat pgmigrate_success 159144 compact_stall 3239 thp_fault_alloc 205162 thp_collapse_alloc 97 
+20:11:57 never3       load=none      logins: 1 failures of 600 logins     probe events: 1    1 cpu=4, | schedutil/schedutil/schedutil/ thp=[never] maxT=57632
+20:12:03 vmstat pgmigrate_success 159144 compact_stall 3239 thp_fault_alloc 205178 thp_collapse_alloc 97 
+20:13:52 always3      load=none      logins: 5 failures of 600 logins     probe events: 1    1 cpu=4, | schedutil/schedutil/schedutil/ thp=[always] maxT=55367
+20:13:57 vmstat pgmigrate_success 159144 compact_stall 3239 thp_fault_alloc 214230 thp_collapse_alloc 97 
+20:13:58 T4r DONE

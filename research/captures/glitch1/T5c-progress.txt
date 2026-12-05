@@ -1,0 +1,8 @@
+20:29:16 T5 control start on 7.3.4-rp4pro-g10ac23bdb85b, mode=0, no load
+20:31:38 ctl1         load=none      logins: 3 failures of 600 logins     probe events: 9    9 cpu=3, |  thp=[always] maxT=49803
+20:34:08 ctl2         load=none      logins: 0 failures of 600 logins     probe events: 3    2 cpu=4, 1 cpu=5, |  thp=[always] maxT=50928
+20:36:38 ctl3         load=none      logins: 0 failures of 600 logins     probe events: 3    3 cpu=5, |  thp=[always] maxT=50281
+20:39:06 ctl4         load=none      logins: 1 failures of 600 logins     probe events: 6    3 cpu=2, 2 cpu=4, 1 cpu=5, |  thp=[always] maxT=49803
+20:41:35 ctl5         load=none      logins: 6 failures of 600 logins     probe events: 8    8 cpu=2, |  thp=[always] maxT=50188
+20:43:56 ctl6         load=none      logins: 1 failures of 600 logins     probe events: 5    5 cpu=2, |  thp=[always] maxT=50497
+20:44:01 T5c DONE

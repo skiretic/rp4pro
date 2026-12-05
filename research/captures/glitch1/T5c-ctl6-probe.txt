@@ -1,0 +1,18 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 110 s
+  p0 ? trans -1; p4 ? trans -1; p7 ? trans -1; thp [always] madvise never; MemFree 5899596 kB Cached 1850812 kB Dirty 0 kB
+EVENT 19:52:46.544 mono=1029.888 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=55505
+EVENT 19:53:15.126 mono=1058.469 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=55243
+EVENT 19:53:15.859 mono=1059.203 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=54904
+EVENT 19:53:37.177 mono=1080.520 w2 pin=2 cpu=2 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=55644
+EVENT 19:53:42.627 mono=1085.971 w2 pin=2 cpu=2 evp-fail: sha256 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy ok | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=55367
+w0 cpu0: 35593 bursts, evp 569488 sig 35593 ctx 569488 mem 35593 fresh 9456 spawn 0, EVENTS 0
+w1 cpu1: 35412 bursts, evp 566592 sig 35412 ctx 566592 mem 35412 fresh 9407 spawn 0, EVENTS 0
+w2 cpu2: 35313 bursts, evp 565008 sig 35313 ctx 565008 mem 35313 fresh 9381 spawn 0, EVENTS 5
+w3 cpu3: 35872 bursts, evp 573952 sig 35872 ctx 573952 mem 35872 fresh 9529 spawn 0, EVENTS 0
+w4 cpu4: 36106 bursts, evp 577696 sig 36106 ctx 577696 mem 36106 fresh 9592 spawn 0, EVENTS 0
+w5 cpu5: 36417 bursts, evp 582672 sig 36417 ctx 582672 mem 36417 fresh 9675 spawn 0, EVENTS 0
+w6 cpu6: 36455 bursts, evp 583280 sig 36455 ctx 583280 mem 36455 fresh 9684 spawn 0, EVENTS 0
+w7 cpu7: 36061 bursts, evp 576976 sig 36061 ctx 576976 mem 36061 fresh 9580 spawn 0, EVENTS 0
+vmstat delta: thp_fault_alloc 9018 pgfault 4560187
+  p0 ? trans -1; p4 ? trans -1; p7 ? trans -1; thp [always] madvise never; MemFree 5877536 kB Cached 1866456 kB Dirty 0 kB
+TOTAL 110 s: 287229 bursts, evp 4595664 sig 287229 ctx 4595664 mem 287229 fresh 76304 spawn 0, EVENTS 5

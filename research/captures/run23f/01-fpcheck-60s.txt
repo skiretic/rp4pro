@@ -1,0 +1,11 @@
+START fpcheck 60 s, 1000000 spins per window, syscall 0
+DONE w1 cpu1: 109370 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w0 cpu0: 99114 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w3 cpu3: 114161 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w2 cpu2: 114274 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w4 cpu4: 117654 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w5 cpu5: 117566 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w6 cpu6: 116553 windows of 1000000 spins in 60 s, EVENTS 0
+DONE w7 cpu7: 117870 windows of 1000000 spins in 60 s, EVENTS 0
+ 311:      19479          0          0  
+ 313:      32748          0          0  

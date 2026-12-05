@@ -1,0 +1,459 @@
+From c86fd6b0989109d95ef32b4a85b277b21fca998b Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 20:06:49 -0500
+Subject: [PATCH 1/2] cpufreq: mediatek-mcupm: vmargin, a voltage-margin
+ diagnostic (off by default)
+
+DIAGNOSTIC for the compute-glitch hunt (rp4pro research/cpu-glitch.md
+section 6).  Almost all faults are on cpu1-3 (LL, rail vproc2), at every
+fixed OPP and with no load, so the question is whether they depend on the
+voltage of the OPPs below the top one.
+
+vmargin = N extra PMIC steps (6.25 mV) on the vproc of every OPP of the
+DVFS domains in vmargin_mask (bit 0 LL, 1 L, 2 B, 3 CCI), capped at the
+voltage of that domain's own OPP 0: no OPP asks for more than the stock
+table's maximum of its domain, every OPP keeps at least its stock voltage,
+the table stays monotonic.  N = 64 puts every OPP of a selected domain at
+the top voltage.  N = 0 (default) is the stock table byte for byte: the
+table words written at start and the read-back check use the same
+expression as before.
+
+- boot: mediatek_cpufreq_mcupm.vmargin=N, .vmargin_mask=M (0444).
+- run time: debugfs mtk-mcupm-cpufreq/vmargin, write "N [MASK] [force]".
+  The table is rewritten the way the vendor AP-side EEM does it while DVFS
+  runs (eem_v2/mt6893 set_volt_cpu / restore_default_volt_cpu ->
+  mt_cpufreq_update_volt -> cpuhvfs_update_volt, mtk_cpufreq_hybrid.c):
+  per domain the voltage field of the 16 table words in ascending index,
+  frequency field kept as read, then 1 to the EEM update flag
+  CSRAM +0x300 + 4 * domain.  No IPI.  Refused unless this driver runs
+  MCUPM DVFS and the table in CSRAM still reads as ours; read back after
+  the write.  The log line gives the flags and the firmware's rail words
+  20 ms later; whether the rails follow is for the test to read.
+- table_sane() now also bounds every effective voltage by [stock, OPP 0 of
+  the domain] and wants a non-rising table.
+- debugfs state and vmargin show the margin, the mask, the EEM flags, the
+  update counts and the effective voltage of every OPP; dev_warn while a
+  margin is active.
+
+It cannot raise OPP 0 of any domain (LL 2000 MHz, L/B 2600 MHz).  Not a
+fix.  What the firmware does with the update flag is not in the kernel
+source and is untested.
+---
+ drivers/cpufreq/mediatek-cpufreq-mcupm.c | 293 ++++++++++++++++++++++-
+ 1 file changed, 281 insertions(+), 12 deletions(-)
+
+diff --git a/drivers/cpufreq/mediatek-cpufreq-mcupm.c b/drivers/cpufreq/mediatek-cpufreq-mcupm.c
+index 85d09cf1a..1ddddb379 100644
+--- a/drivers/cpufreq/mediatek-cpufreq-mcupm.c
++++ b/drivers/cpufreq/mediatek-cpufreq-mcupm.c
+@@ -33,7 +33,8 @@
+  * cpufreq asked for, what was written, what the firmware reports, the rails as
+  * the firmware and the PMICs report them), fwlog (the firmware's DVFS log ring
+  * decoded).  trace=N lets a 250 ms monitor log up to N request/read-back
+- * lines to dmesg.
++ * lines to dmesg.  vmargin (parameter at boot, debugfs file at run time) is
++ * a voltage-margin experiment, off by default: see VMARGIN_MAX below.
+  *
+  * Copyright (C) 2026 rp4pro bring-up
+  */
+@@ -49,6 +50,7 @@
+ #include <linux/jiffies.h>
+ #include <linux/kernel.h>
+ #include <linux/module.h>
++#include <linux/mutex.h>
+ #include <linux/of.h>
+ #include <linux/of_platform.h>
+ #include <linux/platform_device.h>
+@@ -56,6 +58,8 @@
+ #include <linux/seq_file.h>
+ #include <linux/slab.h>
+ #include <linux/spmi.h>
++#include <linux/string.h>
++#include <linux/uaccess.h>
+ #include <linux/workqueue.h>
+ 
+ static int mode;
+@@ -71,6 +75,38 @@ static const struct kernel_param_ops mcupm_trace_ops = {
+ module_param_cb(trace, &mcupm_trace_ops, &trace, 0644);
+ MODULE_PARM_DESC(trace, "request/read-back lines the monitor may still log to dmesg (0: monitor off); writable");
+ 
++/*
++ * DIAGNOSTIC ONLY (rp4pro research/cpu-glitch.md section 6): voltage margin.
++ *
++ * vmargin = N extra PMIC steps (6.25 mV each) on the vproc of every OPP of
++ * the DVFS domains selected by vmargin_mask (bit 0 LL, bit 1 L, bit 2 B,
++ * bit 3 CCI), capped at the voltage of that domain's own OPP 0.  So no OPP
++ * ever asks for more than the stock table already asks for in its domain,
++ * every OPP gets at least its stock voltage, and each table stays monotonic.
++ * N = VMARGIN_MAX puts every OPP of a selected domain at that top voltage
++ * (the largest gap in FY_26G26G is 168 - 104 = 64 steps).  N = 0, the
++ * default, is the stock table byte for byte.  The firmware derives vsram from
++ * vproc itself.  It cannot raise OPP 0 of any domain.
++ *
++ * At boot: mediatek_cpufreq_mcupm.vmargin=N [mediatek_cpufreq_mcupm.vmargin_mask=M];
++ * the table handed to the firmware at start then carries the margin.
++ * At run time: debugfs mtk-mcupm-cpufreq/vmargin, see mcupm_vmargin_apply().
++ * The two parameters are read-only in sysfs and show the active values.
++ *
++ * It answers one question: do the compute glitches depend on the voltage of
++ * the OPPs below the top one?  Not a fix; above 18 C the stock kernel's EEM
++ * only ever lowers these voltages.
++ */
++#define VMARGIN_MAX		64	/* 400 mV */
++#define VMARGIN_MASK_ALL	0xf
++static unsigned int vmargin;
++module_param(vmargin, uint, 0444);
++MODULE_PARM_DESC(vmargin, "diagnostic: extra vproc steps (6.25 mV each, max 64) for the OPPs of the domains in vmargin_mask, capped at each domain's OPP 0 voltage; 0: stock table");
++static unsigned int vmargin_mask = VMARGIN_MASK_ALL;
++module_param(vmargin_mask, uint, 0444);
++MODULE_PARM_DESC(vmargin_mask, "diagnostic: domains vmargin applies to, bit 0 LL, 1 L, 2 B, 3 CCI (default 0xf)");
++static DEFINE_MUTEX(vmargin_lock);
++
+ /* ------------------------------------------------------------ CSRAM layout */
+ #define CSRAM_SIZE		0x1400
+ #define OFFS_TBL_S		0x0010	/* OPP table, 36 words per cluster */
+@@ -79,6 +115,8 @@ MODULE_PARM_DESC(trace, "request/read-back lines the monitor may still log to dm
+ #define OFFS_TURBO_DIS		0x02b8
+ #define OFFS_SCHED_DIS		0x02bc
+ #define OFFS_STRESS_EN		0x02c0
++/* vendor "EEM Update Flag", one word per DVFS domain (LL, L, B, CCI) */
++#define OFFS_EEM_S		0x0300
+ #define OFFS_PPM_LIMIT_S	0x0320	/* (max-perf idx << 16) | min-perf idx */
+ /* firmware's view of the rails, 10 uV: vproc2, vproc1, vsram2, vsram1 */
+ #define OFFS_CUR_VPROC_S	0x032c
+@@ -302,6 +340,7 @@ struct mcupm_cpufreq {
+ 	struct delayed_work mon;
+ 	u32 notify[4];
+ 	unsigned long notify_cnt;
++	unsigned long vm_updates[NR_DVFS];	/* run-time table rewrites */
+ 	struct dentry *dbg;
+ 	struct debugfs_regset32 regset;
+ 	struct debugfs_reg32 *regs;
+@@ -314,6 +353,22 @@ static const u16 (*dvfs_row(int dvfs, int idx))[4]
+ 	return &fy_26g26g[dvfs * NR_FREQ + idx];
+ }
+ 
++/* vproc of an OPP in PMIC steps as handed to the firmware (vmargin applied) */
++static u32 opp_vproc(int dvfs, int idx)
++{
++	u32 v = (*dvfs_row(dvfs, idx))[1], top = (*dvfs_row(dvfs, 0))[1];
++
++	if (!(vmargin_mask & BIT(dvfs)))
++		return v;
++	return min(v + min_t(u32, vmargin, VMARGIN_MAX), max(v, top));
++}
++
++/* the table word of an OPP: {vproc steps, MHz} */
++static u32 opp_word(int dvfs, int idx)
++{
++	return ((opp_vproc(dvfs, idx) & 0xfff) << 16) | (*dvfs_row(dvfs, idx))[0];
++}
++
+ static int cpu_to_cluster(unsigned int cpu)
+ {
+ 	if (cpu < 4)
+@@ -437,20 +492,29 @@ static bool rails_sane(struct mcupm_cpufreq *m)
+ 	return ok;
+ }
+ 
+-/* every OPP voltage we hand the firmware must be inside the vendor limits */
++/*
++ * Every OPP voltage we hand the firmware must be inside the vendor limits.
++ * With a vmargin it must also lie between the stock voltage of that OPP and
++ * the stock voltage of OPP 0 of the same domain, and the table must not rise
++ * towards the slower OPPs.
++ */
+ static bool table_sane(struct mcupm_cpufreq *m)
+ {
+ 	int d, i;
+ 
+ 	for (d = 0; d < NR_DVFS; d++) {
++		u32 top = (*dvfs_row(d, 0))[1];
++
+ 		for (i = 0; i < NR_FREQ; i++) {
+ 			const u16 *row = *dvfs_row(d, i);
+-			u32 v = row[1] * 625;
++			u32 e = opp_vproc(d, i), v = e * 625;
+ 
+ 			if (v < MIN_VPROC_VOLT || v > MAX_VPROC_VOLT || !row[0] ||
+-			    (i && row[0] > (*dvfs_row(d, i - 1))[0])) {
+-				dev_err(m->dev, "OPP table dvfs %d row %d bad (%u MHz %u uV)\n",
+-					d, i, row[0], v * 10);
++			    (i && row[0] > (*dvfs_row(d, i - 1))[0]) ||
++			    e < row[1] || e > max_t(u32, row[1], top) ||
++			    (i && e > opp_vproc(d, i - 1))) {
++				dev_err(m->dev, "OPP table dvfs %d row %d bad (%u MHz %u uV, stock %u uV)\n",
++					d, i, row[0], v * 10, row[1] * 6250);
+ 				return false;
+ 			}
+ 		}
+@@ -590,7 +654,7 @@ static void mcupm_write_tables(struct mcupm_cpufreq *m)
+ 		for (i = 0; i < NR_FREQ; i++) {
+ 			const u16 *row = *dvfs_row(d, i);
+ 
+-			writel(((row[1] & 0xfff) << 16) | row[0], t + 4 * i);
++			writel(opp_word(d, i), t + 4 * i);
+ 			writel(((row[3] & 0xff) << 16) | (row[2] & 0xff),
+ 			       t + 4 * (NR_FREQ + i));
+ 		}
+@@ -614,12 +678,9 @@ static bool csram_intact(struct mcupm_cpufreq *m)
+ 	for (d = 0; d < NR_DVFS; d++) {
+ 		void __iomem *t = c + OFFS_TBL_S + 4 * TBL_WORDS_PER_DVFS * d;
+ 
+-		for (i = 0; i < NR_FREQ; i++) {
+-			const u16 *row = *dvfs_row(d, i);
+-
+-			if (readl(t + 4 * i) != (((row[1] & 0xfff) << 16) | row[0]))
++		for (i = 0; i < NR_FREQ; i++)
++			if (readl(t + 4 * i) != opp_word(d, i))
+ 				return false;
+-		}
+ 	}
+ 	return true;
+ }
+@@ -642,6 +703,16 @@ static int mcupm_start(struct mcupm_cpufreq *m)
+ 	static const int rail[NR_DVFS] = { 1, 0, 0, 1 };
+ 	int i, ret;
+ 
++	if (vmargin > VMARGIN_MAX || vmargin_mask > VMARGIN_MASK_ALL) {
++		dev_warn(m->dev, "vmargin %u mask 0x%x out of range, limited to %u steps, mask 0x%x\n",
++			 vmargin, vmargin_mask, min_t(u32, vmargin, VMARGIN_MAX),
++			 vmargin_mask & VMARGIN_MASK_ALL);
++		vmargin = min_t(u32, vmargin, VMARGIN_MAX);
++		vmargin_mask &= VMARGIN_MASK_ALL;
++	}
++	if (vmargin && vmargin_mask)
++		dev_warn(m->dev, "DIAGNOSTIC vmargin %u mask 0x%x: OPP voltages of the selected domains raised by up to %u uV (never above their OPP 0 voltage); NOT the stock table\n",
++			 vmargin, vmargin_mask, vmargin * 6250);
+ 	if (!rails_sane(m) || !table_sane(m)) {
+ 		dev_err(m->dev, "outside vendor limits, not starting MCUPM DVFS\n");
+ 		return -EAGAIN;
+@@ -1027,6 +1098,36 @@ static void mcupm_state_policy(struct seq_file *s, int cl)
+ 	cpufreq_cpu_put(policy);
+ }
+ 
++/* the active margin and the table it gives, as handed to the firmware */
++static void mcupm_vmargin_print(struct seq_file *s, struct mcupm_cpufreq *m)
++{
++	void __iomem *c = m->csram;
++	int d, i;
++
++	seq_printf(s, "vmargin %u mask 0x%x (%s; steps of 6250 uV, max %u; mask bit 0 LL, 1 L, 2 B, 3 CCI); eem update flags %u %u %u %u; run-time updates %lu %lu %lu %lu\n",
++		   vmargin, vmargin_mask,
++		   vmargin && vmargin_mask ? "DIAGNOSTIC, not the stock table" : "stock table",
++		   VMARGIN_MAX, readl(c + OFFS_EEM_S), readl(c + OFFS_EEM_S + 4),
++		   readl(c + OFFS_EEM_S + 8), readl(c + OFFS_EEM_S + 12),
++		   m->vm_updates[0], m->vm_updates[1], m->vm_updates[2],
++		   m->vm_updates[3]);
++	for (d = 0; d < NR_DVFS; d++) {
++		void __iomem *t = c + OFFS_TBL_S + 4 * TBL_WORDS_PER_DVFS * d;
++		int raised = 0, differ = 0;
++
++		seq_printf(s, "vtable %s", dvfs_name[d]);
++		for (i = 0; i < NR_FREQ; i++) {
++			seq_printf(s, " %u:%u", (*dvfs_row(d, i))[0],
++				   opp_vproc(d, i) * 6250);
++			raised += opp_vproc(d, i) != (*dvfs_row(d, i))[1];
++			differ += readl(t + 4 * i) != opp_word(d, i);
++		}
++		seq_printf(s, " (MHz:uV; %d OPPs above stock; csram %s)\n", raised,
++			   mcf != m ? "not written by this driver" :
++			   differ ? "DIFFERS" : "matches");
++	}
++}
++
+ static int mcupm_state_show(struct seq_file *s, void *unused)
+ {
+ 	struct mcupm_cpufreq *m = s->private;
+@@ -1067,6 +1168,8 @@ static int mcupm_state_show(struct seq_file *s, void *unused)
+ 		}
+ 	}
+ 
++	mcupm_vmargin_print(s, m);
++
+ 	ret = mcupm_sample_rails(m, vproc, vsram);
+ 	if (ret) {
+ 		seq_printf(s, "pmic read failed: %d\n", ret);
+@@ -1082,6 +1185,171 @@ static int mcupm_state_show(struct seq_file *s, void *unused)
+ }
+ DEFINE_SHOW_ATTRIBUTE(mcupm_state);
+ 
++/* ------------------------------------------------------ vmargin at run time */
++
++#define VMARGIN_SETTLE_MS	20
++
++/*
++ * Change the margin while DVFS runs, the way the vendor kernel changes table
++ * voltages at run time: its AP-side EEM (eem_v2/mt6893 set_volt_cpu() and
++ * restore_default_volt_cpu() -> mt_cpufreq_update_volt()) ends in
++ * cpuhvfs_update_volt() (mtk_cpufreq_hybrid.c), which for ONE domain writes
++ * the voltage field (bits 27:16) of its 16 table words in ascending OPP
++ * index, keeping the frequency field as read, and then writes 1 to
++ * OFFS_EEM_S + 4 * domain.  No IPI, no other word.  The vendor code skips the
++ * update when a voltage is 0 and only hands over tables that do not rise
++ * towards the slower OPPs; table_sane() checks more than that.
++ *
++ * A domain whose words already hold the wanted voltages is skipped, unless
++ * @force is set and the domain is in @mask (rewrite + flag with unchanged
++ * values is what the vendor restore_default_volt_cpu() does with the original
++ * table; "0 MASK force" gives the flag alone, with the stock table).
++ *
++ * What the firmware does with the flag is not in the kernel source.  The log
++ * line gives the flags and the firmware's rail words VMARGIN_SETTLE_MS later;
++ * whether the rails follow has to be read from `state` / railwatch.py,
++ * possibly only after the next OPP change of the domain.
++ */
++static int mcupm_vmargin_apply(struct mcupm_cpufreq *m, unsigned int steps,
++			       unsigned int mask, bool force)
++{
++	void __iomem *c = m->csram;
++	unsigned int old_steps = vmargin, old_mask = vmargin_mask, done = 0;
++	u32 flag[NR_DVFS];
++	int d, i;
++
++	lockdep_assert_held(&vmargin_lock);
++
++	/* the table in CSRAM must still be ours: frequencies and unused bits */
++	for (d = 0; d < NR_DVFS; d++) {
++		void __iomem *t = c + OFFS_TBL_S + 4 * TBL_WORDS_PER_DVFS * d;
++
++		for (i = 0; i < NR_FREQ; i++) {
++			u32 w = readl(t + 4 * i);
++
++			if ((w & 0xf000ffff) != (*dvfs_row(d, i))[0]) {
++				dev_err(m->dev, "vmargin: CSRAM table %s row %d reads %08x, not touching it\n",
++					dvfs_name[d], i, w);
++				return -EIO;
++			}
++		}
++	}
++
++	vmargin = steps;
++	vmargin_mask = mask;
++	if (!table_sane(m)) {
++		vmargin = old_steps;
++		vmargin_mask = old_mask;
++		return -EINVAL;
++	}
++
++	for (d = 0; d < NR_DVFS; d++) {
++		void __iomem *t = c + OFFS_TBL_S + 4 * TBL_WORDS_PER_DVFS * d;
++		bool differs = false;
++
++		for (i = 0; i < NR_FREQ; i++)
++			differs |= readl(t + 4 * i) != opp_word(d, i);
++		if (!differs && !(force && (mask & BIT(d))))
++			continue;
++
++		/* cpuhvfs_update_volt() */
++		for (i = 0; i < NR_FREQ; i++) {
++			u32 w = readl(t + 4 * i);
++
++			writel(((opp_vproc(d, i) & 0xfff) << 16) | (w & 0xffff),
++			       t + 4 * i);
++		}
++		mb();	/* the table words before the flag */
++		writel(1, c + OFFS_EEM_S + 4 * d);
++		mb();	/* vendor csram_write() = mt_reg_sync_writel() */
++		m->vm_updates[d]++;
++		done |= BIT(d);
++
++		for (i = 0; i < NR_FREQ; i++) {
++			if (readl(t + 4 * i) == opp_word(d, i))
++				continue;
++			dev_err(m->dev, "vmargin: CSRAM table %s row %d reads back %08x, wrote %08x\n",
++				dvfs_name[d], i, readl(t + 4 * i), opp_word(d, i));
++			return -EIO;
++		}
++	}
++
++	msleep(VMARGIN_SETTLE_MS);
++	for (d = 0; d < NR_DVFS; d++)
++		flag[d] = readl(c + OFFS_EEM_S + 4 * d);
++	if (vmargin && vmargin_mask)
++		dev_warn(m->dev, "DIAGNOSTIC vmargin %u mask 0x%x: OPP voltages of the selected domains raised by up to %u uV (never above their OPP 0 voltage); NOT the stock table\n",
++			 vmargin, vmargin_mask, vmargin * 6250);
++	else
++		dev_info(m->dev, "vmargin off (%u mask 0x%x): stock table\n",
++			 vmargin, vmargin_mask);
++	dev_info(m->dev, "vmargin: was %u mask 0x%x; tables rewritten 0x%x%s (LL 1, L 2, B 4, CCI 8); %u ms later eem flags %u %u %u %u, fw vproc1 %u vproc2 %u uV\n",
++		 old_steps, old_mask, done, force ? " (forced)" : "",
++		 VMARGIN_SETTLE_MS, flag[0], flag[1], flag[2], flag[3],
++		 readl(c + OFFS_CUR_VPROC_S + 4) * 10,
++		 readl(c + OFFS_CUR_VPROC_S) * 10);
++	return 0;
++}
++
++static int mcupm_vmargin_show(struct seq_file *s, void *unused)
++{
++	struct mcupm_cpufreq *m = s->private;
++
++	mutex_lock(&vmargin_lock);
++	mcupm_vmargin_print(s, m);
++	mutex_unlock(&vmargin_lock);
++	return 0;
++}
++
++/*
++ * "N [MASK] [force]": steps 0..VMARGIN_MAX, mask 0..0xf (kept when left out),
++ * force: rewrite the domains in the mask even when nothing changes for them.
++ */
++static ssize_t mcupm_vmargin_write(struct file *file, const char __user *ubuf,
++				   size_t len, loff_t *ppos)
++{
++	struct mcupm_cpufreq *m = ((struct seq_file *)file->private_data)->private;
++	char buf[32], *p, *tok;
++	unsigned int steps, mask;
++	bool force = false;
++	int ret;
++
++	if (!len || len >= sizeof(buf))
++		return -EINVAL;
++	if (copy_from_user(buf, ubuf, len))
++		return -EFAULT;
++	buf[len] = '\0';
++	p = strim(buf);
++
++	tok = strsep(&p, " \t");
++	if (!tok || kstrtouint(tok, 0, &steps) || steps > VMARGIN_MAX)
++		return -EINVAL;
++
++	mutex_lock(&vmargin_lock);
++	mask = vmargin_mask;
++	ret = -EINVAL;
++	tok = p ? strsep(&p, " \t") : NULL;
++	if (tok && !strcmp(tok, "force") && !p) {
++		force = true;
++	} else if (tok) {
++		if (kstrtouint(tok, 0, &mask) || mask > VMARGIN_MASK_ALL)
++			goto out;
++		if (p) {
++			if (strcmp(p, "force"))
++				goto out;
++			force = true;
++		}
++	}
++	ret = -ENODEV;	/* only while this driver runs MCUPM DVFS */
++	if (mcf != m)
++		goto out;
++	ret = mcupm_vmargin_apply(m, steps, mask, force);
++out:
++	mutex_unlock(&vmargin_lock);
++	return ret ?: len;
++}
++DEFINE_SHOW_STORE_ATTRIBUTE(mcupm_vmargin);
++
+ /* vendor struct cpu_dvfs_log: one word per DVFS domain after the time stamp */
+ static int mcupm_fwlog_show(struct seq_file *s, void *unused)
+ {
+@@ -1136,6 +1404,7 @@ static void mcupm_debugfs(struct mcupm_cpufreq *m)
+ 	debugfs_create_file("notify", 0400, m->dbg, m, &mcupm_notify_fops);
+ 	debugfs_create_file("state", 0400, m->dbg, m, &mcupm_state_fops);
+ 	debugfs_create_file("fwlog", 0400, m->dbg, m, &mcupm_fwlog_fops);
++	debugfs_create_file("vmargin", 0600, m->dbg, m, &mcupm_vmargin_fops);
+ }
+ 
+ static int mcupm_get_pmics(struct mcupm_cpufreq *m)
+-- 
+2.56.1
+

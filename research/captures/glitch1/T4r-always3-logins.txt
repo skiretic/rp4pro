@@ -1,0 +1,20 @@
+20:12:19 login 30: ssh_dispatch_run_fatal: Connection to 10.55.0.1 port 2222: incorrect signature 
+  50 logins, 1 failures
+20:12:26 login 81: root@10.55.0.1: Permission denied (publickey). 
+  100 logins, 2 failures
+  150 logins, 2 failures
+  200 logins, 2 failures
+  250 logins, 2 failures
+  300 logins, 2 failures
+20:13:03 login 345: root@10.55.0.1: Permission denied (publickey). 
+  350 logins, 3 failures
+  400 logins, 3 failures
+  450 logins, 3 failures
+  500 logins, 3 failures
+  550 logins, 3 failures
+20:13:37 login 586: root@10.55.0.1: Permission denied (publickey). 
+20:13:38 login 591: root@10.55.0.1: Permission denied (publickey). 
+  600 logins, 5 failures
+RESULT port 2222: 5 failures of 600 logins
+   4 root@10.55.0.1: Permission denied (publickey). 
+   1 ssh_dispatch_run_fatal: Connection to 10.55.0.1 : incorrect signature 

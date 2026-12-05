@@ -1,0 +1,4 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 110 s
+  p0 performance trans 431587; p4 performance trans 267187; p7 performance trans 109934; thp [always] madvise never; MemFree 933740 kB Cached 6645384 kB Dirty 110032 kB
+EVENT 20:07:15.143 mono=2132.881 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=2600/2600 p7=2600/2600 maxT=74261
+EVENT 20:07:58.545 mono=2176.283 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=2507/2507 p7=2529/2529 maxT=78684

@@ -1,0 +1,14 @@
+START fpcheck 120 s, 1000000 spins per window, syscall 0
+DONE w0 cpu0: 233668 windows of 1000000 spins in 120 s, EVENTS 0
+DONE w1 cpu1: 228897 windows of 1000000 spins in 120 s, EVENTS 0
+DONE w2 cpu2: 213797 windows of 1000000 spins in 120 s, EVENTS 0
+DONE w5 cpu5: 240821 windows of 1000000 spins in 120 s, EVENTS 0
+DONE w4 cpu4: 241077 windows of 1000000 spins in 120 s, EVENTS 0
+DONE w3 cpu3: 237965 windows of 1000000 spins in 120 s, EVENTS 0
+DONE w7 cpu7: 256449 windows of 1000000 spins in 120 s, EVENTS 0
+DONE w6 cpu6: 239814 windows of 1000000 spins in 120 s, EVENTS 0
+832 sway
+901 swaybg
+903 sh
+ 311:          1          0          0  
+ 313:      56480          0          0  

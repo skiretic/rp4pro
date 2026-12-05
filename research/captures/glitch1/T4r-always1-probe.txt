@@ -1,0 +1,9 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 110 s
+  p0 schedutil trans 544501; p4 schedutil trans 393847; p7 schedutil trans 158000; thp [always] madvise never; MemFree 4258248 kB Cached 3462372 kB Dirty 0 kB
+EVENT 20:23:28.934 mono=3106.671 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=2200/2200 p7=659/659 maxT=57987
+EVENT 20:23:45.553 mono=3123.290 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=437/437 p7=659/659 maxT=57617
+EVENT 20:24:01.384 mono=3139.122 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1800/1800 p4=437/437 p7=659/659 maxT=58649
+EVENT 20:24:05.002 mono=3142.739 w1 pin=1 cpu=1 evp-wrong: sha512 digest: 64 of 64 bytes differ, first at 0 | MHz asked/hw p0=1075/2000 p4=2354/2200 p7=659/659 maxT=61285
+EVENT 20:24:08.018 mono=3145.756 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=1450/1450 p4=700/700 p7=1938/1938 maxT=57987
+EVENT 20:24:40.921 mono=3178.658 w1 pin=1 cpu=1 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=2000/2000 p4=1335/1335 p7=659/659 maxT=59235
+EVENT 20:24:51.537 mono=3189.275 w1 pin=1 cpu=1 evp-fail: sha256 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy ok | MHz asked/hw p0=1450/1525 p4=437/437 p7=1938/1938 maxT=58480

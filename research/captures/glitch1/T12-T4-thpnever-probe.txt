@@ -1,0 +1,2 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 110 s
+  p0 schedutil trans 450447; p4 schedutil trans 304249; p7 schedutil trans 120890; thp always madvise [never]; MemFree 2042040 kB Cached 5554476 kB Dirty 157372 kB

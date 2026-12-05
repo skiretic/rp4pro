@@ -1,0 +1,19 @@
+csram
+notify
+== /sys/kernel/debug/mtk-mcupm-cpufreq/csram
+0000 = 0x29d0ad93
+0004 = 0x2e016838
+0008 = 0x39ac2039
+000c = 0xdb37ee43
+0010 = 0x90c850b0
+0014 = 0x3909b802
+0018 = 0xfd89a85f
+001c = 0x82fc7824
+0020 = 0x70027c0d
+0024 = 0xccc47748
+0028 = 0xde25b64d
+002c = 0xb9f92178
+0030 = 0x7192fa58
+0034 = 0x4e060fa5
+== /sys/kernel/debug/mtk-mcupm-cpufreq/notify
+count 0 last 00000000 00000000 00000000 00000000

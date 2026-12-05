@@ -1,0 +1,22 @@
+vproc2 750000
+vproc1 750000
+vsram_proc2 1000000
+vsram_others 750000
+vsram_md 850000
+vsram_proc1 750000
+7_vbuck1 600000
+vbuck2 750000
+vbuck3 1000000
+vbuck4 750000
+    armpll_bl_gang                   2       2        0        729999909   0          0     50000      Y      deviceless                      no_connection_id         
+       mcu_armpll_bl_sel             1       1        0        729999909   0          0     50000      Y         deviceless                      no_connection_id         
+             infra_ao_cpum           0       0        0        156000000   0          0     50000      Y               deviceless                      no_connection_id         
+    ccipll                           2       2        0        799999878   0          0     50000      Y      c53a000.syscon                  ccipll                   
+       mcu_armpll_bus_sel            1       1        0        799999878   0          0     50000      Y         deviceless                      no_connection_id         
+    armpll_bl3                       1       1        0        729999909   0          0     50000      Y      deviceless                      no_connection_id         
+    armpll_bl2                       1       1        0        729999909   0          0     50000      Y      deviceless                      no_connection_id         
+    armpll_bl1                       1       1        0        729999909   0          0     50000      Y      deviceless                      no_connection_id         
+    armpll_bl0                       1       1        0        729999909   0          0     50000      Y      deviceless                      no_connection_id         
+    armpll_ll                        2       2        0        1790999146  0          0     50000      Y      c53a000.syscon                  armpll_ll                
+       mcu_armpll_ll_sel             1       1        0        1790999146  0          0     50000      Y         deviceless                      no_connection_id         
+      8 BogoMIPS	: 26.00

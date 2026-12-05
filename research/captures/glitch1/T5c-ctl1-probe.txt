@@ -1,0 +1,22 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 110 s
+  p0 ? trans -1; p4 ? trans -1; p7 ? trans -1; thp [always] madvise never; MemFree 5981364 kB Cached 1766096 kB Dirty 0 kB
+EVENT 19:39:49.493 mono=252.836 w3 pin=3 cpu=3 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=53471
+EVENT 19:40:02.959 mono=266.303 w3 pin=3 cpu=3 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=53810
+EVENT 19:40:17.310 mono=280.654 w3 pin=3 cpu=3 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=54165
+EVENT 19:40:25.209 mono=288.553 w3 pin=3 cpu=3 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=54873
+EVENT 19:40:29.293 mono=292.637 w3 pin=3 cpu=3 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=54473
+EVENT 19:40:48.694 mono=312.038 w3 pin=3 cpu=3 ctx-bad: context after init: 16 bytes differ, offsets 32..47 (all zero), addr 0x299eeb60 (line off 0, page off 2944), second read still bad | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=54550
+EVENT 19:40:48.696 mono=312.040 w3 pin=3 cpu=3 ctx-bad: copy of the context: 16 bytes differ, offsets 32..47 (all zero), addr 0x299eea80 (line off 32, page off 2720), second read still bad | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=54411
+EVENT 19:40:48.699 mono=312.043 w3 pin=3 cpu=3 ctx-bad: context after the copy: 16 bytes differ, offsets 32..47 (all zero), addr 0x299eeb60 (line off 0, page off 2944), second read still bad | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=54288
+EVENT 19:41:03.232 mono=326.576 w3 pin=3 cpu=3 evp-fail: sha512 DigestFinal_ex returned 0, err queue EMPTY (0x0), retry on a new copy FAILS | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=54473
+w0 cpu0: 35733 bursts, evp 571728 sig 35733 ctx 571728 mem 35733 fresh 9493 spawn 0, EVENTS 0
+w1 cpu1: 35455 bursts, evp 567280 sig 35455 ctx 567280 mem 35455 fresh 9418 spawn 0, EVENTS 0
+w2 cpu2: 35552 bursts, evp 568832 sig 35552 ctx 568832 mem 35552 fresh 9444 spawn 0, EVENTS 0
+w3 cpu3: 35544 bursts, evp 568704 sig 35544 ctx 568704 mem 35544 fresh 9442 spawn 0, EVENTS 9
+w4 cpu4: 36224 bursts, evp 579584 sig 36224 ctx 579584 mem 36224 fresh 9622 spawn 0, EVENTS 0
+w5 cpu5: 36489 bursts, evp 583824 sig 36489 ctx 583824 mem 36489 fresh 9694 spawn 0, EVENTS 0
+w6 cpu6: 36574 bursts, evp 585184 sig 36574 ctx 585184 mem 36574 fresh 9716 spawn 0, EVENTS 0
+w7 cpu7: 36098 bursts, evp 577568 sig 36098 ctx 577568 mem 36098 fresh 9590 spawn 0, EVENTS 0
+vmstat delta: thp_fault_alloc 9030 pgfault 4484379
+  p0 ? trans -1; p4 ? trans -1; p7 ? trans -1; thp [always] madvise never; MemFree 5951680 kB Cached 1780932 kB Dirty 0 kB
+TOTAL 110 s: 287669 bursts, evp 4602704 sig 287669 ctx 4602704 mem 287669 fresh 76419 spawn 0, EVENTS 9

@@ -1,0 +1,19 @@
+START glitchprobe pinned modes 0x3f sleep 2000 us burst 16 mem 8 MiB hp 0, 8 worker(s), 110 s
+  p0 ? trans -1; p4 ? trans -1; p7 ? trans -1; thp [always] madvise never; MemFree 5937208 kB Cached 1816224 kB Dirty 0 kB
+EVENT 19:47:27.969 mono=711.313 w5 pin=5 cpu=5 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=54272
+EVENT 19:47:34.753 mono=718.097 w4 pin=4 cpu=4 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=55120
+EVENT 19:47:40.486 mono=723.830 w4 pin=4 cpu=4 sig-fail: Ed25519 verify returned 0, err 0x30000ea, second try 1 | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=55336
+EVENT 19:48:35.104 mono=778.448 w2 pin=2 cpu=2 ctx-bad: context after init: 16 bytes differ, offsets 32..47 (all zero), addr 0x32c9bb60 (line off 0, page off 2944), second read still bad | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=55305
+EVENT 19:48:35.106 mono=778.450 w2 pin=2 cpu=2 ctx-bad: copy of the context: 16 bytes differ, offsets 32..47 (all zero), addr 0x32c9ba80 (line off 32, page off 2720), second read still bad | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=55074
+EVENT 19:48:35.113 mono=778.457 w2 pin=2 cpu=2 ctx-bad: context after the copy: 16 bytes differ, offsets 32..47 (all zero), addr 0x32c9bb60 (line off 0, page off 2944), second read still bad | MHz asked/hw p0=0/0 p4=0/0 p7=0/0 maxT=54997
+w0 cpu0: 35786 bursts, evp 572576 sig 35786 ctx 572576 mem 35786 fresh 9507 spawn 0, EVENTS 0
+w1 cpu1: 35460 bursts, evp 567360 sig 35460 ctx 567360 mem 35460 fresh 9420 spawn 0, EVENTS 0
+w2 cpu2: 35415 bursts, evp 566640 sig 35415 ctx 566640 mem 35415 fresh 9408 spawn 0, EVENTS 3
+w3 cpu3: 35861 bursts, evp 573776 sig 35861 ctx 573776 mem 35861 fresh 9527 spawn 0, EVENTS 0
+w4 cpu4: 36328 bursts, evp 581248 sig 36328 ctx 581248 mem 36328 fresh 9650 spawn 0, EVENTS 2
+w5 cpu5: 36417 bursts, evp 582672 sig 36417 ctx 582672 mem 36417 fresh 9675 spawn 0, EVENTS 1
+w6 cpu6: 36727 bursts, evp 587632 sig 36727 ctx 587632 mem 36727 fresh 9756 spawn 0, EVENTS 0
+w7 cpu7: 36336 bursts, evp 581376 sig 36336 ctx 581376 mem 36336 fresh 9652 spawn 0, EVENTS 0
+vmstat delta: thp_fault_alloc 9052 pgfault 4472988
+  p0 ? trans -1; p4 ? trans -1; p7 ? trans -1; thp [always] madvise never; MemFree 5910360 kB Cached 1830868 kB Dirty 0 kB
+TOTAL 110 s: 288330 bursts, evp 4613280 sig 288330 ctx 4613280 mem 288330 fresh 76595 spawn 0, EVENTS 6
