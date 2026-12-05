@@ -18,7 +18,7 @@ hold() { i=0; while [ $i -lt $2 ]; do sample "$1"; sleep 1; i=$((i+1)); done; }
 trips() { for z in $BIGS; do echo $1 > $z/trip_point_5_temp; done; for z in $GPUS; do echo $1 > $z/trip_point_0_temp; done; }
 echo "== fan29 $(uname -r) HW=$HW CD=$CD BIG0=$BIG0 BOARD=$BOARD ADC=$ADC"
 trips 90000
-for v in 0 77 128 182; do
+for v in ${FAN_VALUES:-0 77 128 182}; do
 	echo $v > $HW/pwm1
 	hold "s3 pwm=$v idle" 60
 	/tmp/fpcheck -t 60 > /tmp/fan29-fp-$v.out 2>&1 &

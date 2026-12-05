@@ -1,0 +1,2 @@
+14:14:21 start: reading docs
+14:14:45 state.txt parsed: 5 attach windows, GPIO112 drops low while detached

@@ -1,0 +1,22 @@
+uname -r; tr " " "\n" < /proc/cmdline | grep rp4pro=; dmesg | grep -iE "
+sgm41513|11cb0000" ; B=$(basename $(ls -d /sys/devices/platform/11cb0000.i2c3/i2
+c-*)); B=${B#i2c-}; for r in 0 1 2 3 4 5 6 7 8 a b; do echo "REG0$r $(i2cget -f 
+-y $B 0x1a 0x0$r b 2>&1)"; done; cat /sys/class/hwmon/hwmon*/pwm1 2>/dev/null
+7.3.4-rp4pro-ga07b446cce8d
+rp4pro=firstboot30
+[    0.840422] rp4pro-sgm41513 1-001a: rp4pro-sgm41513 before: 00=04 01=9b 02=b0 03=fd 04=88 05=87 06=e0 07=4c 08=34 0a=a0 0b=00
+[    0.844769] rp4pro-sgm41513 1-001a: rp4pro-sgm41513 after: 00=04 01=8b 02=b0 03=fd 04=58 05=87 06=e0 07=4c 08=24 0a=80 0b=00
+[    0.847126] rp4pro-sgm41513 1-001a: rp4pro-sgm41513: charging off (CHG_CONFIG 0), watchdog off, VREG 4208 mV; REG08 0x24 CHRG_STAT 0
+REG00 0x04
+REG01 0x8b
+REG02 0xb0
+REG03 0xfd
+REG04 0x58
+REG05 0x87
+REG06 0xe0
+REG07 0x4c
+REG08 0x24
+REG0a 0x80
+REG0b 0x00
+77
+rp4pro# [6n
