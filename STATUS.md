@@ -106,7 +106,7 @@ All images <= 25 MiB kernel+ramdisk.
 - An unexplained `git push` of this repo to origin (PUBLIC) happened at 19:15:53 on 12-04 (reflog "update by push",
   up to 87c54a7); not run by the main session and not found in any subagent transcript. Ask the owner.
 
-## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 high, no Fable agents)
+## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 medium, no Fable agents)
 PLAN.md is the ordered plan; short form:
 1. Blank screen (P34, P40, P41) is the first job: start from the two register dumps (storm vs good, run26/10-13),
    find what differs before the kernel adopts the panel, make the driver reset the path instead of adopting it

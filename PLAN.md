@@ -137,7 +137,7 @@ State: read-only bring-up PASS once (UFS1, UFS2): link, three LUs, hashes equal 
 
 ## Working rules for the next thread
 
-- Subagents: Opus 5.5 at high effort, no Fable agents (owner 12-04 night). They do not run device commands, push,
+- Subagents: Opus 5.5 at medium effort, no Fable agents (owner 12-04 23:49). They do not run device commands, push,
   or edit STATUS/LOG/FINDINGS/RESUME.
 - Every device write (flash, erase, mtkclient write, storage format) needs the owner's go at that moment.
 - Kernel tree and worktrees: never push. Project and memory repos: the two listed pairs in CLAUDE.md only.
