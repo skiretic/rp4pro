@@ -1,0 +1,117 @@
+cut -d" " -f1 /proc/uptime; dmesg | grep "eem:"
+22.74
+[    1.014637] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: segment guard: devinfo segment 0x10 = FY_26G26G (cpu level 0)
+[    1.019369] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL before: SVSEN 0x00000000 INTEN 0x00000000 INTSTS 0x00000000
+[    1.021689] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L before: SVSEN 0x00000000 INTEN 0x00000000 INTSTS 0x00000000
+[    1.023935] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B before: SVSEN 0x00000000 INTEN 0x00000000 INTSTS 0x00000000
+[    1.026218] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI before: SVSEN 0x00000000 INTEN 0x00000000 INTSTS 0x00000000
+[    1.028601] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES0 0x00150003 devinfo 0x00150003
+[    1.029895] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES1 0x925e24e0 devinfo 0x925e24e0
+[    1.031244] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES2 0x81a624fc devinfo 0x81a624fc
+[    1.032585] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES3 0x245e2584 devinfo 0x245e2584
+[    1.033964] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES4 0x22552491 devinfo 0x22552491
+[    1.035320] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES5 0xefa624c5 devinfo 0xefa624c5
+[    1.036662] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES6 0x00000000 devinfo 0x00000000
+[    1.037982] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES7 0xc557248b devinfo 0xc557248b
+[    1.039245] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES8 0xcf502491 devinfo 0xcf502491
+[    1.040496] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES9 0x97a424c5 devinfo 0x97a424c5
+[    1.041648] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES10 0x96a72497 devinfo 0x96a72497
+[    1.042767] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES11 0xc24f24e0 devinfo 0xc24f24e0
+[    1.043823] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES12 0x91a024fc devinfo 0x91a024fc
+[    1.044832] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: picachu RES13 0xa8fb1b03 devinfo 0xa8fb1b03
+[    1.045833] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: WARN LL seg1 VDESIGN30 0x00001531 at a LIMITVALS bound
+[    1.047464] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: WARN L seg2 VDESIGN30 0x00001230 at a LIMITVALS bound
+[    1.049672] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: WARN CCI seg2 VDESIGN30 0x00001833 at a LIMITVALS bound
+[    1.051588] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: FALLBACK LL nominal: OPP0 raw+guard 837500 uV is more than 100000 uV under nominal 1000000 uV
+[    1.053523] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: FALLBACK L nominal: OPP0 raw+guard 931250 uV is more than 100000 uV under nominal 1050000 uV
+[    1.055416] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: FALLBACK B nominal: OPP0 raw+guard 931250 uV is more than 100000 uV under nominal 1050000 uV
+[    1.057316] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: FALLBACK CCI nominal: OPP1 raw+guard 868750 uV is more than 100000 uV under nominal 1000000 uV
+[    1.059241] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: mode eem=1 (compute and log), cpufreq mode=1
+[    1.060225] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: devinfo count 220 seg word 0x00000010 RES0-6 00150003 925e24e0 81a624fc 245e2584 22552491 efa624c5 00000000
+[    1.062122] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: devinfo RES7-13 c557248b cf502491 97a424c5 96a72497 c24f24e0 91a024fc a8fb1b03
+[    1.063953] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: efuse FT_PGM=3 FT_BIN=0 seg=0x10
+[    1.064930] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: svs CORESEL at start 0x00000100; picachu: signature 0xa5001100, 14 words, equal to devinfo
+[    1.066935] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: INIT02 of all detectors took 5779 us
+[    1.068095] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL: INIT02 failed; coldest cpu-little0..3 zone 47152 mC, guard +3 steps (18750 uV); effective = NOMINAL
+[    1.070383] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL nominal because: OPP0 raw+guard 837500 uV is more than 100000 uV under nominal 1000000 uV
+[    1.072957] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL seg1 fuse RES2 OPP4..15 (1525..500 MHz) FREQPCT30 0x3299 ran VDESIGN30 0x00001531 VOP30 0x18181b37 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 706250 uV v_lo 531250 uV
+[    1.075736] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL seg0 fuse RES1 OPP0..3 (2000..1625 MHz) FREQPCT30 0xa3c8 ran VDESIGN30 0x00003543 VOP30 0x18183b49 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 818750 uV v_lo 731250 uV
+[    1.078833] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP00 2000 MHz pct 200: nominal 1000000 uV raw 0x43  818750 uV +guard  837500 uV -> effective 1000000 uV (+0 uV)
+[    1.082064] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP01 1800 MHz pct 180: nominal  950000 uV raw 0x3c  775000 uV +guard  793750 uV -> effective  950000 uV (+0 uV)
+[    1.085475] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP02 1725 MHz pct 173: nominal  931250 uV raw 0x39  756250 uV +guard  775000 uV -> effective  931250 uV (+0 uV)
+[    1.088949] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP03 1625 MHz pct 163: nominal  906250 uV raw 0x35  731250 uV +guard  750000 uV -> effective  906250 uV (+0 uV)
+[    1.092421] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP04 1525 MHz pct 153: nominal  881250 uV raw 0x31  706250 uV +guard  725000 uV -> effective  881250 uV (+0 uV)
+[    1.095918] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP05 1450 MHz pct 145: nominal  862500 uV raw 0x2f  693750 uV +guard  712500 uV -> effective  862500 uV (+0 uV)
+[    1.099381] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP06 1350 MHz pct 135: nominal  837500 uV raw 0x2d  681250 uV +guard  700000 uV -> effective  837500 uV (+0 uV)
+[    1.102851] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP07 1250 MHz pct 125: nominal  812500 uV raw 0x2a  662500 uV +guard  681250 uV -> effective  812500 uV (+0 uV)
+[    1.106376] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP08 1075 MHz pct 108: nominal  768750 uV raw 0x25  631250 uV +guard  650000 uV -> effective  768750 uV (+0 uV)
+[    1.109873] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP09 1000 MHz pct 100: nominal  750000 uV raw 0x23  618750 uV +guard  637500 uV -> effective  750000 uV (+0 uV)
+[    1.113438] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP10  925 MHz pct  93: nominal  731250 uV raw 0x21  606250 uV +guard  625000 uV -> effective  731250 uV (+0 uV)
+[    1.117066] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP11  850 MHz pct  85: nominal  712500 uV raw 0x1f  593750 uV +guard  612500 uV -> effective  712500 uV (+0 uV)
+[    1.120686] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP12  750 MHz pct  75: nominal  687500 uV raw 0x1c  575000 uV +guard  593750 uV -> effective  687500 uV (+0 uV)
+[    1.124292] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP13  675 MHz pct  68: nominal  668750 uV raw 0x1a  562500 uV +guard  581250 uV -> effective  668750 uV (+0 uV)
+[    1.127898] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP14  600 MHz pct  60: nominal  650000 uV raw 0x18  550000 uV +guard  568750 uV -> effective  650000 uV (+0 uV)
+[    1.131455] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: LL OPP15  500 MHz pct  50: nominal  650000 uV raw 0x15  531250 uV +guard  550000 uV -> effective  650000 uV (+0 uV)
+[    1.135013] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L: INIT02 failed; coldest cpu-big0..3 zone 44240 mC, guard +3 steps (18750 uV); effective = NOMINAL
+[    1.138522] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L nominal because: OPP0 raw+guard 931250 uV is more than 100000 uV under nominal 1050000 uV
+[    1.142116] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L seg2 fuse RES5 OPP6..15 (1740..437 MHz) FREQPCT30 0x1143 ran VDESIGN30 0x00001230 VOP30 0x18181836 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 700000 uV v_lo 512500 uV
+[    1.145742] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L seg1 fuse RES4 OPP0..5 (2600..1855 MHz) FREQPCT30 0x4864 ran VDESIGN30 0x00003652 VOP30 0x18183c58 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 912500 uV v_lo 737500 uV
+[    1.149393] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP00 2600 MHz pct 100: nominal 1050000 uV raw 0x52  912500 uV +guard  931250 uV -> effective 1050000 uV (+0 uV)
+[    1.152977] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP01 2507 MHz pct  97: nominal 1031250 uV raw 0x4f  893750 uV +guard  912500 uV -> effective 1031250 uV (+0 uV)
+[    1.156599] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP02 2354 MHz pct  91: nominal 1000000 uV raw 0x49  856250 uV +guard  875000 uV -> effective 1000000 uV (+0 uV)
+[    1.160197] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP03 2200 MHz pct  85: nominal  968750 uV raw 0x43  818750 uV +guard  837500 uV -> effective  968750 uV (+0 uV)
+[    1.163762] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP04 1985 MHz pct  77: nominal  918750 uV raw 0x3b  768750 uV +guard  787500 uV -> effective  918750 uV (+0 uV)
+[    1.167375] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP05 1855 MHz pct  72: nominal  893750 uV raw 0x36  737500 uV +guard  756250 uV -> effective  893750 uV (+0 uV)
+[    1.170968] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP06 1740 MHz pct  67: nominal  868750 uV raw 0x30  700000 uV +guard  718750 uV -> effective  868750 uV (+0 uV)
+[    1.174556] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP07 1624 MHz pct  63: nominal  843750 uV raw 0x2e  687500 uV +guard  706250 uV -> effective  843750 uV (+0 uV)
+[    1.178169] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP08 1537 MHz pct  60: nominal  831250 uV raw 0x2c  675000 uV +guard  693750 uV -> effective  831250 uV (+0 uV)
+[    1.181766] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP09 1451 MHz pct  56: nominal  812500 uV raw 0x2a  662500 uV +guard  681250 uV -> effective  812500 uV (+0 uV)
+[    1.185345] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP10 1335 MHz pct  52: nominal  787500 uV raw 0x28  650000 uV +guard  668750 uV -> effective  787500 uV (+0 uV)
+[    1.188951] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP11 1162 MHz pct  45: nominal  750000 uV raw 0x23  618750 uV +guard  637500 uV -> effective  750000 uV (+0 uV)
+[    1.192526] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP12 1046 MHz pct  41: nominal  725000 uV raw 0x21  606250 uV +guard  625000 uV -> effective  725000 uV (+0 uV)
+[    1.196084] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP13  902 MHz pct  35: nominal  693750 uV raw 0x1d  581250 uV +guard  600000 uV -> effective  693750 uV (+0 uV)
+[    1.199635] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP14  700 MHz pct  27: nominal  650000 uV raw 0x19  556250 uV +guard  575000 uV -> effective  650000 uV (+0 uV)
+[    1.203199] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: L OPP15  437 MHz pct  17: nominal  650000 uV raw 0x19  556250 uV +guard  575000 uV -> effective  650000 uV (+0 uV)
+[    1.206718] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B: INIT02 failed; coldest cpu-big0..3 zone 44193 mC, guard +3 steps (18750 uV); effective = NOMINAL
+[    1.206725] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B nominal because: OPP0 raw+guard 931250 uV is more than 100000 uV under nominal 1050000 uV
+[    1.213712] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B seg2 fuse RES9 OPP7..15 (1820..659 MHz) FREQPCT30 0x215b ran VDESIGN30 0x00001931 VOP30 0x18181f37 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 706250 uV v_lo 556250 uV
+[    1.217331] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B seg1 fuse RES8 OPP0..6 (2600..1938 MHz) FREQPCT30 0x6182 ran VDESIGN30 0x00003652 VOP30 0x18183c58 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 912500 uV v_lo 737500 uV
+[    1.217340] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP00 2600 MHz pct 130: nominal 1050000 uV raw 0x52  912500 uV +guard  931250 uV -> effective 1050000 uV (+0 uV)
+[    1.224532] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP01 2529 MHz pct 127: nominal 1031250 uV raw 0x50  900000 uV +guard  918750 uV -> effective 1031250 uV (+0 uV)
+[    1.228146] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP02 2410 MHz pct 121: nominal 1006250 uV raw 0x4b  868750 uV +guard  887500 uV -> effective 1006250 uV (+0 uV)
+[    1.231720] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP03 2292 MHz pct 115: nominal  981250 uV raw 0x46  837500 uV +guard  856250 uV -> effective  981250 uV (+0 uV)
+[    1.235313] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP04 2127 MHz pct 107: nominal  943750 uV raw 0x3f  793750 uV +guard  812500 uV -> effective  943750 uV (+0 uV)
+[    1.238919] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP05 2032 MHz pct 102: nominal  925000 uV raw 0x3b  768750 uV +guard  787500 uV -> effective  925000 uV (+0 uV)
+[    1.242479] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP06 1938 MHz pct  97: nominal  900000 uV raw 0x36  737500 uV +guard  756250 uV -> effective  900000 uV (+0 uV)
+[    1.246050] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP07 1820 MHz pct  91: nominal  875000 uV raw 0x31  706250 uV +guard  725000 uV -> effective  875000 uV (+0 uV)
+[    1.249629] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP08 1745 MHz pct  88: nominal  856250 uV raw 0x30  700000 uV +guard  718750 uV -> effective  856250 uV (+0 uV)
+[    1.253283] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP09 1632 MHz pct  82: nominal  831250 uV raw 0x2e  687500 uV +guard  706250 uV -> effective  831250 uV (+0 uV)
+[    1.256881] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP10 1482 MHz pct  75: nominal  800000 uV raw 0x2b  668750 uV +guard  687500 uV -> effective  800000 uV (+0 uV)
+[    1.260484] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP11 1370 MHz pct  69: nominal  775000 uV raw 0x28  650000 uV +guard  668750 uV -> effective  775000 uV (+0 uV)
+[    1.264093] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP12 1258 MHz pct  63: nominal  750000 uV raw 0x26  637500 uV +guard  656250 uV -> effective  750000 uV (+0 uV)
+[    1.267680] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP13 1108 MHz pct  56: nominal  725000 uV raw 0x23  618750 uV +guard  637500 uV -> effective  725000 uV (+0 uV)
+[    1.271266] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP14  921 MHz pct  47: nominal  693750 uV raw 0x1f  593750 uV +guard  612500 uV -> effective  693750 uV (+0 uV)
+[    1.274844] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: B OPP15  659 MHz pct  33: nominal  650000 uV raw 0x19  556250 uV +guard  575000 uV -> effective  650000 uV (+0 uV)
+[    1.278356] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI: INIT02 failed; coldest cpu-little0..3 zone 47245 mC, guard +3 steps (18750 uV); effective = NOMINAL
+[    1.281873] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI nominal because: OPP1 raw+guard 868750 uV is more than 100000 uV under nominal 1000000 uV
+[    1.281883] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI seg2 fuse RES12 OPP6..15 (1182..520 MHz) FREQPCT30 0x3477 ran VDESIGN30 0x00001833 VOP30 0x18181e39 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 718750 uV v_lo 550000 uV
+[    1.289370] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI seg1 fuse RES11 OPP2..5 (1400..1255 MHz) FREQPCT30 0x7e8c ran VDESIGN30 0x00003843 VOP30 0x18183e49 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 818750 uV v_lo 750000 uV
+[    1.289379] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI seg0 fuse RES10 OPP0..1 (1700..1540 MHz) FREQPCT30 0x9aaa ran VDESIGN30 0x0000484f VOP30 0x18184e55 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 893750 uV v_lo 850000 uV
+[    1.289385] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP00 1700 MHz pct 170: nominal 1000000 uV raw 0x4f  893750 uV +guard  912500 uV -> effective 1000000 uV (+0 uV)
+[    1.300817] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP01 1540 MHz pct 154: nominal 1000000 uV raw 0x48  850000 uV +guard  868750 uV -> effective 1000000 uV (+0 uV)
+[    1.304420] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP02 1400 MHz pct 140: nominal 1000000 uV raw 0x43  818750 uV +guard  837500 uV -> effective 1000000 uV (+0 uV)
+[    1.308055] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP03 1322 MHz pct 133: nominal  968750 uV raw 0x3e  787500 uV +guard  806250 uV -> effective  968750 uV (+0 uV)
+[    1.311651] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP04 1288 MHz pct 129: nominal  950000 uV raw 0x3b  768750 uV +guard  787500 uV -> effective  950000 uV (+0 uV)
+[    1.315230] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP05 1255 MHz pct 126: nominal  937500 uV raw 0x38  750000 uV +guard  768750 uV -> effective  937500 uV (+0 uV)
+[    1.318864] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP06 1182 MHz pct 119: nominal  906250 uV raw 0x33  718750 uV +guard  737500 uV -> effective  906250 uV (+0 uV)
+[    1.322448] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP07 1092 MHz pct 110: nominal  868750 uV raw 0x30  700000 uV +guard  718750 uV -> effective  868750 uV (+0 uV)
+[    1.326080] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP08 1021 MHz pct 103: nominal  837500 uV raw 0x2d  681250 uV +guard  700000 uV -> effective  837500 uV (+0 uV)
+[    1.329742] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP09  949 MHz pct  95: nominal  812500 uV raw 0x2a  662500 uV +guard  681250 uV -> effective  812500 uV (+0 uV)
+[    1.333381] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP10  895 MHz pct  90: nominal  787500 uV raw 0x28  650000 uV +guard  668750 uV -> effective  787500 uV (+0 uV)
+[    1.336981] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP11  824 MHz pct  83: nominal  756250 uV raw 0x25  631250 uV +guard  650000 uV -> effective  756250 uV (+0 uV)
+[    1.340610] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP12  770 MHz pct  77: nominal  737500 uV raw 0x23  618750 uV +guard  637500 uV -> effective  737500 uV (+0 uV)
+[    1.344181] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP13  716 MHz pct  72: nominal  718750 uV raw 0x21  606250 uV +guard  625000 uV -> effective  718750 uV (+0 uV)
+[    1.347729] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP14  627 MHz pct  63: nominal  687500 uV raw 0x1d  581250 uV +guard  600000 uV -> effective  687500 uV (+0 uV)
+[    1.351309] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: CCI OPP15  520 MHz pct  52: nominal  650000 uV raw 0x18  550000 uV +guard  568750 uV -> effective  650000 uV (+0 uV)
+[    1.354835] mtk-mcupm-cpufreq 11bc00.cpufreq: eem: result NOT applied (eem=1, 28e computes and logs only): MCUPM gets the nominal FY_26G26G table
+rp4pro# [6n
