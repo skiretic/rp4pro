@@ -15,6 +15,10 @@ EXT = external source. Short source names:
 
 ## 0. Answer first
 
+- **Stage 0 was captured on 2026-12-05. Its results (section "Stage 0 results" below) replace several points in this
+  section and in section 1.** The chip at i2c6 0x50 DOES answer once GPIO112 is high, and stock programs it for DP.
+  HPD is software (REG3414), not a pin. Nobody sends DR_Swap: the handheld attaches as source/DFP and the monitor asks
+  for PR_Swap. GPIO110/111 never move. Where this section disagrees with that one, that one is right.
 - The handheld is a power sink in front of a self-powered monitor, so it starts as UFP (data role device). DP alt
   mode needs it as DFP. Mainline TCPM already supports this. Our connector is `data-role = "dual"` (T28 usbc.dtsi),
   so TCPM already ACCEPTS a DR_Swap that the monitor asks for (tcpm.c:3997-4016). It also SENDS one on
@@ -47,6 +51,207 @@ EXT = external source. Short source names:
 - Count: stage 0 (stock capture, no flash), stage 1a (test only on the current image), then 4 images: S1 typec, S2
   lane/HPD plumbing, S3 DP TX bring-up without HPD, S4 HPD + orientation glue = first picture. One optional image S5
   (PDO flags) only if the PM1562 will not swap roles. Plus userspace config (no image).
+
+## Stage 0 results (2026-12-05)
+
+Capture: stock Android 13, kernel 4.19.191, rooted, tools/stress/dpcap.sh, 300 s. Raw files are read-only in
+/Volumes/rp4build/captures/stock-dp/dpcap/ and NOT copied here (they hold the serial and MAC addresses). Short names:
+K = kmsg.txt line, ST = state.txt line, GF = gpio-full-end.txt line. Kernel time 102.9 s = 14:08:28 local (capture
+start, dmesg-before.txt mtime), so 172.9 s = 14:09:38 (audit epoch at K:20427 agrees). Owner: the picture on the
+PM1562 "worked fine" and the handheld showed charging. The PM1562 was powered by a PD charger on its other port.
+
+### S0.1 Attach timeline (OBS unless tagged)
+
+| # | Kernel s (local) | Partner | Handheld CC | Type-C result | Data role | Evidence |
+|---|---|---|---|---|---|---|
+| A0 | boot to 169.2 | Mac | CC1, polarity 0 | Attached.SNK | device, gadget configured | K:5698, 5877, 9759 |
+| A1 | 172.09 to 257.10 (14:09:37 to 14:11:02) | PM1562 | CC1 (CC 2/0), polarity 0 | AttachWait.SRC -> Try.SNK fails -> Attached.SRC, then PR_Swap -> Attached.SNK at 173.38 | host (DFP) the whole time | K:19675, 19696, 20007, 19988, 20036, 20930, 20985; ST:322 `[host] device source [sink]` |
+| A2 | 261.11 to 289.20 (14:11:06) | Mac | CC2 (CC 0/6), polarity 1 | Attached.SNK | device, gadget configured | K:41153, 41302, 41539 |
+| A3 | 293.08 to 324.26 (14:11:38) | PM1562 | CC1 (CC 2/0), polarity 0 | AttachWait.SNK briefly, then AttachWait.SRC -> Try.SNK -> TryWait.SRC -> Attached.SRC, PR_Swap -> SNK at 294.89 | host | K:43984, 44026, 44030, 44037, 44222, 45007, 45204; ST:872 |
+| A4 | 327.26 to end (14:12:12) | Mac | CC2, polarity 1 | Attached.SNK | device, gadget configured | K:53360, 53370, 53548 |
+
+- The owner remembered one Mac -> PM1562 -> Mac round. The log has two PM1562 sessions (A1, A3) and three Mac ones.
+- Cable flip: both PM1562 sessions were polarity 0 (CC1). Both later Mac sessions were polarity 1. Near-end polarity
+  depends only on how the plug sits in the handheld, so the handheld end was re-inserted, or two cables were used (INF).
+  **DP in the flipped orientation (polarity 1) was never captured (UNK).**
+- Data roles: the handheld became DFP/host because it attached as SOURCE. Its Try.SNK failed: the PM1562 showed Rp but
+  gave no VBUS, then went back to Rd. **No DR_Swap was sent by anyone in the whole capture** (OBS: no dr_swap/DR_SWAP in
+  kmsg). The **PM1562 sent PR_Swap** about 1.3 s after attach (K:20930 `PE-EVT:pr_swap` -> `P_SRC_EVA`, rt-pd-manager
+  "swap power role to sink" K:20929). The handheld accepted. After that it stays DFP/host and becomes the sink.
+- So for about 1.28 s per attach **the handheld sourced 5 V VBUS to the monitor**: "source vbus = 5000mv" K:19915 until
+  "source vbus = 0mv" K:20797. Stock does this too. The rule in section 5 ("never let the handheld source VBUS")
+  cannot hold for that window (DER).
+- Discovery, all sent by the handheld as DFP (OBS, A1; A3 is the same at K:44387-44567):
+  - Discover Identity: D_UID_REQ K:20177, ACK K:20185.
+  - Cable (SOP') identity: NAK twice, cable_rev=1, so a passive cable with no e-marker.
+  - Discover SVIDs ACK (ff01); Discover Modes ACK, Mode0 = 0x00000405 (K:20256); Enter Mode ACK.
+  - DP Status: 0xa (UFP_D connected, enabled). Configure ACK: "ConfigDone, L:0x405, R:0x406" (K:44565, A3), "pin
+    assignment: 0x4" = **pin C**. usb_dp logs "TCP_NOTIFY_AMA_DP_STATE signal:1 pin:4 polarity:0" (K:20297).
+  - DER: mode VDO 0x405 = UFP_D capable, DP1.3 signalling, receptacle bit 0 (a plug: captive or plug-type DP port), so
+    bits 15:8 = UFP_D pins = 0x04 = **C only**. The PM1562 offers no D and no E. R:0x406 is a valid Configure VDO
+    (UFP_U as UFP_D, DP1.3 signalling, pin C) (INF).
+- HPD: Attention with dp_status 0x8a (HPD high) about 0.53 s after Configure (K:20359-20380). IRQ_HPD Attention 0x18a at
+  175.23 (K:21999).
+- Host side: xHCI registered on A1 (K:20044-20055), no USB device enumerated (pin C carries no USB 3, and the
+  PM1562's C port shows no USB 2 device).
+
+### S0.2 DPTX result (OBS, identical in A1 and A3)
+
+- HPD path = **software**, through the ODM-modified usb_dp (sequence below). In UP01 these calls are commented out;
+  the ODM enabled them (DER).
+  - `[USB_DP]TCP_NOTIFY_AMA_DP_HPD_STATE irq:0 state:1` (K:20380).
+  - `mtk_dp_HPDInterruptSet ... status:4 (CONNECT)` (K:20383), running in the same kworker 3 ms later.
+  - `[DPTX][mhal_DPTx_USBC_HPD]REG3414 = 0x3` (K:20388), then "HPD_CON_ISR".
+  - IRQ_HPD -> `mtk_dp_HPDInterruptSet status:8` -> "HPD_INT_EVNET" (K:22023).
+  - Unplug: status:2, REG3414 = 0x1, HPD_DISCON_ISR (K:40361).
+- The same functions exist in our tree: v2 mtk_dp.c:3707 mtk_dp_HPDInterruptSet, mtk_dp_hal.c:1913 mhal_DPTx_USBC_HPD
+  (OBS T28).
+- No mtk_dp_aux_swap_enable message in the capture. With polarity 0 none was needed (OBS for polarity 0 only).
+- Sink: DPCD 1.1, Sink Count 1, EDID manufacturer XYM, product code 0x2561, 44 modes.
+- Link: **LinkRate 0xa (HBR 2.7 Gb/s), LaneCount 2**. The sink caps it at 2 lanes ("RX support ubLinkRate = 0xa,
+  ubLaneCount = 2", K:20458). CR + EQ success with swing 2 and pre-emphasis 0, "Link Training PASS" (K:20505), SSC on,
+  FEC off.
+- Mode: `mtk_dp_intf_config w 1920, h 1080, fps 60` (K:20531), on CRTC1 through dp_intf (comp 65), then video unmute.
+- **DPTX efuse (0x11C101B8) = 0x050d7777** (K:20387). This settles X6 without a devmem read.
+- Stock noise, harmless to us: a cmdq "dma alloc failure" WARN on the first modeset, and a WARN in ssusb_role_sw_set
+  on the host switch.
+
+### S0.3 The usb_dp driver and the chip at i2c6 0x50 (corrects section 0 and section 1 rows 8-9, 13)
+
+- Bus 6 is i2c6 @ 0x11f01000, 400 kHz. It also carries ext_buck_vufs12@56 (live.dts i2c6 node). Two stock nodes sit at
+  0x50: `usb_dp@50` ("mediatek,usb_dp") and `dp_switch@50` ("mediatek,dp_switch").
+- The chip at 0x50 **answers whenever GPIO112 is high** and NACKs when it is low:
+  - Probe at 6.41 s: ACK error, "probe of 6-0050 failed with error -1" (K:5162-5164).
+  - The extcon driver first drives "dp turn on" at 7.02 s (K:5804). The read after it, at 7.07 s, returns real data
+    (K:5856 area).
+  - Every later "dp turn off" (detach) is followed by ACK errors and stack garbage; every "dp turn on" by good reads
+    (K:19988 -> K:20023).
+  - DER: GPIO112 ("dp-en") powers or enables the crossbar. The probe fails only because it runs before the first
+    attach. It does no harm: usbdp_client is set before the failing init read, and the notifier is registered in
+    usb_dp_init, not in probe (UP01 usb_dp.c:279-285, 465-486). Every later register access works.
+  - The old reading ("the 13 bytes are a kernel pointer") was true only of the failed reads.
+- The 13 bytes = registers 0-12, read back after every TCPC event for debug (UP01 usb_dp.c:418-421):
+
+  | State | B0-B2 | B3 (CONF<<4 / low) | B4 | B5-B8 (EQ per channel) | B9-B12 |
+  |---|---|---|---|---|---|
+  | power-on default, any attach (Mac too, either polarity) | 13 12 20 | 0x02 (CONF 0 = safe) | 0x00 | 07 07 07 07 | e0 fc fc 71 |
+  | after DP Configure, pin C, polarity 0, and after HPD | 13 12 20 | **0x22 (CONF 2 = 4-lane DP + AUX, normal)** | **0x06** | **25 25 25 25** | e0 fc fc 71 |
+
+  Sources: K:20023 (default), K:20302 (after Configure), unchanged after HPD (K:20383 area) and through 175.2 s.
+  - B0-B2 = 13 12 20 never change (INF: an ID or revision).
+  - The CONF nibble follows UP01's pi3dpx1205a_set_conf: CONF 2/3 = 4-lane DP normal/flipped (pins C/E), 6/7 = USB3
+    + 2-lane DP normal/flipped (pin D), 4/5 = USB3 only (UP01 usb_dp.c:344-375, usb_dp.h eq table). The flip values
+    are INF: only CONF 2 was seen.
+  - B4 = 0x06 and the unchanged B12 differ from UP01's EVB table (B4 0x0D, B12 0x5C), so the ODM table is its own.
+    Copy the stock bytes, not UP01's.
+- DER: the part is a Pericom PI3DPX1205A, or a register-compatible USB/DP crossbar redriver. **It is the SS lane
+  switch** that section 0 called UNK. Stock drives it on every DP Configure.
+- In USB-only attaches stock leaves it at the default (CONF 0). USB 3 is off on stock ("platform does not support
+  U3", K:5100), so USB 2 never needs it.
+
+### S0.4 fusb304 / ptn36241g and the GPIOs (OBS)
+
+- fusb304 and ptn36241g appear only as "platform ...: Linked as a consumer to pinctrl" (K:569-570). No driver
+  message, nothing in the capture drives them, as section 0 predicted.
+- Dump format (GF:2 header, 10 digits): MODE, DIR, DOUT, DIN, DRIVE (2 digits: values 00/01/02 seen, DER), SMT, IES,
+  PULL_EN, PULL_SEL, then "(R1 R0)" on pins that have them.
+- state.txt has the 15 pins in 59 samples, every 5 s from 102.97 s to about 395 s. Every pin is constant except
+  GPIO112.
+
+| Pin | Stock state (all 59 samples unless noted) | Meaning |
+|---|---|---|
+| GPIO110 | 0100000110 | GPIO mode, output LOW, never changes (fusb304 OE in the ref design) |
+| GPIO111 | 0100000110 | GPIO mode, output LOW, never changes, in either polarity (fusb304 SEL) |
+| GPIO112 | 0111000110 when attached (55 samples), 0100000110 when detached (ST:313, 726, 863, 1023 = the 170.0, 261.3, 291.7, 327.1 s samples) | output, HIGH while any partner is attached (Mac or PM1562), LOW when detached; follows extcon "dp turn on/off" (K:19988, 40356) |
+| GPIO113 | 0111000110 | output HIGH, static (usbdp_pinctrl "dp_pwr_high" at boot) |
+| GPIO100 / 102 / 109 | 7000000110 | mode 7 = IO_JTAG_TMS / DAP_MD32_SWCK / DAP_SONIC_SWCK (T28 pinctrl-mtk-mt6893.h), input, pull-down, reads 0 |
+| GPIO152 | 0000000110 (0 1) | GPIO mode, input, pull-down, reads 0 |
+
+- **None of the HPD candidates is in DP_TX_HPD mode** (100 f4, 102 f5, 109 f4, 152 f4), with or without the monitor.
+  This agrees with S0.2: HPD is software.
+- gpio-full-end.txt (Mac attached at the end) matches the last state.txt sample (GF:103-116, 155).
+
+### S0.5 Power from the monitor (OBS)
+
+- After PR_Swap the PM1562 offered 5 V 0.5 A, 9 V 1.34 A and 20 V 1.0 A (K:24771-24773).
+- Stock chose SrcCap2 = **9 V 1.34 A** (K:21114 "Select SrcCap2", K:21188 "sink vbus 9000mV 1340mA").
+- Measured: VBUS 8.2-8.5 V, IBUS 150-765 mA (K:21318, 25421, 31853). The battery was full (VBAT 4.38 V, IBAT 0), so the
+  draw stayed low.
+- The charger loop drops to 5 V 0.5 A for about 1.5 s every few minutes and returns to 9 V (K:24827, 25285).
+- power_supply usb/charger online = 1 in every attached sample (ST).
+- So yes, the handheld sank power from the monitor at a PD contract.
+- Mainline note (DER): our sink-pdos are 5 V only, so under mainline the PM1562 gives at most 5 V 0.5 A. That is enough
+  to hold the battery, but it is not stock's 9 V. A 9 V sink PDO is a separate, later change.
+
+### S0.6 What this settles
+
+| Item | Answer | Tag |
+|---|---|---|
+| X1 / D15 | DP works on this unit on stock: PM1562, pin C, HBR x2, 1920x1080@60, in polarity 0. Flipped: not captured | OBS / UNK (flip) |
+| X2 | Nobody sends DR_Swap. The handheld attaches as source = DFP, and the PM1562 sends **PR_Swap** | OBS |
+| X3 | HPD is **software**: TCPC Attention -> usb_dp -> mtk_dp_HPDInterruptSet -> REG3414 (mhal_DPTx_USBC_HPD). No DP_TX_HPD pin is muxed | OBS |
+| X4 | SS lanes go through the **i2c6 0x50 crossbar** (CONF 2 for pin C normal). GPIO110/111 never move (static low) | OBS (CONF 2), INF (CONF 3 for flip) |
+| X5 | GPIO112 "dp-en" = HIGH while any partner is attached, LOW when detached. It enables the crossbar | OBS / DER |
+| X6 | DPTX efuse 0x11C101B8 = 0x050d7777 | OBS |
+| X8 (part) | PM1562: SVID ff01, mode VDO 0x405 (plug, pin C only), DPCD 1.1, max 2 lanes HBR, EDID XYM/0x2561, 44 modes, no USB device on its C port. It is DRP-like and asks for PR_Swap | OBS |
+| new | Before PR_Swap the handheld sources 5 V to the monitor for ~1.3 s | OBS |
+| new | Flip handling: INF, the crossbar CONF 3 (stock code path) and no DPTX AUX swap. UNK until a polarity-1 capture or test | INF |
+
+### S0.7 Decisions for S1-S4
+
+- **S1a / S1 (role):** change the expectation from "DR_Swap" to "attach as SRC/host, then accept the monitor's PR_Swap".
+  - Mainline TCPM with power-role dual and try-power-role sink should end the same way (INF): Try.SNK fails because the
+    PM1562 gives no VBUS, then Attached.SRC, data host.
+  - TCPM accepts PR_Swap on a DRP port. After PR_Swap the data role stays host.
+  - S5 (PDO DRD flags) is almost certainly not needed.
+  - The S1a pass line changes: `power_role source [sink]` after about 2 s, `data_role [host]`, a PR_SWAP accept in the
+    tcpm log, and no DR_SWAP.
+  - New risk to watch: if TCPM lands in Attached.SNK first (A3 shows the PM1562 briefly presenting Rp), the handheld is
+    UFP. Then `echo host > data_role` (DR_Swap) is the fallback, and the PM1562's answer is UNK.
+- **S1 VDO:** unchanged (0x1c46, DFP_D C|D|E). The partner offers only C, so typec_displayport will pick C (DER:
+  displayport.c reads the UFP_D pins from bits 15:8 when the receptacle bit is 0).
+- **Pins that must move with orientation:** none of GPIO110/111/112/113.
+  - GPIO113: static high.
+  - GPIO112: high while attached (not orientation dependent).
+  - Orientation goes to the crossbar CONF nibble over I2C (2 vs 3 for C/E; 6 vs 7 for D).
+  - The gpio-sbu-mux plan for GPIO110/111 is DROPPED. Leave 110/111 at their boot level (stock: output low).
+- **HPD:** software. No HPD pinmux in S2. S4 calls mtk_dp_HPDInterruptSet(HPD_CONNECT / HPD_DISCONNECT / HPD_INT_EVNET),
+  exactly as stock's usb_dp does.
+- **Pin assignment:** C with the PM1562. D needs CONF 6/7 and a 2-lane DP mapping, not needed for this monitor.
+- **Link:** HBR x2 is all this sink needs or allows. The vendor driver picks it from DPCD.
+- **Drivers needed (revised):**
+  1. typec_displayport.ko + DT altmodes (S1).
+  2. NEW: a small i2c driver for the 0x50 crossbar, registered as typec_switch + typec_mux. On attach it raises
+     GPIO112; on DP Configure it writes B3 = (CONF<<4) | (B3 & 0x0F), B4 = 0x06, B5-B8 = 0x25; on USB/safe it writes CONF
+     0; on detach it drops GPIO112. Plus i2c6 status okay and GPIO113 high in DT. About 150 lines, pattern
+     mux/pi3usb30532.c (S2).
+  3. vendor DPTX + dp_intf + MTCMOS 27 + the defects F1-F7 (S3, unchanged; F4 efuse value now known).
+  4. HPD glue only, about 20 lines: oob_hotplug_event -> mtk_dp_HPDInterruptSet. The DPTX AUX-swap orientation switch
+     is NOT planned unless a flipped test fails with the crossbar at CONF 3 (S4).
+
+### S0.8 Revised minimal image plan
+
+Stage 1a (no build): the existing image 28 with the PM1562, expecting SRC -> PR_Swap -> sink/host. Then:
+
+| Image | Untested piece | Content | Pass line |
+|---|---|---|---|
+| S1 | port DP altmode + typec_displayport | DT altmodes (0x1c46), ship typec_displayport.ko | sysfs partner altmode ff01, pin_assignment `[C]`, hpd 1, R passes |
+| S2 | crossbar driver at i2c6 0x50 | i2c6 okay; GPIO113 high (pinctrl default or hog); new mux/switch driver owning GPIO112 + CONF writes | with the PM1562 on: driver reads B0-B2 = 13 12 20; after Configure B3-B8 = 22 06 25 25 25 25 (polarity 0); Mac attach: CONF 0, USB 2 gadget unchanged; detach: GPIO112 low; R passes |
+| S3 | DPTX + dp_intf + DP_TX MTCMOS + ext pipeline | as section 4 S3 (F1-F7) | DP connector present, "disconnected", no hang, main panel unchanged |
+| S4 | HPD glue | oob_hotplug_event -> mtk_dp_HPDInterruptSet (about 20 lines), connector `displayport = <&dp_tx>` | picture: HBR x2, 1920x1080@60 on the PM1562; then flip the plug and check CONF 3 + picture |
+
+- Still 4 images. S2 is now a new driver instead of a GPIO-only change, and S4 is smaller.
+- S4 has a possible follow-up if the flipped orientation fails: an AUX-swap or lane-mapping change in the DPTX, or a
+  different flipped CONF/EQ.
+- S5 stays optional and unlikely.
+- Optional no-build check before S2: the S1 image plus a manual GPIO112 high and an `i2ctransfer` read on i2c6 0x50.
+  It needs i2c6 enabled in DT (a 1-line DT change), so fold it into S2.
+
+Still open after stage 0:
+- Flipped orientation (CONF 3 and whether the DPTX needs AUX swap). Settled by one stock capture with the plug turned
+  at the handheld end and polarity 1 confirmed in the log, or by S4.
+- What the PM1562 does if mainline TCPM ends as SNK/UFP.
+- Whether the PI3DPX1205A EQ values (B5-B8 0x25, B4 0x06) also suit other monitors (only one sink seen).
 
 ## 1. Stock behavior, end to end (what we copy)
 
