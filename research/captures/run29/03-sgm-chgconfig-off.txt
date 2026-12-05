@@ -1,0 +1,9 @@
+B=$(basename $(ls -d /sys/devices/platform/11cb0000.i2c3/i2c-*)); B=${B#
+i2c-}; echo bus=$B; [ "$(i2cget -y $B 0x1a 0x01 b)" = 0x9b ] && i2cset -y $B 0x1
+a 0x01 0x8b b && echo written; sleep 1; echo "REG01 $(i2cget -y $B 0x1a 0x01 b) 
+REG08 $(i2cget -y $B 0x1a 0x08 b) REG0A $(i2cget -y $B 0x1a 0x0a b) REG09 $(i2cg
+et -y $B 0x1a 0x09 b)"
+bus=1
+written
+REG01 0x8b REG08 0x24 REG0A 0x80 REG09 0x00
+rp4pro# [6n

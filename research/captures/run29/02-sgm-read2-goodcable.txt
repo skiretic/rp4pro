@@ -1,0 +1,25 @@
+B=$(basename $(ls -d /sys/devices/platform/11cb0000.i2c3/i2c-*)); B=${B#
+i2c-}; for r in 0 1 2 3 4 5 6 7 8 9 9 a b c d e f; do echo "REG0$r $(i2cget -y $
+B 0x1a 0x0$r b 2>&1)"; done; i2cget -y 2 0x34 0x13 b; i2cget -y 2 0x34 0x17 b; c
+at /sys/devices/platform/11f00000.i2c5/i2c-2/2-0034/*/power_supply/*/online 2>/d
+ev/null
+REG00 0x04
+REG01 0x9b
+REG02 0xb0
+REG03 0xfd
+REG04 0x88
+REG05 0x87
+REG06 0xe0
+REG07 0x4c
+REG08 0x34
+REG09 0x00
+REG09 0x00
+REG0a 0xa0
+REG0b 0x00
+REG0c 0x75
+REG0d 0x01
+REG0e 0x80
+REG0f 0x00
+i2cget: can't set address to 0x34: Device or resource busy
+i2cget: can't set address to 0x34: Device or resource busy
+rp4pro# [6n
