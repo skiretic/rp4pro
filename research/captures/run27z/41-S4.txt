@@ -1,0 +1,45 @@
+cut -d" " -f1 /proc/uptime; grep -vE "cmdline|Kernel command line" /tmp/
+z-last.txt | sed -n "/^ztest v2 secs=20 states=.4./,\$p" | grep -vE "CPUidle PSC
+I: s2idle: cpu[1-7] "
+1100.95
+ztest v2 secs=20 states='4' delay=30 guard=1 rtc=1 syst_ms=15000 trace=64 uptime=1040.35 rel=7.3.4-rp4pro-g90a05d131ff1
+spm before: 0x634=0x00010000 0x640=0x00000285 0x638=0x00000000 0x17c=0x00000000 0x110=0x84000C00 0x160=0x024767F3 0x114=0x15400000 0x84c=0xF8040000 
+spm latch before: 0x800=0x00000000 0x808=0x00000000 0x810=0x00000000 0x814=0x00000000 0x820=0x00000000 0x828=0x00000000 0x82c=0x00000000 0x830=0x00000000 0x834=0x00000000 0x838=0x00000000 0x83c=0x00000000 0x840=0x00000000 0x844=0x00000000 0x848=0x00000000 
+rgu before: MODE=0x00000035 LEN=0x0000F800 STA=0x00000000 NONRST2=0x40002000
+mbox3 before (AP_READY PWR_CTRL_EN BUCK ARMPLL TASK_STA): 0x00000001 0x00000007 0x00000002 0x00000002 0x00000003 
+s2idle usage/rejected before: s1:1/513 1/94 1/41 1/11 1/55 1/97 1/7 1/6 s2:1/672 1/45 1/14 1/11 1/26 1/94 1/46 1/42 s3:1/159 1/81 1/45 1/27 1/25 1/8 1/39 1/44 s4:0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 
+freeze rc=0 uptime 1070.51 -> 1086.35, rtc elapsed 16 s
+spm after:  0x634=0x00010000 0x640=0x00077EB8 0x638=0x00000000 0x17c=0x00000000 0x110=0x84000C00 0x160=0x024767F7 0x114=0x15400000 0x84c=0xF8040000 
+spm latch after:  0x800=0x00000000 0x808=0x00000000 0x810=0x00000000 0x814=0x00000000 0x820=0x00000000 0x828=0x00000000 0x82c=0x00000000 0x830=0x00000000 0x834=0x00000000 0x838=0x00000000 0x83c=0x00000000 0x840=0x00000000 0x844=0x00000000 0x848=0x00000000 
+rgu after:  MODE=0x00000035 LEN=0x0000F800 STA=0x00000000 NONRST2=0x40002000
+mbox3 after:  0x00000001 0x00000007 0x00000002 0x00000002 0x00000003 
+s2idle usage/rejected after:  s1:1/513 1/94 1/41 1/11 1/55 1/97 1/7 1/6 s2:1/672 1/45 1/14 1/11 1/26 1/94 1/46 1/42 s3:1/159 1/81 1/45 1/27 1/25 1/8 1/39 1/44 s4:1/0 1/0 1/0 1/0 1/0 1/0 1/0 1/0 
+wakeup irq:  last_failed:  success=4 fail=0
+[  911.426034] PM: resume of devices complete after 475.408 msecs
+[  911.435906] Restarting tasks: Starting
+[  911.438424] Restarting tasks: Done
+[  911.447910] PM: suspend exit
+[ 1017.369408] ztest: freeze states '4' rtc=1/20 s syst=15000 ms guard=1 at rtc 3155794989
+[ 1017.370512] PM: suspend entry (s2idle)
+[ 1017.376872] Freezing user space processes
+[ 1017.380218] Freezing user space processes completed (elapsed 0.001 seconds)
+[ 1017.384501] Freezing remaining freezable tasks
+[ 1017.387635] Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+[ 1017.564398] mtk-wdt 10007000.toprgu: sleep guard: watchdog stays on (31 s) across sleep
+[ 1017.568717] PM: suspend of devices complete after 168.781 msecs
+[ 1017.591398] PM: suspend-to-idle
+[ 1017.594386] CPUidle PSCI: s2idle: cpu0 -> state4 0x1010100
+[ 1017.594392] timer_mediatek: system timer wake alarm fired
+[ 1017.594392] PM: CHOPIN-ABORT: hard wakeup event while suspending
+[ 1017.594392]  enter_s2idle_proper+0x88/0x100
+[ 1017.594392]  cpuidle_enter_s2idle+0x90/0xc0
+[ 1017.630950] PM: resume from suspend-to-idle
+[ 1017.631014] CPUidle PSCI: s2idle: cpu0 <- state4 ret 4
+[ 1017.660469] PM: CHOPIN-WAKEUP: 'disp_crtc0_wakelock' activated during suspend
+[ 1017.684695] PM: CHOPIN-WAKEUP: 'cmdq_pm_lock' activated during suspend
+[ 1018.181731] PM: resume of devices complete after 524.411 msecs
+[ 1018.186156] Restarting tasks: Starting
+[ 1018.187306] Restarting tasks: Done
+[ 1018.191418] PM: suspend exit
+ZTEST-END
+rp4pro# [6n
