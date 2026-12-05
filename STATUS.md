@@ -1,4 +1,4 @@
-# STATUS (current state only) - 2026-12-05 ~11:15, session 6
+# STATUS (current state only) - 2026-12-05 ~11:25, session 6
 
 Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test), RESUME.md (prompt for a new thread).
 
@@ -11,6 +11,9 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
   /tmp/v_after.txt). Then: owner plugs USB in, flash image 29 (owner go given).
 - expdb kedump header CLEANED (12-05, Z13); backup /Volumes/rp4build/expdb-27z-before.bin (8ad253f4).
 - Blank-panel storm FIXED by 27 (P43): 0 underflow on every 27z/28 boot and sleep cycle since.
+- CHARGING SAFETY: the SGM41513 second charger is unmanaged on every mainline image (state UNK, possibly up to 4.40 V);
+  do not leave the handheld charging unattended on mainline until read (29i). Only mainline V on record: 4.362 V at
+  'Full', cable in (10:49). Battery max 4.35 V (pack rating, stock finish voltage).
 - Slot card = the owner's ROM card (label RP4SD, exFAT): /rp4pro/ = rootfs-v11.squashfs + image 23's modules tarball
   + persist.img (4 GiB) + boot.conf + bootstate.bin (the SD-boot system of image 23s, not used by 24/25); /Roms = the
   200-file sample plus Roms/PS2/ Gran Turismo 4 Spec II ISO (copied 12-04 night, sha256 verified). Wi-Fi config
@@ -79,9 +82,10 @@ Read with: PLAN.md (order of the remaining kernel work), TESTING.md (how we test
 | Image | sha256 | What | Test |
 |---|---|---|---|
 | **29** | 13c44f7d | 28 + fan: pwm-fan duty = max(user pwm1, cooling floor), 30 % from boot, die trips removed, one 90 C emergency trip (hyst 20) per CPU/GPU zone; + board NTC zone "board-thermal" (AUXADC ch0, 100k pull-up assumed); release g71791cde83d8, tarball daddd73c | handoff-integrator.md "Image 29"; reset rp4-perf's trip change (it writes active trips by position) |
-| 28w | (agent building) | 28 + one compiled-in UFS write window on init_boot_a (all zeros) + test script | handoff "Image 28w"; owner go for the write |
+| 28w | bb5e0c38 | 28 + ONE compiled-in UFS write window: LUN 2 LBA 206080..208127 = init_boot_a (all zeros); release g8785a3130ba6, tarball bc653e18; script tools/ufs/ufs-wproof.sh (check = read-only, run = writes) | handoff "Image 28w"; owner go given 11:2x for flash + run (announce each); recovery `mtk w init_boot_a dumps/fw167/init_boot_a.bin` |
 | 28e | (agent building) | 28 + SVS INIT02 compute-and-log in the MCUPM cpufreq driver (no voltage change) | handoff "Image 28e" |
-| 30 | (agent: design first) | 29 + stock-equivalent charging (MT6360 driver by default, stock limits, PD input) | research/charging.md, handoff "Image 30" |
+| 29i | (agent building) | 29 + i2c3 enabled only (no driver at 0x1a) to READ the SGM41513 second charger | handoff "Image 29i" |
+| 30 | ON HOLD | charging: a second charger SGM41513 (i2c3 0x1a, /CE GPIO127) does most of stock's charging (CV 4.40 V, switched off near full by stock); unmanaged under mainline, state UNK | research/charging.md; first 29i read |
 | 26z, 23z2, 23v | - | superseded, do not flash | - |
 | ROCKNIX boot_a | ada5beaf | ROCKNIX-MT6893 on the plain 23 kernel: has the glitch bug: rebuild first | research/rocknix.md s4.5 |
 Patch not in any image yet: U11 (rp4pro-u11 9fe59ce76, tcpci_mt6360 re-applies ALERT_MASK after a TCPC reset; not compiled).
@@ -121,9 +125,10 @@ All images <= 25 MiB kernel+ramdisk.
 
 ## Next steps (owner: kernel first, then ROCKNIX; subagents = Opus 5.5 medium, no Fable agents; wall time is scarce: keep device + agents busy)
 PLAN.md is the ordered plan; short form:
-1. Drain test result (1 h state 4), then flash + test 29 (fan, board sensor).
-2. 28w storage write proof (owner go for the write), 28e SVS log (raw results stable over boots incl. cold), then SVS
-   apply image; 30 charging (design first). Fold U11 into the next USB-touching image.
+1. Drain test result (1 h state 4); read-only charger checks (pinctrl GPIO127/GPIO5, MT6360 regs, V for 10 min after
+   'Full' with the cable in); flash + test 29 (fan, board sensor); then 28w flash + write-proof run (owner go given).
+2. 29i (read the SGM41513), then charging per research/charging.md; 28e SVS log (raw results stable over boots incl.
+   cold), then SVS apply image. Fold U11 into the next USB-touching image.
 3. Video out (owner: do it): research/dp-altmode.md staged plan; next S1a = DR swap with the PM1562 on 28 (no build),
    S0 needs rooted stock (owner to say if boot_b is rooted). 4 images to a first picture.
 4. Sleep leftovers: state 4 as default or around suspend (decision), 26M off = stretch.
