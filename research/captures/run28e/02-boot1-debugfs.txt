@@ -1,0 +1,33 @@
+mount -t debugfs none /sys/kernel/debug 2>/dev/null; cat /sys/kernel/deb
+ug/mtk-mcupm-cpufreq/eem | head -30
+mode eem=1 (compute and log), cpufreq mode=1
+devinfo count 220 seg word 0x00000010 RES0-6 00150003 925e24e0 81a624fc 245e2584 22552491 efa624c5 00000000
+devinfo RES7-13 c557248b cf502491 97a424c5 96a72497 c24f24e0 91a024fc a8fb1b03
+efuse FT_PGM=3 FT_BIN=0 seg=0x10
+svs CORESEL at start 0x00000100; picachu: signature 0xa5001100, 14 words, equal to devinfo
+WARN LL seg1 VDESIGN30 0x00001531 at a LIMITVALS bound
+WARN L seg2 VDESIGN30 0x00001230 at a LIMITVALS bound
+WARN CCI seg2 VDESIGN30 0x00001833 at a LIMITVALS bound
+FALLBACK LL nominal: OPP0 raw+guard 837500 uV is more than 100000 uV under nominal 1000000 uV
+FALLBACK L nominal: OPP0 raw+guard 931250 uV is more than 100000 uV under nominal 1050000 uV
+FALLBACK B nominal: OPP0 raw+guard 931250 uV is more than 100000 uV under nominal 1050000 uV
+FALLBACK CCI nominal: OPP1 raw+guard 868750 uV is more than 100000 uV under nominal 1000000 uV
+INIT02 of all detectors took 5852 us
+LL: INIT02 failed; coldest cpu-little0..3 zone 48308 mC, guard +3 steps (18750 uV); effective = NOMINAL
+LL nominal because: OPP0 raw+guard 837500 uV is more than 100000 uV under nominal 1000000 uV
+LL seg1 fuse RES2 OPP4..15 (1525..500 MHz) FREQPCT30 0x3299 ran VDESIGN30 0x00001531 VOP30 0x18181b37 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 706250 uV v_lo 531250 uV
+LL seg0 fuse RES1 OPP0..3 (2000..1625 MHz) FREQPCT30 0xa3c8 ran VDESIGN30 0x00003543 VOP30 0x18183b49 INTSTS 0x00000001 SVSEN 0x00000005 v_hi 818750 uV v_lo 731250 uV
+LL OPP00 2000 MHz pct 200: nominal 1000000 uV raw 0x43  818750 uV +guard  837500 uV -> effective 1000000 uV (+0 uV)
+LL OPP01 1800 MHz pct 180: nominal  950000 uV raw 0x3c  775000 uV +guard  793750 uV -> effective  950000 uV (+0 uV)
+LL OPP02 1725 MHz pct 173: nominal  931250 uV raw 0x39  756250 uV +guard  775000 uV -> effective  931250 uV (+0 uV)
+LL OPP03 1625 MHz pct 163: nominal  906250 uV raw 0x35  731250 uV +guard  750000 uV -> effective  906250 uV (+0 uV)
+LL OPP04 1525 MHz pct 153: nominal  881250 uV raw 0x31  706250 uV +guard  725000 uV -> effective  881250 uV (+0 uV)
+LL OPP05 1450 MHz pct 145: nominal  862500 uV raw 0x2f  693750 uV +guard  712500 uV -> effective  862500 uV (+0 uV)
+LL OPP06 1350 MHz pct 135: nominal  837500 uV raw 0x2d  681250 uV +guard  700000 uV -> effective  837500 uV (+0 uV)
+LL OPP07 1250 MHz pct 125: nominal  812500 uV raw 0x2a  662500 uV +guard  681250 uV -> effective  812500 uV (+0 uV)
+LL OPP08 1075 MHz pct 108: nominal  768750 uV raw 0x25  631250 uV +guard  650000 uV -> effective  768750 uV (+0 uV)
+LL OPP09 1000 MHz pct 100: nominal  750000 uV raw 0x23  618750 uV +guard  637500 uV -> effective  750000 uV (+0 uV)
+LL OPP10  925 MHz pct  93: nominal  731250 uV raw 0x21  606250 uV +guard  625000 uV -> effective  731250 uV (+0 uV)
+LL OPP11  850 MHz pct  85: nominal  712500 uV raw 0x1f  593750 uV +guard  612500 uV -> effective  712500 uV (+0 uV)
+LL OPP12  750 MHz pct  75: nominal  687500 uV raw 0x1c  575000 uV +guard  593750 uV -> effective  687500 uV (+0 uV)
+rp4pro# [6n
