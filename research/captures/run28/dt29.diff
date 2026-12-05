@@ -1,0 +1,328 @@
+--- /Volumes/rp4build/out-rp4pro/dt29-28.txt	2026-12-05 10:59:02.801365246 -0500
++++ /Volumes/rp4build/out-rp4pro/dt29-29.txt	2026-12-05 10:59:02.806999242 -0500
+@@ -215,10 +215,10 @@
+ 	interrupts = <0x0 0xd3 0x4>;
+ };
+ /auxadc@11001000 {
+-	compatible = "mediatek,mt6768-auxadc";
++	compatible = "mediatek,mt6893-auxadc", "mediatek,mt8173-auxadc";
+ 	reg = <0x0 0x11001000 0x0 0x1000>;
+ 	interrupts = <0x0 0x40 0x1>;
+-	clocks = <&/infracfg_ao@10001000 0x25>;
++	clocks = <&/infracfg_ao@10001000 0x1a>;
+ 	clock-names = "main";
+ 	#io-channel-cells = <0x1>;
+ 	mediatek,cali-en-bit = <0x14>;
+@@ -5129,7 +5129,7 @@
+ 	compatible = "pwm-fan";
+ 	pwms = <&/pwm@11006000 0x1 0x9c40>;
+ 	fan-supply = <&/regulator-fan-vdd>;
+-	cooling-levels = <0x0 0x4d 0x8c 0xff>;
++	cooling-levels = <0x4d 0x80 0xbf 0xff>;
+ 	#cooling-cells = <0x2>;
+ 	phandle = <phandle>;
+ };
+@@ -6430,6 +6430,11 @@
+ };
+ /thermal-zones {
+ };
++/thermal-zones/board-thermal {
++	polling-delay-passive = <0x0>;
++	polling-delay = <0x1388>;
++	thermal-sensors = <&/thermistor-board>;
++};
+ /thermal-zones/cam-thermal {
+ 	polling-delay-passive = <0xfa>;
+ 	polling-delay = <0x3e8>;
+@@ -6458,18 +6463,10 @@
+ 	trip = <&/thermal-zones/cpu-big0-thermal/trips/trip-max-passive>;
+ 	cooling-device = <&/cpus/cpu@200 0x9 0xffffffff>;
+ };
+-/thermal-zones/cpu-big0-thermal/cooling-maps/map-fan-full {
+-	trip = <&/thermal-zones/cpu-big0-thermal/trips/trip-fan-full>;
++/thermal-zones/cpu-big0-thermal/cooling-maps/map-fan-emergency {
++	trip = <&/thermal-zones/cpu-big0-thermal/trips/trip-fan-emergency>;
+ 	cooling-device = <&/pwm-fan 0x3 0x3>;
+ };
+-/thermal-zones/cpu-big0-thermal/cooling-maps/map-fan-low {
+-	trip = <&/thermal-zones/cpu-big0-thermal/trips/trip-fan-low>;
+-	cooling-device = <&/pwm-fan 0x1 0x1>;
+-};
+-/thermal-zones/cpu-big0-thermal/cooling-maps/map-fan-mid {
+-	trip = <&/thermal-zones/cpu-big0-thermal/trips/trip-fan-mid>;
+-	cooling-device = <&/pwm-fan 0x2 0x2>;
+-};
+ /thermal-zones/cpu-big0-thermal/cooling-maps/map0 {
+ 	trip = <&/thermal-zones/cpu-big0-thermal/trips/trip-alert>;
+ 	cooling-device = <&/cpus/cpu@100 0xffffffff 0xffffffff>;
+@@ -6495,21 +6492,9 @@
+ 	hysteresis = <0x0>;
+ 	type = "critical";
+ };
+-/thermal-zones/cpu-big0-thermal/trips/trip-fan-full {
+-	temperature = <0x11170>;
+-	hysteresis = <0x1388>;
+-	type = "active";
+-	phandle = <phandle>;
+-};
+-/thermal-zones/cpu-big0-thermal/trips/trip-fan-low {
+-	temperature = <0xc350>;
+-	hysteresis = <0x1388>;
+-	type = "active";
+-	phandle = <phandle>;
+-};
+-/thermal-zones/cpu-big0-thermal/trips/trip-fan-mid {
+-	temperature = <0xea60>;
+-	hysteresis = <0x1388>;
++/thermal-zones/cpu-big0-thermal/trips/trip-fan-emergency {
++	temperature = <0x15f90>;
++	hysteresis = <0x4e20>;
+ 	type = "active";
+ 	phandle = <phandle>;
+ };
+@@ -6549,18 +6534,10 @@
+ 	trip = <&/thermal-zones/cpu-big1-thermal/trips/trip-max-passive>;
+ 	cooling-device = <&/cpus/cpu@200 0x9 0xffffffff>;
+ };
+-/thermal-zones/cpu-big1-thermal/cooling-maps/map-fan-full {
+-	trip = <&/thermal-zones/cpu-big1-thermal/trips/trip-fan-full>;
++/thermal-zones/cpu-big1-thermal/cooling-maps/map-fan-emergency {
++	trip = <&/thermal-zones/cpu-big1-thermal/trips/trip-fan-emergency>;
+ 	cooling-device = <&/pwm-fan 0x3 0x3>;
+ };
+-/thermal-zones/cpu-big1-thermal/cooling-maps/map-fan-low {
+-	trip = <&/thermal-zones/cpu-big1-thermal/trips/trip-fan-low>;
+-	cooling-device = <&/pwm-fan 0x1 0x1>;
+-};
+-/thermal-zones/cpu-big1-thermal/cooling-maps/map-fan-mid {
+-	trip = <&/thermal-zones/cpu-big1-thermal/trips/trip-fan-mid>;
+-	cooling-device = <&/pwm-fan 0x2 0x2>;
+-};
+ /thermal-zones/cpu-big1-thermal/cooling-maps/map0 {
+ 	trip = <&/thermal-zones/cpu-big1-thermal/trips/trip-alert>;
+ 	cooling-device = <&/cpus/cpu@100 0xffffffff 0xffffffff>;
+@@ -6586,21 +6563,9 @@
+ 	hysteresis = <0x0>;
+ 	type = "critical";
+ };
+-/thermal-zones/cpu-big1-thermal/trips/trip-fan-full {
+-	temperature = <0x11170>;
+-	hysteresis = <0x1388>;
+-	type = "active";
+-	phandle = <phandle>;
+-};
+-/thermal-zones/cpu-big1-thermal/trips/trip-fan-low {
+-	temperature = <0xc350>;
+-	hysteresis = <0x1388>;
+-	type = "active";
+-	phandle = <phandle>;
+-};
+-/thermal-zones/cpu-big1-thermal/trips/trip-fan-mid {
+-	temperature = <0xea60>;
+-	hysteresis = <0x1388>;
++/thermal-zones/cpu-big1-thermal/trips/trip-fan-emergency {
++	temperature = <0x15f90>;
++	hysteresis = <0x4e20>;
+ 	type = "active";
+ 	phandle = <phandle>;
+ };
+@@ -6640,18 +6605,10 @@
+ 	trip = <&/thermal-zones/cpu-big2-thermal/trips/trip-max-passive>;
+ 	cooling-device = <&/cpus/cpu@200 0x9 0xffffffff>;
+ };
+-/thermal-zones/cpu-big2-thermal/cooling-maps/map-fan-full {
+-	trip = <&/thermal-zones/cpu-big2-thermal/trips/trip-fan-full>;
++/thermal-zones/cpu-big2-thermal/cooling-maps/map-fan-emergency {
++	trip = <&/thermal-zones/cpu-big2-thermal/trips/trip-fan-emergency>;
+ 	cooling-device = <&/pwm-fan 0x3 0x3>;
+ };
+-/thermal-zones/cpu-big2-thermal/cooling-maps/map-fan-low {
+-	trip = <&/thermal-zones/cpu-big2-thermal/trips/trip-fan-low>;
+-	cooling-device = <&/pwm-fan 0x1 0x1>;
+-};
+-/thermal-zones/cpu-big2-thermal/cooling-maps/map-fan-mid {
+-	trip = <&/thermal-zones/cpu-big2-thermal/trips/trip-fan-mid>;
+-	cooling-device = <&/pwm-fan 0x2 0x2>;
+-};
+ /thermal-zones/cpu-big2-thermal/cooling-maps/map0 {
+ 	trip = <&/thermal-zones/cpu-big2-thermal/trips/trip-alert>;
+ 	cooling-device = <&/cpus/cpu@100 0xffffffff 0xffffffff>;
+@@ -6677,21 +6634,9 @@
+ 	hysteresis = <0x0>;
+ 	type = "critical";
+ };
+-/thermal-zones/cpu-big2-thermal/trips/trip-fan-full {
+-	temperature = <0x11170>;
+-	hysteresis = <0x1388>;
+-	type = "active";
+-	phandle = <phandle>;
+-};
+-/thermal-zones/cpu-big2-thermal/trips/trip-fan-low {
+-	temperature = <0xc350>;
+-	hysteresis = <0x1388>;
+-	type = "active";
+-	phandle = <phandle>;
+-};
+-/thermal-zones/cpu-big2-thermal/trips/trip-fan-mid {
+-	temperature = <0xea60>;
+-	hysteresis = <0x1388>;
++/thermal-zones/cpu-big2-thermal/trips/trip-fan-emergency {
++	temperature = <0x15f90>;
++	hysteresis = <0x4e20>;
+ 	type = "active";
+ 	phandle = <phandle>;
+ };
+@@ -6731,18 +6676,10 @@
+ 	trip = <&/thermal-zones/cpu-big3-thermal/trips/trip-max-passive>;
+ 	cooling-device = <&/cpus/cpu@200 0x9 0xffffffff>;
+ };
+-/thermal-zones/cpu-big3-thermal/cooling-maps/map-fan-full {
+-	trip = <&/thermal-zones/cpu-big3-thermal/trips/trip-fan-full>;
++/thermal-zones/cpu-big3-thermal/cooling-maps/map-fan-emergency {
++	trip = <&/thermal-zones/cpu-big3-thermal/trips/trip-fan-emergency>;
+ 	cooling-device = <&/pwm-fan 0x3 0x3>;
+ };
+-/thermal-zones/cpu-big3-thermal/cooling-maps/map-fan-low {
+-	trip = <&/thermal-zones/cpu-big3-thermal/trips/trip-fan-low>;
+-	cooling-device = <&/pwm-fan 0x1 0x1>;
+-};
+-/thermal-zones/cpu-big3-thermal/cooling-maps/map-fan-mid {
+-	trip = <&/thermal-zones/cpu-big3-thermal/trips/trip-fan-mid>;
+-	cooling-device = <&/pwm-fan 0x2 0x2>;
+-};
+ /thermal-zones/cpu-big3-thermal/cooling-maps/map0 {
+ 	trip = <&/thermal-zones/cpu-big3-thermal/trips/trip-alert>;
+ 	cooling-device = <&/cpus/cpu@100 0xffffffff 0xffffffff>;
+@@ -6768,21 +6705,9 @@
+ 	hysteresis = <0x0>;
+ 	type = "critical";
+ };
+-/thermal-zones/cpu-big3-thermal/trips/trip-fan-full {
+-	temperature = <0x11170>;
+-	hysteresis = <0x1388>;
+-	type = "active";
+-	phandle = <phandle>;
+-};
+-/thermal-zones/cpu-big3-thermal/trips/trip-fan-low {
+-	temperature = <0xc350>;
+-	hysteresis = <0x1388>;
+-	type = "active";
+-	phandle = <phandle>;
+-};
+-/thermal-zones/cpu-big3-thermal/trips/trip-fan-mid {
+-	temperature = <0xea60>;
+-	hysteresis = <0x1388>;
++/thermal-zones/cpu-big3-thermal/trips/trip-fan-emergency {
++	temperature = <0x15f90>;
++	hysteresis = <0x4e20>;
+ 	type = "active";
+ 	phandle = <phandle>;
+ };
+@@ -6926,18 +6851,10 @@
+ };
+ /thermal-zones/gpu0-thermal/cooling-maps {
+ };
+-/thermal-zones/gpu0-thermal/cooling-maps/map-fan-full {
+-	trip = <&/thermal-zones/gpu0-thermal/trips/trip-fan-full>;
++/thermal-zones/gpu0-thermal/cooling-maps/map-fan-emergency {
++	trip = <&/thermal-zones/gpu0-thermal/trips/trip-fan-emergency>;
+ 	cooling-device = <&/pwm-fan 0x3 0x3>;
+ };
+-/thermal-zones/gpu0-thermal/cooling-maps/map-fan-low {
+-	trip = <&/thermal-zones/gpu0-thermal/trips/trip-fan-low>;
+-	cooling-device = <&/pwm-fan 0x1 0x1>;
+-};
+-/thermal-zones/gpu0-thermal/cooling-maps/map-fan-mid {
+-	trip = <&/thermal-zones/gpu0-thermal/trips/trip-fan-mid>;
+-	cooling-device = <&/pwm-fan 0x2 0x2>;
+-};
+ /thermal-zones/gpu0-thermal/cooling-maps/map-gpu {
+ 	trip = <&/thermal-zones/gpu0-thermal/trips/trip-alert>;
+ 	cooling-device = <&/mali@13000000 0xffffffff 0xffffffff>;
+@@ -6955,21 +6872,9 @@
+ 	hysteresis = <0x0>;
+ 	type = "critical";
+ };
+-/thermal-zones/gpu0-thermal/trips/trip-fan-full {
+-	temperature = <0x11170>;
+-	hysteresis = <0x1388>;
+-	type = "active";
+-	phandle = <phandle>;
+-};
+-/thermal-zones/gpu0-thermal/trips/trip-fan-low {
+-	temperature = <0xc350>;
+-	hysteresis = <0x1388>;
+-	type = "active";
+-	phandle = <phandle>;
+-};
+-/thermal-zones/gpu0-thermal/trips/trip-fan-mid {
+-	temperature = <0xea60>;
+-	hysteresis = <0x1388>;
++/thermal-zones/gpu0-thermal/trips/trip-fan-emergency {
++	temperature = <0x15f90>;
++	hysteresis = <0x4e20>;
+ 	type = "active";
+ 	phandle = <phandle>;
+ };
+@@ -6985,18 +6890,10 @@
+ };
+ /thermal-zones/gpu1-thermal/cooling-maps {
+ };
+-/thermal-zones/gpu1-thermal/cooling-maps/map-fan-full {
+-	trip = <&/thermal-zones/gpu1-thermal/trips/trip-fan-full>;
++/thermal-zones/gpu1-thermal/cooling-maps/map-fan-emergency {
++	trip = <&/thermal-zones/gpu1-thermal/trips/trip-fan-emergency>;
+ 	cooling-device = <&/pwm-fan 0x3 0x3>;
+ };
+-/thermal-zones/gpu1-thermal/cooling-maps/map-fan-low {
+-	trip = <&/thermal-zones/gpu1-thermal/trips/trip-fan-low>;
+-	cooling-device = <&/pwm-fan 0x1 0x1>;
+-};
+-/thermal-zones/gpu1-thermal/cooling-maps/map-fan-mid {
+-	trip = <&/thermal-zones/gpu1-thermal/trips/trip-fan-mid>;
+-	cooling-device = <&/pwm-fan 0x2 0x2>;
+-};
+ /thermal-zones/gpu1-thermal/cooling-maps/map-gpu {
+ 	trip = <&/thermal-zones/gpu1-thermal/trips/trip-alert>;
+ 	cooling-device = <&/mali@13000000 0xffffffff 0xffffffff>;
+@@ -7014,21 +6911,9 @@
+ 	hysteresis = <0x0>;
+ 	type = "critical";
+ };
+-/thermal-zones/gpu1-thermal/trips/trip-fan-full {
+-	temperature = <0x11170>;
+-	hysteresis = <0x1388>;
+-	type = "active";
+-	phandle = <phandle>;
+-};
+-/thermal-zones/gpu1-thermal/trips/trip-fan-low {
+-	temperature = <0xc350>;
+-	hysteresis = <0x1388>;
+-	type = "active";
+-	phandle = <phandle>;
+-};
+-/thermal-zones/gpu1-thermal/trips/trip-fan-mid {
+-	temperature = <0xea60>;
+-	hysteresis = <0x1388>;
++/thermal-zones/gpu1-thermal/trips/trip-fan-emergency {
++	temperature = <0x15f90>;
++	hysteresis = <0x4e20>;
+ 	type = "active";
+ 	phandle = <phandle>;
+ };
+@@ -7091,6 +6976,15 @@
+ };
+ /thermal-zones/vpu1-thermal/trips {
+ };
++/thermistor-board {
++	compatible = "murata,ncp03wf104";
++	io-channels = <&/auxadc@11001000 0x0>;
++	pullup-uv = <0x1b7740>;
++	pullup-ohm = <0x186a0>;
++	pulldown-ohm = <0x0>;
++	#thermal-sensor-cells = <0x0>;
++	phandle = <phandle>;
++};
+ /timer {
+ 	compatible = "arm,armv8-timer";
+ 	interrupt-parent = <0x1>;

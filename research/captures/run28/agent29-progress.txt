@@ -6,3 +6,6 @@ Sat Dec  5 10:46:39 EST 2026 ctl-28 saved (4639 builtin files, boot-28 43ebbbd4 
 Sat Dec  5 10:48:24 EST 2026 branch rp4pro-boot29: 3 commits made; next build case 29
 Sat Dec  5 10:52:21 EST 2026 build+pack 29 done: 7.3.4-rp4pro-g71791cde83d8
 Sat Dec  5 10:53:18 EST 2026 running check23z2.sh 29
+Sat Dec  5 10:58:18 EST 2026 check29 PASS, controls29 15/15, tarball served
+Sat Dec  5 11:01:04 EST 2026 handoff Image 29 section written
+Sat Dec  5 11:01:34 EST 2026 committing agent files (no push)

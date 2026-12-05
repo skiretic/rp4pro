@@ -1,0 +1,118 @@
+== 29 rel 7.3.4-rp4pro-g71791cde83d8
+kernel_size            DIFF  stock=0xb2652d new=0x110e316
+ramdisk_size           DIFF  stock=0xe98ec9 new=0x5a
+id                     DIFF  stock='39387eae47a64a68a98fe5c2f6de3d5c3cfe2594000000000000000000000000' new='1540dd809907e7e19e742f27a89d680c47c305bc000000000000000000000000'
+dtb section bytes      IDENTICAL (sha256 7f17c472ed46b6cb)
+new kernel gzip FLG    0x00 (FNAME bit clear)
+new file size          18100224
+packed ramdisk MATCHES initramfs-tiny.cpio (512 B cpio, 90 B gz)
+kernel gz FLG 0x00 sha256 7b0aada5041919a4
+kernel_size 0x110e316 + ramdisk_size 0x5a = 0x110e370 = 17884016 B = 17.056 MiB; LK limit 26 MiB (0x1a00000) margin 9378960 B; rule 25 MiB (0x1900000) margin 8330384 B
+packed kernel = obj-23z Image
+embedded cpio = initramfs-29.cpio (2623488 B raw, 1309530 B gz)
+embedded cpio minimal: 16 files, no modules/firmware: ./bin/batt ./bin/busybox ./bin/fan-status ./bin/fan-test ./bin/gpu-test ./bin/netroot ./bin/netroot-switch ./bin/reboot-mode ./bin/reboot-to ./bin/rp4-fetch-mods ./bin/rp4-pstore-check ./bin/rp4-shot ./bin/rp4-ufs-ro ./bin/ufs-ro.sh ./bin/usbnet ./init 
+/init = init.v6 + VARIANT=29; usbnet, netroot.v6, netroot-switch, rp4-fetch-mods, rp4-ufs-ro.v6, rp4-pstore-check, ufs-ro.sh byte-identical to the repo
+Image cmdline: rp4pro=firstboot29 mode=1 + UFS blacklist
+cmdline: no governor/trace override; .config: schedutil default, MCUPM cpufreq built in
+MCUPM driver source = 21v's (fast-switch fix + diagnostics; Image carries the diagnostics strings)
+rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot29
+Image has the cpufreq20 'not settled' check
+rp4pro-mods-7.3.4-rp4pro-g71791cde83d8.tar.gz: OK
+tarball: owners 0/0 , entries only lib/modules/7.3.4-rp4pro-g71791cde83d8, lib/firmware, lib/ufs-ro
+tarball: 38 modules in lib/modules + 4 in lib/ufs-ro, all vermagic 7.3.4-rp4pro-g71791cde83d8; ufs order ufshcd-core ufshcd-pltfrm phy-mtk-ufs ufs-mediatek 
+depmod -e clean; shipped modules.dep = regenerated
+depmod -e clean with the UFS stack too
+modules.alias lines: 76
+Wi-Fi/BT firmware in the tarball matches wifi-fw SHA256SUMS (11 files)
+aw87390_acf.bin sha256 d71e5941829e5551
+7 Wi-Fi/BT modules, no aliases
+wlan wifi19 RP4-REG strings present
+misc20 + touch + sound modules present
+usb-c modules tcpci_mt6360 + mt6360_charger present, no aliases
+panfrost params 0012-0016 + clk_switch/clk_trace/vgpu_boost_uv/vgpu_boost_min_mhz present
+built-in params present: clk_mt6893_topckgen.parm=mfg_park_parent clk_mt6893_apmixedsys.parm=mfgpll_vendor_postdiv retroid_pocket_gamepad.parm=invert_x retroid_pocket_gamepad.parm=invert_rx retroid_pocket_gamepad.parm=invert_y mtu3.parm=phy_host_mode
+embedded dtb: no MT6360 led-controller, no indicator LEDs (the handheld has none)
+embedded dtb: MT6360 TCPC + charger + usb-otg-vbus present
+embedded dtb: 800 mV GPU rail ceilings, ramoops@200000000, misc20 nodes, UFS host okay + ldo_vemc_1 (21n DT)
+embedded dtb: 6 idle states arm,idle-state + linux,cpuidle-default-off + linux,s2idle-state
+embedded dtb: sys_timer@10017000 = SYST broadcast (mt6765-timer compatible, 13 MHz rp4-clk13m)
+sleep: mtk_wdt.sleep_guard param, cpuidle-psci s2idle-state hook, MTK_TIMER/ARM_PSCI_CPUIDLE/PM_DEBUG/SUSPEND =y, mem_sleep_default=s2idle
+29 release = HEAD of rp4pro-boot29 (71791cde83d8), differs from 26's, 26z's, 27's, 27z's and 28's
+branch: HEAD = rp4pro-boot28 (747cc0b27) + d0e5bc406 (fan: pwm-fan.c, fan-pwm.dtsi, gpu.dtsi, rp4pro.dts) + 398ef488c (board zone: thermal.dtsi) + 71791cde8 (rp4pro_29.config); 6 files changed, 144 insertions(+), 189 deletions(-)
+  control: the same branch check with base rp4pro-boot27z fails (HEAD is rp4pro-boot27z + 5 commits, not + 3)
+mt6893-retroid-rp4pro.dts: comment lines only (1 -, 2 +)
+gpu.dtsi: only the fan trips / maps replaced (and the comment above them); the mali passive / hot / critical trips untouched
+rp4pro_29.config: rp4pro_28.config's CONFIG lines with the marker firstboot29, + CONFIG_MEDIATEK_MT6577_AUXADC=y, CONFIG_SENSORS_NTC_THERMISTOR=y, nothing else
+exported series /Volumes/external2/rp4pro/kernel/rp4pro-boot/patches-run23/29 = the 3 commits (patch-id)
+controls: ctl-28.sha256 (incl. Image-28.gz, initramfs-28.cpio, boot-rp4pro-28.img 43ebbbd4), ctl-28-builtin.sha256 (4639 files) and 28's tarball verify
+.config = ctl-28.config (10045 symbols) except CONFIG_CMDLINE (marker firstboot28 -> firstboot29), CONFIG_INITRAMFS_SOURCE (initramfs-28 -> -29.cpio), CONFIG_MEDIATEK_MT6577_AUXADC m -> y, CONFIG_SENSORS_NTC_THERMISTOR not set -> y
+  control: the same config check against ctl-27z.config fails (FAIL: config: removed [], added ['CONFIG_MTK_MCUPM_LP'], changed ['CONFIG_CMDLINE', 'CONFIG_INITRAMFS_SOURCE', 'CONFIG_MEDIATEK_MT6577_AUXADC', 'CONFIG_SENSORS_NTC_THERMISTOR'])
+Image cmdline = image 28's (from Image-28.gz) with only the marker changed
+embedded cpio = image 28's except /init's two VARIANT lines (28 -> 29)
+dtb: 1184 nodes -> 1162; removed 36 (trip-fan-low/mid/full + map-fan-low/mid/full on cpu-big0..3, gpu0..1); added 14 (trip-fan-emergency 90000/20000 active + map-fan-emergency <&pwm-fan 3 3> on the same six zones, /thermistor-board, /thermal-zones/board-thermal)
+dtb: changed properties exactly: pwm-fan cooling-levels <0 77 140 255> -> <77 128 191 255>; auxadc compatible mt6768-auxadc -> mt6893-auxadc, mt8173-auxadc; auxadc clocks <&infracfg_ao 0x25> -> <&infracfg_ao 26> (CLK_INFRA_AO_AUXADC)
+dtb: thermistor-board murata,ncp03wf104 io-channels <&auxadc 0> pullup 1800000 uV / 100000 ohm, pulldown 0, ground-connected; board-thermal polling 5000 / passive 0, no trips, no cooling maps
+dtb: every other node and property equal (22 property values differ only by renumbered phandles that point to the same node path); the only active trips and fan maps are the six emergency ones
+dtb: normalized diff out-rp4pro/dt29.diff (200 lines), raw dtc -O dts diff out-rp4pro/dt29-raw.diff (298 lines, most of them renumbered phandles)
+  control: the same dt check with 28's dtb as the new one fails (FAIL: dt: removed nodes [], expected ['/thermal-zones/cpu-big0-thermal/cooling-maps/map-fan-full', '/thermal-zones/cpu-big0-thermal/cooling-maps/map-fan-low', '/thermal-zones/cpu-big0-thermal/cooling-maps/map-fan-mid', '/thermal-zones/cpu-big0-thermal/trips/trip-fan-full', '/thermal-zones/cpu-big0-thermal/trips/trip-fan-low', '/thermal-zones/cpu-big0-thermal/trips/trip-fan-mid', '/thermal-zones/cpu-big1-thermal/cooling-maps/map-fan-full', '/thermal-zones/cpu-big1-thermal/cooling-maps/map-fan-low', '/thermal-zones/cpu-big1-thermal/cooling-maps/map-fan-mid', '/thermal-zones/cpu-big1-thermal/trips/trip-fan-full', '/thermal-zones/cpu-big1-thermal/trips/trip-fan-low', '/thermal-zones/cpu-big1-thermal/trips/trip-fan-mid', '/thermal-zones/cpu-big2-thermal/cooling-maps/map-fan-full', '/thermal-zones/cpu-big2-thermal/cooling-maps/map-fan-low', '/thermal-zones/cpu-big2-thermal/cooling-maps/map-fan-mid', '/thermal-zones/cpu-big2-thermal/trips/trip-fan-full', '/thermal-zones/cpu-big2-thermal/trips/trip-fan-low', '/thermal-zones/cpu-big2-thermal/trips/trip-fan-mid', '/thermal-zones/cpu-big3-thermal/cooling-maps/map-fan-full', '/thermal-zones/cpu-big3-thermal/cooling-maps/map-fan-low', '/thermal-zones/cpu-big3-thermal/cooling-maps/map-fan-mid', '/thermal-zones/cpu-big3-thermal/trips/trip-fan-full', '/thermal-zones/cpu-big3-thermal/trips/trip-fan-low', '/thermal-zones/cpu-big3-thermal/trips/trip-fan-mid', '/thermal-zones/gpu0-thermal/cooling-maps/map-fan-full', '/thermal-zones/gpu0-thermal/cooling-maps/map-fan-low', '/thermal-zones/gpu0-thermal/cooling-maps/map-fan-mid', '/thermal-zones/gpu0-thermal/trips/trip-fan-full', '/thermal-zones/gpu0-thermal/trips/trip-fan-low', '/thermal-zones/gpu0-thermal/trips/trip-fan-mid', '/thermal-zones/gpu1-thermal/cooling-maps/map-fan-full', '/thermal-zones/gpu1-thermal/cooling-maps/map-fan-low', '/thermal-zones/gpu1-thermal/cooling-maps/map-fan-mid', '/thermal-zones/gpu1-thermal/trips/trip-fan-full', '/thermal-zones/gpu1-thermal/trips/trip-fan-low', '/thermal-zones/gpu1-thermal/trips/trip-fan-mid'])
+  control: the same dt check on a copy of 29's dtb with cpu-big0's 82 C passive trip changed by 1 mC fails (FAIL: dt: changed properties [('/auxadc@11001000', 'clocks'), ('/auxadc@11001000', 'compatible'), ('/pwm-fan', 'cooling-levels'), ('/thermal-zones/cpu-big0-thermal/trips/trip-alert', 'temperature')], expected [('/auxadc@11001000', 'clocks'), ('/auxadc@11001000', 'compatible'), ('/pwm-fan', 'cooling-levels')])
+new code in this build (29):
+  present pwm-fan.o: log string "rp4pro: duty = max(pwm1, cooling floor), pwm1 %u at boot, full until a thermal zone binds"
+  present vmlinux: the same log string
+  present Image: the same log string
+  present pwm-fan.o: pwm_fan_set_cur_state (thermal) takes max(pwm1, cooling level): csel ..., hs
+  present pwm-fan.o: pwm_fan_write (pwm1) takes max(pwm1, cooling floor): csel ..., hs
+  present builtin modinfo: mt6577_auxadc and ntc_thermistor built in (of aliases for mediatek,mt8173-auxadc and murata,ncp03wf104)
+  present vmlinux: the two match strings and "Thermistor type: %s successfully probed."
+PRESENT 7 OF 7
+the same test on the 28 build's files (ctl-28-*, Image-28.gz; negative control, must find none):
+  ABSENT  pwm-fan.o: log string "rp4pro: duty = max(pwm1, cooling floor), pwm1 %u at boot, full until a thermal zone binds"
+  ABSENT  vmlinux: the same log string
+  ABSENT  Image: the same log string
+  ABSENT  pwm-fan.o: pwm_fan_set_cur_state (thermal) takes max(pwm1, cooling level): csel ..., hs
+  ABSENT  pwm-fan.o: pwm_fan_write (pwm1) takes max(pwm1, cooling floor): csel ..., hs
+  ABSENT  builtin modinfo: mt6577_auxadc and ntc_thermistor built in (of aliases for mediatek,mt8173-auxadc and murata,ncp03wf104)
+  ABSENT  vmlinux: the two match strings and "Thermistor type: %s successfully probed."
+PRESENT 0 OF 7
+  control: the max test on a disassembly with pwm_fan_set_cur_state's csel replaced by mov fails
+drivers/hwmon/pwm-fan.o: 0 FP/SIMD/SVE instructions (encodings, 1133 instructions)
+drivers/iio/adc/mt6577_auxadc.o: 0 FP/SIMD/SVE instructions (encodings, 432 instructions)
+drivers/hwmon/ntc_thermistor.o: 0 FP/SIMD/SVE instructions (encodings, 398 instructions)
+  positive controls in the same run: aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131
+vmlinux.a: 4639 members = 28's 4637 + drivers/iio/adc/mt6577_auxadc.o + drivers/hwmon/ntc_thermistor.o
+objects: 4637 members (without the 2 new ones) + version-timestamp.o + .vmlinux.export.o: 4627 byte-identical to the 28 build's (same tree and obj dir, debug info included), 12 differ
+objects that differ, each explained:
+  usr/initramfs_data.o (.init.ramfs+.init.ramfs.info = the payload; only __irf_end may move)
+  arch/arm64/kernel/chopin-dtb.o (.rodata = the payload; only _binary_chopin_board_dtb_end may move)
+  drivers/hwmon/pwm-fan.o (the code change of commit 1, see the tests above)
+  .vmlinux.export.o (.modinfo + 55 alias strings (of: + platform:) of mt6577_auxadc / ntc_thermistor, now built in; 9459 __UNIQUE_ID_modinfo symbols renumbered; ksymtab sections, relocations by name and all other symbols equal)
+  kernel/configs.o (.rodata = IKCFG_ST + gzip of each build's .config + IKCFG_ED; the proc_ops tail, the relocations into it and the symbols after the payload moved by +8: $d (end of IKCFG_ED), config_gz_proc_ops, kernel_config_data_end)
+  arch/arm64/kernel/pi/idreg-override.pi.o (.init.rodata marker x1)
+  drivers/base/firmware_loader/main.o (.rodata.str1.8 release x2)
+  drivers/of/fdt.o (.rodata.str1.8 marker x1)
+  init/version-timestamp.o (.data release x1; .data UTS_VERSION x1; .rodata release x1; .rodata UTS_VERSION x1)
+  init/version.o (.data release x1; .rodata release x1)
+  kernel/module/main.o (.rodata release x1)
+  kernel/sys.o (.rodata.str1.8 release x1)
+objects: release 7.3.4-rp4pro-g747cc0b27f57 -> 7.3.4-rp4pro-g71791cde83d8; UTS_VERSION "#14 SMP PREEMPT Sat Dec  5 09:13:08 EST 2026" -> "#15 SMP PREEMPT Sat Dec  5 10:50:01 EST 2026"; marker firstboot28 -> firstboot29
+  control: the same member test with one .text byte flipped in a copy of kernel/sys.o fails (FAIL: objects: kernel/sys.o: section .text differs beyond the release / UTS / marker strings)
+  control: the same member test with 28's dtb named as 29's fails (FAIL: objects: chopin-dtb.o payload is not the dtb)
+unchanged and byte-identical to 28's: mtk-mcupm-lp.o (28), cpuidle-psci.o, dt_idle_states.o, timer-mediatek.o, mtk_wdt.o (sleep), mtk_drm_crtc.o, mtk_dsi.o (27), mediatek-cpufreq-mcupm.o, thermal_core.o, thermal_of.o, gov_step_wise.o, thermal_helpers.o, hwmon.o, pwm-mediatek.o
+  init/version.o: FP/SIMD instructions 0 = 28's 0 (encodings)
+  arch/arm64/kernel/pi/idreg-override.pi.o: FP/SIMD instructions 0 = 28's 0 (encodings)
+  kernel/sys.o: FP/SIMD instructions 0 = 28's 0 (encodings)
+  kernel/module/main.o: FP/SIMD instructions 0 = 28's 0 (encodings)
+  kernel/configs.o: FP/SIMD instructions 0 = 28's 0 (encodings)
+  drivers/base/firmware_loader/main.o: FP/SIMD instructions 0 = 28's 0 (encodings)
+  drivers/hwmon/pwm-fan.o: FP/SIMD instructions 0 = 28's 0 (encodings)
+  drivers/of/fdt.o: FP/SIMD instructions 0 = 28's 0 (encodings)
+simdscan.py: pwm-fan.o 0, mt6577_auxadc.o 0, ntc_thermistor.o 0, version.o 0, idreg-override.pi.o 0, sys.o 0, main.o 0, configs.o 0, main.o 0, pwm-fan.o 0, fdt.o 0, positive controls aes-neonbs-core.o 996, image 23's pre-fix mtk_drm_crtc.o 131
+vmlinux symbol names: 28's kept except 2 of pwm-fan.o's old local names (__initcall__kmod_pwm_fan__671_749_pwm_fan_driver_init6 e843419@118d_00015ab6_45e4); 36 new, each defined in pwm-fan.o, mt6577_auxadc.o or ntc_thermistor.o (or a linker veneer)
+modules: 42 (lib/modules + lib/ufs-ro), every section identical to image 28's module except .modinfo (release) and the build-id note; same file list as 28's tarball
+  control: the same module test with one .text byte flipped in a copy of panfrost.ko fails (FAIL: panfrost.ko: sections ['.text'] differ from image 28's module)
+modules.dep / alias / symbols = 28's; modules.builtin = 28's + ntc_thermistor, mt6577_auxadc; modules.order = 28's without mt6577_auxadc (now built in)
+modules.builtin.modinfo = 28's + 65 lines, all mt6577_auxadc.* / ntc_thermistor.*
+29: image 28 + the fan default (pwm-fan.o, DT fan trips) + the board NTC zone (DT, two drivers built in); every other object, the modules and the rest of the DT = 28's
+13c44f7dc1dbae80c272de1575fb63148fef9b0455cb5b26b93735e353b3b843  boot-rp4pro-29.img
+-rw-r--r-- 1 anthony anthony 18100224 Dec  5 10:50 boot-rp4pro-29.img
+== 29 checks PASS

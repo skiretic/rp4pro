@@ -20,6 +20,12 @@
 #   marker, + CONFIG_MTK_MCUPM_LP=y).  USB=1.  Branch rp4pro-boot28 checked out in wt-boot23z, obj-23z rebuilt in place
 #   (no longer 27z's; 27z's objects saved in ctl-27z-* by save-ctl-27z.sh).  run28.sh = build + pack16.sh 28 obj-23z
 #   initramfs-tiny.cpio + check23z2.sh 28.
+# 29 (added 2026-12-05) = rp4pro-boot29 = rp4pro-boot28 + the fan default (pwm-fan duty = max(pwm1, cooling floor), QUIET
+#   77 from boot, one 90 C emergency trip on cpu-big0..3 / gpu0..1) + the board NTC zone (AUXADC + ntc_thermistor built in)
+#   + rp4pro_29.config (firstboot29; cmdline = 28's with the marker, + CONFIG_MEDIATEK_MT6577_AUXADC=y,
+#   CONFIG_SENSORS_NTC_THERMISTOR=y).  USB=1.  Branch rp4pro-boot29 checked out in wt-boot23z, obj-23z rebuilt in place
+#   (no longer 28's; 28's objects saved in ctl-28-* by save-ctl-28.sh).  run29.sh = build + pack16.sh 29 obj-23z
+#   initramfs-tiny.cpio + check23z2.sh 29.
 # Images 23 / 23u (= build22.sh with the 23 trees, fragments and CPU DVFS mode=1).
 #   23  = rp4pro-boot23 (wt-boot23) = rp4pro-boot22 (21n feature set, option B) + the MCUPM fast-switch
 #         fix (ac90e46c0 = a20b8aad7) + diagnostics (e4362eb8e = e0c242841, trace 0) + no MT6360
@@ -63,7 +69,8 @@ case "$V" in
 26z) USB=1; KV=23z; OV=23z; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_26z.config rp4pro_ufs_mod.config" ;;
 27z) USB=1; KV=23z; OV=23z; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_27z.config rp4pro_ufs_mod.config" ;;
 28) USB=1; KV=23z; OV=23z; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_28.config rp4pro_ufs_mod.config" ;;
-*) echo "variant must be 23, 23u, 23u2, 23u3, 23z, 23z2, 26z, 27z or 28"; exit 1 ;;
+29) USB=1; KV=23z; OV=23z; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_29.config rp4pro_ufs_mod.config" ;;
+*) echo "variant must be 23, 23u, 23u2, 23u3, 23z, 23z2, 26z, 27z, 28 or 29"; exit 1 ;;
 esac
 R=/Volumes/rp4build/out-rp4pro
 K=/Volumes/rp4build/wt-boot${KV:-$V}

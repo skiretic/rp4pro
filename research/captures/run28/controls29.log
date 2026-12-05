@@ -1,0 +1,16 @@
+CONTROL OK: rp4pro.dts comment-only test on the fan-pwm.dtsi diff fails
+CONTROL OK: gpu.dtsi removed-line filter on the reversed thermal.dtsi diff fails
+CONTROL OK: gpu.dtsi added-line filter on the thermal.dtsi diff fails
+CONTROL OK: fragment check against rp4pro_27z.config fails
+CONTROL OK: patch-id check with the patches swapped fails
+CONTROL OK: cmdline check against Image-27z.gz fails
+CONTROL OK: cpio check against initramfs-27z.cpio fails
+CONTROL OK: member list check against ctl-27z-vmlinux.a.list fails
+CONTROL OK: objs29.py with one byte flipped in .vmlinux.export.o __ksymtab_strings fails
+CONTROL OK: vmlinux symbol test against ctl-27z-vmlinux fails
+CONTROL OK: modules.builtin test against 28's with its first line removed fails
+CONTROL OK: modules.order test against 28's with its first line removed fails
+CONTROL OK: builtin modinfo check against ctl-27z-modules.builtin.modinfo fails
+CONTROL OK: FP/SIMD equality aes-neonbs-core.o vs ctl-28 pwm-fan.o fails
+CONTROL OK: new-code test with pwm_fan_write's csel replaced by mov fails
+controls29: 15 controls, 15 failed as they should, 0 broken

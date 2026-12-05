@@ -1523,3 +1523,187 @@ Test plan on the handheld (busybox stage first, then Debian):
    CPU-off idle states left disabled", states 1-3 disable 1.
 7. Load and soak: a game or rp4-cpufreq-test run and 30+ min of desktop idle with Wi-Fi and USB on: no hang, clocks and
    fpcheck as on 27. Fallback 27z (dbae445b) or 27 (f305494f).
+
+### Image 29 (2026-12-05, build agent; built + checked, NOT flashed, nothing pushed)
+29 = image 28 + an Android-like fan default + the stock board temperature sensor as a thermal zone (research/fan-thermal.md
+d1). Branch rp4pro-boot29 (LOCAL ONLY, checked out in /Volumes/rp4build/wt-boot23z; series kernel/rp4pro-boot/patches-run23/29/
+0001-0003) = rp4pro-boot28 (747cc0b27) + 3 commits, one untested hardware piece each:
+- d0e5bc406 fan (drivers/hwmon/pwm-fan.c, mt6893-retroid-rp4pro-fan-pwm.dtsi, mt6893-retroid-rp4pro-gpu.dtsi, comment lines of
+  mt6893-retroid-rp4pro.dts). DT: cooling-levels <0 77 140 255> -> <77 128 191 255> (state 0 = QUIET 30 %, the boot duty); the
+  50/60/70 C active trips + maps on cpu-big0..3 and gpu0/1 replaced by ONE trip-fan-emergency per zone (90000 mC, hysteresis
+  20000 = released below 70 C, "active") mapped <&fan 3 3> (255). The 82/90/96 C passive, 85 C GPU passive, hot 95 and critical
+  110 trips are untouched (the dtb check proves it). pwm-fan: duty = max(pwm1, cooling floor) (see "why" below).
+- 398ef488c board zone (mt6893-retroid-rp4pro-thermal.dtsi only): &auxadc compatible "mediatek,mt6893-auxadc",
+  "mediatek,mt8173-auxadc" + clocks <&infracfg_ao CLK_INFRA_AO_AUXADC> (26); new node /thermistor-board (ntc_thermistor
+  "murata,ncp03wf104", io-channels <&auxadc 0>, pullup-uv 1800000, pullup-ohm 100000, pulldown-ohm 0, NTC to ground,
+  #thermal-sensor-cells 0); new zone /thermal-zones/board-thermal (polling-delay 5000, polling-delay-passive 0, no trips, no
+  cooling maps). Zone type in sysfs: "board-thermal" (as "cpu-big0-thermal" etc.).
+- 71791cde8 rp4pro_29.config = rp4pro_28.config's CONFIG lines with the marker firstboot29 + CONFIG_MEDIATEK_MT6577_AUXADC=y
+  (was =m) + CONFIG_SENSORS_NTC_THERMISTOR=y (was not set): built in, so the zone exists in the busybox stage.
+
+How pwm-fan + the thermal core behave (read in the tree: drivers/hwmon/pwm-fan.c, drivers/thermal/gov_step_wise.c,
+thermal_helpers.c, thermal_core.c; OBS from source, not run):
+- Probe: pwm-fan sets cooling-levels[max] (255, regulator GPIO18 on) and cooling state = max (upstream, kept). When the cooling
+  device binds to a zone (at its own registration or the zone's, whichever is later), the core runs the zone once: step_wise
+  sees the new instance uninitialized and below its trip -> THERMAL_NO_TARGET, marks the cdev for update, __thermal_cdev_update
+  takes the max target over all instances (none -> 0) and calls set_cur_state(0). So: full for a moment at probe, then 77.
+  If no zone ever binds (LVTS missing), the fan stays at 255 (upstream behaviour, now also not lowerable by pwm1: see below).
+- Upstream conflict (why the driver change): a pwm1 write runs set_pwm and pwm_fan_update_state, i.e. it also MOVES the cooling
+  state. step_wise only re-applies a target when the target changes (thermal_cdev_update checks cdev->updated), so (a) during an
+  emergency a userspace write (e.g. a SMART loop writing 77) would drop the fan from 255 and the kernel would not restore it
+  until the trip cleared and crossed again; (b) when the trip clears, set_cur_state(0) writes cooling-levels[0] = 77, losing the
+  user's level (128 / 182 / 0). Both pieces cannot hold with upstream pwm-fan and a bound cooling device.
+- 29's design (keeps both): ctx->user_pwm = the last pwm1 write (starts at cooling-levels[0] = 77); the cooling state belongs to
+  the thermal core only (pwm1 writes and pwm1_enable no longer touch it); duty = user_pwm when the state is 0, max(user_pwm,
+  cooling-levels[state]) otherwise. Result: below 90 C userspace owns the fan completely (0..255, the kernel never writes it,
+  because no instance target ever changes); above 90 C on any of the 6 zones the duty is at least 255 and a pwm1 write is only
+  stored; below 70 C (and a falling sample) the state returns to 0 and the duty returns to the stored pwm1 value. pwm1 reads the
+  duty actually applied (255 during an emergency). pwm1_enable keeps the upstream meaning: 0 = hard off (also over the floor),
+  3 = PWM and GPIO18 off while the duty is 0 (an emergency still powers the fan on), 1 = probe default. The cooling device's
+  cur_state (sysfs) stays writable: 1 = floor 128, 2 = floor 191. dmesg at probe: "rp4pro: duty = max(pwm1, cooling floor),
+  pwm1 77 at boot, full until a thermal zone binds".
+- step_wise detail: once crossed, the trip threshold is 90 - 20 = 70 C; target 3 holds while T >= 70 C, and also below 70 C until
+  a sample with a falling trend (get_tz_trend), i.e. normally the next 1 s poll.
+
+Board sensor sources (what is verified and what is assumed):
+- OBS (stock fw 167): live.dts tboard_thermistor1 io-channels <auxadc 0> (compatible mediatek,mtboard-thermistor1 = mtk_ts_bts.c);
+  stock auxadc@11001000 compatible mediatek,mt6768-auxadc, clocks <infracfg_ao_clk 0x1a>; dmesg "mtkts_bts_prepare_table
+  table_num=7" at 3.57 s and again by thermal_manager at 11.66 s; dmesg "mt6577-auxadc 11001000.auxadc: failed to get mtk_efuse
+  device" = stock reads the AUXADC WITHOUT efuse calibration. Stock config CONFIG_MACH_MT6893=y.
+- EXT (werunplugged/UP01-Kernel kernel-4.19, read today via gh api, copies only in the scratchpad): thermal/Makefile picks
+  PDIR=mt6893 for CONFIG_MACH_MT6893; thermal/mt6893/inc/tmp_bts.h: BTS_RAP_PULL_UP_R 100000, PULL_UP_VOLTAGE 1800, NTC_TABLE 7
+  "NCP15WF104F03RC(100K)", ADC channel AUX_IN0 (0). CORRECTION to fan-thermal.md (a)/(d1.4): the 390 kOhm there comes from
+  thermal/mt6885/inc/tmp_bts.h, which this stock kernel does not build; 29 uses 100 kOhm. thermal_manager rewrites the
+  parameters at boot through /proc/driver/thermal/tzbts_param (mtkts_bts_param_write: PUP_R, PUP_VOLT, OVER_CRITICAL_L,
+  NTC_TABLE); its value comes from an obfuscated .tp file: UNK. mtk_ts_bts.c: R = Rpu * V / (Vpu - V) (= ntc_thermistor's
+  ground-connected formula with pulldown 0). Stock 4.19 mt6577_auxadc.c: full range 1500 mV / 4096 (= mainline), mt6768 ->
+  mt6765_compat (no global-idle poll, calibration on but efuse missing).
+- Verified in the tree: ntc_thermistor's NCPxxWF104 table (34 points, -40..125 C every 5 C) equals the vendor table 7 at every
+  one of those points (script compare); the mainline binding mediatek,mt2701-auxadc.yaml pairs "mediatek,mt6893-auxadc" with
+  the "mediatek,mt8173-auxadc" fallback (mt8173_compat: global-idle poll of AUXADC_CON2, no calibration); CLK_INFRA_AO_AUXADC =
+  26 = stock's 0x1a, gate INFRA_AO1 bit 10 from clk26m in clk-mt6893-infra_ao.c (mt6893.dtsi carried a vendor-numbered 0x25);
+  hwmon registers the NTC's temp1 as thermal sensor of the zone (HWMON_C_REGISTER_TZ, of_node = /thermistor-board); a zone
+  without trips is legal (thermal_of_trips_init returns none) and is still polled (monitor_thermal_zone uses polling-delay).
+- Assumed: (a) the 100 kOhm pull-up (vs 390 kOhm or a thermal_manager value); (b) the exact part: NCP15WF104F03RC per the vendor
+  default, i.e. 100 kOhm at 25 C, B25/50 4250 K (the table is the same for any NCPxxWF104); (c) the mt8173 data (CON2 idle poll)
+  works on MT6893 as the binding says (stock used the mt6765 data without that poll); (d) channel 0 wiring as on stock (stock DT
+  says so); (e) no calibration error worth noting (stock had none either).
+- Expected readings (DER from the formula, 1.8 V, 100 kOhm): 25 C -> 900 mV, 35 C -> 697 mV, 45 C -> 523 mV, 60 C -> 329 mV. If the
+  real pull-up were 390 kOhm, a 35 C board would read 251 mV and the zone would show about 68 C; if the real pull-up were 100 kOhm
+  and we had used 390 kOhm, the zone would show about 7 C. So the idle reading alone tells which is right (test 4).
+
+Decompiled DT diff (28 -> 29), normalized (phandle numbers replaced by the target path where dtc renumbered them; full file
+research/captures/run28/dt29.diff, 200 +/- lines; the raw dtc -O dts diff, 298 lines, is out-rp4pro/dt29-raw.diff). Same block
+for cpu-big1..3 and gpu0/1 as shown for cpu-big0:
+```
+ /auxadc@11001000 {
+-	compatible = "mediatek,mt6768-auxadc";
++	compatible = "mediatek,mt6893-auxadc", "mediatek,mt8173-auxadc";
+-	clocks = <&/infracfg_ao@10001000 0x25>;
++	clocks = <&/infracfg_ao@10001000 0x1a>;
+ /pwm-fan {
+-	cooling-levels = <0x0 0x4d 0x8c 0xff>;
++	cooling-levels = <0x4d 0x80 0xbf 0xff>;
++/thermal-zones/board-thermal {
++	polling-delay-passive = <0x0>;
++	polling-delay = <0x1388>;
++	thermal-sensors = <&/thermistor-board>;
++};
+-/thermal-zones/cpu-big0-thermal/cooling-maps/map-fan-{low,mid,full}  (<&/pwm-fan 1 1>, <2 2>, <3 3>)
++/thermal-zones/cpu-big0-thermal/cooling-maps/map-fan-emergency {
++	trip = <&/thermal-zones/cpu-big0-thermal/trips/trip-fan-emergency>;
++	cooling-device = <&/pwm-fan 0x3 0x3>;
+-/thermal-zones/cpu-big0-thermal/trips/trip-fan-{low,mid,full}  (50000 / 60000 / 70000, hysteresis 5000, active)
++/thermal-zones/cpu-big0-thermal/trips/trip-fan-emergency {
++	temperature = <0x15f90>;	(90000)
++	hysteresis = <0x4e20>;		(20000)
++	type = "active";
++/thermistor-board {
++	compatible = "murata,ncp03wf104";
++	io-channels = <&/auxadc@11001000 0x0>;
++	pullup-uv = <0x1b7740>;		(1800000)
++	pullup-ohm = <0x186a0>;		(100000)
++	pulldown-ohm = <0x0>;
++	#thermal-sensor-cells = <0x0>;
+```
+Build: `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run29.sh'` = build23z2.sh 29 (new case, USB=1, K=wt-boot23z, O=obj-23z
+rebuilt in place) + pack16.sh 29 obj-23z initramfs-tiny.cpio + check23z2.sh 29 (new case + Z29 block). This run executed the
+same steps separately: build + pack -> out-rp4pro/build29-run.log, build29.log; check -> check29.log (copy in
+research/captures/run28/check29.log); controls29.sh -> controls29.log (copy there too). Controls of the 28 build saved first by
+save-ctl-28.sh (ctl-28-config/-board.dtb/-modules.builtin.modinfo/-mtk_drm_crtc.o/-mtk_dsi.o/-vmlinux/-System.map/
+-vmlinux.a.list, ctl-28-builtin/ 4639 files; sums ctl-28.sha256 incl. Image-28.gz, initramfs-28.cpio, boot-rp4pro-28.img
+43ebbbd4, and ctl-28-builtin.sha256). obj-23z now holds 29: check23z2.sh 28 can no longer be rerun; boot-rp4pro-28.img,
+Image-28.gz and 28's tarball are untouched. No new compiler or dtc warning (the dtc warnings are the old mt6893.dtsi ones).
+Scripts copied to kernel/rp4pro-boot/ (build23z2.sh, check23z2.sh, run29.sh, save-ctl-28.sh, controls29.sh).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-29.img sha256 13c44f7dc1dbae80c272de1575fb63148fef9b0455cb5b26b93735e353b3b843
+  (18100224 B, rel 7.3.4-rp4pro-g71791cde83d8); kernel 0x110e316 + ramdisk 0x5a = 17884016 B = 17.056 MiB (8330384 B under
+  25 MiB, 9378960 B under the 26 MiB LK limit).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-g71791cde83d8.tar.gz (4067102 B) sha256
+  daddd73cedbb7cc9470f47b46f13ad467f7b657cc4418b0ba74717cce38cee37, copied with its .sha256 to /Volumes/rp4build/rootfs/v11/
+  (vendor firmware inside: never in git).
+Check PASS (out-rp4pro/check29.log, "== 29 checks PASS"; its 6 FAIL mentions are the built-in controls failing as they should):
+all common check23z2.sh checks (as for 28) plus the Z29 block, each new test with a control that must fail (in the check, or
+* in controls29.log by controls29.sh: 15 of 15 controls failed as they should):
+- release = HEAD 71791cde83d8, tree clean, differs from 26/26z/27/27z/28; branch = rp4pro-boot28 + exactly the three named
+  commits, commit 1 = the 4 fan files, commit 2 = thermal.dtsi only, commit 3 = rp4pro_29.config only (control: base
+  rp4pro-boot27z fails); rp4pro.dts changes comment lines only (*); gpu.dtsi removes only fan trip / map lines and adds only the
+  emergency ones (* x2); fragment = 28's + the two lines (*); exported series = the commits by patch-id (*).
+- .config = ctl-28.config except CONFIG_CMDLINE (marker), INITRAMFS_SOURCE, MEDIATEK_MT6577_AUXADC m -> y,
+  SENSORS_NTC_THERMISTOR not set -> y, nothing added or removed (control: ctl-27z.config fails); Image cmdline = Image-28.gz's
+  with the marker (*); cpio = 28's except VARIANT (*).
+- dtb: structured compare of ctl-28-board.dtb and the new one (dt29.py: every node and property equal except the listed
+  changes; a differing cell is accepted only if both values are phandles of nodes with the same path; 22 properties differ only
+  that way); removed exactly the 36 fan trip / map nodes, added exactly the 12 emergency nodes + thermistor-board + board-thermal
+  with their exact values, changed exactly cooling-levels and auxadc compatible / clocks; in the new tree the only active trips
+  and fan maps are the six emergency ones (controls: 28's dtb as the new one fails; 29's dtb with cpu-big0's 82 C passive trip
+  changed by 1 mC fails).
+- new code present 7 of 7 in this build and 0 of 7 in the 28 build (ctl-28-*, Image-28.gz): the probe log string in pwm-fan.o,
+  vmlinux and Image; the max() as csel ..., hs in pwm_fan_set_cur_state and in pwm_fan_write (pwm_fan_apply and __set_pwm are
+  inlined; 28's object has no csel in either; controls: the same test with the csel replaced by mov in set_cur_state fails,
+  * and in pwm_fan_write fails); mt6577_auxadc + ntc_thermistor in builtin modinfo with their of: aliases; the match strings and
+  "Thermistor type: %s successfully probed." in vmlinux.
+- FP/SIMD: 0 in pwm-fan.o (1133 instructions), mt6577_auxadc.o (432), ntc_thermistor.o (398) by encodings and by simdscan.py;
+  every changed object with code has the same count as 28's (all 0); positive controls in the same run aes-neonbs-core.o 996,
+  image 23's pre-fix mtk_drm_crtc.o 131 (* control: the equality test on a SIMD object vs 28's pwm-fan.o fails).
+- built-in: vmlinux.a = 28's 4637 members + mt6577_auxadc.o + ntc_thermistor.o (*control: 27z's list fails); 4627 members
+  byte-identical to 28's WITH debug info, 12 differ, each explained: pwm-fan.o (commit 1), chopin-dtb.o (.rodata = exactly the
+  new dtb; control: naming 28's dtb as 29's fails), .vmlinux.export.o (only .modinfo + 55 alias strings of the two newly built-in
+  drivers and the renumbered __UNIQUE_ID_modinfo symbols; * control: one flipped __ksymtab_strings byte fails), initramfs_data.o,
+  configs.o, version.o, version-timestamp.o, sys.o, module/main.o, firmware_loader/main.o, fdt.o, idreg-override.pi.o (control:
+  one flipped .text byte in a copy of sys.o fails). Byte-identical to 28's: mtk-mcupm-lp.o, cpuidle-psci.o, dt_idle_states.o,
+  timer-mediatek.o, mtk_wdt.o, mtk_drm_crtc.o, mtk_dsi.o, mediatek-cpufreq-mcupm.o, thermal_core.o, thermal_of.o,
+  gov_step_wise.o, thermal_helpers.o, hwmon.o, pwm-mediatek.o. vmlinux symbol names = 28's minus 2 (pwm-fan's initcall name, one
+  linker veneer) plus 36 defined in the three objects or veneers (* control: ctl-27z-vmlinux fails).
+- modules: same file list as 28's tarball, all 42 identical in every section except .modinfo release and the build-id (control:
+  one flipped .text byte in a copy of panfrost.ko fails); modules.dep/alias/symbols = 28's; modules.builtin = 28's + the two
+  drivers, modules.order = 28's without mt6577_auxadc (* x2: 28's copies with a line removed fail); builtin modinfo = 28's + 65
+  lines, all mt6577_auxadc.* / ntc_thermistor.* (* control: 27z's modinfo fails).
+Not shown: anything at run time; whether the AUXADC returns sane values on this SoC; vmlinux byte-level compare (objects compared
+instead).
+Test plan on the handheld (busybox stage first, then Debian; HW = hwmon of pwm-fan: `for h in /sys/class/hwmon/hwmon*; do echo
+$h $(cat $h/name); done`, name "pwmfan"; NTC hwmon name "ncp03wf104"):
+1. Flash 29 (owner go), install the g71791cde83d8 tarball. `uname -r` = 7.3.4-rp4pro-g71791cde83d8, cmdline rp4pro=firstboot29;
+   LK takeover lines, 0 underflow, rp4pro-mcupm lines as on 28; fpcheck -t 60 = 0 events.
+2. Fan at boot: `dmesg | grep -i 'pwm-fan\|rp4pro: duty'` -> "rp4pro: duty = max(pwm1, cooling floor), pwm1 77 at boot, full until
+   a thermal zone binds"; `cat $HW/pwm1` = 77, `cat $HW/pwm1_enable` = 1; cooling device: `grep . /sys/class/thermal/cooling_device*/type`
+   -> the "pwm-fan" one, its cur_state 0, max_state 3; listen: a quiet steady fan from the first seconds (a short full-speed
+   burst at probe is expected). Zones: `for z in /sys/class/thermal/thermal_zone*; do echo $(cat $z/type) $(cat $z/temp); done`:
+   cpu-big0..3 and gpu0..1 each have exactly one active trip (trip_point_N_type "active", temp 90000, hyst 20000).
+3. pwm1 writes hold below 90 C: write 0, 77, 128, 182 in turn, each held 60 s idle and 60 s under fpcheck (or a game), logging
+   every second `cat $HW/pwm1`, the hottest cpu-big / gpu zone and cooling_deviceN/cur_state: pwm1 must stay at the written value
+   and cur_state 0 the whole time while every zone stays < 90 C (the 82 C passive trip should hold the die below 90). Also `echo 3
+   > $HW/pwm1_enable` after pwm1 0: fan silent, GPIO18 off. Restore `echo 1 > pwm1_enable; echo 77 > pwm1`.
+4. Board zone: `cat /sys/class/thermal/thermal_zone*/type | grep -n board` -> "board-thermal"; its temp every 5 s; raw voltage
+   `cat /sys/bus/iio/devices/iio:device*/in_voltage0_input` (mV; the AUXADC's IIO device name 11001000.auxadc). At idle, cool
+   handheld, screen on: board should read a few C under the die zones (stock 34.3 vs mtktscpu 36.5) and change slowly (tens of
+   seconds) under fpcheck. Check the pull-up: R = 100000 * mV / (1800 - mV); if the zone shows ~60-70 C at idle while the dies
+   show ~40, the pull-up is 390 kOhm (rebuild with pullup-ohm 390000); if it shows below ~15 C, the opposite. dmesg must not show
+   "wait for auxadc idle time out" / "data ready time out" (would mean the mt8173 data is wrong for this AUXADC: switch the DT to
+   the stock-equivalent mt6765 data). Log board, cpu-big0, gpu0 every 5 s for 5 min idle then 5 min under load.
+5. Emergency trip: hard to reach on purpose (82/90 C passive trips hold the die). Option A (no heat needed): lower one trip at run
+   time: trip temperatures from DT are writable as root (thermal_of sets THERMAL_TRIP_FLAG_RW_TEMP; hysteresis is read-only):
+   find the zone of cpu-big0 and its active trip index N, with pwm1 at 0 write a value 5 C under the zone temp (e.g. `echo 35000 > trip_point_N_temp`): within a poll (1 s)
+   pwm1 reads 255, cur_state 3, fan full; `echo 77 > pwm1` during it: pwm1 stays 255; restore `echo 90000 > trip_point_N_temp`
+   (threshold back to 70 C): after the next falling sample (a few s) pwm1 reads 77 (the stored value), cur_state 0. Option B:
+   fpcheck with the fan off and see whether any zone reaches 90 C (then same observations, release below 70 C).
+6. Soak: 30+ min game / desktop: no fan on/off cycling by itself; pwm1 changes only when userspace writes it; fallback 28 (43ebbbd4).

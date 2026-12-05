@@ -1,0 +1,491 @@
+From d0e5bc406be6cadc801766213fd3d87336e1d85d Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 10:47:34 -0500
+Subject: [PATCH 1/3] hwmon: pwm-fan, arm64: dts: rp4pro: fan at stock QUIET
+ from boot, die trips only for emergencies (rp4pro local)
+
+Stock never drives the fan from the die sensors: RP3Settings writes a
+fixed duty (off / QUIET 30 % / SPORT 50 % / CUSTOM) and only SMART
+follows the board NTC every 5 s (research/fan-thermal.md a, d1).  Our
+50/60/70 C active trips on the LVTS die zones, which jump ~40 C within
+seconds, switched the fan off / full / off.
+
+DT: cooling-levels <77 128 191 255> (state 0 = QUIET, the boot duty);
+the three fan trips on cpu-big0..3 and gpu0/1 are replaced by one
+emergency active trip at 90 C with 20 C hysteresis mapped to state 3
+(full).  The passive / hot / critical trips are unchanged.
+
+pwm-fan: upstream a pwm1 write also moves the cooling state, so the
+emergency trip could be undone by a userspace write (step_wise keeps
+its target and never re-applies it), and after the trip clears the
+duty went to cooling-levels[0], not to the user's level.  Here the
+duty is max(pwm1, cooling floor): state 0 adds no floor (userspace may
+set any pwm1 including 0 and the kernel leaves it), state N > 0 holds
+the duty at cooling-levels[N] or more, and when the trip clears the
+duty returns to the last pwm1 value.  pwm1 starts at cooling-levels[0];
+until a thermal zone binds the fan stays at full as upstream.
+pwm1_enable keeps its upstream meaning (0 = hard off, also over the
+emergency floor).
+---
+ .../mt6893-retroid-rp4pro-fan-pwm.dtsi        | 148 +++++-------------
+ .../mediatek/mt6893-retroid-rp4pro-gpu.dtsi   |  69 ++------
+ .../dts/mediatek/mt6893-retroid-rp4pro.dts    |   3 +-
+ drivers/hwmon/pwm-fan.c                       |  55 ++++---
+ 4 files changed, 87 insertions(+), 188 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-fan-pwm.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-fan-pwm.dtsi
+index e0ce11292..8fdbb3065 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-fan-pwm.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-fan-pwm.dtsi
+@@ -19,9 +19,19 @@
+  *  - PWM frequency UNK; 40 us (25 kHz) is the usual 4-wire fan rate and
+  *    matches 13 MHz / 520 [INF].
+  *
+- * Linux: pwm-fan with GPIO18 as a fixed regulator ("fan-supply") and
+- * cooling levels off / 30 % / 55 % / 100 %, bound with active trips to the
+- * four big-core LVTS zones at 50 / 60 / 70 C (5 C hysteresis).
++ * Linux: pwm-fan with GPIO18 as a fixed regulator ("fan-supply").  As on
++ * stock, the fan does not follow the die sensors (they jump ~40 C within
++ * seconds, so die-driven trips switched the fan off / full / off;
++ * research/fan-thermal.md d1):
++ *  - cooling state 0 = 77 (30 %, stock QUIET) is the boot duty and adds no
++ *    floor: userspace sets pwm1 to any level (off 0, QUIET 77, SPORT 128,
++ *    CUSTOM 182) and the kernel leaves it alone (pwm-fan rp4pro change:
++ *    duty = max(pwm1, cooling floor));
++ *  - one emergency active trip per cpu-big and gpu zone at 90 C (20 C
++ *    hysteresis, released below 70 C) maps to state 3 = 255 (full); then
++ *    the duty returns to the last pwm1 value.
++ * Levels 128 / 191 (SPORT 50 %, stock SMART top 75 %) are reachable through
++ * the cooling device's cur_state; no trip uses them.
+  */
+ 
+ / {
+@@ -36,8 +46,8 @@ fan: pwm-fan {
+ 		compatible = "pwm-fan";
+ 		pwms = <&fan_pwm 1 40000>;	/* PWM_1, 40 us */
+ 		fan-supply = <&fan_vdd>;
+-		/* 0..255: off, 30 % (stock QUIET), 55 %, 100 % */
+-		cooling-levels = <0 77 140 255>;
++		/* 0..255: 30 % (stock QUIET, boot), 50 % (SPORT), 75 %, 100 % */
++		cooling-levels = <77 128 191 255>;
+ 		#cooling-cells = <2>;
+ 	};
+ };
+@@ -68,149 +78,61 @@ fan_pwm: &{/pwm@11006000} {
+ };
+ 
+ &{/thermal-zones/cpu-big0-thermal/trips} {
+-	cpu_big0_fan_low: trip-fan-low {
+-		temperature = <50000>;
+-		hysteresis = <5000>;
+-		type = "active";
+-	};
+-
+-	cpu_big0_fan_mid: trip-fan-mid {
+-		temperature = <60000>;
+-		hysteresis = <5000>;
+-		type = "active";
+-	};
+-
+-	cpu_big0_fan_full: trip-fan-full {
+-		temperature = <70000>;
+-		hysteresis = <5000>;
++	cpu_big0_fan_emergency: trip-fan-emergency {
++		temperature = <90000>;
++		hysteresis = <20000>;
+ 		type = "active";
+ 	};
+ };
+ 
+ &{/thermal-zones/cpu-big0-thermal/cooling-maps} {
+-	map-fan-low {
+-		trip = <&cpu_big0_fan_low>;
+-		cooling-device = <&fan 1 1>;
+-	};
+-
+-	map-fan-mid {
+-		trip = <&cpu_big0_fan_mid>;
+-		cooling-device = <&fan 2 2>;
+-	};
+-
+-	map-fan-full {
+-		trip = <&cpu_big0_fan_full>;
++	map-fan-emergency {
++		trip = <&cpu_big0_fan_emergency>;
+ 		cooling-device = <&fan 3 3>;
+ 	};
+ };
+ 
+ &{/thermal-zones/cpu-big1-thermal/trips} {
+-	cpu_big1_fan_low: trip-fan-low {
+-		temperature = <50000>;
+-		hysteresis = <5000>;
+-		type = "active";
+-	};
+-
+-	cpu_big1_fan_mid: trip-fan-mid {
+-		temperature = <60000>;
+-		hysteresis = <5000>;
+-		type = "active";
+-	};
+-
+-	cpu_big1_fan_full: trip-fan-full {
+-		temperature = <70000>;
+-		hysteresis = <5000>;
++	cpu_big1_fan_emergency: trip-fan-emergency {
++		temperature = <90000>;
++		hysteresis = <20000>;
+ 		type = "active";
+ 	};
+ };
+ 
+ &{/thermal-zones/cpu-big1-thermal/cooling-maps} {
+-	map-fan-low {
+-		trip = <&cpu_big1_fan_low>;
+-		cooling-device = <&fan 1 1>;
+-	};
+-
+-	map-fan-mid {
+-		trip = <&cpu_big1_fan_mid>;
+-		cooling-device = <&fan 2 2>;
+-	};
+-
+-	map-fan-full {
+-		trip = <&cpu_big1_fan_full>;
++	map-fan-emergency {
++		trip = <&cpu_big1_fan_emergency>;
+ 		cooling-device = <&fan 3 3>;
+ 	};
+ };
+ 
+ &{/thermal-zones/cpu-big2-thermal/trips} {
+-	cpu_big2_fan_low: trip-fan-low {
+-		temperature = <50000>;
+-		hysteresis = <5000>;
+-		type = "active";
+-	};
+-
+-	cpu_big2_fan_mid: trip-fan-mid {
+-		temperature = <60000>;
+-		hysteresis = <5000>;
+-		type = "active";
+-	};
+-
+-	cpu_big2_fan_full: trip-fan-full {
+-		temperature = <70000>;
+-		hysteresis = <5000>;
++	cpu_big2_fan_emergency: trip-fan-emergency {
++		temperature = <90000>;
++		hysteresis = <20000>;
+ 		type = "active";
+ 	};
+ };
+ 
+ &{/thermal-zones/cpu-big2-thermal/cooling-maps} {
+-	map-fan-low {
+-		trip = <&cpu_big2_fan_low>;
+-		cooling-device = <&fan 1 1>;
+-	};
+-
+-	map-fan-mid {
+-		trip = <&cpu_big2_fan_mid>;
+-		cooling-device = <&fan 2 2>;
+-	};
+-
+-	map-fan-full {
+-		trip = <&cpu_big2_fan_full>;
++	map-fan-emergency {
++		trip = <&cpu_big2_fan_emergency>;
+ 		cooling-device = <&fan 3 3>;
+ 	};
+ };
+ 
+ &{/thermal-zones/cpu-big3-thermal/trips} {
+-	cpu_big3_fan_low: trip-fan-low {
+-		temperature = <50000>;
+-		hysteresis = <5000>;
+-		type = "active";
+-	};
+-
+-	cpu_big3_fan_mid: trip-fan-mid {
+-		temperature = <60000>;
+-		hysteresis = <5000>;
+-		type = "active";
+-	};
+-
+-	cpu_big3_fan_full: trip-fan-full {
+-		temperature = <70000>;
+-		hysteresis = <5000>;
++	cpu_big3_fan_emergency: trip-fan-emergency {
++		temperature = <90000>;
++		hysteresis = <20000>;
+ 		type = "active";
+ 	};
+ };
+ 
+ &{/thermal-zones/cpu-big3-thermal/cooling-maps} {
+-	map-fan-low {
+-		trip = <&cpu_big3_fan_low>;
+-		cooling-device = <&fan 1 1>;
+-	};
+-
+-	map-fan-mid {
+-		trip = <&cpu_big3_fan_mid>;
+-		cooling-device = <&fan 2 2>;
+-	};
+-
+-	map-fan-full {
+-		trip = <&cpu_big3_fan_full>;
++	map-fan-emergency {
++		trip = <&cpu_big3_fan_emergency>;
+ 		cooling-device = <&fan 3 3>;
+ 	};
+ };
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-gpu.dtsi b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-gpu.dtsi
+index 04e6d530b..03b7c9167 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-gpu.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-gpu.dtsi
+@@ -115,25 +115,14 @@ &mali {
+ /*
+  * GPU LVTS zones (empty in mt6893.dtsi): passive at 85 C (devfreq cooling,
+  * step_wise walks the GPU down one OPP per 250 ms poll), hot 95 C, critical
+- * 110 C (orderly poweroff, as the CPU zones), and the fan on the same
+- * 50/60/70 C active trips as the big-core zones, so GPU-only load spins it.
++ * 110 C (orderly poweroff, as the CPU zones), and the fan's emergency
++ * active trip at 90 C (20 C hysteresis -> full speed) as on the big-core
++ * zones; below it userspace owns the fan (mt6893-retroid-rp4pro-fan-pwm.dtsi).
+  */
+ &{/thermal-zones/gpu0-thermal/trips} {
+-	gpu0_fan_low: trip-fan-low {
+-		temperature = <50000>;
+-		hysteresis = <5000>;
+-		type = "active";
+-	};
+-
+-	gpu0_fan_mid: trip-fan-mid {
+-		temperature = <60000>;
+-		hysteresis = <5000>;
+-		type = "active";
+-	};
+-
+-	gpu0_fan_full: trip-fan-full {
+-		temperature = <70000>;
+-		hysteresis = <5000>;
++	gpu0_fan_emergency: trip-fan-emergency {
++		temperature = <90000>;
++		hysteresis = <20000>;
+ 		type = "active";
+ 	};
+ 
+@@ -162,38 +151,16 @@ map-gpu {
+ 		cooling-device = <&mali THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+ 	};
+ 
+-	map-fan-low {
+-		trip = <&gpu0_fan_low>;
+-		cooling-device = <&fan 1 1>;
+-	};
+-
+-	map-fan-mid {
+-		trip = <&gpu0_fan_mid>;
+-		cooling-device = <&fan 2 2>;
+-	};
+-
+-	map-fan-full {
+-		trip = <&gpu0_fan_full>;
++	map-fan-emergency {
++		trip = <&gpu0_fan_emergency>;
+ 		cooling-device = <&fan 3 3>;
+ 	};
+ };
+ 
+ &{/thermal-zones/gpu1-thermal/trips} {
+-	gpu1_fan_low: trip-fan-low {
+-		temperature = <50000>;
+-		hysteresis = <5000>;
+-		type = "active";
+-	};
+-
+-	gpu1_fan_mid: trip-fan-mid {
+-		temperature = <60000>;
+-		hysteresis = <5000>;
+-		type = "active";
+-	};
+-
+-	gpu1_fan_full: trip-fan-full {
+-		temperature = <70000>;
+-		hysteresis = <5000>;
++	gpu1_fan_emergency: trip-fan-emergency {
++		temperature = <90000>;
++		hysteresis = <20000>;
+ 		type = "active";
+ 	};
+ 
+@@ -222,18 +189,8 @@ map-gpu {
+ 		cooling-device = <&mali THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+ 	};
+ 
+-	map-fan-low {
+-		trip = <&gpu1_fan_low>;
+-		cooling-device = <&fan 1 1>;
+-	};
+-
+-	map-fan-mid {
+-		trip = <&gpu1_fan_mid>;
+-		cooling-device = <&fan 2 2>;
+-	};
+-
+-	map-fan-full {
+-		trip = <&gpu1_fan_full>;
++	map-fan-emergency {
++		trip = <&gpu1_fan_emergency>;
+ 		cooling-device = <&fan 3 3>;
+ 	};
+ };
+diff --git a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+index 72aa9fae6..349b88a48 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
++++ b/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro.dts
+@@ -645,7 +645,8 @@ &mt6315_7_vbuck1 {
+ #include "mt6893-retroid-rp4pro-thermal.dtsi"
+ 
+ /*
+- * fan: GPIO18 power + PWM_1 on GPIO148, active trips 50/60/70 C.
++ * fan: GPIO18 power + PWM_1 on GPIO148, QUIET 30 % from boot, full only
++ * above the 90 C emergency trip; userspace sets pwm1 below it.
+  * Fallback without the PWM block: include mt6893-retroid-rp4pro-fan-gpio.dtsi
+  * here instead (GPIO18 on/off, GPIO148 held high).
+  */
+diff --git a/drivers/hwmon/pwm-fan.c b/drivers/hwmon/pwm-fan.c
+index c633d7f64..b1cea495b 100644
+--- a/drivers/hwmon/pwm-fan.c
++++ b/drivers/hwmon/pwm-fan.c
+@@ -53,6 +53,7 @@ struct pwm_fan_ctx {
+ 	struct timer_list rpm_timer;
+ 
+ 	unsigned int pwm_value;
++	unsigned int user_pwm;
+ 	unsigned int pwm_fan_state;
+ 	unsigned int pwm_fan_max_state;
+ 	unsigned int *pwm_fan_cooling_levels;
+@@ -250,15 +251,24 @@ static int set_pwm(struct pwm_fan_ctx *ctx, unsigned long pwm)
+ 	return ret;
+ }
+ 
+-static void pwm_fan_update_state(struct pwm_fan_ctx *ctx, unsigned long pwm)
++/*
++ * rp4pro local: the duty is max(pwm1 from userspace, cooling floor).  The
++ * cooling state belongs to the thermal core alone: a pwm1 write no longer
++ * moves it, and state 0 adds no floor, so userspace owns the fan below the
++ * first bound trip; state N > 0 holds the duty at cooling-levels[N] or more
++ * (a pwm1 write cannot lower it), and when the trip clears the duty returns
++ * to the last pwm1 value.  pwm1 starts at cooling-levels[0], the boot default.
++ * Called with ctx->lock held.
++ */
++static int pwm_fan_apply(struct pwm_fan_ctx *ctx)
+ {
+-	int i;
++	unsigned long pwm = ctx->user_pwm;
+ 
+-	for (i = 0; i < ctx->pwm_fan_max_state; ++i)
+-		if (pwm < ctx->pwm_fan_cooling_levels[i + 1])
+-			break;
++	if (ctx->pwm_fan_cooling_levels && ctx->pwm_fan_state)
++		pwm = max_t(unsigned long, pwm,
++			    ctx->pwm_fan_cooling_levels[ctx->pwm_fan_state]);
+ 
+-	ctx->pwm_fan_state = i;
++	return __set_pwm(ctx, pwm);
+ }
+ 
+ static int pwm_fan_update_enable(struct pwm_fan_ctx *ctx, long val)
+@@ -282,7 +292,6 @@ static int pwm_fan_update_enable(struct pwm_fan_ctx *ctx, long val)
+ 			ret = pwm_fan_switch_power(ctx, false);
+ 		if (ret)
+ 			ctx->enable_mode = old_val;
+-		pwm_fan_update_state(ctx, 0);
+ 	} else {
+ 		/*
+ 		 * Change PWM and/or regulator state if currently disabled
+@@ -299,7 +308,6 @@ static int pwm_fan_update_enable(struct pwm_fan_ctx *ctx, long val)
+ 
+ 			pwm_apply_might_sleep(ctx->pwm, state);
+ 			pwm_fan_switch_power(ctx, enable_regulator);
+-			pwm_fan_update_state(ctx, 0);
+ 		}
+ 	}
+ out:
+@@ -318,10 +326,12 @@ static int pwm_fan_write(struct device *dev, enum hwmon_sensor_types type,
+ 	case hwmon_pwm_input:
+ 		if (val < 0 || val > MAX_PWM)
+ 			return -EINVAL;
+-		ret = set_pwm(ctx, val);
++		mutex_lock(&ctx->lock);
++		ctx->user_pwm = val;
++		ret = pwm_fan_apply(ctx);
++		mutex_unlock(&ctx->lock);
+ 		if (ret)
+ 			return ret;
+-		pwm_fan_update_state(ctx, val);
+ 		break;
+ 	case hwmon_pwm_enable:
+ 		if (val < 0 || val > 3)
+@@ -415,6 +425,7 @@ static int
+ pwm_fan_set_cur_state(struct thermal_cooling_device *cdev, unsigned long state)
+ {
+ 	struct pwm_fan_ctx *ctx = cdev->devdata;
++	unsigned int old_state;
+ 	int ret;
+ 
+ 	if (!ctx || (state > ctx->pwm_fan_max_state))
+@@ -423,13 +434,15 @@ pwm_fan_set_cur_state(struct thermal_cooling_device *cdev, unsigned long state)
+ 	if (state == ctx->pwm_fan_state)
+ 		return 0;
+ 
+-	ret = set_pwm(ctx, ctx->pwm_fan_cooling_levels[state]);
+-	if (ret) {
+-		dev_err(&cdev->device, "Cannot set pwm!\n");
+-		return ret;
+-	}
+-
++	mutex_lock(&ctx->lock);
++	old_state = ctx->pwm_fan_state;
+ 	ctx->pwm_fan_state = state;
++	ret = pwm_fan_apply(ctx);
++	if (ret)
++		ctx->pwm_fan_state = old_state;
++	mutex_unlock(&ctx->lock);
++	if (ret)
++		dev_err(&cdev->device, "Cannot set pwm!\n");
+ 
+ 	return ret;
+ }
+@@ -562,10 +575,13 @@ static int pwm_fan_probe(struct platform_device *pdev)
+ 		return ret;
+ 
+ 	/* use maximum cooling level if provided */
+-	if (ctx->pwm_fan_cooling_levels)
++	if (ctx->pwm_fan_cooling_levels) {
+ 		initial_pwm = ctx->pwm_fan_cooling_levels[ctx->pwm_fan_max_state];
+-	else
++		ctx->user_pwm = ctx->pwm_fan_cooling_levels[0];
++	} else {
+ 		initial_pwm = MAX_PWM;
++		ctx->user_pwm = MAX_PWM;
++	}
+ 
+ 	/*
+ 	 * Set duty cycle to maximum allowed and enable PWM output as well as
+@@ -703,6 +719,9 @@ static int pwm_fan_probe(struct platform_device *pdev)
+ 		ctx->cdev = cdev;
+ 	}
+ 
++	dev_info(dev, "rp4pro: duty = max(pwm1, cooling floor), pwm1 %u at boot, full until a thermal zone binds\n",
++		 ctx->user_pwm);
++
+ 	return 0;
+ }
+ 
+-- 
+2.56.1
+

@@ -31,6 +31,17 @@
 #   saved by save-ctl-27z.sh); the new code (modinfo params, strings, symbols, calls, .data defaults, the handshake store
 #   order, the gate's control flow in vmlinux) present, and absent from the 27z build; no FP/SIMD in the new or any changed
 #   object (encodings + simdscan.py, positive controls).  Every new test is run once on something that must fail it.
+# 29 (added 2026-12-05): image 28 + the fan default (pwm-fan duty = max(pwm1, cooling floor); DT QUIET 77 at boot, one 90 C
+#   emergency trip on cpu-big0..3 / gpu0..1) + the board NTC zone (AUXADC + ntc_thermistor built in) + marker firstboot29,
+#   built by build23z2.sh 29 in wt-boot23z / obj-23z.  The common checks plus the 29 block (Z29=1): release = HEAD, branch =
+#   rp4pro-boot28 + the 3 named commits (fan: pwm-fan.c + 3 DT files, rp4pro.dts comments only; board zone: thermal.dtsi;
+#   marker: rp4pro_29.config), exported series; .config = 28's except marker / cpio path / AUXADC m -> y / NTC -> y; cmdline /
+#   cpio = 28's except marker / VARIANT; dtb = 28's except the fan / thermal / AUXADC nodes (structured dtb compare, phandle
+#   renumbering accepted only for the same target path; normalized and raw dtc diffs written to dt29.diff / dt29-raw.diff);
+#   the new code (log string, the max() csel in both pwm-fan paths, the two drivers built in) present and absent from the 28
+#   build; vmlinux.a = 28's + the two drivers, every other member = 28's or explained (chopin-dtb.o = the new dtb, pwm-fan.o,
+#   payload / release ones); no FP/SIMD in any changed or new object (encodings + simdscan.py, positive controls); modules
+#   = 28's.  Every new test is run once on something that must fail it.
 # check23x.sh <23s|23z>: check23.sh for the two image-23 variants (run in the VM after the build + pack16.sh <V> obj-<V> initramfs-tiny.cpio):
 #   23s = image 23 + init v7 SD boot (build23s.sh; tree wt-boot23, release = image 23's, 23's tarball; adds check22s.sh's
 #         SD checks: init.v7, rp4-sdboot, static aarch64 rp4-sdmap, SD boot path built in)
@@ -55,7 +66,7 @@
 #   Wi-Fi/BT firmware sums, panfrost/clock/gamepad params, embedded DT nodes.
 set -e
 V=$1; R=/Volumes/rp4build/out-rp4pro; P=/Volumes/external2/rp4pro
-Z2=0; Z26=0; Z27=0; Z28=0; BV=26
+Z2=0; Z26=0; Z27=0; Z28=0; Z29=0; BV=26
 case "$V" in
 23s) USB=0; SD=1; SLEEP=0; FIX=0; INIT=v7; K=/Volumes/rp4build/wt-boot23; TV=23; OV=23s ;;
 23z) USB=0; SD=0; SLEEP=1; FIX=0; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=23z; OV=23z ;;
@@ -65,7 +76,8 @@ case "$V" in
 26z) USB=1; SD=0; SLEEP=1; FIX=0; Z26=1; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=26z; OV=23z ;;
 27z) USB=1; SD=0; SLEEP=1; FIX=0; Z26=1; Z27=1; BV=27; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=27z; OV=23z ;;
 28) USB=1; SD=0; SLEEP=1; FIX=0; Z28=1; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=28; OV=23z ;;
-*) echo "variant must be 23s, 23z, 23u2, 23u3, 23z2, 26z, 27z or 28"; exit 1 ;;
+29) USB=1; SD=0; SLEEP=1; FIX=0; Z29=1; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=29; OV=23z ;;
+*) echo "variant must be 23s, 23z, 23u2, 23u3, 23z2, 26z, 27z, 28 or 29"; exit 1 ;;
 esac
 ALERT=${ALERT:-0}; NC=${NC:-2}
 cd $R
@@ -1604,6 +1616,754 @@ PYMUT2
 		|| { echo "FAIL: builtin modinfo gained more than the two parameters: $(cat $X/bi.txt)"; exit 1; }
 	echo "modules.builtin.modinfo = 27z's + 4 lines: $(grep '^>' $X/bi.txt | sed 's/^> //' | cut -d: -f1 | tr '\n' ' ')"
 	echo "28: image 27z + the MCUPM handshake / idle-state gate (one new built-in object, one new config symbol); DT, modules and every other object = 27z's"
+fi
+if [ $Z29 = 1 ]; then
+	# --- 29 = 28 + the fan default (pwm-fan duty = max(pwm1, cooling floor); DT: QUIET 77 at boot, one 90 C emergency trip on
+	# cpu-big0..3 / gpu0..1) + the board NTC zone (AUXADC + ntc_thermistor built in) + marker firstboot29.  Base = the 28 build,
+	# whose files were saved from obj-23z before the rebuild (save-ctl-28.sh: ctl-28-*, sums ctl-28.sha256, ctl-28-builtin.sha256).
+	# Every new test below is also run once on something that must fail it (27z, 28 or a deliberately changed copy).
+	B28=rp4pro-boot28; DD=arch/arm64/boot/dts/mediatek
+	F1="$DD/mt6893-retroid-rp4pro-fan-pwm.dtsi $DD/mt6893-retroid-rp4pro-gpu.dtsi $DD/mt6893-retroid-rp4pro.dts drivers/hwmon/pwm-fan.c"
+	F2="$DD/mt6893-retroid-rp4pro-thermal.dtsi"
+	NOF=drivers/hwmon/pwm-fan.o; NOA=drivers/iio/adc/mt6577_auxadc.o; NON=drivers/hwmon/ntc_thermistor.o
+	for r in 26 26z 27 27z 28; do
+		test -s rel-$r.txt || continue
+		test "$REL" != "$(cat rel-$r.txt)" || { echo "FAIL: 29 release equals image $r's"; exit 1; }
+	done
+	test "$(git -C $K branch --show-current)" = rp4pro-boot29 || { echo "FAIL: $K is not on rp4pro-boot29"; exit 1; }
+	test -z "$(git -C $K status --porcelain --untracked-files=no)" || { echo "FAIL: $K dirty"; exit 1; }
+	H=$(git -C $K rev-parse --short=12 HEAD)
+	case "$REL" in *-g$H) echo "29 release = HEAD of rp4pro-boot29 ($H), differs from 26's, 26z's, 27's, 27z's and 28's" ;; *) echo "FAIL: release $REL is not HEAD $H"; exit 1 ;; esac
+	# --- branch = 28 + exactly the three named commits, each touching only its files
+	brchk29() {
+		local b=$1 n
+		n=$(git -C $K rev-list --count $b..HEAD)
+		test "$n" = 3 || { echo "HEAD is $b + $n commits, not + 3"; return 1; }
+		test "$(git -C $K merge-base $b HEAD)" = "$(git -C $K rev-parse $b)" || { echo "$b is not an ancestor of HEAD"; return 1; }
+		test "$(git -C $K diff --name-only HEAD~3 HEAD~2 | LC_ALL=C sort | tr '\n' ' ')" = "$F1 " || { echo "commit 1 touches $(git -C $K diff --name-only HEAD~3 HEAD~2 | tr '\n' ' ')"; return 1; }
+		test "$(git -C $K diff --name-only HEAD~2 HEAD~1)" = "$F2" || { echo "commit 2 touches $(git -C $K diff --name-only HEAD~2 HEAD~1 | tr '\n' ' ')"; return 1; }
+		test "$(git -C $K diff --name-only HEAD~1 HEAD)" = arch/arm64/configs/rp4pro_29.config || { echo "commit 3 is not the marker fragment alone"; return 1; }
+		test "$(git -C $K log -1 --format=%s HEAD~2)" = "hwmon: pwm-fan, arm64: dts: rp4pro: fan at stock QUIET from boot, die trips only for emergencies (rp4pro local)" \
+			&& test "$(git -C $K log -1 --format=%s HEAD~1)" = "arm64: dts: rp4pro: board temperature zone on the stock mtktsAP NTC (rp4pro local)" \
+			&& test "$(git -C $K log -1 --format=%s HEAD)" = "arm64: configs: rp4pro: marker firstboot29 (28 + fan at stock QUIET with a 90 C emergency trip, board temperature zone)" \
+			|| { echo "commit subjects differ"; return 1; }
+		echo "HEAD = $b ($(git -C $K rev-parse --short=9 $b)) + $(git -C $K rev-parse --short=9 HEAD~2) (fan: pwm-fan.c, fan-pwm.dtsi, gpu.dtsi, rp4pro.dts) + $(git -C $K rev-parse --short=9 HEAD~1) (board zone: thermal.dtsi) + $(git -C $K rev-parse --short=9 HEAD) (rp4pro_29.config)"
+	}
+	BR=$(brchk29 $B28) || { echo "FAIL: branch: $BR"; exit 1; }
+	echo "branch: $BR; $(git -C $K diff --stat $B28 HEAD | tail -1 | sed 's/^ *//')"
+	BR=$(brchk29 rp4pro-boot27z) && { echo "FAIL: control: the branch check passes with base rp4pro-boot27z"; exit 1; }
+	echo "  control: the same branch check with base rp4pro-boot27z fails ($BR)"
+	RD=$(git -C $K diff -U0 $B28 HEAD -- $DD/mt6893-retroid-rp4pro.dts | grep -E '^[-+]' | grep -v -E '^(\+\+\+|---) ')
+	test -n "$RD" && ! echo "$RD" | grep -v -E '^[-+] \* ' && echo "mt6893-retroid-rp4pro.dts: comment lines only ($(echo "$RD" | grep -c '^-') -, $(echo "$RD" | grep -c '^+') +)" \
+		|| { echo "FAIL: mt6893-retroid-rp4pro.dts changes more than comment lines: $RD"; exit 1; }
+	RC=$(git -C $K diff -U0 rp4pro-boot27z $B28 -- $DD/mt6893-retroid-rp4pro.dts $DD/mt6893-retroid-rp4pro-gpu.dtsi | grep -E '^[-+]' | grep -v -E '^(\+\+\+|---) ' || true)
+	test -z "$RC" || { echo "FAIL: control assumption: 27z..28 already touched the DT"; exit 1; }
+	git -C $K diff -U0 $B28 HEAD -- $DD/mt6893-retroid-rp4pro-gpu.dtsi | grep -E '^[-+]' | grep -v -E '^(\+\+\+|---) ' > $X/gpud.txt
+	grep -v -E '^[-+] \* ' $X/gpud.txt | grep -E '^-' | grep -v -E 'fan|temperature = <(50|60|70)000>|hysteresis = <5000>|type = "active"|cooling-device = <&fan [123] [123]>|^-	*};?$|^-$' \
+		&& { echo "FAIL: gpu.dtsi removes lines other than the fan trips / maps"; exit 1; }
+	grep -v -E '^[-+] \* ' $X/gpud.txt | grep -E '^\+' | grep -v -E 'fan_emergency|map-fan-emergency \{$|temperature = <90000>|hysteresis = <20000>|^\+	+type = "active";$' \
+		&& { echo "FAIL: gpu.dtsi adds lines other than the emergency trip / map"; exit 1; }
+	echo "gpu.dtsi: only the fan trips / maps replaced (and the comment above them); the mali passive / hot / critical trips untouched"
+	test "$(git -C $K show $B28:arch/arm64/configs/rp4pro_28.config | grep '^CONFIG_' | sed 's/rp4pro=firstboot28 /rp4pro=firstboot29 /'; printf 'CONFIG_MEDIATEK_MT6577_AUXADC=y\nCONFIG_SENSORS_NTC_THERMISTOR=y\n')" = "$(git -C $K show HEAD:arch/arm64/configs/rp4pro_29.config | grep '^CONFIG_')" \
+		&& echo "rp4pro_29.config: rp4pro_28.config's CONFIG lines with the marker firstboot29, + CONFIG_MEDIATEK_MT6577_AUXADC=y, CONFIG_SENSORS_NTC_THERMISTOR=y, nothing else" || { echo "FAIL: rp4pro_29.config"; exit 1; }
+	PD=$P/kernel/rp4pro-boot/patches-run23/29
+	test "$(ls $PD/*.patch | wc -l)" = 3 || { echo "FAIL: $PD does not hold 3 patches"; exit 1; }
+	i=0
+	for c in $(git -C $K rev-list --reverse $B28..HEAD); do
+		i=$((i + 1)); f=$(ls $PD/000$i-*.patch)
+		test "$(git -C $K show $c | git patch-id --stable | cut -d' ' -f1)" = "$(git patch-id --stable < $f | cut -d' ' -f1)" || { echo "FAIL: $f is not commit $c"; exit 1; }
+	done
+	echo "exported series $PD = the 3 commits (patch-id)"
+	# --- the 28 controls
+	(cd $R && sha256sum -c --quiet ctl-28.sha256) || { echo "FAIL: ctl-28.sha256"; exit 1; }
+	(cd $R/ctl-28-builtin && sha256sum -c --quiet ../ctl-28-builtin.sha256) && test "$(wc -l < $R/ctl-28-builtin.sha256)" = 4639 || { echo "FAIL: ctl-28-builtin"; exit 1; }
+	(cd $R/mods && sha256sum -c --quiet rp4pro-mods-$(cat $R/rel-28.txt).tar.gz.sha256) || { echo "FAIL: 28 tarball"; exit 1; }
+	test "$(sha256sum $R/boot-rp4pro-28.img | cut -d' ' -f1)" = 43ebbbd4eefc9c9de72c0dfc18b0d3ea432fec482ad7f3db8c49302a4d155f29 || { echo "FAIL: boot-rp4pro-28.img is not 43ebbbd4"; exit 1; }
+	gzip -dc $R/Image-28.gz | strings | grep -q 'rp4pro=firstboot28 ' || { echo "FAIL: Image-28.gz is not firstboot28"; exit 1; }
+	echo "controls: ctl-28.sha256 (incl. Image-28.gz, initramfs-28.cpio, boot-rp4pro-28.img 43ebbbd4), ctl-28-builtin.sha256 (4639 files) and 28's tarball verify"
+	# --- configuration: 28's + the intended lines
+	cat > $X/cfg29.py <<'PYC'
+import re, sys
+def rd(p):
+    d = {}
+    for l in open(p):
+        l = l.rstrip('\n')
+        m = re.match(r'^(CONFIG_\w+)=', l) or re.match(r'^# (CONFIG_\w+) is not set$', l)
+        if m:
+            if m.group(1) in d:
+                sys.exit('FAIL: %s twice in %s' % (m.group(1), p))
+            d[m.group(1)] = l
+    return d
+a, b = rd(sys.argv[1]), rd(sys.argv[2])
+gone = sorted(set(a) - set(b)); new = sorted(set(b) - set(a))
+chg = sorted(k for k in a if k in b and a[k] != b[k])
+want = ['CONFIG_CMDLINE', 'CONFIG_INITRAMFS_SOURCE', 'CONFIG_MEDIATEK_MT6577_AUXADC', 'CONFIG_SENSORS_NTC_THERMISTOR']
+if gone or new or chg != want:
+    sys.exit('FAIL: config: removed %r, added %r, changed %r' % (gone, new, chg))
+if (a['CONFIG_MEDIATEK_MT6577_AUXADC'], b['CONFIG_MEDIATEK_MT6577_AUXADC']) != ('CONFIG_MEDIATEK_MT6577_AUXADC=m', 'CONFIG_MEDIATEK_MT6577_AUXADC=y') \
+        or (a['CONFIG_SENSORS_NTC_THERMISTOR'], b['CONFIG_SENSORS_NTC_THERMISTOR']) != ('# CONFIG_SENSORS_NTC_THERMISTOR is not set', 'CONFIG_SENSORS_NTC_THERMISTOR=y'):
+    sys.exit('FAIL: config: AUXADC / NTC lines %r %r' % (b['CONFIG_MEDIATEK_MT6577_AUXADC'], b['CONFIG_SENSORS_NTC_THERMISTOR']))
+if a['CONFIG_CMDLINE'].replace('rp4pro=firstboot28 ', 'rp4pro=firstboot29 ') != b['CONFIG_CMDLINE'] or b['CONFIG_CMDLINE'].count('firstboot29 ') != 1:
+    sys.exit('FAIL: config: CONFIG_CMDLINE differs beyond the marker firstboot28 -> firstboot29')
+if a['CONFIG_INITRAMFS_SOURCE'].replace('/initramfs-28.cpio"', '/initramfs-29.cpio"') != b['CONFIG_INITRAMFS_SOURCE']:
+    sys.exit('FAIL: config: INITRAMFS_SOURCE is not initramfs-28 -> -29.cpio')
+print('.config = %s (%d symbols) except CONFIG_CMDLINE (marker firstboot28 -> firstboot29), CONFIG_INITRAMFS_SOURCE (initramfs-28 -> -29.cpio), CONFIG_MEDIATEK_MT6577_AUXADC m -> y, CONFIG_SENSORS_NTC_THERMISTOR not set -> y' % (sys.argv[1].split('/')[-1], len(a)))
+PYC
+	python3 -I $X/cfg29.py $R/ctl-28.config $O/.config || exit 1
+	python3 -I $X/cfg29.py $R/ctl-27z.config $O/.config > $X/cfgc.txt 2>&1 && { echo "FAIL: control: the config check passes against 27z's config"; exit 1; }
+	echo "  control: the same config check against ctl-27z.config fails ($(cat $X/cfgc.txt))"
+	test "$(echo "$CL" | sed 's/rp4pro=firstboot29 /rp4pro=firstboot28 /')" = "$(gzip -dc $R/Image-28.gz | strings | grep 'rp4pro=firstboot28 ' | head -1)" \
+		&& echo "Image cmdline = image 28's (from Image-28.gz) with only the marker changed" || { echo "FAIL: cmdline differs from 28's beyond the marker"; exit 1; }
+	mkdir $X/cpio28 && (cd $X/cpio28 && cpio -id --quiet --nonmatching 'dev/*' < $R/initramfs-28.cpio)
+	DC=$(diff -rq $X/cpio28 $X/cpio | tr '\n' ';')
+	test "$DC" = "Files $X/cpio28/init and $X/cpio/init differ;" && test "$(diff $X/cpio28/init $X/cpio/init | grep -c '^[<>]')" = 4 \
+		&& ! diff $X/cpio28/init $X/cpio/init | grep '^[<>]' | grep -v -E 'VARIANT=(28|29)' \
+		&& echo "embedded cpio = image 28's except /init's two VARIANT lines (28 -> 29)" || { echo "FAIL: cpio differs from 28's: $DC"; exit 1; }
+	# --- device tree: 28's except the fan / thermal / AUXADC nodes (structured compare of the two dtbs; phandle renumbering
+	# accepted only where both values point to the same node path)
+	B=$O/arch/arm64/kernel/rp4pro-drm-gpu-audio-board.dtb
+	cmp $B $O/arch/arm64/boot/dts/mediatek/mt6893-retroid-rp4pro-drm-gpu-audio.dtb || { echo "FAIL: embedded dtb != built dtb"; exit 1; }
+	cat > $X/dt29.py <<'PYDT'
+import struct, sys
+# dt29.py <old dtb> <new dtb> [<normalized old out> <normalized new out>]
+# Structured compare of two flattened device trees (image 28's board dtb vs 29's).  Phandle values are renumbered by dtc
+# when referenced nodes come and go, so a property cell that differs is accepted only when both values are phandles of
+# nodes with the same path in their own tree.  Everything else must be equal except the listed changes, whose new values
+# are checked exactly.  Exit 1 with FAIL on any other difference or on a missing expected change.
+def parse(p):
+    d = open(p, 'rb').read()
+    magic, tot, ost, ostr, orsv, ver, lcv, cpu, sstr, sst = struct.unpack_from('>10I', d, 0)
+    if magic != 0xd00dfeed:
+        sys.exit('FAIL: dt: %s is not a dtb' % p)
+    rsv, i = [], orsv
+    while True:
+        a, n = struct.unpack_from('>QQ', d, i); i += 16
+        if a == 0 and n == 0:
+            break
+        rsv.append((a, n))
+    nodes, order, stack, i = {}, {}, [], ost
+    while True:
+        tok, = struct.unpack_from('>I', d, i); i += 4
+        if tok == 1:
+            e = d.index(b'\0', i); name = d[i:e].decode(); i = (e + 4) & ~3
+            path = '/' if not stack else (stack[-1].rstrip('/') + '/' + name)
+            if stack:
+                order[stack[-1]].append(path)
+            stack.append(path); nodes[path] = {}; order[path] = []
+        elif tok == 2:
+            stack.pop()
+        elif tok == 3:
+            ln, no = struct.unpack_from('>II', d, i); i += 8
+            e = d.index(b'\0', ostr + no); pn = d[ostr + no:e].decode()
+            nodes[stack[-1]][pn] = (d[i:i + ln], i); i = (i + ln + 3) & ~3
+        elif tok == 4:
+            continue
+        elif tok == 9:
+            break
+        else:
+            sys.exit('FAIL: dt: bad token %d in %s' % (tok, p))
+    ph = {}
+    for p_, pr in nodes.items():
+        if 'phandle' in pr:
+            v, = struct.unpack('>I', pr['phandle'][0])
+            if v in ph:
+                sys.exit('FAIL: dt: phandle %#x twice' % v)
+            ph[v] = p_
+    return dict(nodes=nodes, order=order, ph=ph, rsv=rsv, cpu=cpu, ver=ver)
+def cells(b):
+    return list(struct.unpack('>%dI' % (len(b) // 4), b)) if len(b) % 4 == 0 else None
+def u32(t, p, n):
+    v = cells(t['nodes'][p][n][0])
+    return v[0] if v and len(v) == 1 else None
+A, B = parse(sys.argv[1]), parse(sys.argv[2])
+fails = []
+def fail(m):
+    fails.append(m)
+if (A['rsv'], A['cpu'], A['ver']) != (B['rsv'], B['cpu'], B['ver']):
+    fail('header / memreserve differ')
+na, nb = A['nodes'], B['nodes']
+ZF = ['cpu-big0', 'cpu-big1', 'cpu-big2', 'cpu-big3', 'gpu0', 'gpu1']
+want_rm, want_add = set(), set()
+for z in ZF:
+    for k in ('low', 'mid', 'full'):
+        want_rm.add('/thermal-zones/%s-thermal/trips/trip-fan-%s' % (z, k))
+        want_rm.add('/thermal-zones/%s-thermal/cooling-maps/map-fan-%s' % (z, k))
+    want_add.add('/thermal-zones/%s-thermal/trips/trip-fan-emergency' % z)
+    want_add.add('/thermal-zones/%s-thermal/cooling-maps/map-fan-emergency' % z)
+NTC, BZ, AUX, FAN, INFRA = '/thermistor-board', '/thermal-zones/board-thermal', '/auxadc@11001000', '/pwm-fan', '/infracfg_ao@10001000'
+want_add |= {NTC, BZ}
+rm, add = set(na) - set(nb), set(nb) - set(na)
+if rm != want_rm:
+    fail('removed nodes %r, expected %r' % (sorted(rm - want_rm), sorted(want_rm - rm)))
+if add != want_add:
+    fail('added nodes: unexpected %r, missing %r' % (sorted(add - want_add), sorted(want_add - add)))
+# common nodes: same child order, same property names, values equal modulo renumbered phandles
+renum, changed = 0, {}
+for p in sorted(set(na) & set(nb)):
+    if [c for c in A['order'][p] if c in nb] != [c for c in B['order'][p] if c in na]:
+        fail('%s: child order differs' % p)
+    pa, pb = na[p], nb[p]
+    if list(pa) != list(pb):
+        fail('%s: property names %r -> %r' % (p, list(pa), list(pb)))
+        continue
+    for n in pa:
+        x, y = pa[n][0], pb[n][0]
+        if n == 'phandle' or x == y:
+            continue
+        cx, cy = cells(x), cells(y)
+        if cx is not None and cy is not None and len(cx) == len(cy):
+            bad = [i for i, (u, v) in enumerate(zip(cx, cy)) if u != v and not (u in A['ph'] and v in B['ph'] and A['ph'][u] == B['ph'][v])]
+            if not bad:
+                renum += 1
+                continue
+        changed[(p, n)] = (x, y)
+def strs(b):
+    return b.rstrip(b'\0').split(b'\0')
+want_chg = {(FAN, 'cooling-levels'), (AUX, 'compatible'), (AUX, 'clocks')}
+if set(changed) != want_chg:
+    fail('changed properties %r, expected %r' % (sorted(changed), sorted(want_chg)))
+else:
+    if cells(changed[(FAN, 'cooling-levels')][1]) != [77, 128, 191, 255] or cells(changed[(FAN, 'cooling-levels')][0]) != [0, 77, 140, 255]:
+        fail('pwm-fan cooling-levels %r' % cells(changed[(FAN, 'cooling-levels')][1]))
+    if strs(changed[(AUX, 'compatible')][1]) != [b'mediatek,mt6893-auxadc', b'mediatek,mt8173-auxadc']:
+        fail('auxadc compatible %r' % changed[(AUX, 'compatible')][1])
+    ca, cb = cells(changed[(AUX, 'clocks')][0]), cells(changed[(AUX, 'clocks')][1])
+    if len(cb) != 2 or B['ph'].get(cb[0]) != INFRA or cb[1] != 26 or A['ph'].get(ca[0]) != INFRA:
+        fail('auxadc clocks %r (old %r)' % (cb, ca))
+    if strs(nb[AUX]['clock-names'][0]) != [b'main']:
+        fail('auxadc clock-names')
+def ref(t, p, n, idx=0):
+    c = cells(t['nodes'][p][n][0])
+    return t['ph'].get(c[idx]) if c else None
+# added nodes, exact contents
+if not fails:
+    for z in ZF:
+        tp = '/thermal-zones/%s-thermal/trips/trip-fan-emergency' % z
+        mp = '/thermal-zones/%s-thermal/cooling-maps/map-fan-emergency' % z
+        t = nb[tp]
+        if sorted(t) != ['hysteresis', 'phandle', 'temperature', 'type'] or u32(B, tp, 'temperature') != 90000 or u32(B, tp, 'hysteresis') != 20000 or t['type'][0] != b'active\0':
+            fail('%s: %r' % (tp, {k: v[0] for k, v in t.items()}))
+        m = nb[mp]; cd = cells(m['cooling-device'][0])
+        if sorted(m) != ['cooling-device', 'trip'] or ref(B, mp, 'trip') != tp or len(cd) != 3 or B['ph'].get(cd[0]) != FAN or cd[1:] != [3, 3]:
+            fail('%s: %r' % (mp, {k: v[0] for k, v in m.items()}))
+    t = nb[NTC]
+    io = cells(t['io-channels'][0])
+    if sorted(t) != ['#thermal-sensor-cells', 'compatible', 'io-channels', 'phandle', 'pulldown-ohm', 'pullup-ohm', 'pullup-uv'] \
+            or strs(t['compatible'][0]) != [b'murata,ncp03wf104'] or len(io) != 2 or B['ph'].get(io[0]) != AUX or io[1] != 0 \
+            or u32(B, NTC, 'pullup-uv') != 1800000 or u32(B, NTC, 'pullup-ohm') != 100000 or u32(B, NTC, 'pulldown-ohm') != 0 or u32(B, NTC, '#thermal-sensor-cells') != 0:
+        fail('%s: %r' % (NTC, {k: v[0] for k, v in t.items()}))
+    t = nb[BZ]
+    if sorted(t) != ['polling-delay', 'polling-delay-passive', 'thermal-sensors'] or B['order'][BZ] or u32(B, BZ, 'polling-delay') != 5000 \
+            or u32(B, BZ, 'polling-delay-passive') != 0 or len(cells(t['thermal-sensors'][0])) != 1 or ref(B, BZ, 'thermal-sensors') != NTC:
+        fail('%s: %r children %r' % (BZ, {k: v[0] for k, v in t.items()}, B['order'][BZ]))
+    if '#io-channel-cells' not in nb[AUX] or u32(B, AUX, '#io-channel-cells') != 1:
+        fail('auxadc #io-channel-cells')
+# whole-tree invariants of the new dtb: the only active trips are the six emergency trips, the only fan maps their maps
+act = sorted(p for p, pr in nb.items() if 'type' in pr and pr['type'][0] == b'active\0')
+if act != sorted('/thermal-zones/%s-thermal/trips/trip-fan-emergency' % z for z in ZF):
+    fail('active trips in the new dtb: %r' % act)
+fan_ph = [v for v, p in B['ph'].items() if p == FAN]
+fm = sorted(p for p, pr in nb.items() if 'cooling-device' in pr and cells(pr['cooling-device'][0])[0] in fan_ph)
+if fm != sorted('/thermal-zones/%s-thermal/cooling-maps/map-fan-emergency' % z for z in ZF):
+    fail('fan cooling maps in the new dtb: %r' % fm)
+if fails:
+    for f in fails:
+        print('FAIL: dt: ' + f)
+    sys.exit(1)
+print('dtb: %d nodes -> %d; removed %d (trip-fan-low/mid/full + map-fan-low/mid/full on cpu-big0..3, gpu0..1); added %d (trip-fan-emergency 90000/20000 active + map-fan-emergency <&pwm-fan 3 3> on the same six zones, %s, %s)'
+      % (len(na), len(nb), len(rm), len(add), NTC, BZ))
+print('dtb: changed properties exactly: pwm-fan cooling-levels <0 77 140 255> -> <77 128 191 255>; auxadc compatible mt6768-auxadc -> mt6893-auxadc, mt8173-auxadc; auxadc clocks <&infracfg_ao 0x25> -> <&infracfg_ao 26> (CLK_INFRA_AO_AUXADC)')
+print('dtb: thermistor-board murata,ncp03wf104 io-channels <&auxadc 0> pullup 1800000 uV / 100000 ohm, pulldown 0, ground-connected; board-thermal polling 5000 / passive 0, no trips, no cooling maps')
+print('dtb: every other node and property equal (%d property values differ only by renumbered phandles that point to the same node path); the only active trips and fan maps are the six emergency ones' % renum)
+# normalized renderings for a readable diff: renumbered phandle cells (value differs, same target path) and the known
+# reference cells (trip, cooling-device, io-channels, thermal-sensors, clocks: first cell) written as &path, the rest in hex
+if len(sys.argv) > 4:
+    REFS = {'trip': [0], 'cooling-device': [0], 'io-channels': [0], 'thermal-sensors': [0], 'clocks': [0]}
+    def render(t, other, out):
+        lines = []
+        for p in sorted(t['nodes']):
+            lines.append('%s {' % p)
+            for n, (v, _) in t['nodes'][p].items():
+                if n == 'phandle':
+                    lines.append('\t%s = <phandle>;' % n); continue
+                c = cells(v)
+                if v.endswith(b'\0') and all(32 <= ch < 127 for s in strs(v) for ch in s) and all(strs(v)):
+                    lines.append('\t%s = %s;' % (n, ', '.join('"%s"' % s.decode() for s in strs(v)))); continue
+                if c is None:
+                    lines.append('\t%s = [%s];' % (n, v.hex())); continue
+                ov = other['nodes'].get(p, {}).get(n, (None,))[0]
+                oc = cells(ov) if ov is not None else None
+                r = []
+                for i, x in enumerate(c):
+                    if x in t['ph'] and ((oc and len(oc) == len(c) and oc[i] != x and oc[i] in other['ph'] and other['ph'][oc[i]] == t['ph'][x]) or (n in REFS and i in REFS[n])):
+                        r.append('&' + t['ph'][x])
+                    else:
+                        r.append('%#x' % x)
+                lines.append('\t%s = <%s>;' % (n, ' '.join(r)))
+            lines.append('};')
+        open(out, 'w').write('\n'.join(lines) + '\n')
+    render(A, B, sys.argv[3]); render(B, A, sys.argv[4])
+PYDT
+	python3 -I $X/dt29.py $R/ctl-28-board.dtb $B $R/dt29-28.txt $R/dt29-29.txt || exit 1
+	diff -u $R/dt29-28.txt $R/dt29-29.txt > $R/dt29.diff || true
+	$O/scripts/dtc/dtc -q -I dtb -O dts $R/ctl-28-board.dtb > $X/d28.dts; $O/scripts/dtc/dtc -q -I dtb -O dts $B > $X/d29.dts
+	diff -u $X/d28.dts $X/d29.dts > $R/dt29-raw.diff || true
+	echo "dtb: normalized diff out-rp4pro/dt29.diff ($(grep -c '^[-+][^-+]' $R/dt29.diff) lines), raw dtc -O dts diff out-rp4pro/dt29-raw.diff ($(grep -c '^[-+][^-+]' $R/dt29-raw.diff) lines, most of them renumbered phandles)"
+	python3 -I $X/dt29.py $R/ctl-28-board.dtb $R/ctl-28-board.dtb > $X/dtc1.txt 2>&1 && { echo "FAIL: control: the dt check passes on 28's dtb against itself"; exit 1; }
+	echo "  control: the same dt check with 28's dtb as the new one fails ($(head -1 $X/dtc1.txt))"
+	python3 -I - $B $X/mut.dtb <<'PYMD'
+import struct, sys
+d = bytearray(open(sys.argv[1], 'rb').read())
+ost, ostr = struct.unpack_from('>II', d, 8)
+i, depth, name, hit = ost, [], None, None
+while True:
+    t, = struct.unpack_from('>I', d, i); i += 4
+    if t == 1:
+        e = d.index(b'\0', i); depth.append(d[i:e].decode()); i = (e + 4) & ~3
+    elif t == 2:
+        depth.pop()
+    elif t == 3:
+        ln, no = struct.unpack_from('>II', d, i); i += 8
+        pn = d[ostr + no:d.index(b'\0', ostr + no)].decode()
+        if depth == ['', 'thermal-zones', 'cpu-big0-thermal', 'trips', 'trip-alert'] and pn == 'temperature':
+            hit = i
+        i = (i + ln + 3) & ~3
+    elif t == 9:
+        break
+d[hit + 3] ^= 0x01
+open(sys.argv[2], 'wb').write(d)
+PYMD
+	python3 -I $X/dt29.py $R/ctl-28-board.dtb $X/mut.dtb > $X/dtc2.txt 2>&1 && { echo "FAIL: control: the dt check passes with cpu-big0 trip-alert temperature changed by 1"; exit 1; }
+	echo "  control: the same dt check on a copy of 29's dtb with cpu-big0's 82 C passive trip changed by 1 mC fails ($(head -1 $X/dtc2.txt))"
+	# --- the new code in the built objects, absent from the 28 build (negative control)
+	cat > $X/fan29.py <<'PYN'
+import re, subprocess, sys
+# fan29.py <pwm-fan.o> <builtin.modinfo> <vmlinux> <Image> [<objdump -dr text to use instead of the object's>]
+ob, mi, vm, im = sys.argv[1:5]
+alt = sys.argv[5] if len(sys.argv) > 5 else None
+def run(*a):
+    return subprocess.run(a, capture_output=True, text=True, check=True).stdout
+def strs(p):
+    return run('strings', '-a', p).split('\n')
+LOG = 'rp4pro: duty = max(pwm1, cooling floor), pwm1 %u at boot, full until a thermal zone binds'
+so, sv, si = strs(ob), strs(vm), strs(im)
+mod = open(mi, 'rb').read().split(b'\0')
+items = [('pwm-fan.o: log string "%s"' % LOG, any(LOG in x for x in so)),
+         ('vmlinux: the same log string', any(LOG in x for x in sv)),
+         ('Image: the same log string', any(LOG in x for x in si))]
+dis = open(alt).read() if alt else run('objdump', '-dr', ob)
+funcs, cur = {}, None
+for l in dis.split('\n'):
+    m = re.match(r'^[0-9a-f]+ <([^>]+)>:$', l)
+    if m:
+        cur = m.group(1); funcs[cur] = []; continue
+    if cur and l.strip():
+        funcs[cur].append(l)
+def calls(f, tgt):
+    return any(re.search(r'R_AARCH64_CALL26\s+%s$' % re.escape(tgt), l) for l in funcs.get(f, []))
+def csel_hs(f):
+    return any(re.search(r'\tcsel\t\S+, \S+, \S+, (hs|cs)\b', l) for l in funcs.get(f, []))
+# duty = max(pwm1, cooling-levels[state]) compiles (pwm_fan_apply and __set_pwm inlined) to an unsigned cmp + csel ..., hs (= cs) in
+# both callers; image 28's pwm-fan.o has no csel in either function
+items.append(('pwm-fan.o: pwm_fan_set_cur_state (thermal) takes max(pwm1, cooling level): csel ..., hs', csel_hs('pwm_fan_set_cur_state')))
+items.append(('pwm-fan.o: pwm_fan_write (pwm1) takes max(pwm1, cooling floor): csel ..., hs', csel_hs('pwm_fan_write')))
+items.append(('builtin modinfo: mt6577_auxadc and ntc_thermistor built in (of aliases for mediatek,mt8173-auxadc and murata,ncp03wf104)',
+              any(x.startswith(b'mt6577_auxadc.') and b'mediatek,mt8173-auxadc' in x for x in mod) and any(x.startswith(b'ntc_thermistor.') and b'murata,ncp03wf104' in x for x in mod)))
+items.append(('vmlinux: the two match strings and "Thermistor type: %s successfully probed."', any(x == 'murata,ncp03wf104' for x in sv) and any(x == 'mediatek,mt8173-auxadc' for x in sv) and any('successfully probed' in x and 'Thermistor' in x for x in sv)))
+for n, ok in items:
+    print('  %s %s' % ('present' if ok else 'ABSENT ', n))
+print('PRESENT %d OF %d' % (sum(ok for n, ok in items), len(items)))
+PYN
+	gzip -dc $R/Image-28.gz > $X/Image28
+	python3 -I $X/fan29.py $O/$NOF $BI $O/vmlinux $O/arch/arm64/boot/Image > $X/n29.txt
+	python3 -I $X/fan29.py $R/ctl-28-builtin/$NOF $R/ctl-28-modules.builtin.modinfo $R/ctl-28-vmlinux $X/Image28 > $X/n28.txt
+	objdump -dr $O/$NOF | awk '/<pwm_fan_set_cur_state>:$/{f=1} /^$/{f=0} {if (f) sub(/\tcsel\t/, "\tmov\t"); print}' > $X/nocsel.txt
+	cmp -s <(objdump -dr $O/$NOF) $X/nocsel.txt && { echo "FAIL: csel control: the edit changed nothing"; exit 1; }
+	python3 -I $X/fan29.py $O/$NOF $BI $O/vmlinux $O/arch/arm64/boot/Image $X/nocsel.txt > $X/nnocsel.txt
+	echo "new code in this build (29):"; cat $X/n29.txt
+	echo "the same test on the 28 build's files (ctl-28-*, Image-28.gz; negative control, must find none):"; cat $X/n28.txt
+	grep -qx 'PRESENT 7 OF 7' $X/n29.txt || { echo "FAIL: new code missing from the 29 build"; exit 1; }
+	grep -qx 'PRESENT 0 OF 7' $X/n28.txt || { echo "FAIL: control: the 28 build has items of the new code"; exit 1; }
+	grep -q '^  ABSENT  pwm-fan.o: pwm_fan_set_cur_state (thermal) takes max' $X/nnocsel.txt && grep -qx 'PRESENT 6 OF 7' $X/nnocsel.txt \
+		&& echo "  control: the max test on a disassembly with pwm_fan_set_cur_state's csel replaced by mov fails" || { cat $X/nnocsel.txt; echo "FAIL: csel control did not fail"; exit 1; }
+	# --- FP/SIMD: the changed and the two new objects; positive controls in the same run
+	NCT=$(simd_count $O/arch/arm64/crypto/aes-neonbs-core.o); NS23=$(simd_count $R/obj-23/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o)
+	for m in $NOF $NOA $NON; do
+		n=$(simd_count $O/$m)
+		test "$n" = 0 && test "$NCT" -gt 0 && test "$NS23" -gt 0 || { echo "FAIL: $m FP/SIMD $n (controls $NCT / $NS23)"; exit 1; }
+		echo "$m: 0 FP/SIMD/SVE instructions (encodings, $(objdump -d $O/$m | grep -c -E '^ +[0-9a-f]+:') instructions)"
+	done
+	echo "  positive controls in the same run: aes-neonbs-core.o $NCT, image 23's pre-fix mtk_drm_crtc.o $NS23"
+	# --- built-in objects: the member list = 28's + the two new drivers; every other member = 28's or explained
+	(cd $O && ar t vmlinux.a) > $X/members.txt
+	test "$(diff $R/ctl-28-vmlinux.a.list $X/members.txt | grep '^[<>]' | LC_ALL=C sort | tr '\n' ' ')" = "> $NON > $NOA " || { echo "FAIL: vmlinux.a members differ from 28's beyond $NOA $NON: $(diff $R/ctl-28-vmlinux.a.list $X/members.txt | grep '^[<>]' | head -5)"; exit 1; }
+	echo "vmlinux.a: $(wc -l < $X/members.txt) members = 28's $(wc -l < $R/ctl-28-vmlinux.a.list) + $NOA + $NON"
+	cat > $X/objs29.py <<'PYO'
+import gzip, re, struct, subprocess, sys
+# objs29.py <ctl builtin dir> <obj dir> <member list> <ctl dtb> <dtb> <ctl config> <config> <ctl cpio> <cpio> <rel a> <rel b> <ma> <mb>
+CA, OB, LIST, DTA, DTB, CFA, CFB, IA, IB, RA, RB, MA, MB = sys.argv[1:14]
+def fail(m):
+    sys.exit('FAIL: objects: ' + m)
+def strip(p):
+    import os, tempfile
+    fd, t = tempfile.mkstemp(suffix='.o'); os.close(fd)
+    try:
+        subprocess.run(['objcopy', '--strip-debug', p, t], capture_output=True, check=True)
+        return open(t, 'rb').read()
+    finally:
+        os.unlink(t)
+def elf(d):
+    shoff, = struct.unpack_from('<Q', d, 0x28)
+    es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+    sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]
+    so = sh[sx][4]
+    out = {}
+    for s in sh:
+        n = d[so + s[0]:d.index(b'\0', so + s[0])].decode()
+        out[n] = dict(type=s[1], flags=s[2], data=d[s[4]:s[4] + s[5]] if s[1] != 8 else b'', size=s[5])
+    return out
+def syms(e):
+    st, ss = e['.symtab']['data'], e['.strtab']['data']
+    return [(ss[nm:ss.index(b'\0', nm)].decode(), info, oth, shn, val, size) for nm, info, oth, shn, val, size in
+            (struct.unpack_from('<IBBHQQ', st, i) for i in range(0, len(st), 24))]
+mem = open(LIST).read().split()
+NEWO = {'drivers/iio/adc/mt6577_auxadc.o', 'drivers/hwmon/ntc_thermistor.o'}
+diff = []
+for m in [x for x in mem if x not in NEWO] + ['init/version-timestamp.o', '.vmlinux.export.o']:
+    a, b = open(CA + '/' + m, 'rb').read(), open(OB + '/' + m, 'rb').read()
+    if a != b:
+        diff.append(m)
+PAY = {'usr/initramfs_data.o', 'kernel/configs.o'}
+STR = {'init/version.o', 'init/version-timestamp.o', 'kernel/sys.o', 'kernel/module/main.o', 'drivers/base/firmware_loader/main.o',
+       'drivers/of/fdt.o', 'arch/arm64/kernel/pi/idreg-override.pi.o'}
+DTO, FANO, EXO = 'arch/arm64/kernel/chopin-dtb.o', 'drivers/hwmon/pwm-fan.o', '.vmlinux.export.o'
+REQ = PAY | {DTO, FANO, EXO}
+if not set(diff) <= REQ | STR or not REQ <= set(diff):
+    fail('differing members %r, allowed %r (payload ones, chopin-dtb.o, pwm-fan.o and .vmlinux.export.o required)' % (sorted(diff), sorted(REQ | STR)))
+print('objects: %d members (without the 2 new ones) + version-timestamp.o + .vmlinux.export.o: %d byte-identical to the 28 build\'s (same tree and obj dir, debug info included), %d differ'
+      % (len(mem) - 2, len(mem) - len(diff), len(diff)))
+expl = []
+def pair(m):
+    a, b = elf(strip(CA + '/' + m)), elf(strip(OB + '/' + m))
+    if list(a) != list(b):
+        fail('%s: section lists differ' % m)
+    for n in a:
+        if (a[n]['type'], a[n]['flags']) != (b[n]['type'], b[n]['flags']):
+            fail('%s: section %s type/flags differ' % (m, n))
+    return a, b
+def payload(m, sec, check, endsym):
+    a, b = pair(m)
+    other = [n for n in a if a[n]['data'] != b[n]['data'] and n not in sec + ['.symtab']]
+    if other:
+        fail('%s: sections %r differ beyond the payload' % (m, other))
+    check(a, 0); check(b, 1)
+    sa, sb = syms(a), syms(b)
+    d = [x[0] for x, y in zip(sa, sb) if x != y]
+    if len(sa) != len(sb) or any(n not in (endsym, '$d') for n in d):
+        fail('%s: symbols differ beyond %s: %r' % (m, endsym, d))
+    expl.append('%s (%s = the payload; only %s may move)' % (m, '+'.join(sec), endsym))
+def chk_cpio(e, i):
+    if gzip.decompress(e['.init.ramfs']['data']) != open((IA, IB)[i], 'rb').read():
+        fail('initramfs_data.o payload is not the cpio')
+    if struct.unpack('<Q', e['.init.ramfs.info']['data'])[0] != len(e['.init.ramfs']['data']):
+        fail('__initramfs_size != payload length')
+def chk_cfg(e, i):
+    r = e['.rodata']['data']
+    st, ed = r.index(b'IKCFG_ST'), r.index(b'IKCFG_ED')
+    if gzip.decompress(r[st + 8:ed]) != open((CFA, CFB)[i], 'rb').read():
+        fail('configs.o payload is not the .config')
+payload('usr/initramfs_data.o', ['.init.ramfs', '.init.ramfs.info'], chk_cpio, '__irf_end')
+def chk_dtb(e, i):
+    if e['.rodata']['data'] != open((DTA, DTB)[i], 'rb').read():
+        fail('chopin-dtb.o payload is not the dtb')
+payload(DTO, ['.rodata'], chk_dtb, '_binary_chopin_board_dtb_end')
+expl.append('%s (the code change of commit 1, see the tests above)' % FANO)
+def export_o(m):
+    # .vmlinux.export.o (modpost's .vmlinux.export.c): the ksymtab entries plus MODULE_INFO alias strings of every built-in
+    # module.  The two newly built-in drivers add their of: aliases to .modinfo; the __UNIQUE_ID_modinfo_<counter> symbols
+    # after them are renumbered.  Everything else must be equal: every other section's data, every relocation (compared by
+    # symbol name), every other symbol (by name and attributes).
+    a, b = pair(m)
+    sa, sb = syms(a), syms(b)
+    names = list(a)
+    for n in names:
+        if n in ('.modinfo', '.symtab', '.strtab') or n.startswith('.rela'):
+            continue
+        if a[n]['data'] != b[n]['data']:
+            fail('%s: section %s differs' % (m, n))
+    ma, mb = a['.modinfo']['data'].split(b'\0'), b['.modinfo']['data'].split(b'\0')
+    add = [x for x in mb if x not in ma]
+    if [x for x in mb if x in set(ma)] != ma or not add or any(not re.match(rb'^(mt6577_auxadc|ntc_thermistor)\.alias=(of:N\*T\*C|platform:)', x) for x in add):
+        fail('%s: .modinfo differs beyond added mt6577_auxadc / ntc_thermistor aliases' % m)
+    if len(set(mb)) != len(mb) - mb.count(b''):
+        pass
+    for n in names:
+        if not n.startswith('.rela'):
+            continue
+        def ent(e, s_):
+            d = e[n]['data']
+            return [(o_, s_[i >> 32][0] if not s_[i >> 32][0].startswith('__UNIQUE_ID_modinfo') else '<modinfo>', i & 0xffffffff, ad) for o_, i, ad in (struct.unpack_from('<QQq', d, k) for k in range(0, len(d), 24))]
+        if n != '.rela.modinfo' and ent(a, sa) != ent(b, sb):
+            fail('%s: %s differs beyond symbol renumbering' % (m, n))
+    mi = names.index('.modinfo')
+    pa = {x[0]: (x[1], x[2], x[3], x[4], x[5]) for x in sa if not x[0].startswith('__UNIQUE_ID_modinfo')}
+    pb = {x[0]: (x[1], x[2], x[3], x[4], x[5]) for x in sb if not x[0].startswith('__UNIQUE_ID_modinfo')}
+    ua = [x for x in sa if x[0].startswith('__UNIQUE_ID_modinfo')]; ub = [x for x in sb if x[0].startswith('__UNIQUE_ID_modinfo')]
+    if pa != pb or any(x[3] != mi for x in ua + ub) or len(ub) - len(ua) != len(add):
+        fail('%s: symbols differ beyond the __UNIQUE_ID_modinfo ones (%d -> %d, %d strings added)' % (m, len(ua), len(ub), len(add)))
+    expl.append('%s (.modinfo + %d alias strings (of: + platform:) of mt6577_auxadc / ntc_thermistor, now built in; %d __UNIQUE_ID_modinfo symbols renumbered; ksymtab sections, relocations by name and all other symbols equal)' % (m, len(add), len(ub)))
+export_o(EXO)
+def configs_o(m):
+    # kernel/configs.o: .rodata = "IKCFG_ST" + gzip(.config) + "IKCFG_ED" + the proc_ops struct (8-aligned).  One more config
+    # line makes the payload longer, so the struct, the relocations into it and the symbols after the payload move by the
+    # same aligned shift; everything else must be equal.
+    a, b = pair(m)
+    chk_cfg(a, 0); chk_cfg(b, 1)
+    ra_, rb_ = a['.rodata']['data'], b['.rodata']['data']
+    sa_, sb_ = ra_.index(b'IKCFG_ST'), rb_.index(b'IKCFG_ST')
+    ea, eb = ra_.index(b'IKCFG_ED'), rb_.index(b'IKCFG_ED')
+    al = lambda x: (x + 7) & ~7
+    ta, tb = al(ea + 8), al(eb + 8)
+    sh = tb - ta
+    if sa_ != sb_ or ra_[:sa_] != rb_[:sb_] or ra_[ea:ta] != b'IKCFG_ED' + b'\0' * (ta - ea - 8) or rb_[eb:tb] != b'IKCFG_ED' + b'\0' * (tb - eb - 8) or ra_[ta:] != rb_[tb:]:
+        fail('%s: .rodata differs beyond the payload and the shifted tail' % m)
+    names = list(a)
+    rod = names.index('.rodata')
+    sya, syb = syms(a), syms(b)
+    if len(sya) != len(syb):
+        fail('%s: symbol count differs' % m)
+    secsym, moved = set(), []
+    for i, (x, y) in enumerate(zip(sya, syb)):
+        if x[3] == rod and x[1] & 0xf == 3:
+            secsym.add(i)
+        if x == y:
+            continue
+        if x[:4] != y[:4] or x[5] != y[5] or x[3] != rod:
+            fail('%s: symbol %r -> %r' % (m, x, y))
+        if x[0] == 'kernel_config_data_end' and (x[4], y[4]) == (ea, eb):
+            moved.append(x[0]); continue
+        if x[0] == '$d' and (x[4], y[4]) == (ea + 8, eb + 8):
+            moved.append('$d (end of IKCFG_ED)'); continue
+        if x[4] >= ta and y[4] == x[4] + sh:
+            moved.append(x[0]); continue
+        fail('%s: symbol %r -> %r' % (m, x, y))
+    for n in names:
+        if n in ('.rodata', '.symtab') or a[n]['data'] == b[n]['data']:
+            continue
+        if not n.startswith('.rela'):
+            fail('%s: section %s differs' % (m, n))
+        tgt = n[5:]
+        A, B = a[n]['data'], b[n]['data']
+        if len(A) != len(B):
+            fail('%s: %s entry count differs' % (m, n))
+        for i in range(0, len(A), 24):
+            oa, ia, aa = struct.unpack_from('<QQq', A, i)
+            ob, ib, ab = struct.unpack_from('<QQq', B, i)
+            if ia != ib:
+                fail('%s: %s entry %d symbol/type differs' % (m, n, i // 24))
+            if ob != (oa + sh if tgt == '.rodata' and oa >= ta else oa):
+                fail('%s: %s entry %d offset %#x -> %#x' % (m, n, i // 24, oa, ob))
+            if ab != (aa + sh if (ia >> 32) in secsym and aa >= ta else aa):
+                fail('%s: %s entry %d addend %#x -> %#x' % (m, n, i // 24, aa, ab))
+    expl.append('%s (.rodata = IKCFG_ST + gzip of each build\'s .config + IKCFG_ED; the proc_ops tail, the relocations into it and the symbols after the payload moved by %+d: %s)' % (m, sh, ', '.join(moved)))
+configs_o('kernel/configs.o')
+ra, rb = RA.encode(), RB.encode()
+uts = rb'#\d+ SMP PREEMPT [A-Z][a-z]{2} [A-Z][a-z]{2} [ 0-9]\d \d\d:\d\d:\d\d [A-Z]+ \d{4}'
+ua, = set(re.findall(uts, open(CA + '/init/version-timestamp.o', 'rb').read()))
+ub, = set(re.findall(uts, open(OB + '/init/version-timestamp.o', 'rb').read()))
+mka, mkb = ('rp4pro=firstboot%s ' % MA).encode(), ('rp4pro=firstboot%s ' % MB).encode()
+SUBS = [(ra, rb), (ua, ub), (mka, mkb)]
+if len(ra) != len(rb):
+    fail('release lengths differ')
+def sub(x):
+    for o, n in SUBS:
+        x = x.replace(o, n)
+    return x
+def subfix(x):
+    for o, n in SUBS:
+        d = len(n) - len(o)
+        x = x.replace(o + b'\0' * d, n) if d > 0 else x.replace(o, n + b'\0' * -d)
+    return x
+def strtab(x):
+    out, i = [], 0
+    for s in x.split(b'\0'):
+        if s:
+            out.append((i, s))
+        i += len(s) + 1
+    return out
+for m in sorted(set(diff) & STR):
+    a, b = pair(m)
+    used = []
+    for n in a:
+        x, y = a[n]['data'], b[n]['data']
+        if x == y or n == '.symtab':
+            continue
+        for o, nn in SUBS:
+            if o in x:
+                used.append('%s %s x%d' % (n, {ra: 'release', ua: 'UTS_VERSION', mka: 'marker'}[o], x.count(o)))
+        if sub(x) == y:
+            continue
+        if len(x) == len(y) and subfix(x) == y:
+            used.append('%s (fixed-size fields: the substituted strings keep their slots, NUL padding absorbs the length change)' % n)
+            continue
+        if a[n]['flags'] & 0x20 and len(x) == len(y) and [(i, sub(s)) for i, s in strtab(x)] == strtab(y):
+            used.append('%s (string section, the shorter marker string left one byte of padding)' % n)
+            continue
+        fail('%s: section %s differs beyond the release / UTS / marker strings' % (m, n))
+    sa, sb = syms(a), syms(b)
+    if len(sa) != len(sb):
+        fail('%s: symbol count differs' % m)
+    names = list(a)
+    def occ(x):
+        return [(i.start(), len(nn) - len(o)) for o, nn in SUBS if len(nn) != len(o) for i in re.finditer(re.escape(o), x)]
+    for x, y in zip(sa, sb):
+        if x == y:
+            continue
+        oc = occ(a[names[x[3]]]['data']) if 0 < x[3] < len(names) else []
+        nv = x[4] + sum(dl for p, dl in oc if p < x[4])
+        ns = x[5] + sum(dl for p, dl in oc if x[4] <= p < x[4] + x[5])
+        if x[:4] != y[:4] or (nv, ns) != y[4:6]:
+            fail('%s: symbol %r -> %r' % (m, x, y))
+        used.append('symbol %s %s' % (x[0], ('size %d -> %d' % (x[5], y[5])) if x[4] == y[4] else ('at %d -> %d, size %d -> %d' % (x[4], y[4], x[5], y[5]))))
+    if not used:
+        fail('%s: differs but nothing found' % m)
+    expl.append('%s (%s)' % (m, '; '.join(used)))
+print('objects that differ, each explained:\n  ' + '\n  '.join(expl))
+print('objects: release %s -> %s; UTS_VERSION "%s" -> "%s"; marker firstboot%s -> firstboot%s' % (RA, RB, ua.decode(), ub.decode(), MA, MB))
+for m in diff:
+    print('DIFFERS %s' % m)
+PYO
+	python3 -I $X/objs29.py $R/ctl-28-builtin $O $X/members.txt $R/ctl-28-board.dtb $B $R/ctl-28.config $O/.config $R/initramfs-28.cpio $R/initramfs-29.cpio \
+		$(cat rel-28.txt) $REL 28 29 > $X/objs29.txt || { cat $X/objs29.txt; exit 1; }
+	grep -v '^DIFFERS ' $X/objs29.txt
+	grep '^DIFFERS ' $X/objs29.txt | cut -d' ' -f2 > $X/differ.txt
+	mkdir -p $X/mut/kernel && cp -a $O/kernel/sys.o $X/mut/kernel/sys.o
+	python3 -I - $X/mut/kernel/sys.o <<'PYMUT'
+import struct, sys
+p = sys.argv[1]; d = bytearray(open(p, 'rb').read())
+shoff, = struct.unpack_from('<Q', d, 0x28); es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]; so = sh[sx][4]
+t = [s for s in sh if d[so + s[0]:d.index(b'\0', so + s[0])] == b'.text'][0]
+d[t[4] + 0x40] ^= 0x01
+open(p, 'wb').write(d)
+PYMUT
+	mkdir -p $X/ob2 && for m in $(cat $X/members.txt) init/version-timestamp.o .vmlinux.export.o; do mkdir -p $X/ob2/$(dirname $m); ln -s $O/$m $X/ob2/$m; done
+	rm $X/ob2/kernel/sys.o && ln -s $X/mut/kernel/sys.o $X/ob2/kernel/sys.o
+	python3 -I $X/objs29.py $R/ctl-28-builtin $X/ob2 $X/members.txt $R/ctl-28-board.dtb $B $R/ctl-28.config $O/.config $R/initramfs-28.cpio $R/initramfs-29.cpio \
+		$(cat rel-28.txt) $REL 28 29 > $X/objmut.txt 2>&1 && { echo "FAIL: control: the member test passes with a changed .text byte in kernel/sys.o"; exit 1; }
+	grep -q '^FAIL: objects: kernel/sys.o: section .text differs' $X/objmut.txt && echo "  control: the same member test with one .text byte flipped in a copy of kernel/sys.o fails ($(tail -1 $X/objmut.txt))" \
+		|| { cat $X/objmut.txt; echo "FAIL: member-test control failed in an unexpected way"; exit 1; }
+	# control: chopin-dtb.o with the old dtb's bytes must fail the payload explanation (= the dtb test of objs29.py)
+	python3 -I $X/objs29.py $R/ctl-28-builtin $O $X/members.txt $R/ctl-28-board.dtb $R/ctl-28-board.dtb $R/ctl-28.config $O/.config $R/initramfs-28.cpio $R/initramfs-29.cpio \
+		$(cat rel-28.txt) $REL 28 29 > $X/objdtb.txt 2>&1 && { echo "FAIL: control: the member test passes with 28's dtb given as 29's"; exit 1; }
+	grep -q '^FAIL: objects: chopin-dtb.o payload is not the dtb' $X/objdtb.txt && echo "  control: the same member test with 28's dtb named as 29's fails ($(tail -1 $X/objdtb.txt))" \
+		|| { cat $X/objdtb.txt; echo "FAIL: chopin-dtb control failed in an unexpected way"; exit 1; }
+	for f in drivers/soc/mediatek/mtk-mcupm-lp.o drivers/cpuidle/cpuidle-psci.o drivers/cpuidle/dt_idle_states.o drivers/clocksource/timer-mediatek.o drivers/watchdog/mtk_wdt.o \
+		drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o drivers/gpu/drm/mediatek/mediatek_v2/mtk_dsi.o drivers/cpufreq/mediatek-cpufreq-mcupm.o \
+		drivers/thermal/thermal_core.o drivers/thermal/thermal_of.o drivers/thermal/gov_step_wise.o drivers/thermal/thermal_helpers.o drivers/hwmon/hwmon.o drivers/pwm/pwm-mediatek.o; do
+		cmp $O/$f $R/ctl-28-builtin/$f || { echo "FAIL: $f differs from 28's"; exit 1; }
+	done
+	cmp $O/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o $R/ctl-28-mtk_drm_crtc.o && cmp $O/drivers/gpu/drm/mediatek/mediatek_v2/mtk_dsi.o $R/ctl-28-mtk_dsi.o || { echo "FAIL: display fix objects"; exit 1; }
+	echo "unchanged and byte-identical to 28's: mtk-mcupm-lp.o (28), cpuidle-psci.o, dt_idle_states.o, timer-mediatek.o, mtk_wdt.o (sleep), mtk_drm_crtc.o, mtk_dsi.o (27), mediatek-cpufreq-mcupm.o, thermal_core.o, thermal_of.o, gov_step_wise.o, thermal_helpers.o, hwmon.o, pwm-mediatek.o"
+	# --- FP/SIMD over every changed object with code: same count as 28's (encodings) and simdscan.py, positive controls
+	: > $X/simdlist.txt
+	for m in $NOF $NOA $NON $(cat $X/differ.txt); do
+		objdump -d $O/$m | grep -q -E '^ +[0-9a-f]+:' && echo $O/$m >> $X/simdlist.txt
+	done
+	for m in $(cat $X/differ.txt); do
+		objdump -d $O/$m | grep -q -E '^ +[0-9a-f]+:' || continue
+		a=$(simd_count $O/$m); b=$(simd_count $R/ctl-28-builtin/$m)
+		test "$a" = "$b" || { echo "FAIL: $m FP/SIMD $a, 28's $b"; exit 1; }
+		echo "  $m: FP/SIMD instructions $a = 28's $b (encodings)"
+	done
+	python3 -I $P/tools/stress/simdscan.py $(cat $X/simdlist.txt) $O/arch/arm64/crypto/aes-neonbs-core.o $R/obj-23/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_crtc.o > $X/simdscan.txt
+	NL=$(wc -l < $X/simdlist.txt)
+	test "$(wc -l < $X/simdscan.txt)" = $((NL + 2)) || { cat $X/simdscan.txt; echo "FAIL: simdscan output"; exit 1; }
+	BAD=$(head -n $NL $X/simdscan.txt | awk '$1 != 0')
+	set -- $(tail -n 2 $X/simdscan.txt | awk '{print $1}')
+	test "$1" -gt 0 && test "$2" -gt 0 || { echo "FAIL: simdscan positive controls $1 / $2"; exit 1; }
+	echo "simdscan.py: $(head -n $NL $X/simdscan.txt | awk '{n=split($2,a,"/"); printf "%s %s, ", a[n], $1}')positive controls aes-neonbs-core.o $1, image 23's pre-fix mtk_drm_crtc.o $2"
+	test -z "$BAD" || { echo "FAIL: simdscan finds FP/SIMD register operands in a changed object: $BAD"; exit 1; }
+	# --- vmlinux symbols: 28's, minus pwm-fan.o's old local names, plus names defined by the three objects (and veneers)
+	python3 -I - $R/ctl-28-vmlinux $O/vmlinux $R/ctl-28-builtin/$NOF $O/$NOF $O/$NOA $O/$NON <<'PYSY'
+import re, subprocess, sys
+def names(p, defined=True):
+    out = set()
+    for l in subprocess.run(['nm', p], capture_output=True, text=True, check=True).stdout.split('\n'):
+        f = l.split()
+        if len(f) == 3:
+            out.add(f[2])
+    return out
+a, b = names(sys.argv[1]), names(sys.argv[2])
+oldf, newf = names(sys.argv[3]), names(sys.argv[4])
+newobj = newf | names(sys.argv[5]) | names(sys.argv[6])
+gone, new = sorted(a - b), sorted(b - a)
+badg = [x for x in gone if x not in oldf and not re.match(r'e843419@[0-9a-f]+_[0-9a-f]+_[0-9a-f]+$', x)]
+odd = [x for x in new if x not in newobj and not re.match(r'e843419@[0-9a-f]+_[0-9a-f]+_[0-9a-f]+$', x)]
+if badg or odd or 'ntc_thermistor_probe' not in b or 'mt6577_auxadc_probe' not in new:
+    sys.exit('FAIL: vmlinux symbols: gone %r, unexpected new %r' % (badg[:10], odd[:10]))
+print('vmlinux symbol names: 28\'s kept except %d of pwm-fan.o\'s old local names (%s); %d new, each defined in pwm-fan.o, mt6577_auxadc.o or ntc_thermistor.o (or a linker veneer)'
+      % (len(gone), ' '.join(gone) or '-', len(new)))
+PYSY
+	# --- modules: identical to 28's except .modinfo release and the build-id; control: one flipped byte must fail
+	mkdir $X/tp && tar xzf $R/mods/rp4pro-mods-$(cat rel-28.txt).tar.gz -C $X/tp
+	test "$(cd $X/t && find . -type f | sed "s#$REL#REL#" | LC_ALL=C sort)" = "$(cd $X/tp && find . -type f | sed "s#$(cat $R/rel-28.txt)#REL#" | LC_ALL=C sort)" \
+		|| { echo "FAIL: tarball file list differs from 28's"; exit 1; }
+	cat > $X/mods29.py <<'PYMOD'
+import os, struct, sys
+def elf(p):
+    d = open(p, 'rb').read()
+    shoff, = struct.unpack_from('<Q', d, 0x28)
+    es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+    sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]
+    so = sh[sx][4]
+    return {d[so + s[0]:d.index(b'\0', so + s[0])].decode(): (d[s[4]:s[4] + s[5]] if s[1] != 8 else ('nobits', s[5])) for s in sh}
+new, old, rn, ro = sys.argv[1:5]
+n = 0
+for root, _, fs in os.walk(new):
+    for f in sorted(fs):
+        if not f.endswith('.ko'):
+            continue
+        p = os.path.join(root, f)
+        q = old + p[len(new):].replace('/lib/modules/%s/' % rn, '/lib/modules/%s/' % ro)
+        a, b = elf(p), elf(q)
+        if list(a) != list(b):
+            sys.exit('FAIL: %s: section list differs from 28' % f)
+        bad = [s for s in a if a[s] != b[s] and s != '.note.gnu.build-id' and not (s == '.modinfo' and a[s] == b[s].replace(ro.encode(), rn.encode()))]
+        if bad:
+            sys.exit('FAIL: %s: sections %r differ from image 28\'s module' % (f, bad))
+        n += 1
+print('modules: %d (lib/modules + lib/ufs-ro), every section identical to image 28\'s module except .modinfo (release) and the build-id note; same file list as 28\'s tarball' % n)
+PYMOD
+	python3 -I $X/mods29.py $X/t $X/tp $REL $(cat rel-28.txt) || exit 1
+	cp -a $X/t $X/tm
+	KM=$(find $X/tm -name panfrost.ko)
+	python3 -I - $KM <<'PYMUT2'
+import struct, sys
+p = sys.argv[1]; d = bytearray(open(p, 'rb').read())
+shoff, = struct.unpack_from('<Q', d, 0x28); es, num, sx = struct.unpack_from('<HHH', d, 0x3a)
+sh = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * es) for i in range(num)]; so = sh[sx][4]
+t = [s for s in sh if d[so + s[0]:d.index(b'\0', so + s[0])] == b'.text'][0]
+d[t[4] + 0x40] ^= 0x01
+open(p, 'wb').write(d)
+PYMUT2
+	python3 -I $X/mods29.py $X/tm $X/tp $REL $(cat rel-28.txt) > $X/modmut.txt 2>&1 && { echo "FAIL: control: the module test passes with a flipped byte in panfrost.ko"; exit 1; }
+	echo "  control: the same module test with one .text byte flipped in a copy of panfrost.ko fails ($(cat $X/modmut.txt))"
+	R28=$(cat rel-28.txt)
+	for f in modules.dep modules.alias modules.symbols modules.softdep; do
+		test -e $X/t/lib/modules/$REL/$f || continue
+		cmp -s $X/t/lib/modules/$REL/$f $X/tp/lib/modules/$R28/$f || { echo "FAIL: $f differs from 28's"; exit 1; }
+	done
+	D=$(diff $X/tp/lib/modules/$R28/modules.builtin $X/t/lib/modules/$REL/modules.builtin | grep '^[<>]' | LC_ALL=C sort | tr '\n' ' ')
+	test "$D" = "> kernel/drivers/hwmon/ntc_thermistor.ko > kernel/drivers/iio/adc/mt6577_auxadc.ko " || { echo "FAIL: modules.builtin vs 28: $D"; exit 1; }
+	D=$(diff $X/tp/lib/modules/$R28/modules.order $X/t/lib/modules/$REL/modules.order | grep '^[<>]' | tr '\n' ' ')
+	test "$D" = "< kernel/drivers/iio/adc/mt6577_auxadc.ko " || test "$D" = "< drivers/iio/adc/mt6577_auxadc.o " || { echo "FAIL: modules.order vs 28: $D"; exit 1; }
+	echo "modules.dep / alias / symbols = 28's; modules.builtin = 28's + ntc_thermistor, mt6577_auxadc; modules.order = 28's without mt6577_auxadc (now built in)"
+	diff <(tr '\0' '\n' < $R/ctl-28-modules.builtin.modinfo) <(tr '\0' '\n' < $BI) | grep '^[<>]' > $X/bi.txt || true
+	grep -q '^<' $X/bi.txt && { echo "FAIL: builtin modinfo lost lines vs 28"; exit 1; }
+	grep '^>' $X/bi.txt | grep -v -E '^> (mt6577_auxadc|ntc_thermistor)\.' && { echo "FAIL: builtin modinfo gained lines of other modules"; exit 1; }
+	echo "modules.builtin.modinfo = 28's + $(grep -c '^>' $X/bi.txt) lines, all mt6577_auxadc.* / ntc_thermistor.*"
+	echo "29: image 28 + the fan default (pwm-fan.o, DT fan trips) + the board NTC zone (DT, two drivers built in); every other object, the modules and the rest of the DT = 28's"
 fi
 if [ $FIX = 1 ]; then
 	# FINDINGS U1/U2: i2c-mt65xx asks for an optional "vbus" bus regulator and the regulator core searches every
