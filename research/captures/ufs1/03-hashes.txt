@@ -1,0 +1,19 @@
+d() { rp4-ufs-ro dev $1; }; echo "boot_a $(dd if=$(d boot_a) bs=2048 cou
+nt=8834 2>/dev/null | sha256sum | cut -c1-64)"; for p in boot_b dtbo_a lk_a lk_b
+ vbmeta_a tee_a scp_a sspm_a gz_a; do echo "$p $(sha256sum $(d $p) | cut -c1-64)
+"; done; echo "sda $(sha256sum /dev/sda | cut -c1-64)"; echo "sdb $(sha256sum /d
+ev/sdb | cut -c1-64)"; echo HASH-END
+boot_a cafe73bbcfe3f1677588ea6da08fb4414bbdca07fae00130898318679317d3ff
+boot_b d037b665fb38932f56e18f62d50d2659f0869fdd5c9d226b78e4efe313d867f8
+dtbo_a 61bbda18e44be426f016abf9c7282f6c5055075823be72eca2db6eec845198e1
+lk_a d64e7ffd6e69ed0ad66c2aea567187aa807b90b2552d18a6cd60ce794b3085e3
+lk_b fc901039c9047a59c0450d997ed1a6d2e984d2ac6dd272387a745cae0a9da124
+vbmeta_a 0113155a9b0b2e0d752dfb6bac729d5d9e7a8b2001ca8ab4d71b3e7f31c1f027
+tee_a d37800643cbed5f20ea419e83a17c809973df88c5829d83d5d5e460a80c5b466
+scp_a 0e332848feaaa55097e39932aa75b6abbf9f6d49d0e91bd0fb68c9db33b44027
+sspm_a 720d041c34ccf5f586d0f03c0ab92103eaa5b17cc1117eb447966b4c789a698d
+gz_a ce4d8ac0107f42652434dbd3888edf8dfc9e9900d3f31e23ace4b9c5163b25c8
+sda 3ab1f2a252069e6f358b12d8b93dbfeba4587620125a89bdee5f62af43dbff4a
+sdb 0915203ca06d091eb910d2bb33ea21f2cd706a8760e6505452fedb873ae47088
+HASH-END
+rp4pro# [6n

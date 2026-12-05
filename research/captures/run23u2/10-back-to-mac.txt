@@ -1,0 +1,33 @@
+role: device data: [host] device power: [source] sink
+port0 [  473.675255] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[ 1551.337853] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[ 1551.338322] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[ 1551.337453] state change SRC_READY -> SNK_UNATTACHED [rev3 NONE_AMS]
+[ 1551.337522] vdm discovery state changed: VDM_DISCOVERY_COMPLETE -> VDM_DISCOVERY_UNKNOWN
+1600.69
+role: device
+port0 
+alert=0x2200 mask=0x007f cc=0x30 pwr=0x08 rolectl=0x4a
+0
+[ 1551.166108] usb 1-1: USB disconnect, device number 6
+[ 1551.337853] mt6360-tcpc mt6360-tcpc.5.auto: VBUS source off
+[ 1551.338322] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[ 1556.355231] retroid-pocket-gamepad serial0-0: left stick center (66,-22) -> (66,-28)
+[ 1563.153113] retroid-pocket-gamepad serial0-0: left stick center (66,-28) -> (70,-28)
+role: device data: host [device] power: source [sink]
+port0 port0-partner 
+1
+[ 1782.217088] state change AMS_START -> GET_SINK_CAP [rev3 GET_SINK_CAPABILITIES]
+[ 1782.218449] pending state change GET_SINK_CAP -> GET_SINK_CAP_TIMEOUT @ 60 ms [rev3 GET_SINK_CAPABILITIES]
+[ 1782.224061] state change GET_SINK_CAP -> SNK_READY [rev3 GET_SINK_CAPABILITIES]
+[  375.687645] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  376.168749] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  376.471138] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  376.952210] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  377.254483] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[  377.735547] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+[  473.675255] mtu3 11201000.usb: set role : host (phy_host_mode 1)
+[ 1551.338322] mtu3 11201000.usb: set role : device (phy_host_mode 1)
+not attached
+11201000.usb
+2: usb0    inet 10.55.0.1/24 scope global usb0\   

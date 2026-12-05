@@ -1,0 +1,19 @@
+dmesg -c > /tmp/pre-ufs.txt; rp4-ufs-ro 2>&1 | tail -40
+rp4-ufs-ro: insmod ufshcd-core
+rp4-ufs-ro: insmod ufshcd-pltfrm
+rp4-ufs-ro: insmod phy-mtk-ufs
+rp4-ufs-ro: lock OK: wp_guard=Y conservative_pm=Y wp_lun=-1 window 0..0
+rp4-ufs-ro: insmod ufs-mediatek
+rp4-ufs-ro: disks:
+sda hctl=0:0:0:0 ro=1 size512=8192 model=HN8T05DEHKX073
+sdb hctl=0:0:0:1 ro=1 size512=8192 model=HN8T05DEHKX073
+sdc hctl=0:0:0:2 ro=1 size512=249921536 model=HN8T05DEHKX073
+[   88.532672] ufshcd_core: rp4pro ro lock: write guard locked on, no write window
+[   88.569094] ufshcd-mtk 11270000.ufshci: write guard on LOCKED (lun -1 lba 0..0), conservative pm on, caps 0x0
+[   88.661819] ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x03
+[   88.665972] ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x03
+[   88.668155] ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x03
+[   88.694126] sd 0:0:0:0: [sda] Write Protect is on
+[   88.696570] sd 0:0:0:1: [sdb] Write Protect is on
+[   88.701331] sd 0:0:0:2: [sdc] Write Protect is on
+rp4pro# [6n

@@ -1,0 +1,204 @@
+6,731,38284800,-;panfrost 13000000.mali: using only 1st core group (0 cores from 0)
+ SUBSYSTEM=platform
+ DEVICE=+platform:13000000.mali
+6,732,38285846,-;panfrost 13000000.mali: clock rate = 34999984812,744,40326781,-;rp4pro-init: [40.31] gpu: +2 s after probe, rpm active
+12,745,40329787,-;rp4pro-init: [40.32] audio: modprobe snd-soc-mt8192-afe (BEGIN)
+6,746,40348528,-;mt8192-audio 11210000.syscon:audio-controller: no reserved memory found, pre-allocating buffers instead
+ SUBSYSTEM=platform
+ DEVICE=+platform:11210000.syscon:audio-controller
+6,747,40352628,-;mt8192-audio 11210000.syscon:audio-controller: mt8192_dai_pcm_register()
+ SUBSYSTEM=platform
+ DEVICE=+platform:11210000.syscon:audio-controller
+6,748,40353810,-;mt8192-audio 11210000.syscon:audio-controller: mtk_afe_combine_sub_dai(), num of dai 39
+ SUBSYSTEM=platform
+ DEVICE=+platform:11210000.syscon:audio-controller
+12,749,41357920,-;rp4pro-init: [41.34] audio: modprobe snd-soc-mt6359 (BEGIN)
+6,750,41365421,-;mt6359-sound mt6359-sound: mt6359_parse_dt() failed to read dmic-mode, use default (0)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6359-sound
+6,751,41366860,-;mt6359-sound mt6359-sound: mt6359_parse_dt() failed to read mic-type-0, use default (0)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6359-sound
+6,752,41368224,-;mt6359-sound mt6359-sound: mt6359_parse_dt() failed to read mic-type-1, use default (0)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6359-sound
+6,753,41369549,-;mt6359-sound mt6359-sound: mt6359_parse_dt() failed to read mic-type-2, use default (0)
+ SUBSYSTEM=platform
+ DEVICE=+platform:mt6359-sound
+12,754,41372007,-;rp4pro-init: [41.36] audio: modprobe mt6359-accdet (BEGIN)
+12,765,88527643,-;rp4-ufs-ro: insmod ufshcd-core
+6,766,88532672,-;ufshcd_core: rp4pro ro lock: write guard locked on, no write window
+12,767,88534101,-;rp4-ufs-ro: insmod ufshcd-pltfrm
+12,768,88536394,-;rp4-ufs-ro: insmod phy-mtk-ufs
+6,769,88539053,-;ufs_mtk_phy 11fa0000.ufs_mphy: MTK-UFSPHY: mmio ok
+ SUBSYSTEM=platform
+ DEVICE=+platform:11fa0000.ufs_mphy
+6,770,88540091,-;ufs_mtk_phy 11fa0000.ufs_mphy: MTK-UFSPHY: clocks ok (unipro, mp)
+ SUBSYSTEM=platform
+ DEVICE=+platform:11fa0000.ufs_mphy
+6,771,88541171,-;ufs_mtk_phy 11fa0000.ufs_mphy: MTK-UFSPHY: phy_create ok
+ SUBSYSTEM=platform
+ DEVICE=+platform:11fa0000.ufs_mphy
+6,772,88542222,-;ufs_mtk_phy 11fa0000.ufs_mphy: MTK-UFSPHY: provider registered, probe done
+ SUBSYSTEM=platform
+ DEVICE=+platform:11fa0000.ufs_mphy
+12,773,88551368,-;rp4-ufs-ro: lock OK: wp_guard=Y conservative_pm=Y wp_lun=-1 window 0..0
+12,774,88552667,-;rp4-ufs-ro: insmod ufs-mediatek
+5,775,88556513,-;ufshcd-mtk 11270000.ufshci: find ti,syscon-reset fail
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,776,88557657,-;ufshcd-mtk 11270000.ufshci: phys node found
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,777,88558970,-;ufshcd-mtk 11270000.ufshci: ufshcd_populate_vreg: Unable to find vdd-hba-supply regulator, assuming enabled
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,778,88560580,-;ufshcd-mtk 11270000.ufshci: ufshcd_populate_vreg: unable to find vcc-max-microamp
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,779,88561392,-;ufshcd-mtk 11270000.ufshci: ufshcd_populate_vreg: Unable to find vccq-supply regulator, assuming enabled
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,780,88562905,-;ufshcd-mtk 11270000.ufshci: ufshcd_populate_vreg: Unable to find vccq2-supply regulator, assuming enabled
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,781,88564715,-;ufshcd-mtk 11270000.ufshci: caps: 0x10c
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,782,88565703,-;ufshcd-mtk 11270000.ufshci: clk "ufs" present
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,783,88566523,-;ufshcd-mtk 11270000.ufshci: clk "ufs_sel" present
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,784,88567361,-;ufshcd-mtk 11270000.ufshci: ufs_mtk_init_clocks: Clk-scaling not ready. Feature disabled.
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,785,88568214,-;ufshcd-mtk 11270000.ufshci: legacy IP version - 0x20160706, is legacy : 1
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,786,88569094,-;ufshcd-mtk 11270000.ufshci: write guard on LOCKED (lun -1 lba 0..0), conservative pm on, caps 0x0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,787,88585348,-;ufshcd-mtk 11270000.ufshci: device reset done
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+6,788,88587039,-;scsi host0: ufshcd
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:host0
+4,789,88661819,-;ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x03
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+3,790,88663843,-;ufshcd-mtk 11270000.ufshci: ufshcd_query_attr: opcode 0x04 for idn 3 failed, index 0, err = -1
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+4,791,88665972,-;ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x03
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+3,792,88667255,-;ufshcd-mtk 11270000.ufshci: ufshcd_query_attr: opcode 0x04 for idn 3 failed, index 0, err = -1
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+4,793,88668155,-;ufshcd-mtk 11270000.ufshci: write guard: refused query opcode 0x04 idn 0x03
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+3,794,88669925,-;ufshcd-mtk 11270000.ufshci: ufshcd_query_attr: opcode 0x04 for idn 3 failed, index 0, err = -1
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+3,795,88671269,-;ufshcd-mtk 11270000.ufshci: ufshcd_query_attr_retry: query attribute, idn 3, failed with error -1 after 3 retries
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+3,796,88673046,-;ufshcd-mtk 11270000.ufshci: ufshcd_set_active_icc_lvl: Failed configuring bActiveICCLevel = 0 ret = -1
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+5,797,88677787,-;scsi 0:0:0:49488: Well-known LUN    SKhynix  HN8T05DEHKX073   G002 PQ: 0 ANSI: 6
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:49488
+5,798,88680031,-;scsi 0:0:0:49476: Well-known LUN    SKhynix  HN8T05DEHKX073   G002 PQ: 0 ANSI: 6
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:49476
+5,799,88684313,-;scsi 0:0:0:49456: Well-known LUN    SKhynix  HN8T05DEHKX073   G002 PQ: 0 ANSI: 6
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:49456
+6,800,88686885,-;ufshcd-mtk 11270000.ufshci: LU 0: enable 1 boot_lun_id 1 write_protect 0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+5,801,88689823,-;scsi 0:0:0:0: Direct-Access     SKhynix  HN8T05DEHKX073   G002 PQ: 0 ANSI: 6
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:0
+6,802,88692251,-;ufshcd-mtk 11270000.ufshci: LU 1: enable 1 boot_lun_id 2 write_protect 0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+5,803,88692313,-;sd 0:0:0:0: [sda] 1024 4096-byte logical blocks: (4.19 MB/4.00 MiB)
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:0
+5,804,88693230,-;scsi 0:0:0:1: Direct-Access     SKhynix  HN8T05DEHKX073   G002 PQ: 0 ANSI: 6
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:1
+5,805,88694126,-;sd 0:0:0:0: [sda] Write Protect is on
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:0
+6,806,88696350,-;ufshcd-mtk 11270000.ufshci: LU 2: enable 2 boot_lun_id 0 write_protect 0
+ SUBSYSTEM=platform
+ DEVICE=+platform:11270000.ufshci
+5,807,88696510,-;sd 0:0:0:1: [sdb] 1024 4096-byte logical blocks: (4.19 MB/4.00 MiB)
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:1
+5,808,88696570,-;sd 0:0:0:1: [sdb] Write Protect is on
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:1
+7,809,88696582,-;sd 0:0:0:1: [sdb] Mode Sense: 00 32 00 90
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:1
+7,810,88696644,-;sd 0:0:0:0: [sda] Mode Sense: 00 32 00 90
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:0
+5,811,88696664,-;sd 0:0:0:1: [sdb] Write cache: disabled, read cache: enabled, supports DPO and FUA
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:1
+6,812,88696705,-;sd 0:0:0:1: [sdb] Preferred minimum I/O size 4096 bytes
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:1
+6,813,88696714,-;sd 0:0:0:1: [sdb] Optimal transfer size 524288 bytes
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:1
+5,814,88697666,-;scsi 0:0:0:2: Direct-Access     SKhynix  HN8T05DEHKX073   G002 PQ: 0 ANSI: 6
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+5,815,88699018,-;sd 0:0:0:0: [sda] Write cache: disabled, read cache: enabled, supports DPO and FUA
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:0
+5,816,88700869,-;sd 0:0:0:2: [sdc] 31240192 4096-byte logical blocks: (128 GB/119 GiB)
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+6,817,88700967,-;sd 0:0:0:0: [sda] Preferred minimum I/O size 4096 bytes
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:0
+5,818,88701331,-;sd 0:0:0:2: [sdc] Write Protect is on
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+6,819,88702577,-;sd 0:0:0:0: [sda] Optimal transfer size 524288 bytes
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:0
+7,820,88703274,-;sd 0:0:0:2: [sdc] Mode Sense: 00 32 00 90
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+5,821,88711505,-;sd 0:0:0:2: [sdc] Write cache: disabled, read cache: enabled, supports DPO and FUA
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+6,822,88712758,-;sd 0:0:0:2: [sdc] Preferred minimum I/O size 4096 bytes
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+6,823,88713954,-;sd 0:0:0:2: [sdc] Optimal transfer size 524288 bytes
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+5,824,88749957,-;sd 0:0:0:1: [sdb] Attached SCSI disk
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:1
+5,825,88749975,-;sd 0:0:0:0: [sda] Attached SCSI disk
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:0
+6,826,88754542,-; sdc: sdc1 sdc2 sdc3 sdc4 sdc5 sdc6 sdc7 sdc8 sdc9 sdc10 sdc11 sdc12 sdc13 sdc14 sdc15 sdc16 sdc17 sdc18 sdc19 sdc20 sdc21 sdc22 sdc23 sdc24 sdc25 sdc26 sdc27 sdc28 sdc29 sdc30 sdc31 sdc32 sdc33 sdc34 sdc35 sdc36 sdc37 sdc38 sdc39 sdc40 sdc41 sdc42 sdc43 sdc44 sdc45 sdc46 sdc47 sdc48 sdc49 sdc50 sdc51 sdc52 sdc53 sdc54 sdc55 sdc56 sdc57 sdc58 sdc59 sdc60
+5,827,88758629,-;sd 0:0:0:2: [sdc] Attached SCSI disk
+ SUBSYSTEM=scsi
+ DEVICE=+scsi:0:0:0:2
+12,828,90763916,-;rp4-ufs-ro: disks:

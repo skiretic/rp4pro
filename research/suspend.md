@@ -309,3 +309,119 @@ rel 7.3.4-rp4pro-g759a74acbd2b. W=1 on cpuidle-psci.o and mtk_wdt.o: 0 warnings.
 6x linux,cpuidle-default-off, sys_timer@10017000 with the SYST compatibles and the 13 MHz rp4-clk13m (unique phandle);
 dtc warnings identical to image 19 (55 duplicate unit-address, pre-existing audio interrupt-cells). Not packed into a
 boot image (integrator: rebuild with build19.sh-style initramfs, marker, then test 8.3 step 0-2). Not flashed.
+
+## 9. Run 23z: first SPM s2idle never woke (2026-12-04)
+
+Offline analysis (deep-sleep agent 2): no device access, nothing flashed or pushed. Inputs: captures/run23z/*,
+/Volumes/rp4build/expdb-23z-sleep1.{bin,txt} (X below, line numbers of the .txt; not in git), firstboot1/expdb-after.txt
+(F), dumps/fw167-adb/{tee_a.img, lk_a.img, sda.img} disassembled with r2 (BL31 = tee_a.img + 0x440 at 0x48c01000;
+preloader = sda.img, Thumb, addresses = file offsets; LK = lk_a.img, file offsets), kernel tree wt-boot23z, vendor 4.19
+mtk_lp_plat_apmcu_mbox.{c,h} (TALIH, read over the web, not copied). Times are PMIC RTC time of day.
+
+### 9.1 Findings (proposed FINDINGS IDs Z1-Z12)
+
+| ID | Tag | Finding | Source |
+|---|---|---|---|
+| Z1 | OBS | The kernel printed nothing after the last noirq callback and never printed a resume line. Two independent copies agree: pstore console (bit errors) and the LK log-store copy of the kernel log in expdb (DRAM 0x7ffbf000, clean text), both end at `mt6893-pinctrl 10005000.pinctrl: PM: mtk_paris_pinctrl_suspend returned 0 after 1 usecs`. Silence is expected there even on success (no printk between dpm_suspend_noirq and the wake unless pm_debug_messages) | run23z/07; X:25141-25256 |
+| Z2 | OBS | The boot that followed (LK clock 19:40:37) was started by the PMIC, not by a SoC reset: MT6359 POFFSTS 0x40, PONSTS 0x5 (PWRKEY + CHRIN), TOP_RST_STATUS 0x49, STRUP_CON4 0x6; preloader: "[pmic_check_rst] Long press shutdown", "just_rst = 1", "[pwrkey_dbg_status] powerkey:1 count=896(ms)", "[PLFM] pmic: long power key press reboot!", boot reason 31; TOPRGU STA 0x0, MODE 0x4D, NONRST_REG2 0x20000000 (power-on values). The preloader prints "Long press shutdown" only for POFFSTS bit 6 (disassembly 0x389bc); an AP watchdog reset is bit 10 (0x400), and in every such boot of F the RGU STA is kept (0x40000000 / 0xE0000000) | X:29171-29185, 29311-29359, 29669-29670; sda.img 0x38930-0x38a42; F:100465-127522 |
+| Z3 | DER | Reset source of the "self-reboot" = MT6359 power-key long-press shutdown (cold power cycle of all rails). Not TOPRGU, not the SPM watchdog, not thermal, not UVLO/OC/PG (those POFFSTS bits are 0). The PMIC saw PWRKEY low for the long-press time (TOP_RST_MISC 0x204: PWRKEY_RST_EN, TD field 0; 8 s per the MT6358/9 register layout, EXT not verified) and still low 0.9 s into the preloader. This CONFLICTS with "the owner did not press anything": either the key was held about 9 s or longer, or something else pulled the PWRKEY line (no such path is known). To be confirmed with the owner | Z2; LOG 2026-12-04 ("whether by itself or after a key press to be confirmed") |
+| Z4 | OBS | The vendor TF-A stops TOPRGU itself when it hands the SoC to the SPM: the SPM enter function (BL31 0x48c21f58, ext flag bit 1) calls 0x48c21090 (PCM_WDT_VAL = PCM_TIMER_VAL + 0xF0000 = +30 s, SPM watchdog on) and 0x48c057e4, which sets NONRST_REG2 bit 14 (0x10007024 \|= 0x4000) if WDT_MODE bit 0 was set, writes WDT_MODE with bit 0 cleared and restarts the counter; the SPM leave function (0x48c22068) calls 0x48c05868, which re-enables WDT_MODE bit 0 if bit 14 was set. Answers S17 / S30(d): `mtk_wdt.sleep_guard` cannot fire once TF-A is in the SPM path (state 4, and state 3 when it runs an SPM idle constraint). NONRST_REG2 bit 14 still set after a warm reset = TF-A entered SPM and never left | tee_a.img BL31 0x48c057e4-0x48c058e0, 0x48c21090-0x48c21130, 0x48c22018-0x48c22024, 0x48c220cc-0x48c220d8 |
+| Z5 | DER | One more preloader start happened between the test boot and the recorded boot, and it never reached LK. Boot-phase byte (PMIC reg 0xA0E bits 15:8 = last<<4 \| now; the preloader moves now to last and writes now = 1 at 0x2a7d0, LK writes 2 early and 3 just before the kernel jump at lk 0x5153a / 0x29fc4, our kernel writes none) read 0x31 in the recorded boot: previous boot ended in phase 1, the one before in phase 3 (= the test boot). After an ordinary reboot the same line reads 0x32. The byte survives a long-press shutdown (F: 0x44 after a long press out of Android). That preloader left no log and did not overwrite the DRAM log buffer | X:29311-29312, 38971-38972; F:123963, 124535; sda.img 0x2a7d0-0x2a890; lk_a.img 0x512e0, 0x5153a, 0x29fc4 |
+| Z6 | UNK | What started the hidden preloader (Z5): (a) the first cycle of one key hold of 17 s or more (two long-press cycles, as F:123824 + 124396), (b) the TOPRGU guard reset at +31 s whose preloader then died, (c) a failed SPM wake or another reset. TOP_RST_STATUS 0x49 matches the FIRST cycle of the double long press in F (0x49 then 0x48), which speaks weakly against (a). (b) requires that TF-A had NOT reached the SPM enter function (Z4) | Z2, Z4, Z5; F:123986, 124558 |
+| Z7 | OBS | The vendor TF-A does not do the MCUPM handshake. BL31 touches only BUCK_MODE 0x1031fed8 and ARMPLL_MODE 0x1031fedc (set/get) and PWR_CTRL_EN 0x1031fed0 (get), all through the SMC CPU_PM_CTRL handler (0x48c1ef84-0x48c1f028, 0x48c1f440-0x48c1f4a4); it never writes AP_READY or PWR_CTRL_EN and never reads TASK_STA (the open mt8192 TF-A does all of it itself). The vendor kernel does it once at boot: wait TASK_STA == 1, ARMPLL_MODE = 2, BUCK_MODE = 2, PWR_CTRL_EN = MCUSYS 1 \| BUCK 2 \| ARMPLL 4 (CM 8 only with CM_MGR), then AP_READY = 1 in SSPM mbox3 slot 17 and MCUPM mbox3 slot 0; "ready" = TASK_STA 2 or 3. Confirms S23 from the firmware side. In the suspend path TF-A also writes 0x4D50444E to MCUPM 0x1031ff88 (BL31 0x48c227c4) | BL31 constant scan for 0x1031fxxx; V mtk_lp_plat_apmcu_mbox.c/.h (EXT) |
+| Z8 | DER | Run 23z made the FIRST PSCI power-down call ever issued by a mainline kernel on this handheld (state1-3 usage 0 at step 0, 8.3 step 1 skipped), on all 8 CPUs at once, with the deepest id, with MCUPM still waiting for the AP (mbox3 0/0/0/0/1). The vendor kernel blocks every CPU-off state until the handshake is done and uptime > 60 s (S23). Leading suspect for the dead sleep (INF): MCUSYS / SPM entry or wake without a configured MCUPM; not shown by any log | run23z/02-step0.txt; Z7 |
+| Z9 | OBS | Nothing in the dumps says whether the CPUs reached TF-A or whether the SPM slept. The previous-boot TF-A log (kedump SYS_ATF_LAST, DRAM 0xbfe14000, clean) ends at "psci: core 7:0 ON" (15.84 s): no line from the sleep, no "SPM ABORT", no "[SPM] error: md_sleep", no wake reason. Not evidence either way: the "psci: core/cluster SUSPEND" strings exist, but the print function (0x48c0c7b0) is called from the ON paths only. SYSRAM (ram console, MCDI/SPM data) lost power; the SPM registers after the reboot and the LK "SPM regs" latch dump (0x828/0x82c = 0xf8040000/0x40000002, stock's normal debug_flag) describe the new boot | kedump entries of X (offset 0xe3e1f); BL31 0x48c0c7b0 callers; X:40-110; device-snapshot/dmesg.txt:26104 |
+| Z10 | OBS | The pstore bit errors are not a sign of lost DRAM refresh in sleep. Every reboot today runs LK's exception flow and ends in "kedump:full pmic reset!" because the stale kedump header in expdb is restored on each boot ("kedump: found content in expdb", "ram_console_should_restore", then "RAM_CONSOLE detect abnormal boot exp_type:0x6"; W29-W33 still armed, now re-armed by this event with wdt_status 0x10). A full PMIC reset drops DRAM power briefly; the long press here did the same. The kernel text of the same boot in rank 0 (log store) came through clean. Cleaning the expdb header (W33 procedure) gives real warm resets again | X:32130-32148, 22748-22757, 26306-26315, 30477, 34339, 40149 |
+| Z11 | OBS | RTC and host clock agree, so the RTC did not stop in the sleep: capture file birth times give host - RTC = -1:04:50 at the test boot and the same +-2 s at the next boot (01-boot.txt 18:32:45 at uptime 12.40; 04-after-reboot.txt 18:36:20 at uptime 14.13; since_epoch at 57.85 s). The handheld was back on USB about 85 s after suspend entry, not "2 to 4 minutes" | run23z file birth times; X:26290, 30621, 32123; run23z/06 |
+| Z12 | OBS | Corrections to section 8: (1) dt_idle_states.c:38 already installs ->enter as ->enter_s2idle for every DT idle state, so S27's second half is wrong and commit 494766cab changed nothing (harmless); (2) 8.5 "TOPRGU resets after <= 31 s" does not hold for the SPM path (Z4); (3) the run deviated from 8.3: step 1 was skipped and the USB cable stayed in | K drivers/cpuidle/dt_idle_states.c:33-38 |
+
+### 9.2 Timeline (DER; kernel t0 of the test boot = 19:37:22.7 +-0.5 from the LK clock print and the TF-A timestamps)
+
+| RTC time | uptime | event | tag |
+|---|---|---|---|
+| 19:37:14 | - | LK of the test boot (boot reason 31: started by the owner's power hold after the flash) | OBS X:26290-26298 |
+| 19:39:40 | 137.26 | "PM: suspend entry (s2idle)"; wakealarm +20 s set just before | OBS |
+| 19:39:43 | 140.60-140.82 | guard reload; last noirq line; then all 8 CPUs head for PSCI CPU_SUSPEND 0x1010100 | OBS / DER |
+| 19:39:59-19:40:00 | ~157 | RTC alarm due: no wake | OBS (no resume line) |
+| 19:40:14 | 171.6 | guard expiry: no boot record with a watchdog status exists; see Z4-Z6 | OBS / UNK |
+| 19:39:44-19:40:29 | | a preloader starts and dies before LK (Z5), time unknown | DER |
+| 19:40:30 +-1 | | PMIC long-press shutdown and power-on, key still down 0.9 s (47 s after the last console line, 30 s after the alarm, 16 s after guard expiry). Key low since about 19:40:21 for one 8 s cycle, since about 19:40:13 for two | OBS Z2 / DER |
+| 19:40:37 | | LK: abnormal boot (wdt_status 0x10 = the preloader's mark for boot reason 31, INF), kedump, "full pmic reset" | OBS X:30472-30477 |
+| 19:40:47 | | LK of the normal boot; kernel t0 19:40:54; console on USB about 19:41:02 | OBS X:32123; run23z/06 |
+
+### 9.3 What is and is not established
+
+- Established: clean device suspend; no kernel activity after noirq; no RTC wake; no watchdog-status boot; final recovery by a
+  PMIC power-key long-press cycle about 47 s after the freeze; a hidden preloader start before it; TF-A disables TOPRGU on
+  SPM entry; the MCUPM handshake is the kernel's job and was never done.
+- Not established (UNK): whether the CPUs reached TF-A; whether TF-A reached the SPM; whether the SPM slept; why the RTC
+  alarm (PMIC IRQ -> EINT GPIO222) did not wake; what started the hidden preloader; whether anybody held the key.
+  Thermal, PMIC UVLO/OC and TOPRGU are excluded as the source of the FINAL reset only.
+
+### 9.4 Decision
+
+Go back to the skipped low-risk steps before touching state 4 again, and do the MCUPM handshake before any state that powers
+MCUSYS down. Kernel: no functional change is justified yet. Two default-off test aids are justified because the run left no
+information after noirq and the only watchdog is switched off by firmware (image 23z2, 9.6).
+
+### 9.5 Next experiments (ranked; busybox stage, `touch /tmp/hold`, uptime > 60 s, scripts from tools/stress/ in /tmp)
+
+Before the run (owner go, device write): clean the expdb kedump header (W33: tools/expdb-kedump.py --clean, mtk w expdb) so
+that reboots are warm and pstore is not damaged (Z10). Log the host wall-clock time of every command. If the handheld goes
+dead: hands off for 60 s, note the time, then hold power; say whether a key was touched.
+
+| # | image | command | pass | what a failure means |
+|---|---|---|---|---|
+| 0 | 23z or 23z2 | `sh /tmp/zmcupm.sh` (read only) | AP_READY 0, PWR_CTRL_EN 0, TASK_STA 1 as in step 0 | other values: MCUPM state differs from run 23z, note them |
+| R1a | same | `sh /tmp/zidle.sh 1 7 20` (cpuoff on cpu7 only, runtime) | cpu7 usage and time grow, rejected 0, "5x200ms" about 1.0 s | rejected grows, usage 0: TF-A refuses CPU_SUSPEND (validate hook) -> step M. Hang, reset by TOPRGU within 31 s (warm, pstore marks "zidle: alive"): core power-down needs MCUPM -> step M. Sleeps too long: SYST broadcast not firing -> drop commit 0faa334b0 |
+| R1b | same | `sh /tmp/zidle.sh 1 "1 2 3 4 5 6 7" 30`, then `sh /tmp/zidle.sh 1 "0 1 2 3 4 5 6 7" 60` | as R1a on every CPU; syst irq count grows; mbox3 before/after printed | as R1a. mbox3 changed by itself: TF-A or MCUPM reacts to CPU-off, record it |
+| R2 | same | `sh /tmp/zidle.sh 2 "4 5 6 7" 30`, then `sh /tmp/zidle.sh 2 "0 1 2 3 4 5 6 7" 60` (clusteroff) | as R1 | cluster level broken without the handshake -> step M, repeat |
+| S1 | same | `sh /tmp/ztest.sh 20 1 0; cat /tmp/z-last.txt` (s2idle, cpuoff only, RTC 20 s, guard on; no SPM, cable may stay) | "freeze rc=0", rtc elapsed about 20, s1 usage +1 on 8 CPUs | no wake but reset after 31 s (guard works here): GIC wake of a powered-off core fails; pstore has the log |
+| S2 | same | `sh /tmp/ztest.sh 20 "1 2" 0; cat /tmp/z-last.txt` (clusteroff as deepest) | as S1 with s2 usage | cluster-off wake path |
+| M | same, owner go | `sh /tmp/zmcupm.sh apply` (vendor handshake by devmem; lets MCUPM switch CPU bucks and ARM PLLs off in MCUSYS-off) | TASK_STA becomes 2 or 3 within 3 s | stays 1: MCUPM also wants the SSPM AP_READY (`apply-sspm`, bus-fault risk) or more; stop and report. Then repeat R1b/R2 for 30 s each |
+| R3 | 23z2 preferred, after M | `sh /tmp/zidle.sh 3 "0 1 2 3 4 5 6 7" 30` (runtime mcusysoff = TF-A SPM idle path, stock's "MCUSYSOFF") | usage grows; then SPM `0x634` = 0x00010000 (SYS_TIMER) and `0x640` > 0 in `sh /tmp/ztest.sh`'s "spm before" line or by devmem; rgu NONRST2 bit 14 clear | dead: no TOPRGU here (Z4); the SPM watchdog (timer + 30 s) may reset it, else power key. After a WARM reset read `busybox devmem 0x10007024 32`: bit 14 set = TF-A was inside the SPM path |
+| S3 | 23z2, after M, cable out in the delay | `ZSYST=15000 sh /tmp/ztest.sh 20 3 10; cat /tmp/z-last.txt` | back after 15 s with "system timer wake alarm fired" and SPM 0x634 bit 16, or after 20 s by the RTC (bit 6 EINT) | back at 20 s only: SYST is no wake event in this state, EINT is. Dead: next boot's pstore shows "s2idle: cpuN -> state3" per CPU and any "<- ... ret" (ret -1 = firmware refused; missing "->" lines = that CPU never called) |
+| S4 | 23z2, after S3 passes | `ZSYST=15000 ZTRACE=64 sh /tmp/ztest.sh 20 4 10; cat /tmp/z-last.txt` (the failed experiment again) | as S3; SPM 0x638 (26M-off time) > 0 = real deep sleep | wake by SYST but not by RTC: EINT wake path (S22 irq-remain, EINT wake config). No wake at all with S3 passing: suspend-only part (0x1010100: PCM timer off, md_sleep, MCUPM 0x1031ff88 hand-off) -> S22 SMCs, a kernel change |
+
+R1-S2 need no new kernel and can run on the flashed 23z now. On 23z the `ZSYST`/`ZTRACE` variables are ignored (the script
+says so). Guard rule: `ZGUARD=1` (default) only protects states 1-2 and resets any sleep longer than 31 s; for S3/S4 the
+only automatic way back is the SYST alarm or the RTC.
+
+Data every run must bring back: /tmp/zi-last.txt or /tmp/z-last.txt, the pstore summary of the next boot if it died,
+`busybox devmem 0x10007024 32` right after any warm reset, host wall-clock times, and the owner's word on the key.
+
+### 9.6 Image 23z2 (built + checked 2026-12-04, NOT flashed, nothing pushed)
+
+Branch rp4pro-boot23z2 (LOCAL ONLY) = rp4pro-boot23z + 3 commits, checked out in the SAME worktree /Volumes/rp4build/wt-boot23z;
+obj-23z rebuilt in place (incremental; it no longer matches 23z, whose image and tarball are untouched). Series
+kernel/rp4pro-boot/patches-run23/23z2/0001-0003.
+
+| commit | what | default |
+|---|---|---|
+| 53f34cd98 | cpuidle-psci: `cpuidle_psci.s2idle_trace=N` = budget of N s2idle entries that log "s2idle: cpuN -> stateI 0x..." before the PSCI call and "s2idle: cpuN <- stateI ret R" after it (states marked linux,s2idle-state) | 0: same path as before |
+| 1c6d5af52 | timer-mediatek: `timer_mediatek.s2idle_wake_ms=N` arms the SoC system timer for N ms when timekeeping is suspended (last CPU into s2idle) and ends the sleep with pm_system_wakeup() when that interrupt is pending at timekeeping resume ("system timer wake alarm fired"). Independent of PMIC and EINT; max about 330 s | 0: hooks do nothing |
+| 65266e09c | rp4pro_23z2.config: marker firstboot23z2, otherwise rp4pro_23z.config | - |
+
+Both parameters are runtime writable in /sys/module/{cpuidle_psci,timer_mediatek}/parameters and are not on the cmdline, so the
+image boots like 23z. Limits: the alarm arms only when ALL online CPUs reach s2idle (timekeeping suspend), and every wake by
+another interrupt restarts the full N ms; whether SYS_TIMER wakes the SPM suspend state (stock shows it for MCUSYS-off idle)
+is what S3/S4 test. No watchdog change: nothing the kernel programs into TOPRGU survives TF-A's SPM entry (Z4).
+
+Build: `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run23z2.sh'` = build23z2.sh 23z2 (copy of build23.sh + the 23z2
+variant: K=wt-boot23z, O=obj-23z), pack16.sh 23z2 obj-23z initramfs-tiny.cpio, check23z2.sh 23z2 (copy of check23x.sh + the
+23z2 variant). 0 compiler warnings in the rebuilt files.
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-23z2.img sha256 c918de660edb9a1c2fc6bf23c0cdc999baf82364135663507b1c02adbf70dba8
+  (18092032 B, release 7.3.4-rp4pro-g65266e09c5cc); kernel 0x110c209 + ramdisk 0x5a = 17875555 B = 17.047 MiB
+  (8338845 B under 25 MiB, 9387421 B under the 26 MiB LK limit).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-g65266e09c5cc.tar.gz (4059475 B) sha256
+  69606b3693385cf32e84d7b2443e903e5a38a3cf11c726fd716f0c70c1f5f709, also in /Volumes/rp4build/rootfs/v11/ with its .sha256
+  (vendor firmware inside: never in git).
+- Check PASS (out-rp4pro/check23z2.log): all check23x.sh 23z checks (header vs fw167 boot_a, dtb section identical, FLG 0,
+  tiny ramdisk, size rule, minimal cpio with VARIANT=23z2, cmdline, tarball sha256 / vermagic / depmod -e, firmware sums,
+  DT idle states + SYST timer, sleep_guard param) plus: release = HEAD 65266e09c5cc, branch = 23z + 3 commits touching only
+  cpuidle-psci.c, timer-mediatek.c and rp4pro_23z2.config, both parameters built in and absent from the cmdline, .config =
+  23z's except CONFIG_CMDLINE and CONFIG_INITRAMFS_SOURCE.
+- Not tested on hardware. Fallback 23z (d53189b6) or 23.
+
+Scripts (tools/stress/): ztest.sh v2 (same arguments; ZGUARD, ZRTC, ZSYST, ZTRACE, ZPT; logs RGU, mbox3, SPM latches, per-state
+s2idle usage/rejected), zidle.sh (runtime test of one idle state on chosen CPUs), zmcupm.sh (mailbox dump; `apply` = handshake).

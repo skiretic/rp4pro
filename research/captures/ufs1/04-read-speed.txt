@@ -1,0 +1,21 @@
+d() { rp4-ufs-ro dev $1; }; time dd if=$(d super) of=/dev/null bs=1M cou
+nt=1024 2>&1 | tail -1; echo "lk_a again $(sha256sum $(d lk_a) | cut -c1-16)"; e
+cho "refused opcode lines: $(dmesg | grep -c "refused opcode")"; echo "refused q
+uery lines: $(dmesg | grep -c "refused query")"; dmesg | grep -i -E "ufshcd.*(er
+ror|abort|timeout|reset)|I/O error" | grep -v -E "query|rtc|ICC" | tail -3; cat 
+/sys/class/thermal/thermal_zone*/temp | sort -n | tail -1; echo UFS-END
+sys	0m 0.39s
+lk_a again d64e7ffd6e69ed0a
+refused opcode lines: 0
+refused query lines: 4
+[   88.556513] ufshcd-mtk 11270000.ufshci: find ti,syscon-reset fail
+[   88.585348] ufshcd-mtk 11270000.ufshci: device reset done
+47753
+UFS-END
+rp4pro# [6nS=$(rp4-ufs-ro dev super); a=$(cut -d" " -f1 /proc/uptime); dd if=$S of=
+/dev/null bs=1M count=1024 skip=2048 2>/dev/null; b=$(cut -d" " -f1 /proc/uptime
+); echo "1024 MiB in $a -> $b"; grep -i -E "power mode|gear|pwr" /sys/kernel/deb
+ug/ufshcd/*/stats 2>/dev/null | head -3; dmesg | grep -i -E "gear|HS|power mode 
+changed|pwr_info|rate" | grep -i ufs | tail -3 | cut -c1-140
+1024 MiB in 283.22 -> 283.89
+rp4pro# [6n

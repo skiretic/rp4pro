@@ -204,6 +204,25 @@ on MT6891-Mainline.
 | U4 | OBS | T3 with a USB-C microSD reader (14cd:1212): TCPM sees Rd on CC1, SRC_ATTACHED, 'VBUS source on', role host, reader LED on (owner), xHCI sees a high-speed device, but SRC_ATTACHED -> SRC_UNATTACHED after 480 ms (PD_T_PS_SOURCE_ON) every time: 11 on/off cycles, enumeration never completes ('device not accepting address', 'Cannot enable'), then stuck in SRC_ATTACH_WAIT with VBUS reported on. TCPC registers then: ALERT 0x10 = 0x02 (power status pending), ALERT_MASK 0x12 = 0x007d (bit 1 TCPC_ALERT_POWER_STATUS not enabled), POWER_STATUS_MASK 0x14 = 0x04, POWER_STATUS 0x1e = 0x08 | captures/run23u2/04, 06, 07 |
 | U5 | OBS | Live fix of U4: `i2cset -f -y 1 0x4e 0x12 0x7f` (enable the power-status alert). Within seconds: VBUS source on once, role host, 'usb 1-1: new high-speed USB device number 6', usb-storage, sda 119.1 G (ntfs + vfat), TCPM SRC_READY, port0-partner. 300 MiB direct read 17.4 MB/s, same sha256 twice, no re-enumeration in 45 s, MT6360 CHG_CTRL13 = 0x52 (charger watchdog bit 7 off). So USB 2.0 host mode works once TCPM gets the VBUS-present alert; the driver must set that mask bit (cause in the driver UNK) | captures/run23u2/08, 09 |
 
+## Internal storage (UFS), first mainline run 2026-12-04 (details: research/ufs-bringup.md s7.3, captures/ufs1/)
+| ID | Tag | Finding | Source |
+|----|-----|---------|--------|
+| UFS1 | OBS | Stage 1 (read-only) PASS on image 23u2, busybox stage, `rp4-ufs-ro`: link up, lock OK (wp_guard=Y conservative_pm=Y), three SK hynix LUs sda/sdb (8192 sectors, boot LUs) and sdc (249921536 sectors), all 'Write Protect is on', ro=1, write cache 'write through', runtime_status active, spec 0x0310, VEMC 3000 mV / VUFS 1800 mV. Only guard-refused attribute writes (idn 3 ICC level, idn 15 RTC), 0 'refused opcode'. GPT on sdc: 60 partitions, boot_a 131072 and userdata 234438592 sectors as in the Android dump | captures/ufs1/01, 02 |
+| UFS2 | OBS | Read-only hashes on mainline equal the references: boot_a (first 18092032 B) = the flashed 23u2 image cafe73bb; boot_b, dtbo_a, lk_a, lk_b, vbmeta_a, tee_a, scp_a, sspm_a, gz_a and both boot LUs = dumps/fw167-adb values (12 of 12). lk_a re-hash identical; 1 GiB of super read in 0.67 s (may include unmapped blocks) | captures/ufs1/03, 04 |
+
+## Deep sleep, run 23z (2026-12-04; analysis by the sleep agent, details: research/suspend.md s9)
+| ID | Tag | Finding | Source |
+|----|-----|---------|--------|
+| Z1 | OBS | Run 23z: the kernel log ends at the last noirq callback in both pstore and the clean expdb log-store copy; no resume line anywhere | captures/run23z/07, expdb-23z-sleep1.txt |
+| Z2 | OBS | Next boot's preloader log: POFFSTS 0x40, PONSTS 0x5 (PWRKEY + CHRIN), 'Long press shutdown', powerkey down 896 ms, boot reason 31, RGU STA 0 | expdb-23z-sleep1.txt |
+| Z3 | DER | The final reset was an MT6359 power-key long-press power cycle about 47 s after the freeze; the handheld was back on USB about 85 s after suspend entry. This conflicts with 'no key pressed' (owner to confirm) | suspend.md s9.2 |
+| Z4 | OBS | Vendor TF-A (BL31 disassembly) stops TOPRGU itself on SPM entry (clears WDT_MODE bit 0, sets NONRST_REG2 bit 14) and re-enables it on exit, arming the SPM watchdog at PCM timer + 30 s: mtk_wdt.sleep_guard cannot protect states 3-4 | suspend.md s9.1 |
+| Z5 | DER | Boot-phase byte 0x31 shows one more preloader start that never reached LK between the test boot and the recorded boot; cause UNK (Z6: first cycle of a long key hold, a guard reset whose preloader died, or a failed wake) | suspend.md s9.2 |
+| Z7 | OBS | TF-A does not do the MCUPM handshake; the vendor kernel does (ARMPLL_MODE 2, BUCK_MODE 2, PWR_CTRL_EN 7, AP_READY 1, plus SSPM AP_READY). Mainline never did (mbox3 0/0/0/0/1) | suspend.md s9.1 |
+| Z8 | DER | Run 23z was the first PSCI power-down call ever made under mainline on this handheld (all 8 CPUs, deepest id, MCUPM unconfigured, plan step 1 skipped, cable in). INF leading suspect: MCUSYS/SPM entry or wake without a configured MCUPM. UNK whether the CPUs reached TF-A or the SPM slept (Z9: TF-A is silent on suspend) | suspend.md s9 |
+| Z10 | OBS | The pstore bit errors are not lost DRAM refresh in sleep: every reboot today ends in LK 'kedump:full pmic reset!' because the stale expdb kedump header is still restored on each boot | suspend.md s9.1 |
+| Z12 | OBS | dt_idle_states.c already sets ->enter_s2idle for every DT state, so commit 494766cab (23z) was a no-op and suspend.md 8.5's guard claim does not hold for the SPM path | suspend.md s9.1 |
+
 ## Open questions
 - C5 - controller data source.
 - S3 - signing / privileges of the Retroid apps.

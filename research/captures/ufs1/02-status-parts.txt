@@ -1,0 +1,36 @@
+rp4-ufs-ro status 2>&1 | tail -6; cat /sys/block/sd*/ro | tr "\n" " "; c
+at /sys/block/sd*/queue/write_cache | tr "\n" ","; echo; cat /sys/bus/platform/d
+evices/11270000.ufshci/power/runtime_status; cat /sys/bus/platform/devices/11270
+000.ufshci/auto_hibern8 2>/dev/null; cat /sys/bus/platform/devices/11270000.ufsh
+ci/device_descriptor/specification_version 2>/dev/null; dmesg | grep -i -E "powe
+r mode|gear|HS-G|link startup|ufshcd.*(error|fail|abort|timeout)" | tail -6; gre
+p -iE "vemc|vufs" /sys/kernel/debug/regulator/regulator_summary | cut -c1-90; rp
+4-ufs-ro parts 2>&1 | wc -l; rp4-ufs-ro parts 2>&1 | grep -E " (boot_a|boot_b|us
+erdata|super|misc|flashinfo|lk_a|expdb) " | cut -c1-120; rp4-ufs-ro parts 2>&1 |
+ grep -v "ro=1" | head -3
+wp_guard=Y conservative_pm=Y wp_lun=-1 window=0..0
+lock: OK
+sda hctl=0:0:0:0 ro=1 size512=8192 model=HN8T05DEHKX073
+sdb hctl=0:0:0:1 ro=1 size512=8192 model=HN8T05DEHKX073
+sdc hctl=0:0:0:2 ro=1 size512=249921536 model=HN8T05DEHKX073
+1 1 1 write through,write through,write through,
+active
+0x0310
+[   88.667255] ufshcd-mtk 11270000.ufshci: ufshcd_query_attr: opcode 0x04 for idn 3 failed, index 0, err = -1
+[   88.669925] ufshcd-mtk 11270000.ufshci: ufshcd_query_attr: opcode 0x04 for idn 3 failed, index 0, err = -1
+[   88.671269] ufshcd-mtk 11270000.ufshci: ufshcd_query_attr_retry: query attribute, idn 3, failed with error -1 after 3 retries
+[   88.673046] ufshcd-mtk 11270000.ufshci: ufshcd_set_active_icc_lvl: Failed configuring bActiveICCLevel = 0 ret = -1
+[   98.794721] ufshcd-mtk 11270000.ufshci: ufshcd_query_attr: opcode 0x04 for idn 15 failed, index 0, err = -1
+[   98.795953] ufshcd-mtk 11270000.ufshci: ufshcd_update_rtc: Failed to update rtc -1
+    vemc                          2    1      0 unknown  3000mV     0mA  2500mV  3300mV 
+    vufs                          1    0      0 unknown  1800mV     0mA  1700mV  1900mV 
+60
+sdc1 misc start=64 size=1024 ro=1
+sdc29 lk_a start=1382400 size=4096 ro=1
+sdc3 expdb start=2112 size=262144 ro=1
+sdc30 boot_a start=1386496 size=131072 ro=1
+sdc52 boot_b start=2516992 size=131072 ro=1
+sdc57 super start=2834432 size=12582912 ro=1
+sdc58 userdata start=15417344 size=234438592 ro=1
+sdc60 flashinfo start=249888704 size=32768 ro=1
+rp4pro# [6n
