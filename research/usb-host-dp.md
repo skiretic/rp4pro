@@ -255,3 +255,141 @@ port); PM1562 powered from the Mac or a charger on its other port; RP4 Pro to th
 - s2idle with TCPM loaded is untested (the TCPC irq is a wake source).
 - misc20 also edits the MT6360 node (LED cell) in mt6893-retroid-rp4pro.dts; this series adds its nodes
   through a separate dtsi via &mt6360, so a merge only meets at the include lines.
+
+## 8. Image 23u3: the host flap, the lost gadget, test steps (2026-12-04, build agent)
+
+Offline work (no device access). Tree wt-boot23u, branch rp4pro-boot23u3 = rp4pro-boot23u2 + 3 commits (local only).
+Captures: research/captures/run23u2/ (04, 06-10). Tags as in the header. tcpci.c / tcpm.c line numbers are the tree's.
+
+### 8.1 Cause of the 480 ms flap (FINDINGS U4/U5)
+
+- DER tcpci.c:833 tcpci_parse_config() always sets controls_vbus. So tcpci_init() writes POWER_STATUS_MASK =
+  VBUS_PRES (tcpci.c:685-689: the 0x14 = 0x04 seen) and puts TCPC_ALERT_POWER_STATUS in its mask (tcpci.c:699-703),
+  but it only stores that mask in the private tcpci->alert_mask (tcpci.c:713). Only the generic I2C tcpci_probe()
+  writes ALERT_MASK (tcpci.c:973). struct tcpci is opaque to glue drivers (include/linux/usb/tcpci.h:176).
+- DER mt6360_tcpc_init() masks every alert (tcpci_mt6360.c:79). The chopin block in the probe unmasks them after
+  request_irq with a hand copy of tcpci_init()'s list, without the conditional power-status bit: 0x40|0x20|0x10|0x08|
+  0x04|0x01 = 0x007d (23u2 tcpci_mt6360.c:260-265). Hence ALERT_MASK 0x007d next to POWER_STATUS_MASK 0x04.
+- EXT upstream master (fetched 2026-12-04): tcpci_mt6360.c has no unmask at all and no set_vbus; tcpci_init() only
+  stores alert_mask. So the unmask and its missing bit are chopin's, the VBUS supply is ours (patch 0002).
+- DER tcpci_irq() handles every bit set in ALERT, masked or not, and loops on tcpci->alert_mask (tcpci.c:725-750,
+  808-811). A VBUS event therefore reaches TCPM only together with some other alert. Next to a PD source (Mac) CC
+  and RX alerts keep coming, so the sink role worked (U3). As the source of a non-PD device nothing interrupts after
+  the boost is on: no tcpm_vbus_change(), SRC_ATTACHED never moves to SRC_STARTUP (tcpm.c:6842) and falls back
+  after PD_T_PS_SOURCE_ON (tcpm.c:5519-5522). OBS: on 480.6 ms, off 302 ms, 11 cycles (06-t3-dmesg.txt).
+- DER/INF the final "SRC_ATTACH_WAIT with VBUS on": SRC_ATTACH_WAIT needs vbus_vsafe0v (tcpm.c:5458). TCPM sampled
+  POWER_STATUS when a CC alert happened to carry the pending VBUS bit, in the 11th cycle just after the boost went
+  off and before VBUS decayed ("VBUS on", vsafe0v false). The falling edge then stayed pending behind the mask:
+  OBS ALERT 0x02 pending, POWER_STATUS 0x08 (no VBUS), ROLE_CTRL 0x45 (toggling started from SRC_UNATTACHED). So a
+  stale status plus the missing alert, not a slow decay. The timing of that sample is INF (no TCPM log of the flap
+  was saved: 05-tcpm-log.txt is empty).
+- Other glue drivers: tcpci_rt1711h writes its own mask with POWER_STATUS after request_irq (tcpci_rt1711h.c:303-306,
+  356) and switches a "vbus" regulator in set_vbus like ours; tcpci_mt6370 never touches ALERT_MASK (reset default =
+  all alerts on) and sets auto_discharge_disconnect; tcpci_maxim writes a full mask incl. POWER_STATUS,
+  EXTENDED_STATUS and VBUS_DISCNCT and sets vbus_vsafe0v (tcpci_maxim_core.c:84-103, 520-521).
+- Stock: OBS the vendor driver has mt6360_init_alert_mask and logs "ps_change=2/1/0" (dmesg.txt:5467, 10373-10380):
+  VBUS valid and invalid come from the power-status alert, vSafe0V from a vendor interrupt ("Vend INT1:0x22", "Mask
+  INT1:0x0B", mt6360_vsafe0v_irq_handler). Strings: mt6360_enable_discharge, mt6360_vsafe0v_irq_handler
+  (Image167.strings). The mainline driver has no vSafe0V source for this chip (no vbus_vsafe0v), so TCPM takes
+  "VBUS not present" for vSafe0V (tcpm.c:7116-7118).
+
+Fix (ada800523): tcpci_mt6360.c MT6360_ALERT_MASK = the old list + TCPC_ALERT_POWER_STATUS = 0x007f, written where
+the old mask was; one log line at probe "alert mask 0x007f (power status on)". Module only.
+
+### 8.2 Cause of the lost gadget after a host session (run23u2/10-back-to-mac.txt)
+
+- OBS after reader unplug: "set role : device", TCPM later SNK_READY with the Mac, role device, gadget still bound,
+  UDC state "not attached". The whole log has one "gadget (high-speed) pullup D-" (first switch to host, 369.42 s)
+  and no "pullup D+" after any switch back.
+- DER mtu3_stop() (host switch, mtu3_dr.c:189) soft-disconnects through mtu3_dev_on_off(mtu, 0); mtu3_start()
+  (device switch, mtu3_dr.c:207) reconnects only if mtu->softconnect is still set (mtu3_core.c:377). The chopin
+  suspend change made mtu3_dev_on_off() write the flag (mtu3_core.c:356), so the host switch cleared the gadget's
+  request and the way back had no pullup. The UDC core already counts the gadget connected (udc/core.c:717), so nothing
+  retries. Not our PHY patch, not TCPM: any host -> device switch does it, also on 19h/22u/23u.
+- Fix (5caea0de0): mtu3_stop() sets softconnect again after the soft disconnect (mainline meaning: while inactive
+  the flag is the request for mtu3_start()). Probe and mtu3_gadget_stop() reach mtu3_stop() with the flag 0; the
+  suspend path is untouched (it does not run in the host role; ip_sleep_check also tests is_active). Built in.
+- INF not provable offline: that the gadget enumerates with the PHY forced back to device mode by our patch 0001
+  (DTM1 FORCE_IDDIG | RG_IDDIG, not the boot value). Quick check possible on 23u2 today, no flash: after a host
+  session, with the Mac attached, `echo "" > /sys/kernel/config/usb_gadget/rp4/UDC; sleep 1; echo 11201000.usb >
+  /sys/kernel/config/usb_gadget/rp4/UDC` (rebind = a fresh pullup). Expect "pullup D+" and the Mac enumerating.
+
+### 8.3 Cycles on paper with 23u3 (DER from source unless marked)
+
+- Source attach: Rd -> SRC_ATTACH_WAIT (needs vSafe0V) -> Try.SNK (SNK_TRY, SNK_TRY_WAIT, SRC_TRYWAIT,
+  SRC_TRYWAIT_DEBOUNCE) -> SRC_ATTACHED: boost on, role host -> VBUS rises -> alert -> "VBUS on" -> SRC_STARTUP ->
+  33 x Source_Capabilities at 150 ms (no GoodCRC from a plain device) -> SRC_READY about 5.1 s later. OBS from "VBUS
+  source on" onward with the hand-set mask (08-mask-experiment.txt). UNK: 23u2's off -> on gap was 302 ms, shorter
+  than this Try.SNK path (about 500 ms); the saved captures cannot settle which states ran.
+- Source detach: CC open -> SNK_UNATTACHED at once (no auto-discharge wait: the driver does not set
+  auto_discharge_disconnect) -> boost off, role none -> mtu3 device + pullup D+ -> toggling. VBUS falls -> alert ->
+  "VBUS off" + "VBUS VSAFE0V". If a device is replugged before that, SRC_ATTACH_WAIT waits and then goes on by
+  itself (tcpm.c:7021-7025). UNK: how fast VBUS falls on an empty port (POWER_CONTROL 0x70 has the TCPC
+  auto-discharge bit set by chopin; whether the MT6360 acts on it is not known). The test records it.
+- Sink (Mac, charger): VBUS detection is the TCPC's own POWER_STATUS, independent of the charger and the boost. The
+  events that arrived by luck now arrive at once; states and timeouts are unchanged. INF: same result as 23u2 T2
+  (PD contract, device role, console + ECM); real VBUS loss or a source hard reset is now followed promptly.
+- Modules: tcpci_mt6360 without mt6360_charger does not bind: otg-vbus-supply names a regulator that is not
+  registered yet, the lookup returns -EPROBE_DEFER (tcpci_mt6360.c:233-237). The port then stays unmanaged as on
+  image 23 (hardware default, sink, gadget works); it binds by itself once the charger module loads. Unchanged from
+  23u2. A TCPM-managed sink without the charger module needs a lazy supply lookup: not in this image.
+  rmmod tcpci_mt6360 switches the boost off (tcpm_unregister_port -> tcpm_reset_port); rmmod mt6360_charger is
+  refused while the TCPC holds the regulator (regulator core takes a module reference).
+- Left as found (DER): after a TCPC self-reset (POWER_STATUS_MASK reads 0xff) tcpci_irq() calls tcpm_tcpc_reset(),
+  tcpci_init() runs again, mt6360_tcpc_init() masks all alerts and nothing unmasks them (dead port until the module
+  is reloaded). A clean fix needs tcpci.c to own the mask write. Also chopin's EN_LK4CONN_ALRT bit is overwritten by
+  tcpci_set_polarity() (tcpci.c:308; OBS 0x19 = 0x00): harmless so far.
+
+### 8.4 Autoload
+
+Keep both modules manual in 23u3 (unchanged: no modalias, not in rp4-modules). Propose autoload in Debian only
+(modules-load.d or the rp4-modules list; order does not matter, the TCPC defers) after 23u3 passes 8.5 on two boots,
+and the modalias revert (patch 0005) only after an s2idle test with the TCPC loaded and after the self-reset mask
+gap is closed. The busybox stage stays manual: it is the recovery path and must not depend on TCPM.
+
+### 8.5 Device test, image 23u3 (netroot Debian, Wi-Fi ssh; owner go needed to flash)
+
+Image boot-rp4pro-23u3.img 82ec942d..., modules tarball rp4pro-mods-7.3.4-rp4pro-g27f391f8a060.tar.gz (rootfs/v11
+and out-rp4pro/mods). Nothing autoloads: a reboot undoes everything. Fallback 23u2 (cafe73bb) or 23.
+Helpers (paste once; the TCPM log is consumed by reading, so always append it to a file):
+```
+L=$(ls -d /sys/kernel/debug/usb/tcpm-*)/log; T=/root/tcpm-23u3.log
+snap() { echo "== $1 $(cut -d' ' -f1 /proc/uptime)" >> $T; cat $L >> $T; tail -n 25 $T; }
+regs() { for r in 0x10 0x12; do printf '%s=%s ' $r $(i2cget -f -y 1 0x4e $r w); done
+         for r in 0x14 0x1a 0x1c 0x1d 0x1e; do printf '%s=%s ' $r $(i2cget -f -y 1 0x4e $r); done; echo; }
+st() { ls /sys/class/typec | tr '\n' ' '; cat /sys/class/typec/port0/power_role /sys/class/typec/port0/data_role \
+       /sys/class/usb_role/*/role /sys/class/udc/*/state | tr '\n' ' '; echo
+       grep -i otg /sys/kernel/debug/regulator/regulator_summary; }
+```
+T0 boot (Mac attached): `uname -r` = 7.3.4-rp4pro-g27f391f8a060; /proc/cmdline has rp4pro=firstboot23u3; mmcblk0,
+  1-0034 and 1-004e present, /sys/kernel/debug/devices_deferred empty; console + ECM as on 23u2.
+T1 `modprobe mt6360_charger`: usb-otg-vbus 5050mV, use count 0; charger online 1, input_current_limit 1500000.
+T2 sink, Mac attached: `modprobe tcpci_mt6360; sleep 5; dmesg | grep -E 'alert mask|mt6360-tcpc'; snap T2; regs; st`
+  PASS: "alert mask 0x007f (power status on)"; 0x12=0x007f, 0x14=0x04, 0x1e bit 2 set (0x0c or 0x0d), 0x10 & 0x7f
+  = 0; power_role [sink], data_role [device], usb_role device, udc configured; log reaches SNK_READY; console and
+  ECM alive 2 min later. `grep mt6360-tcpc /proc/interrupts` counts.
+T2b Mac replug (no host role in between): unplug 5 s: `snap unplug; regs; st` -> log has "VBUS off" and "VBUS
+  VSAFE0V", no port0-partner, 0x1e=0x08. Replug: "VBUS on", SNK_READY, udc configured, ACM + ECM back.
+T3 host attach: `dmesg -w` in a second ssh. Unplug the Mac, wait for "VBUS off" (`snap`). Plug the USB-C reader.
+  After 10 s: `snap T3; regs; st; lsusb -t; lsblk; dmesg | grep -c 'VBUS source on'`
+  PASS: exactly one new "VBUS source on" and one "set role : host"; "usb 1-1: new high-speed USB device",
+  usb-storage, sda; log: SRC_ATTACHED, "VBUS on" well inside 480 ms of "vbus:=1" (note the time: boost rise),
+  SRC_STARTUP, SRC_READY about 5 s later; NO "SRC_ATTACHED -> SRC_UNATTACHED"; port0-partner; power [source], data
+  [host]; 0x12=0x007f, 0x1e=0x0c, 0x10 & 0x7f = 0; usb-otg-vbus use count 1.
+  Hold 2 min, then read only: `dd if=/dev/sda of=/dev/null bs=1M count=300 iflag=direct` (about 17 MB/s on 23u2);
+  no re-enumeration, the "VBUS source on" count unchanged; `i2cget -f -y 1 0x34 0x1d` = 0x52 (watchdog bit 7 off).
+T4 detach: unplug the reader. `sleep 3; snap T4; regs; st; dmesg | tail -n 8`
+  PASS: "USB disconnect", "VBUS source off", "set role : device", then NEW "gadget (high-speed) pullup D+"; log:
+  SRC_READY -> SNK_UNATTACHED, "VBUS off", "VBUS VSAFE0V" (note the delay after "VBUS source off" = VBUS decay);
+  no port0-partner; usb_role device (or none); usb-otg-vbus use count 0; 0x1e=0x08; 0x10 & 0x7f = 0.
+T5 reattach: plug the reader again after 5 s (PASS as T3, one "VBUS source on"), unplug, then replug within 1 s.
+  PASS: attaches by itself, at most after waiting for "VBUS off"; never more than 3 s in SRC_ATTACH_WAIT. If it
+  hangs: `snap; regs` and report 0x1e (bit 2 set = VBUS still up, slow decay; clear with 0x10 bit 1 set = alert).
+T6 Mac again (the 23u2 failure): unplug the reader, wait for "pullup D+", plug the Mac. `sleep 8; snap T6; st`
+  PASS: power [sink], data [device], SNK_READY, udc state configured, the Mac enumerates ACM + ECM (console usable,
+  usb0 10.55.0.1 answers) with no rebind and no reboot. If the pullup line is there but the Mac does not
+  enumerate: `echo 0 > /sys/module/mtu3/parameters/phy_host_mode`, one more host session, compare (PHY mode A/B).
+T7 optional, own boot each: (a) `modprobe tcpci_mt6360` WITHOUT the charger: expect no port0, the TCPC listed in
+  devices_deferred, console + ECM unchanged; then `modprobe mt6360_charger`: port0 and "alert mask" appear by
+  themselves. (b) Mac attached, `rmmod tcpci_mt6360`: usb-otg-vbus use count 0, console alive; modprobe again.
+Not pass/fail, please record: time "vbus:=1" -> "VBUS on"; time "VBUS source off" -> "VBUS off" on an empty port.

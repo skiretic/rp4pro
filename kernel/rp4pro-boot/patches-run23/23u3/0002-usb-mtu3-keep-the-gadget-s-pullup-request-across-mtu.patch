@@ -1,0 +1,62 @@
+From 5caea0de05867ac0e148f6f621f54ff6ff866ecd Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 19:14:27 -0500
+Subject: [PATCH 2/3] usb: mtu3: keep the gadget's pullup request across
+ mtu3_stop() (gadget back after host)
+
+Image 23u2: after a host session (USB-C card reader, role host) the
+port goes back to the device role ("set role : device"), TCPM attaches
+to the Mac as sink / device, the gadget is still bound to
+11201000.usb, but /sys/class/udc/*/state stays "not attached" and the
+Mac never enumerates the handheld.  The log has one "gadget
+(high-speed) pullup D-" at the first switch to host and no "pullup D+"
+after any switch back to device.
+
+mtu3_stop() soft-disconnects with mtu3_dev_on_off(mtu, 0) when
+mtu->softconnect is set, and mtu3_start() reconnects only if
+mtu->softconnect is still set: while the device is inactive the flag
+is the gadget's request (mtu3_gadget_pullup() saves it there "for
+mtu3_start() to process").  The chopin suspend change made
+mtu3_dev_on_off() write the flag (softconnect = is_on) and gave the
+suspend path its own softconnect_resume, but the dual-role path was
+left out: the host switch now clears the request, so the switch back
+to device starts the controller without the pullup.  Nothing sets it
+again, the UDC core already counts the gadget as connected.
+
+Restore the request in mtu3_stop() after the soft disconnect.  Other
+callers are not affected: at probe and in mtu3_gadget_stop() the flag
+is already 0 when mtu3_stop() runs, and a pullup(0) or an unbind while
+the port is host still clears it.  ssusb_gadget_ip_sleep_check() tests
+is_active as well, and the gadget suspend path does not run in the
+host role.
+---
+ drivers/usb/mtu3/mtu3_core.c | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/usb/mtu3/mtu3_core.c b/drivers/usb/mtu3/mtu3_core.c
+index 2c7a14e3c..1dc833291 100644
+--- a/drivers/usb/mtu3/mtu3_core.c
++++ b/drivers/usb/mtu3/mtu3_core.c
+@@ -384,8 +384,18 @@ void mtu3_stop(struct mtu3 *mtu)
+ 
+ 	mtu3_intr_disable(mtu);
+ 
+-	if (mtu->softconnect)
++	if (mtu->softconnect) {
+ 		mtu3_dev_on_off(mtu, 0);
++		/*
++		 * rp4pro: mtu3_dev_on_off() clears softconnect since the chopin
++		 * suspend change.  Across a stop the flag is the gadget's
++		 * request, which mtu3_start() has to act on (as
++		 * mtu3_gadget_pullup() saves it while the device is inactive).
++		 * Without this a host -> device role switch came back with no
++		 * pullup: UDC "not attached", the gadget gone until a reboot.
++		 */
++		mtu->softconnect = 1;
++	}
+ 
+ 	mtu->is_active = 0;
+ 	mtu3_dev_power_down(mtu);
+-- 
+2.56.1
+

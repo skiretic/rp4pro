@@ -970,3 +970,46 @@ Test: flash 23u2 instead of 23u, rp4-modules with the g1555fa8b6e3a tarball, con
 on 23, then the 23u host-mode plan (modprobe mt6360_charger, then tcpci_mt6360). Fallback 23 (cd5ae8ad).
 Note: research/captures/run23u/klog.txt is an empty file; the 'deferred probe pending' line of U1 is not in the
 saved captures (01-boot.txt holds only the mtu3 lines).
+
+### Image 23u3 (2026-12-04, build agent; built + checked, NOT flashed, nothing pushed)
+23u3 = 23u2 + two driver fixes for what the 23u2 host test showed (FINDINGS U4/U5 and the lost gadget,
+captures/run23u2/04, 06-10). Cause, cycle analysis, autoload note and the device test: research/usb-host-dp.md s8.
+Branch rp4pro-boot23u3 (LOCAL ONLY, checked out in the SAME worktree /Volumes/rp4build/wt-boot23u; series
+kernel/rp4pro-boot/patches-run23/23u3/0001-0003) = rp4pro-boot23u2 + 3 commits:
+- ada800523 tcpci_mt6360.c: ALERT_MASK 0x007f (was 0x007d): the power-status alert is unmasked, so TCPM gets VBUS
+  present / absent as a source too. tcpci_init() asks for that alert (controls_vbus) but only stores its mask; the
+  chopin hand copy in the glue driver had left the bit out. Module only. Logs "alert mask 0x007f (power status on)".
+- 5caea0de0 mtu3_core.c: mtu3_stop() sets softconnect again after its soft disconnect. Since the chopin suspend
+  change mtu3_dev_on_off() clears the flag, so a host -> device switch came back without the pullup (UDC "not
+  attached" after a host session, on every image with the role switch). Built in (mtu3 = y).
+- 27f391f8a rp4pro_23u3.config (= rp4pro_23u2.config with marker rp4pro=firstboot23u3).
+Nothing else changed: no DT change, tcpci.c and tcpm.c byte-identical to image 23's, modules still without
+modalias and loaded by hand (autoload: usb-host-dp.md s8.4, not in this image).
+Build (no new tree or obj dir): `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run23u3.sh'` = build23.sh 23u3
+(K=wt-boot23u, O=obj-23u rebuilt in place, incremental, 90 s) + pack16.sh 23u3 obj-23u initramfs-tiny.cpio +
+check23x.sh 23u3. build23.sh and check23x.sh got a 23u3 case (additive; check23x.sh's 23u2 branch checks now take
+the variant name, same output for 23u2). obj-23u now holds 23u3: check23x.sh 23u2 can no longer be rerun;
+boot-rp4pro-23u2.img, Image-23u2.gz, modstage-23u2 and 23u2's tarball are untouched. Embedded initramfs = 23u2's
+except VARIANT (init v6, VARIANT=23u3, own cpio initramfs-23u3.cpio). out-rp4pro/ctl-23u2-mtu3_core.o = the mtu3
+object of the 23u2 build, kept as the control for the disassembly check.
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-23u3.img sha256 82ec942d77c555ff9535b5ec2a215d118e2a4b50b9025ba97fdd23e6d61b78c1
+  (18089984 B, rel 7.3.4-rp4pro-g27f391f8a060); kernel 0x110bdf7 + ramdisk 0x5a = 17874513 B = 17.046 MiB
+  (8339887 B under 25 MiB, 9388463 B under the 26 MiB LK limit).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-g27f391f8a060.tar.gz (4065554 B) sha256
+  64ac72bf586ef2472b7f49c2a9c441acba16dda9d982481f09d276af7da6b702, also copied with its .sha256 to
+  /Volumes/rp4build/rootfs/v11/ (vendor firmware inside: never in git).
+Check PASS (out-rp4pro/check23u3.log): every 23u2 check (header vs fw167 boot_a: only kernel_size, ramdisk_size, id
+differ; dtb section IDENTICAL; FLG 0; tiny ramdisk; size rule; minimal 16-file cpio; cmdline firstboot23u3 mode=1;
+21v driver; tarball sha256, 38 + 4 modules all vermagic, depmod -e clean with and without UFS, firmware sums, no
+aliases; DT: TCPC + charger + OTG, no LED, no vbus-supply, otg-vbus-supply -> usb-otg-vbus) plus the 23u3 checks:
+release = HEAD 27f391f8a060; branch = 23u2 + 3 commits touching only tcpci_mt6360.c, mtu3_core.c and
+rp4pro_23u3.config; cmdline = 23u2's with the marker; cpio = 23u2's except /init's two VARIANT lines;
+tcpci_mt6360.ko (from the tarball) writes 0x007f to register 0x12 in mt6360_tcpc_probe (disassembly; the 23u2 module
+writes 0x007d: control) and has the "alert mask" string; mtu3_stop in vmlinux and mtu3_core.o sets the softconnect
+bit (bit 4) again after mtu3_dev_on_off (disassembly; the 23u2 control object does not). Build log: 0 warnings.
+Not verified (needs the device): everything at run time. In particular that the gadget enumerates after a host
+session with the PHY forced back to device mode (a rebind test on 23u2 can show it today, usb-host-dp.md s8.2), the
+VBUS decay time on an empty port, and the sink path with the alert now live (expected unchanged).
+Test: flash 23u3 instead of 23u2, rp4-modules with the g27f391f8a060 tarball, then usb-host-dp.md s8.5 (T0-T7).
+Fallback 23u2 (cafe73bb) or 23 (cd5ae8ad). The first 23u3 builds of this session (g99b94d44c78e, g6cc95f5ae0d1:
+mask fix only, superseded) were removed again; only g27f391f8a060 exists.

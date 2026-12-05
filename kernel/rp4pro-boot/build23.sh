@@ -15,6 +15,12 @@
 #         rp4pro_23u2.config (firstboot23u2).  No tree or obj dir of its own (disk): branch rp4pro-boot23u2 is
 #         checked out in wt-boot23u and obj-23u is rebuilt in place, so obj-23u no longer matches image 23u.
 #         Pack: pack16.sh 23u2 obj-23u initramfs-tiny.cpio; check: check23x.sh 23u2 (run23u2.sh does all three).
+#   23u3 = rp4pro-boot23u3 = 23u2 + the TCPC power-status alert unmasked in tcpci_mt6360 (ALERT_MASK 0x007f, was
+#         0x007d; FINDINGS U4/U5: TCPM got no VBUS event as a source, SRC_ATTACHED timed out every 480 ms) +
+#         mtu3_stop() keeps the gadget's pullup request (23u2: no gadget after a host session) +
+#         rp4pro_23u3.config (firstboot23u3).  Same tree and obj dir as 23u2 (branch rp4pro-boot23u3 checked out in
+#         wt-boot23u, obj-23u rebuilt in place: it no longer matches 23u2).  run23u3.sh = build + pack16.sh 23u3
+#         obj-23u initramfs-tiny.cpio + check23x.sh 23u3.
 # Option B: the EMBEDDED initramfs is minimal (init.v6, busybox, usbnet, netroot.v6, netroot-switch,
 # rp4-* tools, ufs-ro.sh; no modules, no firmware), the boot image packs the 512-byte tiny ramdisk
 # (pack16.sh <V> obj-<V> initramfs-tiny.cpio), and modules + firmware + the UFS ro stack go into
@@ -32,7 +38,8 @@ case "$V" in
 23u) USB=1; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23u.config rp4pro_ufs_mod.config" ;;
 23z) USB=0; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_23z.config rp4pro_ufs_mod.config" ;;
 23u2) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23u2.config rp4pro_ufs_mod.config" ;;
-*) echo "variant must be 23, 23u, 23u2 or 23z"; exit 1 ;;
+23u3) USB=1; KV=23u; OV=23u; CFGS="rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config rp4pro_misc.config rp4pro_usb.config rp4pro_23u3.config rp4pro_ufs_mod.config" ;;
+*) echo "variant must be 23, 23u, 23u2, 23u3 or 23z"; exit 1 ;;
 esac
 R=/Volumes/rp4build/out-rp4pro
 K=/Volumes/rp4build/wt-boot${KV:-$V}

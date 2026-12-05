@@ -9,6 +9,13 @@
 #         place, own release + tarball; adds check23.sh's 23u checks (USB=1) and the fix checks: no vbus-supply below any
 #         i2c bus node of the embedded dtb, tcpc otg-vbus-supply -> the usb-otg-vbus regulator node, tcpci_mt6360.ko
 #         asks for "otg-vbus" and has no bare "vbus" id)
+#   23u3 = image 23u2 + the TCPC power-status alert unmasked + the gadget pullup kept across mtu3_stop() (build23.sh 23u3;
+#         branch rp4pro-boot23u3 in wt-boot23u, obj-23u rebuilt in place, own release + tarball; all 23u2 checks, and the
+#         23u3 checks: branch = 23u2 + 3 commits touching only tcpci_mt6360.c, mtu3_core.c and rp4pro_23u3.config, cmdline =
+#         23u2's with the marker changed, embedded cpio = 23u2's except /init's VARIANT, tcpci_mt6360.ko writes ALERT_MASK
+#         (0x12) = 0x7f in mt6360_tcpc_probe (disassembly; 23u2's module writes 0x7d: control) and carries the "alert mask"
+#         log string, mtu3_stop() in vmlinux and in mtu3_core.o sets the softconnect bit again after mtu3_dev_on_off()
+#         (disassembly; control = ctl-23u2-mtu3_core.o, the object of the 23u2 build).  FINDINGS U4/U5 + the gadget loss)
 # Everything below is check23.sh's list:
 #   CPU DVFS mode=1, no governor/trace on the cmdline, schedutil default, the 21v driver strings, NO MT6360 led-controller.
 #   header vs stock (only kernel_size/ramdisk_size/id differ, dtb section IDENTICAL, kernel gzip FLG 0),
@@ -22,8 +29,10 @@ case "$V" in
 23s) USB=0; SD=1; SLEEP=0; FIX=0; INIT=v7; K=/Volumes/rp4build/wt-boot23; TV=23; OV=23s ;;
 23z) USB=0; SD=0; SLEEP=1; FIX=0; INIT=v6; K=/Volumes/rp4build/wt-boot23z; TV=23z; OV=23z ;;
 23u2) USB=1; SD=0; SLEEP=0; FIX=1; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=23u2; OV=23u ;;
-*) echo "variant must be 23s, 23z or 23u2"; exit 1 ;;
+23u3) USB=1; SD=0; SLEEP=0; FIX=1; ALERT=1; NC=5; INIT=v6; K=/Volumes/rp4build/wt-boot23u; TV=23u3; OV=23u ;;
+*) echo "variant must be 23s, 23z, 23u2 or 23u3"; exit 1 ;;
 esac
+ALERT=${ALERT:-0}; NC=${NC:-2}
 cd $R
 O=$R/obj-$OV
 REL=$(cat rel-$V.txt)
@@ -36,13 +45,24 @@ else
 	test "$REL" != "$(cat rel-23.txt)" || { echo "FAIL: $V release equals image 23's"; exit 1; }
 fi
 if [ $FIX = 1 ]; then
-	test "$REL" != "$(cat rel-23u.txt)" || { echo "FAIL: 23u2 release equals image 23u's"; exit 1; }
-	test "$(git -C $K branch --show-current)" = rp4pro-boot23u2 || { echo "FAIL: $K is not on rp4pro-boot23u2"; exit 1; }
+	test "$REL" != "$(cat rel-23u.txt)" || { echo "FAIL: $V release equals image 23u's"; exit 1; }
+	test "$(git -C $K branch --show-current)" = rp4pro-boot$V || { echo "FAIL: $K is not on rp4pro-boot$V"; exit 1; }
 	test -z "$(git -C $K status --porcelain --untracked-files=no)" || { echo "FAIL: $K dirty"; exit 1; }
 	H=$(git -C $K rev-parse --short=12 HEAD)
-	case "$REL" in *-g$H) echo "23u2 release = HEAD of rp4pro-boot23u2 ($H), differs from 23's and 23u's" ;; *) echo "FAIL: release $REL is not HEAD $H"; exit 1 ;; esac
-	test "$(git -C $K rev-list --count rp4pro-boot23u..HEAD)" = 2 && test "$(git -C $K merge-base rp4pro-boot23u HEAD)" = "$(git -C $K rev-parse rp4pro-boot23u)" \
-		&& echo "rp4pro-boot23u2 = rp4pro-boot23u + 2 commits: $(git -C $K diff --stat rp4pro-boot23u HEAD | tail -1 | sed 's/^ *//')" || { echo "FAIL: branch is not 23u + 2"; exit 1; }
+	case "$REL" in *-g$H) echo "$V release = HEAD of rp4pro-boot$V ($H), differs from 23's and 23u's" ;; *) echo "FAIL: release $REL is not HEAD $H"; exit 1 ;; esac
+	test "$(git -C $K rev-list --count rp4pro-boot23u..HEAD)" = $NC && test "$(git -C $K merge-base rp4pro-boot23u HEAD)" = "$(git -C $K rev-parse rp4pro-boot23u)" \
+		&& echo "rp4pro-boot$V = rp4pro-boot23u + $NC commits: $(git -C $K diff --stat rp4pro-boot23u HEAD | tail -1 | sed 's/^ *//')" || { echo "FAIL: branch is not 23u + $NC"; exit 1; }
+fi
+if [ $ALERT = 1 ]; then
+	test "$REL" != "$(cat rel-23u2.txt)" || { echo "FAIL: $V release equals image 23u2's"; exit 1; }
+	test "$(git -C $K rev-list --count rp4pro-boot23u2..HEAD)" = 3 && test "$(git -C $K merge-base rp4pro-boot23u2 HEAD)" = "$(git -C $K rev-parse rp4pro-boot23u2)" \
+		|| { echo "FAIL: branch is not 23u2 + 3"; exit 1; }
+	FL=$(git -C $K diff --name-only rp4pro-boot23u2 HEAD | LC_ALL=C sort | tr '\n' ' ')
+	test "$FL" = "arch/arm64/configs/rp4pro_23u3.config drivers/usb/mtu3/mtu3_core.c drivers/usb/typec/tcpm/tcpci_mt6360.c " || { echo "FAIL: 23u2..23u3 touches: $FL"; exit 1; }
+	echo "rp4pro-boot23u3 = rp4pro-boot23u2 + 3 commits, files: $FL($(git -C $K diff --stat rp4pro-boot23u2 HEAD | tail -1 | sed 's/^ *//'))"
+	test "$(git -C $K show rp4pro-boot23u2:arch/arm64/configs/rp4pro_23u2.config | grep '^CONFIG_CMDLINE=' | sed 's/rp4pro=firstboot23u2 /rp4pro=firstboot23u3 /')" = "$(grep '^CONFIG_CMDLINE=' $K/arch/arm64/configs/rp4pro_23u3.config)" \
+		&& test "$(grep -c '^CONFIG_' $K/arch/arm64/configs/rp4pro_23u3.config)" = 1 \
+		&& echo "rp4pro_23u3.config: only CONFIG_CMDLINE, = 23u2's with the marker firstboot23u3" || { echo "FAIL: rp4pro_23u3.config differs from 23u2's by more than the marker"; exit 1; }
 fi
 TB=$R/mods/rp4pro-mods-$REL.tar.gz
 echo "== $V rel $REL"
@@ -247,6 +267,100 @@ PY
 	grep -q '^CONFIG_I2C_MT65XX=y' $O/.config && grep -q 'devm_regulator_get_optional(&pdev->dev, "vbus")' $K/drivers/i2c/busses/i2c-mt65xx.c \
 		&& echo "fix: source has the otg-vbus lookup + property; i2c-mt65xx (built in) still asks for its optional vbus bus regulator, now -ENODEV as on image 23" \
 		|| { echo "FAIL: i2c-mt65xx not built in or its vbus lookup moved"; exit 1; }
+fi
+if [ $ALERT = 1 ]; then
+	# FINDINGS U4/U5: tcpci_init() wants the power-status alert (controls_vbus) but only stores its mask; the glue driver
+	# wrote ALERT_MASK 0x007d (no TCPC_ALERT_POWER_STATUS), so TCPM got no VBUS event as a source.  23u3 writes 0x007f.
+	mkdir $X/cpio2 && (cd $X/cpio2 && cpio -id --quiet --nonmatching 'dev/*' < $R/initramfs-23u2.cpio)
+	DC=$(diff -rq $X/cpio2 $X/cpio | tr '\n' ';')
+	test "$DC" = "Files $X/cpio2/init and $X/cpio/init differ;" && test "$(diff $X/cpio2/init $X/cpio/init | grep -c '^[<>]')" = 4 \
+		&& ! diff $X/cpio2/init $X/cpio/init | grep '^[<>]' | grep -v 'VARIANT=23u[23]' \
+		&& echo "embedded cpio = image 23u2's except /init's two VARIANT lines (23u2 -> 23u3)" || { echo "FAIL: cpio differs from 23u2's: $DC"; exit 1; }
+	KO=$(find $X/t -name tcpci_mt6360.ko)
+	KO2=$R/modstage-23u2/lib/modules/$(cat rel-23u2.txt)/kernel/drivers/usb/typec/tcpm/tcpci_mt6360.ko
+	cmp $KO $R/modstage-$V/lib/modules/$REL/kernel/drivers/usb/typec/tcpm/tcpci_mt6360.ko || { echo "FAIL: tarball tcpci_mt6360.ko != modstage-$V"; exit 1; }
+	strings -a $KO | grep -qx 'alert mask 0x%04x (power status on)' || { echo "FAIL: tcpci_mt6360.ko lacks the alert mask log string"; exit 1; }
+	python3 -I - "$KO" "$KO2" <<'PYALERT'
+import re, subprocess, sys
+def mask_write(ko):
+    d = subprocess.run(['objdump', '-d', '--no-show-raw-insn', ko], capture_output=True, text=True, check=True).stdout
+    m = re.search(r'<mt6360_tcpc_probe>:\n(.*?)\n\n', d + '\n\n', re.S)
+    if not m:
+        sys.exit('FAIL: no mt6360_tcpc_probe in %s' % ko)
+    ins = [l.split('\t', 1)[1].strip() for l in m.group(1).split('\n') if '\t' in l]
+    calls = [i for i, l in enumerate(ins) if re.match(r'bl\s+\S+ <regmap_raw_write>', l)]
+    if len(calls) != 1:
+        sys.exit('FAIL: %d regmap_raw_write calls in mt6360_tcpc_probe of %s' % (len(calls), ko))
+    win = ins[max(0, calls[0] - 8):calls[0]]
+    # mt6360_tcpc_write16(regmap, TCPC_ALERT_MASK, v): w1 = 0x12 (register), x3 = 2 (bytes), v in a w register stored to the stack
+    if not any(re.match(r'mov\s+w1, #0x12\b', l) for l in win) or not any(re.match(r'mov\s+x3, #0x2\b', l) for l in win):
+        sys.exit('FAIL: the regmap_raw_write in mt6360_tcpc_probe is not a 2-byte write to 0x12: %r' % win)
+    vals = []
+    for l in win:
+        v = re.match(r'mov\s+(w\d+), #(0x[0-9a-f]+)', l)
+        if v and v.group(1) != 'w1' and any(re.match(r'strh\s+%s, \[sp' % v.group(1), x) for x in win):
+            vals.append(int(v.group(2), 16))
+    if len(vals) != 1:
+        sys.exit('FAIL: mask constant not found: %r' % win)
+    allc = set(int(x, 16) for l in ins for x in re.findall(r'mov\s+[wx]\d+, #(0x[0-9a-f]+)', l))
+    return vals[0], allc
+new, cn = mask_write(sys.argv[1])
+old, co = mask_write(sys.argv[2])
+print('tcpci_mt6360.ko mt6360_tcpc_probe: regmap_raw_write(reg 0x12 TCPC_ALERT_MASK, 2 bytes) value 0x%04x; image 23u2 module (control): 0x%04x' % (new, old))
+if new != 0x7f or 0x7d in cn:
+    sys.exit('FAIL: 23u3 module does not write ALERT_MASK 0x007f')
+if old != 0x7d or 0x7f in co:
+    sys.exit('FAIL: control: the 23u2 module does not write 0x007d (the check cannot tell the two apart)')
+if new ^ old != 0x02:
+    sys.exit('FAIL: the two masks do not differ by TCPC_ALERT_POWER_STATUS (bit 1) only')
+print("ALERT_MASK 0x007f = 23u2's 0x007d + bit 1 (TCPC_ALERT_POWER_STATUS); no 0x7d constant left in the probe function")
+PYALERT
+	strings -a $KO2 | grep -q 'alert mask' && { echo "FAIL: control: the 23u2 module has the alert mask string"; exit 1; }
+	S6=$K/drivers/usb/typec/tcpm/tcpci_mt6360.c
+	grep -q '^				 TCPC_ALERT_POWER_STATUS)$' $S6 && grep -A1 'mt6360_tcpc_write16(mti->tdata.regmap, TCPC_ALERT_MASK,$' $S6 | grep -q 'MT6360_ALERT_MASK);' \
+		|| { echo "FAIL: source does not carry the alert mask fix"; exit 1; }
+	T=$K/drivers/usb/typec/tcpm; T23=/Volumes/rp4build/wt-boot23/drivers/usb/typec/tcpm
+	grep -q 'tcpci->controls_vbus = true;' $T/tcpci.c && grep -q 'reg |= TCPC_ALERT_POWER_STATUS;' $T/tcpci.c && grep -q 'tcpci->alert_mask = reg;' $T/tcpci.c \
+		&& cmp -s $T/tcpci.c $T23/tcpci.c && cmp -s $T/tcpm.c $T23/tcpm.c \
+		&& grep -q '^CONFIG_TYPEC_TCPCI=y' $O/.config && grep -q '^CONFIG_TYPEC_TCPM=y' $O/.config \
+		&& echo "fix: source has MT6360_ALERT_MASK with TCPC_ALERT_POWER_STATUS; tcpci.c (controls_vbus, alert_mask only stored) and tcpm.c (both built in) = image 23's, untouched" \
+		|| { echo "FAIL: tcpci.c/tcpm.c changed, not built in, or no longer match the fix's assumptions"; exit 1; }
+	# Gadget loss after a host session (run23u2/10-back-to-mac.txt): mtu3_dev_on_off() clears softconnect (chopin), so
+	# mtu3_stop() dropped the gadget's pullup request and mtu3_start() came back without it.  23u3 sets it again.
+	M=$K/drivers/usb/mtu3
+	grep -q '^	mtu->softconnect = is_on;$' $M/mtu3_core.c && test "$(grep -c '^		mtu->softconnect = 1;$' $M/mtu3_core.c)" = 1 \
+		&& sed -n '/^void mtu3_stop/,/^}/p' $M/mtu3_core.c | grep -q '^		mtu->softconnect = 1;$' \
+		&& sed -n '/^void mtu3_start/,/^}/p' $M/mtu3_core.c | grep -A1 '^	if (mtu->softconnect)$' | grep -q 'mtu3_dev_on_off(mtu, 1);' \
+		|| { echo "FAIL: mtu3_core.c does not carry the pullup fix (or mtu3_dev_on_off/mtu3_start changed)"; exit 1; }
+	test "$(git -C $K diff --name-only rp4pro-boot23u HEAD -- drivers/usb/mtu3 | tr '\n' ' ')" = "drivers/usb/mtu3/mtu3_core.c " || { echo "FAIL: mtu3 files changed since 23u"; exit 1; }
+	grep -q '^CONFIG_USB_MTU3=y' $O/.config && grep -q '^CONFIG_USB_MTU3_DUAL_ROLE=y' $O/.config || { echo "FAIL: mtu3 not built in / not dual role"; exit 1; }
+	objdump -d --no-show-raw-insn --disassemble=mtu3_stop $O/vmlinux > $X/stop-vmlinux.txt
+	objdump -d --no-show-raw-insn --disassemble=mtu3_stop $O/drivers/usb/mtu3/mtu3_core.o > $X/stop-obj.txt
+	objdump -d --no-show-raw-insn --disassemble=mtu3_stop $R/ctl-23u2-mtu3_core.o > $X/stop-ctl.txt
+	python3 -I - $X/stop-vmlinux.txt $X/stop-obj.txt $X/stop-ctl.txt <<'PYSTOP'
+import re, sys
+def look(path):
+    ins = [l.split('\t', 1)[1].strip() for l in open(path) if re.match(r'\s*[0-9a-f]+:\t', l)]
+    if not ins or not any('mtu3_dev_on_off' in l for l in ins):
+        sys.exit('FAIL: no mtu3_stop with a mtu3_dev_on_off call in %s' % path)
+    # softconnect is tested with tbnz/tbz wN, #B; the fix sets the same bit again: orr wN, wN, #(1 << B)
+    bits = set(int(m.group(1)) for l in ins for m in [re.match(r'tbn?z\s+w\d+, #(\d+),', l)] if m)
+    if len(bits) != 1:
+        sys.exit('FAIL: softconnect test not found in %s: %r' % (path, ins))
+    b = bits.pop()
+    i = max(i for i, l in enumerate(ins) if 'mtu3_dev_on_off' in l)
+    after = ins[i + 1:i + 8]
+    sets = any(re.match(r'orr\s+w\d+, w\d+, #0x%x\b' % (1 << b), l) for l in after) and any(re.match(r'strb\s', l) for l in after)
+    return b, len(ins), sets
+v = look(sys.argv[1]); o = look(sys.argv[2]); c = look(sys.argv[3])
+print('mtu3_stop: softconnect = bit %d; set again after mtu3_dev_on_off(): vmlinux %s (%d insns), mtu3_core.o %s (%d), 23u2 control object %s (%d)'
+      % (v[0], v[2], v[1], o[2], o[1], c[2], c[1]))
+if not v[2] or not o[2]:
+    sys.exit('FAIL: the built mtu3_stop does not restore softconnect')
+if c[2]:
+    sys.exit('FAIL: control: the 23u2 object already restores softconnect (the check cannot tell the two apart)')
+PYSTOP
+	echo "fix: mtu3_stop() (built in) keeps the gadget's pullup request across the host role; mtu3_dev_on_off()/mtu3_start() as in 23u2"
 fi
 sha256sum boot-rp4pro-$V.img
 ls -l boot-rp4pro-$V.img

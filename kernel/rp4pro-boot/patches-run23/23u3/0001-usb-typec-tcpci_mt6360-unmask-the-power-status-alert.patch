@@ -1,0 +1,120 @@
+From ada800523f49f43802f2bd714041930fc00407ad Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 19:05:24 -0500
+Subject: [PATCH 1/3] usb: typec: tcpci_mt6360: unmask the power-status alert
+ (VBUS events for TCPM)
+
+Image 23u2, USB-C card reader on the port: TCPM sees Rd, enters
+SRC_ATTACHED, the OTG boost comes up ("VBUS source on"), the mtu3 goes
+to host, and 480 ms (PD_T_PS_SOURCE_ON) later TCPM falls back to
+SRC_UNATTACHED.  VBUS and the role flap, enumeration never completes,
+and after 11 cycles the port sits in SRC_ATTACH_WAIT with "VBUS on".
+TCPC registers then: ALERT 0x02 (power status pending), ALERT_MASK
+0x007d, POWER_STATUS_MASK 0x04, POWER_STATUS 0x08 (no VBUS).  Writing
+ALERT_MASK 0x7f by hand makes host mode work at once.
+
+tcpci_init() builds the alert mask for the port in tcpci->alert_mask
+and, because tcpci_parse_config() always sets controls_vbus, adds
+TCPC_ALERT_POWER_STATUS and programs TCPC_POWER_STATUS_MASK =
+VBUS_PRES.  It does not write TCPC_ALERT_MASK; only the generic I2C
+tcpci_probe() does, after requesting its IRQ.  mt6360_tcpc_init() masks
+every alert, so this glue driver has to unmask them itself after
+requesting PD_IRQB.  struct tcpci is private to tcpci.c, so the chopin
+fix repeated tcpci_init()'s list by hand, and left out the conditional
+power-status bit: 0x007d instead of 0x007f.
+
+tcpci_irq() acts on every bit set in ALERT, masked or not, so with a PD
+source attached (a Mac) the VBUS events reach TCPM along with the CC
+and RX alerts and the sink role works.  As the source of a device that
+does not speak PD, nothing interrupts after the boost is switched on:
+tcpm_vbus_change() is not called, SRC_ATTACHED never moves to
+SRC_STARTUP and times out.  A pending VBUS alert is only handled with
+the next CC alert, so TCPM samples POWER_STATUS at an unrelated time;
+the final state fits a sample taken just after the boost was switched
+off and before VBUS had decayed ("VBUS on", vbus_vsafe0v false), with
+the falling edge left pending behind the mask: SRC_ATTACH_WAIT needs
+vSafe0V and waits forever.
+
+Unmask TCPC_ALERT_POWER_STATUS.  The one alert carries both edges:
+VBUS present (the boost, or a partner's VBUS) and VBUS gone, which TCPM
+takes for vSafe0V on a TCPC that does not set vbus_vsafe0v.  The mask is
+now a named constant next to the register definitions and is logged
+once at probe.
+
+Not changed: after a TCPC self-reset (POWER_STATUS_MASK reads 0xff)
+tcpci_irq() calls tcpm_tcpc_reset(), tcpci_init() runs again,
+mt6360_tcpc_init() masks the alerts and nothing unmasks them; a clean
+fix needs tcpci.c to own the mask write.
+---
+ drivers/usb/typec/tcpm/tcpci_mt6360.c | 46 ++++++++++++++++++++-------
+ 1 file changed, 34 insertions(+), 12 deletions(-)
+
+diff --git a/drivers/usb/typec/tcpm/tcpci_mt6360.c b/drivers/usb/typec/tcpm/tcpci_mt6360.c
+index df640252f..d25251dd7 100644
+--- a/drivers/usb/typec/tcpm/tcpci_mt6360.c
++++ b/drivers/usb/typec/tcpm/tcpci_mt6360.c
+@@ -38,6 +38,16 @@
+ /* MT6360_REG_CTDCTRL2 */
+ #define MT6360_RPONESHOT_ENABLE	BIT(6)
+ 
++/*
++ * The alerts tcpci_init() puts in its private alert_mask for this chip
++ * (controls_vbus is always set, no vbus_vsafe0v): 0x007f.  Keep in step
++ * with tcpci_init().
++ */
++#define MT6360_ALERT_MASK	(TCPC_ALERT_TX_SUCCESS | TCPC_ALERT_TX_FAILED | \
++				 TCPC_ALERT_TX_DISCARDED | TCPC_ALERT_RX_STATUS | \
++				 TCPC_ALERT_RX_HARD_RST | TCPC_ALERT_CC_STATUS | \
++				 TCPC_ALERT_POWER_STATUS)
++
+ struct mt6360_tcpc_info {
+ 	struct tcpci_data tdata;
+ 	struct tcpci *tcpci;
+@@ -255,20 +265,32 @@ static int mt6360_tcpc_probe(struct platform_device *pdev)
+ 	 * VBUS stays at 5 V.
+ 	 *
+ 	 * Unmask what tcpci_init() asks for.
++	 *
++	 * rp4pro: that includes TCPC_ALERT_POWER_STATUS.  tcpci_init() keeps
++	 * its mask in the private tcpci->alert_mask, so the list is repeated
++	 * here, and the chopin copy left out the bit tcpci_init() adds because
++	 * tcpci_parse_config() always sets controls_vbus.  tcpci_init() also
++	 * programs TCPC_POWER_STATUS_MASK = VBUS_PRES, so the TCPC raised the
++	 * VBUS alert but never pulled PD_IRQB for it (ALERT_MASK 0x007d).
++	 * tcpci_irq() handles a pending power-status bit whenever some other
++	 * alert fires, which is enough next to a PD source (CC and RX alerts
++	 * keep coming) but not when this port is the source of a plain USB
++	 * device: after the OTG boost comes up nothing else interrupts, TCPM
++	 * never sees VBUS, SRC_ATTACHED times out after tPSSourceOn and the
++	 * port flaps; a stale "VBUS on" can then hold SRC_ATTACH_WAIT, which
++	 * waits for vSafe0V.  This one alert carries both edges: VBUS
++	 * present, and VBUS gone, which TCPM takes for vSafe0V on a TCPC
++	 * without vbus_vsafe0v.
+ 	 */
+-	{
+-		u16 mask = TCPC_ALERT_TX_SUCCESS | TCPC_ALERT_TX_FAILED |
+-			   TCPC_ALERT_TX_DISCARDED | TCPC_ALERT_RX_STATUS |
+-			   TCPC_ALERT_RX_HARD_RST | TCPC_ALERT_CC_STATUS;
+-
+-		ret = mti->tdata.regmap ? mt6360_tcpc_write16(mti->tdata.regmap,
+-							TCPC_ALERT_MASK, mask) : -ENODEV;
+-		if (ret) {
+-			dev_err(mti->dev, "Failed to unmask alerts\n");
+-			tcpci_unregister_port(mti->tcpci);
+-			return ret;
+-		}
++	ret = mt6360_tcpc_write16(mti->tdata.regmap, TCPC_ALERT_MASK,
++				  MT6360_ALERT_MASK);
++	if (ret) {
++		dev_err(mti->dev, "Failed to unmask alerts\n");
++		tcpci_unregister_port(mti->tcpci);
++		return ret;
+ 	}
++	dev_info(mti->dev, "alert mask 0x%04x (power status on)\n",
++		 (unsigned int)MT6360_ALERT_MASK);
+ 
+ 	device_init_wakeup(&pdev->dev, true);
+ 	platform_set_drvdata(pdev, mti);
+-- 
+2.56.1
+
