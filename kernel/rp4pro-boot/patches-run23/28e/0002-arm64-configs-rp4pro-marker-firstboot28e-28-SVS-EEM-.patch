@@ -1,0 +1,30 @@
+From 731e9e3ec3af5da7e9d1c33f5aaa1ef70eed7683 Mon Sep 17 00:00:00 2001
+From: skiretic <110794507+skiretic@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 11:22:24 -0500
+Subject: [PATCH 2/2] arm64: configs: rp4pro: marker firstboot28e (28 + SVS/EEM
+ INIT02 compute and log, mediatek_cpufreq_mcupm.eem=1)
+
+rp4pro_28.config's command line with the marker firstboot28e and
+mediatek_cpufreq_mcupm.eem=1 after the cpufreq mode; nothing else.
+---
+ arch/arm64/configs/rp4pro_28e.config | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+ create mode 100644 arch/arm64/configs/rp4pro_28e.config
+
+diff --git a/arch/arm64/configs/rp4pro_28e.config b/arch/arm64/configs/rp4pro_28e.config
+new file mode 100644
+index 000000000..223ee68e9
+--- /dev/null
++++ b/arch/arm64/configs/rp4pro_28e.config
+@@ -0,0 +1,8 @@
++# Image 28e: image 28 + the SVS/EEM INIT02 calculation in the MCUPM cpufreq driver, COMPUTE AND LOG ONLY
++#   (drivers/cpufreq/mediatek-cpufreq-mcupm-eem.c; research/svs-eem.md v1, image A).  The table MCUPM gets stays
++#   the nominal FY_26G26G; the boot log and debugfs mtk-mcupm-cpufreq/eem show nominal / raw / effective per OPP.
++# Marker firstboot28e.  The command line is 28's with the marker changed and mediatek_cpufreq_mcupm.eem=1 added.
++# make rp4pro_defconfig rp4pro_drm_gpu_audio.config rp4pro_wifi.config \
++#      rp4pro_misc.config rp4pro_usb.config rp4pro_28e.config rp4pro_ufs_mod.config
++CONFIG_CMDLINE="console=ttyS0,921600n8 console=tty0 earlycon=mtk8250,mmio32,0x11002000 clk_ignore_unused pd_ignore_unused regulator_ignore_unused swiotlb=0 iommu.passthrough=1 loglevel=8 panic=10 softlockup_all_cpu_backtrace=1 consoleblank=0 printk.devkmsg=on fbcon=rotate:1 fbcon=font:SUN12x22 log_buf_len=4194304 rdinit=/init pstore.kmsg_bytes=262144 pstore.compress=none ramoops.mem_address=0x200000000 ramoops.mem_size=0xe0000 ramoops.record_size=0x10000 ramoops.console_size=0x40000 ramoops.ftrace_size=0x1000 ramoops.pmsg_size=0x10000 ramoops.ecc=16 mem_sleep_default=s2idle rp4pro=firstboot28e mediatek_cpufreq_mcupm.mode=1 mediatek_cpufreq_mcupm.eem=1 modprobe.blacklist=ufs_mediatek,phy_mtk_ufs,ufshcd_pltfrm,ufshcd_core rp4pro.netroot=0"
++CONFIG_MTK_MCUPM_LP=y
+-- 
+2.56.1
+

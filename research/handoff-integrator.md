@@ -2013,3 +2013,121 @@ Test plan on the handheld (owner go; read only):
 5. Dump with cable OUT, then IN (commands above), both REG09 reads. Compare with the table; decide S1 / S2 / S3 and the nCE
    polarity as above. If CHRG_STAT = 01/10 and VREG = 4.40 V (0x88): S2 confirmed = keep the owner's rule (do not leave it on the
    charger unattended) until the SGM-off image exists.
+
+### Image 28e (2026-12-05, SVS build agent; built + checked, NOT flashed, nothing pushed)
+28e = image 28 + the SVS/EEM INIT02 calculation inside our MCUPM cpufreq driver, COMPUTE AND LOG ONLY (research/svs-eem.md v1,
+image A part A1; the run-time `eem_apply` path of A3 is not in it) + marker firstboot28e. The table MCUPM gets is 28's nominal
+FY_26G26G. Branch rp4pro-boot28e (LOCAL ONLY, own worktree /Volumes/rp4build/wt-svs; series
+kernel/rp4pro-boot/patches-run23/28e/0001-0002) = rp4pro-boot28 (747cc0b27) + 2 commits:
+- cd61f702f cpufreq: mediatek-mcupm: new object drivers/cpufreq/mediatek-cpufreq-mcupm-eem.c/.h (one Makefile line, same
+  CONFIG_ARM_MEDIATEK_CPUFREQ_MCUPM) + 28 added lines in mediatek-cpufreq-mcupm.c (no line changed): parameter
+  `mediatek_cpufreq_mcupm.eem` (int 0444; 0 default = not run, 1 compute and log, 2 = apply, NOT built in: behaves as 1),
+  the call `mcupm_eem_run(dev, eem, mode, fy_26g26g)` in probe after the rail read and before the firmware start, and the
+  debugfs file `mtk-mcupm-cpufreq/eem`. The EEM object gets the table as `const u16 (*)[4]`, has no CSRAM pointer and returns
+  nothing.
+- 731e9e3ec rp4pro_28e.config = rp4pro_28.config's cmdline with marker firstboot28e and `mediatek_cpufreq_mcupm.eem=1` after
+  the mode. No new config symbol; DT untouched (byte-identical dtb; the svs node stays disabled, mtk-svs never binds).
+What runs at boot (eem=1), in order; every failure = that domain or all domains nominal, with a "FALLBACK" line:
+1. devinfo from /chosen/atag,devinfo (refuses chopin,devinfo-static, short property, count < 64); RES1 != 0; FT_PGM >= 2;
+   segment (data word 30) = 0x10. Separate segment guard for the DVFS start: a WARN only in 28e (nothing refused).
+2. SVS block: reg + clock from the disabled `mediatek,mt6893-svs` node (must be 0x11278c00/0x400; clock infra_ao_therm, the
+   one lvts holds already); lvts-mcu must be bound; all four detectors must read SVSEN 0 (else nothing is run).
+3. Picachu: EEMSPARE0 (svs + 0x320) = 0 -> devinfo used; = 0x5ff00000 (our no-map reservation) -> signature 0xA5 + words read
+   and compared, any difference = all nominal; any other base = all nominal.
+4. Guard: coldest of cpu-little0..3 (LL, CCI) / cpu-big0..3 (L, B): +3 steps, +8 at <= 18 C or if a zone is unreadable.
+5. INIT02 per detector (LL fuse RES1-2, L RES3-5, B RES7-9, CCI RES10-12, DCxDET from RES13) on its own FY_26G26G
+   frequencies, one run per frequency segment, slowest first; completion polled (INTST bit low, then INTSTS == 1 and SVSEN[2:0]
+   == 5), 5 s timeout (after a timeout the remaining detectors are skipped); error / zero VDESIGN30 / CORESEL mismatch = that
+   domain nominal. Afterwards every detector SVSEN 0, INTEN as found, INTSTS cleared, CORESEL restored, clock reference dropped.
+6. Clamp per OPP (PMIC steps of 6.25 mV): candidate = raw + guard; candidate more than 100 mV under nominal = domain nominal;
+   else effective = min(nominal, max(candidate, 600 mV)), non-rising, final check. Then "result NOT applied".
+Differences from the design and the fork found in the code: research/svs-eem.md "Image 28e notes" (LIMITVALS VMIN = vendor
+0x18 not the fork's 0x20; vendor interpolation; the two floors; coldest of four zones; one timeout max; segment split).
+Build: `orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run28s.sh'` (baseline: rp4pro-boot28 built FRESH in
+/Volumes/rp4build/out-rp4pro/obj-svs by build28e.sh 28s, controls saved by save-ctl-28s.sh as ctl-28s-* with sums ctl-28s.sha256,
+ctl-28s-builtin.sha256 (4639 files), ctl-28s-ko.sha256 (1647 modules); 28s tarball in mods-28s/, not served), then
+`orb -m debian bash -c '/Volumes/rp4build/out-rp4pro/run28e.sh'` = build28e.sh 28e (obj-svs rebuilt in place) + pack16.sh 28e
+obj-svs initramfs-tiny.cpio + check28e.sh 28e (check23z2.sh copy + 28e case; block in check28e-block.sh / check28e-objs.sh).
+Logs out-rp4pro run28s.log, run28e.log, build28e.log (0 warnings; the two cpufreq objects also 0 with W=1), check28e.log. The
+first check run stopped in the check itself (the EEM-object symbol whitelist lacked __ioremap_prot / arm64_use_ng_mappings /
+seq_write / strcpy; the function compare needed normalizing for alignment nops and moved strings); only the check scripts
+were changed after that, the build and image are the ones from 11:24 (rerun appended to run28e.log). obj-23z / obj-23u /
+wt-boot23z / wt-boot23u were not used. Scripts copied to kernel/rp4pro-boot/ (build28e.sh, check28e.sh, check28e-block.sh,
+check28e-objs.sh, run28s.sh, run28e.sh, save-ctl-28s.sh); host unit test of the computation kernel/rp4pro-boot/eem-ut/eem-ut.sh
+(segment split, interpolation, clamp invariants; a 150 mV-low domain must fall back: UT PASS).
+- /Volumes/rp4build/out-rp4pro/boot-rp4pro-28e.img sha256 721b2d383b8737a0fa5ae8c04d4ee1467bc5ff9e2c5fde4389be1be7ec010d30
+  (18104320 B, rel 7.3.4-rp4pro-g731e9e3ec3af); kernel 0x110f462 + ramdisk 0x5a = 17888444 B = 17.060 MiB (8325956 B under
+  25 MiB).
+- Tarball mods/rp4pro-mods-7.3.4-rp4pro-g731e9e3ec3af.tar.gz (4066234 B) sha256
+  0c398d3e8009cd701106e73d53af4a5f4b33333acc5b1fe1051a3dddec5ba77e, copied with its .sha256 to /Volumes/rp4build/rootfs/v11/
+  (vendor firmware inside: never in git).
+Check PASS (out-rp4pro/check28e.log, "== 28e checks PASS"; every FAIL line in it is a control that failed as it should): all
+common checks (header vs fw167 boot_a, dtb section identical, FLG 0, tiny ramdisk, size rule, minimal cpio, cmdline, tarball
+sha256 / vermagic / depmod -e, firmware sums, USB-C DT, idle states, SYST, sleep_guard; the cpufreq line made variant-aware:
+28's driver = 21v's and 28e only adds lines) plus the 28e block, each new test with a control that must fail:
+- release = HEAD 731e9e3ec3af, tree clean, differs from 26..29; branch = rp4pro-boot28 + exactly the two named commits, commit 1
+  only the 4 cpufreq files, commit 2 only the fragment (control: base 27z fails); Makefile = one added line; exported series =
+  the commits by patch-id; fragment = 28's + marker + eem=1 (control: eem=2 copy fails).
+- driver source: 28e = 28 (= 21v) + 28 inserted lines in 5 places, none changed or removed; fy_26g26g, cci_26g26g, dvfs_row,
+  rails_sane, table_sane, mcupm_write_tables, csram_intact, mcupm_mark_clusters, mcupm_start, mcupm_check_running, mcupm_set_idx,
+  mcupm_build_tables, mcupm_read_rails, mcupm_ipi, mcupm_dvfs_ipi textually identical (control: one changed line in
+  mcupm_write_tables fails).
+- "no voltage change" at object level: fy_26g26g and cci_26g26g in .rodata, 512 B each, equal to the 28s object's; the EEM
+  object's 32 undefined symbols are all on a whitelist (log, clock, ioremap, OF, thermal, time, sleep, string, seq_file: no
+  driver table, no CSRAM, no regulator, no mailbox; control: the driver object itself fails it); driver.o disassembly vs 28s
+  (normalized for addresses, alignment nops, in-function branch targets, moved strings): 24 functions unchanged incl.
+  mcupm_ipi / mcupm_dvfs_ipi / csram_intact.isra.0, only mcupm_cpufreq_probe changed, and the probe (which inlines
+  mcupm_start, mcupm_write_tables, table_sane, csram_intact in both builds) keeps all 192 relocations of 28s's probe and adds
+  only the hook's 4 (mcupm_eem_run, debugfs_create_file_full, the "eem" string x2) (controls: a changed store in mcupm_ipi and a
+  retargeted probe relocation both fail); EEM source: the table is a const pointer read once, no pointer casts (control: a
+  (u16 *) cast copy fails).
+- .config = 28's (ctl-28s = ctl-28) except CONFIG_CMDLINE (marker + eem=1) and INITRAMFS_SOURCE (control: 27z's fails);
+  Image cmdline = Image-28.gz's with the marker and eem=1; cpio = 28's except VARIANT; board dtb byte-identical to 28's;
+  svs@11278c00 disabled (control: an okay copy fails).
+- new code present 7 of 7 (strings in object / vmlinux / Image, modinfo parm + parmtype eem:int, probe calls mcupm_eem_run,
+  debugfs show calls mcupm_eem_show, vmlinux T symbols) and 0 of 7 in the 28s build (control: a disassembly with the call
+  renamed fails).
+- FP/SIMD: -mgeneral-regs-only in the .cmd of both cpufreq objects (drivers/cpufreq gets the arm64 default; control: image 23's
+  pre-fix mtk_drm_crtc.o command lacks it); 0 FP/SIMD in the EEM object (1890 instructions) and the driver object (2747), every
+  changed object = 28s's count (all 0), simdscan.py 0; positive controls in the same run aes-neonbs-core.o 996, image 23's
+  pre-fix mtk_drm_crtc.o 131.
+- built-in objects: vmlinux.a = 28s's 4637 + the EEM object; 4629 members byte-identical to 28s's WITH debug info, 10 differ,
+  each explained (initramfs_data.o cpio, configs.o +8, idreg-override.pi.o / fdt.o cmdline string (+30 B, string moves and the
+  15 fdt.o relocations into it checked), version / version-timestamp / module main / firmware_loader main / sys.o release or
+  UTS, mediatek-cpufreq-mcupm.o = the hook) (controls: a flipped .text byte in sys.o fails; a cmdline told eem=2 fails);
+  mtk-mcupm-lp.o, cpuidle/timer/wdt sleep objects, mtk_drm_crtc.o, mtk_dsi.o, chopin-dtb.o, mtk-svs.o, lvts_thermal.o
+  byte-identical; vmlinux symbols = 28s's + the two objects' names.
+- baseline = image 28: the 28s built-in objects equal ctl-28-builtin after strip-debug (4631 differ only in debug paths) except
+  version-timestamp.o and vdso-wrap.o (vdso.so differs only in its 20-byte GNU build-id) (control: changed sys.o fails).
+- modules: the 42 equal 28s's AND image 28's tarball's (94b1aba2) in every section except .modinfo release and build-id;
+  modules.dep/alias/symbols/builtin/order = 28s's; builtin modinfo = 28s's + the 2 eem lines (control: flipped panfrost byte).
+How to read it on the handheld (read-only, nothing to write):
+- `uname -r` = 7.3.4-rp4pro-g731e9e3ec3af, cmdline has `rp4pro=firstboot28e ... mediatek_cpufreq_mcupm.eem=1`.
+- `dmesg | grep -E "eem:|CHOPIN-DTB"` (about 100 lines at about 1 s, before "ipi 0"): "mode eem=1 (compute and log)", devinfo
+  RES0-13 + seg word, "efuse FT_PGM=3 FT_BIN=0 seg=0x10" (expected on this unit), "segment guard: ... = FY_26G26G", per detector
+  "before: SVSEN 0x00000000 ...", "svs CORESEL at start ...; picachu: ...", per domain a header line (INIT02 ok, coldest zone,
+  guard), per segment "seg<n> fuse RES<k> OPP<a>..<b> ... FREQPCT30 ... VDESIGN30 0x... VOP30 ... v_hi/v_lo", per OPP
+  "OPP<nn> <MHz> pct ..: nominal <uV> raw 0x.. <uV> +guard <uV> -> effective <uV> (<delta> uV)", any "FALLBACK"/"WARN" lines,
+  and last "result NOT applied (eem=1, ...)". Then the 28 lines (ipi 0 / 10 / 1, "MCUPM CPU DVFS running") must follow as on 28.
+- `cat /sys/kernel/debug/mtk-mcupm-cpufreq/eem`: the same report plus the notes and the line "csram guards + OPP table ==
+  nominal FY_26G26G: yes (mode 1, cpufreq registered)". `cat /sys/module/mediatek_cpufreq_mcupm/parameters/eem` = 1.
+- Save both to captures/run28e/ on every boot (dmesg lines + debugfs file + `cat .../state`).
+Pass criteria (svs-eem.md s4 A1):
+1. No FALLBACK line on this unit (all four domains "INIT02 ok"); "result NOT applied"; debugfs "== nominal FY_26G26G: yes";
+   DVFS starts exactly as on 28 (cluster 0/1/2 "firmware at OPP 15", "MCUPM CPU DVFS running") and fpcheck 60 s = 0 events.
+2. Plausibility (INF): every delta <= 0 and >= -100 mV; within a segment the deltas grow toward the faster OPPs; no "at a
+   LIMITVALS bound" WARN; L or B at OPP 15 near 618.75 mV (stock's only datapoint, UNK).
+3. Repeatability: the devinfo words and every VDESIGN30 / VOP30 / raw value IDENTICAL over at least three boots, one of them a
+   cold boot (handheld off >= 30 min, then the guard line should show +8 if a zone reads <= 18 C); only the guard (and so
+   effective) may change between warm and cold. Any raw value that changes between boots = stop: the computation is not
+   deterministic and image B must not be built on it.
+4. Timing: the "eem:" block costs well under 1 s of boot (INIT02 time is logged as "INIT02 of all detectors took N us").
+Fallback: 28 (43ebbbd4). Escape hatch: none needed on the device (the result is never applied); eem=0 needs a rebuild
+(CONFIG_CMDLINE_FORCE).
+Verified (OBS build): everything in the check list above; the computation on synthetic INIT02 results (eem-ut). NOT shown /
+assumed (INF/UNK): that INIT02 completes on this silicon when polled at about 1 s uptime (CPUs online, CPU-off idle states still
+disabled until 60 s); that the therm clock + lvts-mcu bound is all INIT02 needs; that CORESEL 0x0fff010x (fork value, bit 8 =
+LVTS temperature source) is right; that writing CORESEL / INTEN and leaving the block disabled has no effect on LVTS readings
+(check: thermal zones read as before after the eem block); that IRQ SPI 0xa8 staying unrequested is harmless while INTEN is
+set during the runs; the vendor-vs-fork VMIN choice (0x18); Picachu on other units; whether the raw results match what stock
+EEM computed (no stock capture of VDESIGN30 exists).

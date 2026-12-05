@@ -362,3 +362,49 @@ Estimate (images and steps):
   - Picachu on other units;
   - the firmware version on tester units;
   - the P20 interaction.
+
+## Image 28e notes (build agent, 2026-12-05; points where the code differs from or sharpens the design above)
+
+Image 28e = image A, part A1 only (compute and log; the run-time `eem_apply` path of s4 A3 is NOT in it). Source read:
+fork mtk-svs.c (rp4pro-boot28) and vendor UP01-Kernel eem_v2/mt6893 mtk_eem.c, mtk_eem_internal.c, mtk_eem_platform.c,
+mtk_eem_config.h, mtk_defeem.h, mtk_eem.h (EXT, fetched again 2026-12-05 with gh api, not copied into git).
+
+- s1 "the fork's register programming matches the vendor's": one exception. LIMITVALS.VMIN: fork 0x20 (600 mV,
+  `MT6893_SVS_VMIN_SAFE`), vendor `VMIN_VAL` 0x18 (550 mV). The hardware bounds VDESIGN30 by LIMITVALS, so with the fork's
+  value a raw result below 600 mV would read as 600 mV. 28e programs the vendor's 0x18 (the raw value stock sees) and applies
+  the 600 mV floor in software afterwards. A raw value at the bound is logged as a WARN.
+- Interpolation: the fork's `interpolate()` and the vendor's (mtk_eem.c: ratio = ceil((pct_str - pct_end) x 100 /
+  (v_str - v_end)), v = v_str - floor(ceil((pct_str - pct) x 10000 / ratio) / 100)) round differently, up to one 6.25 mV
+  step apart. 28e uses the vendor's formula (DER: same values as stock for the same VDESIGN30).
+- Not in the fork or the design: the vendor subtracts one step from the BL and B results of phase INIT020 when the MCUCFG
+  aging flag is set (`eem_aging`). On FY_26G26G neither BL (turn 2800) nor B (turn 3000) has an OPP in INIT020 (DER from the
+  segment split below), so it changes nothing here; 28e does not read MCUCFG_AGING.
+- Segments on FY_26G26G (DER from the vendor split rule and the driver's table; the boot log prints them): LL seg0 OPP0..3
+  (2000..1625), seg1 OPP4..15; L (BL detector, base 2600) seg1 OPP0..5 (2600..1855), seg2 OPP6..15, seg0 unused; B (base
+  2000) seg1 OPP0..6 (2600..1938), seg2 OPP7..15, seg0 unused; CCI seg0 OPP0..1, seg1 OPP2..5, seg2 OPP6..15. FREQPCT is
+  relative to the vendor `*_MAX_FREQ_BASE` (L/LL 1000, BL 2600 with FT_PGM >= 2, B 2000, CCI 1000), so LL and CCI use
+  percentages above 100 (up to 200); that is the vendor's encoding, not an error.
+- s3.1.2 vs s3.2 (floor): the formula clamps UP to the floor, the failure list says "below floor = domain nominal, not
+  clamped up". 28e does both, with two different floors: a candidate (raw + guard) more than `max_drop` (100 mV) under
+  nominal = domain nominal (wrong-decode detector); otherwise effective = min(nominal, max(candidate, 600 mV)), then
+  non-rising, then a final check (<= nominal, >= 600 mV, within 100 mV, non-rising) or the domain is nominal.
+- Hardware access (s3.1.1 said "map svs as a new reg-name of the cpufreq node"): 28e takes reg and clock from the DISABLED
+  svs node itself (checks reg = 0x11278c00/0x400, `clocks = <&infracfg_ao 4>` = CLK_INFRA_AO_THERM "infra_ao_therm", the
+  same clock lvts_ap/lvts_mcu hold), so the device tree stays byte-identical to 28's. It also requires lvts-mcu
+  (11278000, the thermal controller the SVS block sits behind; the fork device-links it) to be bound, else all nominal.
+- Picachu (s3.2): vendor `get_picachu_efuse()`: base = EEMSPARE0 = eem_fsm 0x11278000 + 0xF20 = svs block + 0x320 (fork
+  SPARE0); signature word at base + 0x60000 (bits 31:24 = 0xA5, bits 15:8 = word count, capped at 14), the words follow;
+  the vendor ignores them if the first data word is 0. 28e: SPARE0 = 0 -> devinfo (as stock); SPARE0 = 0x5ff00000 (our no-map
+  reservation) -> read and compare, any difference = all nominal; any other base -> all nominal (not read).
+- Temperature for the guard: the fork reads one zone per bank (cpu-little0 for LL/CCI, cpu-big0 for big). 28e takes the
+  coldest of the four zones of the domain (cpu-little0..3 for LL/CCI, cpu-big0..3 for L/B); any unreadable zone = +8.
+- Timeout (s3.2 "the others proceed"): 28e stops after the first INIT02 timeout and marks the remaining detectors nominal, so a
+  dead block costs at most 5 s of boot instead of 4 x 5 s. Error / zero VDESIGN30 / CORESEL mismatch: that domain nominal,
+  the others proceed (as designed).
+- Before touching anything, 28e reads SVSEN of all four detectors; any detector already enabled = all nominal, nothing
+  written except CORESEL (restored). After INIT02 every detector is set back to SVSEN 0, its INTEN as found, INTSTS cleared,
+  and CORESEL restored; the clock reference is dropped.
+- UNK / INF kept from the design: polling vs IRQ equivalence; INIT02 needing nothing but the therm clock (the CPUs are
+  online and the CPU-off idle states are still disabled at cpufreq probe time, about 1 s; mtk-mcupm-lp enables them at
+  60 s); CORESEL bit 8 (the fork sets 0x0fff010x; the vendor keeps bit 8 only with CFG_LVTS_DOMINATOR, comment "get temp from
+  AUXADC" otherwise) is the fork's choice, not verified against the vendor build's config.
